@@ -28,7 +28,8 @@ import {
   Star,
   Info,
   DollarSign,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -137,6 +138,13 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
   const [showFiltersModal, setShowFiltersModal] = useState(false);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [showProBanner, setShowProBanner] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_jobs_pro_banner_dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [appliedFilters, setAppliedFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
   const [draftFilters, setDraftFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
 
@@ -525,6 +533,42 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           </button>
         )}
       </header>
+
+      {/* Dismissible Refeir Pro Banner */}
+      {showProBanner && !currentUser?.is_pro && (
+        <div className="rf-jb-pro-banner" role="region" aria-label="Refeir Pro">
+          <div className="rf-jb-pro-main">
+            <span className="rf-jb-pro-icon" aria-hidden="true">
+              <Zap size={15} />
+            </span>
+            <span>
+              <strong>Find jobs faster:</strong> Get personalized pings to find your best leads, first.
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('/pricing')}
+            className="rf-jb-pro-cta"
+          >
+            Join Refeir Pro
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowProBanner(false);
+              try {
+                localStorage.setItem('refeir_jobs_pro_banner_dismissed', '1');
+              } catch {}
+            }}
+            className="rf-jb-pro-close"
+            aria-label="Dismiss banner"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
 
       {/* Search & Feed Tabs */}
       <section className="rf-jb-toolbar" aria-label="Search and filter jobs">

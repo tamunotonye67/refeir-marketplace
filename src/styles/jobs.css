@@ -71,6 +71,105 @@
   color: var(--rf-cream);
 }
 
+/* ---------- Pro Promo Banner ---------- */
+.rf-jb-pro-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 2.5rem 0.95rem 1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #143a26 0%, #0f2e1e 60%, #1b4d30 100%);
+  color: #f4faf5;
+  margin-bottom: 1rem;
+  box-shadow: 0 10px 24px -16px rgba(15, 46, 30, 0.55);
+}
+
+.rf-jb-pro-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: rgba(244, 250, 245, 0.9);
+}
+
+.rf-jb-pro-main strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.rf-jb-pro-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(163, 245, 91, 0.16);
+  color: #a3f55b;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.rf-jb-pro-cta {
+  border: 0;
+  border-radius: 999px;
+  background: #a3f55b;
+  color: #0f2e1e;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.rf-jb-pro-cta:hover {
+  background: #bdf888;
+  transform: translateY(-1px);
+}
+
+.rf-jb-pro-close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(244, 250, 245, 0.78);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rf-jb-pro-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .rf-jb-pro-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 3rem 0.875rem 1.125rem;
+  }
+
+  .rf-jb-pro-main {
+    align-items: center;
+  }
+
+  .rf-jb-pro-close {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
 /* ---------- Toolbar (Search + Chips) ---------- */
 .rf-jb-toolbar {
   background: var(--rf-bg-card);
