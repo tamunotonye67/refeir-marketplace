@@ -13,9 +13,12 @@ import { AFRICAN_COUNTRIES } from '../data/countries';
 import '../styles/jobs.css';
 import {
   Briefcase,
+  ChevronDown,
+  ChevronUp,
   Plus,
   Search,
   Filter,
+  SlidersHorizontal,
   ArrowRight,
   CheckCircle2,
   Clock,
@@ -33,9 +36,56 @@ interface JobBoardPageProps {
   onNavigate: (path: string) => void;
 }
 
+interface JobFilters {
+  currencies: string[];
+  paymentVerified: boolean;
+  previousClients: boolean;
+  experience: string[];
+  proposals: string[];
+  jobTypes: string[];
+  clientHistory: string[];
+  hoursPerWeek: string[];
+  projectLength: string[];
+  jobDuration: string[];
+  clientLocations: string[];
+  categories: string[];
+}
+
+const EMPTY_JOB_FILTERS: JobFilters = {
+  currencies: [],
+  paymentVerified: false,
+  previousClients: false,
+  experience: [],
+  proposals: [],
+  jobTypes: [],
+  clientHistory: [],
+  hoursPerWeek: [],
+  projectLength: [],
+  jobDuration: [],
+  clientLocations: [],
+  categories: []
+};
+
+function countActiveFilters(f: JobFilters): number {
+  return (
+    f.currencies.length +
+    (f.paymentVerified ? 1 : 0) +
+    (f.previousClients ? 1 : 0) +
+    f.experience.length +
+    f.proposals.length +
+    f.jobTypes.length +
+    f.clientHistory.length +
+    f.hoursPerWeek.length +
+    f.projectLength.length +
+    f.jobDuration.length +
+    f.clientLocations.length +
+    f.categories.length
+  );
+}
+
 export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const { currentUser, login } = useAuth();
-  const { jobsList, talentList, postJob, createProject, getClientScorecard } = useMarketplace();
+  const { jobsList, talentList, projectsList, postJob, createProject, getClientScorecard } = useMarketplace();
   const { showToast } = useNotification();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -85,6 +135,30 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   });
   const [showPostJobModal, setShowPostJobModal] = useState(false);
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
+  const [showFiltersModal, setShowFiltersModal] = useState(false);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
+  const [draftFilters, setDraftFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
+
+  const toggleDraftArray = (key: keyof JobFilters, value: string) => {
+    setDraftFilters(prev => {
+      const current = prev[key] as string[];
+      const exists = current.includes(value);
+      return {
+        ...prev,
+        [key]: exists ? current.filter(v => v !== value) : [...current, value]
+      };
+    });
+  };
+
+  useEffect(() => {
+    if (!showFiltersModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowFiltersModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showFiltersModal]);
 
   useEffect(() => {
     try {
@@ -186,8 +260,11 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     );
   }, [talentList, currentUser]);
 
+  const activeFilterCount = countActiveFilters(appliedFilters);
+
   const filteredJobs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const canApplyFilters = feedTab === 'BEST_MATCHES' || feedTab === 'MOST_RECENT';
 
     const base = jobsList.filter(job => {
       if (feedTab === 'PINNED' && !pinnedJobIds.includes(job.id)) return false;
@@ -201,6 +278,106 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         const matchSkill = job.skills.some(s => s.toLowerCase().includes(q));
         if (!matchTitle && !matchDesc && !matchSkill) return false;
       }
+
+      if (canApplyFilters && activeFilterCount > 0) {
+        if (
+          appliedFilters.currencies.length > 0 &&
+          !appliedFilters.currencies.includes(job.budget.currency)
+        ) {
+          return false;
+        }
+
+        const scorecard = getClientScorecard(job.client_id, job.client_name);
+        const isVerified =
+          job.payment_verified !== undefined
+            ? job.payment_verified
+            : scorecard.pays_on_time_percentage >= 80;
+
+        if (appliedFilters.paymentVerified && !isVerified) {
+          return false;
+        }
+
+        if (appliedFilters.previousClients) {
+          const workedTogether = projectsList.some(
+            p =>
+              p.client_id === job.client_id &&
+              (p.talent_id === currentUser?.id || p.scout_id === currentUser?.id)
+          );
+          if (!workedTogether) return false;
+        }
+
+        if (appliedFilters.experience.length > 0) {
+          const level =
+            job.experience_level ||
+            (/senior|lead|architect|principal|staff|enterprise/i.test(job.title)
+              ? 'Expert'
+              : /junior|entry|beginner|intern/i.test(job.title)
+                ? 'Beginner'
+                : 'Intermediate');
+          const normalized = level === 'Beginner' ? 'Entry level' : level;
+          if (!appliedFilters.experience.includes(normalized)) return false;
+        }
+
+        if (appliedFilters.proposals.length > 0) {
+          const n = job.proposals_count;
+          const matchesProposal = appliedFilters.proposals.some(range => {
+            if (range === 'Fewer than 5') return n < 5;
+            if (range === '5 to 10') return n >= 5 && n <= 10;
+            if (range === '10 to 15') return n >= 10 && n <= 15;
+            if (range === '15 to 20') return n >= 15 && n <= 20;
+            if (range === '20 to 50') return n >= 20 && n <= 50;
+            return false;
+          });
+          if (!matchesProposal) return false;
+        }
+
+        if (appliedFilters.jobTypes.length > 0) {
+          const isHourly = /hour|hr|retainer/i.test(`${job.title} ${job.description}`);
+          const jobType = isHourly ? 'Hourly' : 'Fixed-price';
+          if (!appliedFilters.jobTypes.includes(jobType)) return false;
+        }
+
+        if (appliedFilters.clientHistory.length > 0) {
+          const hires = scorecard.total_funded_projects;
+          const matchesHires = appliedFilters.clientHistory.some(bucket => {
+            if (bucket === 'No hires') return hires === 0;
+            if (bucket === '1 to 9 hires') return hires >= 1 && hires <= 9;
+            if (bucket === '10+ hires') return hires >= 10;
+            return false;
+          });
+          if (!matchesHires) return false;
+        }
+
+        if (appliedFilters.jobDuration.length > 0) {
+          const est =
+            job.estimated_time ||
+            (/3 day|5 day|week/i.test(job.deadline)
+              ? 'Less than 1 week'
+              : /14|2 week|21/i.test(job.deadline)
+                ? '1 to 4 weeks'
+                : /30|month/i.test(job.deadline)
+                  ? '1 to 3 months'
+                  : '1 to 4 weeks');
+          if (!appliedFilters.jobDuration.includes(est)) return false;
+        }
+
+        if (appliedFilters.clientLocations.length > 0) {
+          const matchesLoc = appliedFilters.clientLocations.some(
+            loc =>
+              job.client_country.toLowerCase() === loc.toLowerCase() ||
+              job.country_preference.toLowerCase() === loc.toLowerCase()
+          );
+          if (!matchesLoc) return false;
+        }
+
+        if (
+          appliedFilters.categories.length > 0 &&
+          !appliedFilters.categories.includes(job.category)
+        ) {
+          return false;
+        }
+      }
+
       return true;
     });
 
@@ -229,7 +406,21 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     }
 
     return base;
-  }, [jobsList, feedTab, pinnedJobIds, invitedJobIds, archivedInviteIds, showArchivedInvites, searchQuery, userSkills, currentUser]);
+  }, [
+    jobsList,
+    feedTab,
+    pinnedJobIds,
+    invitedJobIds,
+    archivedInviteIds,
+    showArchivedInvites,
+    searchQuery,
+    userSkills,
+    currentUser,
+    appliedFilters,
+    activeFilterCount,
+    getClientScorecard,
+    projectsList
+  ]);
 
   const handleCreateJob = (e: React.FormEvent) => {
     e.preventDefault();
@@ -337,26 +528,44 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
 
       {/* Search & Feed Tabs */}
       <section className="rf-jb-toolbar" aria-label="Search and filter jobs">
-        <div className="rf-jb-search-wrap">
-          <Search size={17} className="rf-jb-search-icon" aria-hidden="true" />
-          <input
-            type="text"
-            className="rf-jb-search"
-            placeholder="Search job titles, skills, or deliverables..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            aria-label="Search jobs"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="rf-jb-clear"
-              aria-label="Clear search"
-            >
-              <X size={15} />
-            </button>
-          )}
+        <div className="rf-jb-search-row">
+          <div className="rf-jb-search-wrap">
+            <Search size={17} className="rf-jb-search-icon" aria-hidden="true" />
+            <input
+              type="text"
+              className="rf-jb-search"
+              placeholder="Search job titles, skills, or deliverables..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              aria-label="Search jobs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="rf-jb-clear"
+                aria-label="Clear search"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDraftFilters(appliedFilters);
+              setShowFiltersModal(true);
+            }}
+            className={`rf-jb-filter-btn ${showFiltersModal || activeFilterCount > 0 ? 'is-open' : ''}`}
+            aria-expanded={showFiltersModal}
+          >
+            <SlidersHorizontal size={15} />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="rf-jb-filter-count">{activeFilterCount}</span>
+            )}
+          </button>
         </div>
 
         <div className="rf-jb-chips" role="tablist" aria-label="Job feed views">
@@ -880,6 +1089,269 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               </div>
             </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Responsive Filters Drawer (Bottom-sheet on mobile, 3-col dialog on desktop) */}
+      {showFiltersModal && (
+        <div
+          className="rf-jb-filter-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rf-jb-filter-title"
+          onClick={e => {
+            if (e.target === e.currentTarget) setShowFiltersModal(false);
+          }}
+        >
+          <div className="rf-jb-filter-sheet">
+            <div className="rf-jb-filter-head">
+              <h2 id="rf-jb-filter-title" className="rf-jb-filter-title">
+                Filters
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowFiltersModal(false)}
+                className="rf-jb-filter-close"
+                aria-label="Close filters"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="rf-jb-filter-body">
+              <div className="rf-jb-filter-note">
+                <Info size={16} />
+                <span>
+                  Filters will only apply to &ldquo;Best matches,&rdquo; &ldquo;Most recent,&rdquo; and &ldquo;Nigerian&rdquo; only searches.
+                </span>
+              </div>
+
+              {/* Primary 6 Filter Groups */}
+              <div className="rf-jb-filter-grid">
+                {/* 1. Currency */}
+                <div className="rf-jb-filter-group">
+                  <h3 className="rf-jb-filter-group-title">Currency</h3>
+                  {['NGN', 'GHS', 'KES', 'USD', 'ZAR'].map(ccy => (
+                    <label key={ccy} className="rf-jb-check">
+                      <input
+                        type="checkbox"
+                        checked={draftFilters.currencies.includes(ccy)}
+                        onChange={() => toggleDraftArray('currencies', ccy)}
+                      />
+                      <span>{ccy}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {/* 2. Client Info */}
+                <div className="rf-jb-filter-group">
+                  <h3 className="rf-jb-filter-group-title">Client info</h3>
+                  <label className="rf-jb-check">
+                    <input
+                      type="checkbox"
+                      checked={draftFilters.paymentVerified}
+                      onChange={e =>
+                        setDraftFilters(prev => ({ ...prev, paymentVerified: e.target.checked }))
+                      }
+                    />
+                    <span>Payment verified</span>
+                  </label>
+                  <label className="rf-jb-check">
+                    <input
+                      type="checkbox"
+                      checked={draftFilters.previousClients}
+                      onChange={e =>
+                        setDraftFilters(prev => ({ ...prev, previousClients: e.target.checked }))
+                      }
+                    />
+                    <span>My previous clients</span>
+                  </label>
+                </div>
+
+                {/* 3. Experience */}
+                <div className="rf-jb-filter-group">
+                  <h3 className="rf-jb-filter-group-title">Experience</h3>
+                  {['Entry level', 'Intermediate', 'Expert'].map(lvl => (
+                    <label key={lvl} className="rf-jb-check">
+                      <input
+                        type="checkbox"
+                        checked={draftFilters.experience.includes(lvl)}
+                        onChange={() => toggleDraftArray('experience', lvl)}
+                      />
+                      <span>{lvl}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {/* 4. Number of proposals */}
+                <div className="rf-jb-filter-group">
+                  <h3 className="rf-jb-filter-group-title">Number of proposals</h3>
+                  {['Fewer than 5', '5 to 10', '10 to 15', '15 to 20', '20 to 50'].map(range => (
+                    <label key={range} className="rf-jb-check">
+                      <input
+                        type="checkbox"
+                        checked={draftFilters.proposals.includes(range)}
+                        onChange={() => toggleDraftArray('proposals', range)}
+                      />
+                      <span>{range}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {/* 5. Job type */}
+                <div className="rf-jb-filter-group">
+                  <h3 className="rf-jb-filter-group-title">Job type</h3>
+                  {['Hourly', 'Fixed-price'].map(jt => (
+                    <label key={jt} className="rf-jb-check">
+                      <input
+                        type="checkbox"
+                        checked={draftFilters.jobTypes.includes(jt)}
+                        onChange={() => toggleDraftArray('jobTypes', jt)}
+                      />
+                      <span>{jt}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {/* 6. Client history */}
+                <div className="rf-jb-filter-group">
+                  <h3 className="rf-jb-filter-group-title">Client history</h3>
+                  {['No hires', '1 to 9 hires', '10+ hires'].map(ch => (
+                    <label key={ch} className="rf-jb-check">
+                      <input
+                        type="checkbox"
+                        checked={draftFilters.clientHistory.includes(ch)}
+                        onChange={() => toggleDraftArray('clientHistory', ch)}
+                      />
+                      <span>{ch}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Show more / Show less toggle */}
+              <button
+                type="button"
+                onClick={() => setShowMoreFilters(v => !v)}
+                className="rf-jb-more-btn"
+              >
+                <span>{showMoreFilters ? 'Show less filters' : 'Show more filters'}</span>
+                {showMoreFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+
+              {/* Expanded 7–11 Filter Groups */}
+              {showMoreFilters && (
+                <div className="rf-jb-filter-grid">
+                  {/* 7. Hours per week */}
+                  <div className="rf-jb-filter-group">
+                    <h3 className="rf-jb-filter-group-title">Hours per week</h3>
+                    {['Less than 30 hrs/week', 'More than 30 hrs/week'].map(hpw => (
+                      <label key={hpw} className="rf-jb-check">
+                        <input
+                          type="checkbox"
+                          checked={draftFilters.hoursPerWeek.includes(hpw)}
+                          onChange={() => toggleDraftArray('hoursPerWeek', hpw)}
+                        />
+                        <span>{hpw}</span>
+                      </label>
+                    ))}
+                  </div>
+
+                  {/* 8. Project length */}
+                  <div className="rf-jb-filter-group">
+                    <h3 className="rf-jb-filter-group-title">Project length</h3>
+                    {['Less than 1 month', '1 to 3 months', '3 to 6 months', 'More than 6 months'].map(pl => (
+                      <label key={pl} className="rf-jb-check">
+                        <input
+                          type="checkbox"
+                          checked={draftFilters.projectLength.includes(pl)}
+                          onChange={() => toggleDraftArray('projectLength', pl)}
+                        />
+                        <span>{pl}</span>
+                      </label>
+                    ))}
+                  </div>
+
+                  {/* 9. Job duration */}
+                  <div className="rf-jb-filter-group">
+                    <h3 className="rf-jb-filter-group-title">Job duration</h3>
+                    {['Less than 1 week', '1 to 4 weeks', '1 to 3 months', '3+ months'].map(jd => (
+                      <label key={jd} className="rf-jb-check">
+                        <input
+                          type="checkbox"
+                          checked={draftFilters.jobDuration.includes(jd)}
+                          onChange={() => toggleDraftArray('jobDuration', jd)}
+                        />
+                        <span>{jd}</span>
+                      </label>
+                    ))}
+                  </div>
+
+                  {/* 10. Client location */}
+                  <div className="rf-jb-filter-group">
+                    <h3 className="rf-jb-filter-group-title">Client location</h3>
+                    {['Nigeria', 'Kenya', 'Ghana', 'South Africa', 'United Kingdom', 'United States'].map(loc => (
+                      <label key={loc} className="rf-jb-check">
+                        <input
+                          type="checkbox"
+                          checked={draftFilters.clientLocations.includes(loc)}
+                          onChange={() => toggleDraftArray('clientLocations', loc)}
+                        />
+                        <span>{loc}</span>
+                      </label>
+                    ))}
+                  </div>
+
+                  {/* 11. Category */}
+                  <div className="rf-jb-filter-group">
+                    <h3 className="rf-jb-filter-group-title">Category</h3>
+                    {[
+                      'Development & Tech',
+                      'Design & Creative',
+                      'AI & Data Science',
+                      'Marketing & Sales'
+                    ].map(cat => (
+                      <label key={cat} className="rf-jb-check">
+                        <input
+                          type="checkbox"
+                          checked={draftFilters.categories.includes(cat)}
+                          onChange={() => toggleDraftArray('categories', cat)}
+                        />
+                        <span>{cat}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Sticky Footer for Mobile & Desktop */}
+            <footer className="rf-jb-filter-foot">
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftFilters(EMPTY_JOB_FILTERS);
+                  setAppliedFilters(EMPTY_JOB_FILTERS);
+                }}
+                className="rf-btn rf-btn-secondary rf-btn-sm"
+              >
+                Clear all
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedFilters(draftFilters);
+                  if (feedTab !== 'BEST_MATCHES' && feedTab !== 'MOST_RECENT') {
+                    setFeedTab('BEST_MATCHES');
+                  }
+                  setShowFiltersModal(false);
+                }}
+                className="rf-btn rf-btn-primary rf-btn-sm"
+              >
+                Apply filters
+              </button>
+            </footer>
           </div>
         </div>
       )}
