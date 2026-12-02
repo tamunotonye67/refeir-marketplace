@@ -159,17 +159,6 @@ export const JobCard: React.FC<JobCardProps> = ({
         </span>
       </div>
 
-      <div className="rf-jc-client">
-        <span className="rf-jc-client-name">{job.client_name}</span>
-        <span aria-hidden="true">•</span>
-        <span className="rf-jc-rating">
-          <Star size={12} fill="#F4B942" color="#F4B942" />
-          <span>{scorecard.overall_rating}</span>
-        </span>
-        <span aria-hidden="true">•</span>
-        <span className="rf-jc-ontime">{scorecard.pays_on_time_percentage}% on-time payer</span>
-      </div>
-
       <p className="rf-jc-desc">{job.description}</p>
 
       <div className="rf-jc-skills">
@@ -187,6 +176,11 @@ export const JobCard: React.FC<JobCardProps> = ({
             <Users size={14} />
             <span>{job.proposals_count} proposals</span>
           </span>
+          <span className="rf-jc-rating">
+            <Star size={12} fill="#F4B942" color="#F4B942" />
+            <span>{scorecard.overall_rating}</span>
+          </span>
+          <span className="rf-jc-ontime">{scorecard.pays_on_time_percentage}% on-time payer</span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
