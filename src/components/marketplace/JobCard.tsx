@@ -135,11 +135,6 @@ export const JobCard: React.FC<JobCardProps> = ({
         </div>
 
         <div className="rf-jc-top-right" onClick={e => e.stopPropagation()}>
-          <div className="rf-jc-budget">
-            <div className="rf-jc-budget-label">Fixed budget</div>
-            <div className="rf-jc-budget-val">{formatMoney(job.budget)}</div>
-          </div>
-
           {canReact && onReact && (
             <>
               <div className="rf-jc-dislike-wrap" ref={dislikeRef}>
@@ -211,11 +206,13 @@ export const JobCard: React.FC<JobCardProps> = ({
         </div>
       </div>
 
-      <h3 onClick={() => onSelect(job)} className="rf-jc-title">
-        {job.title}
-      </h3>
+      <h3 className="rf-jc-title">{job.title}</h3>
 
       <div className="rf-jc-specs">
+        <span>
+          Fixed budget: <strong>{formatMoney(job.budget)}</strong>
+        </span>
+        <span aria-hidden="true">•</span>
         <span>
           Level: <strong>{jobLevel}</strong>
         </span>
