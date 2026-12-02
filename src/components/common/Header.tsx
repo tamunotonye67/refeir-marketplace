@@ -718,8 +718,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
              ========================================================================= */
           <div className="rf-container-wide rf-header-inner">
             
-            {/* LEFT SIDE: Brand Logo + Navigation Menus */}
+            {/* LEFT SIDE: Mobile Hamburger Toggle + Brand Logo + Navigation Menus */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              {/* Mobile Hamburger Menu Toggle Button (Left of logo on mobile) */}
+              <button
+                onClick={() => setShowMobileDrawer(!showMobileDrawer)}
+                className="rf-mobile-menu-btn"
+                aria-label={showMobileDrawer ? 'Close navigation menu' : 'Open navigation menu'}
+                title="Navigation Menu"
+                style={{ flexShrink: 0 }}
+              >
+                {showMobileDrawer ? <X size={20} /> : <Menu size={20} />}
+              </button>
+
               {/* Logo */}
               <button
                 onClick={() => handleLinkClick(currentUser ? getRoleDashboardPath(currentUser.active_role) : '/')}
@@ -2871,7 +2882,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
 
                 <button
                   onClick={() => onNavigate('/signup')}
-                  className="rf-btn rf-btn-primary rf-btn-sm rf-header-signup-btn"
+                  className="rf-btn rf-btn-primary rf-btn-sm"
                   style={{
                     fontWeight: 500,
                     fontSize: '0.84rem',
@@ -2890,17 +2901,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                 </>
               );
             })()}
-
-            {/* Mobile Hamburger Menu Toggle Button (Top-right on mobile) */}
-            <button
-              onClick={() => setShowMobileDrawer(!showMobileDrawer)}
-              className="rf-mobile-menu-btn"
-              aria-label={showMobileDrawer ? 'Close navigation menu' : 'Open navigation menu'}
-              title="Navigation Menu"
-              style={{ flexShrink: 0 }}
-            >
-              {showMobileDrawer ? <X size={20} /> : <Menu size={20} />}
-            </button>
           </div>
 
         </div>
