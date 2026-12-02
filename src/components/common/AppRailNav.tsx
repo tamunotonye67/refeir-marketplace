@@ -45,7 +45,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     unreadMessagesCount
   } = useNotification();
 
-  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | 'payments' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | 'deals' | 'payments' | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
     try {
@@ -112,8 +112,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       match: ['/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
     },
     {
-      id: 'contracts',
-      label: 'Contracts',
+      id: 'deals',
+      label: 'Deals',
       icon: Briefcase,
       path: contractsPath,
       match: ['/introductions', '/projects']
@@ -175,7 +175,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     onNavigate(path);
   };
 
-  const openOnHover = (menu: 'account' | 'prospects' | 'payments') => {
+  const openOnHover = (menu: 'account' | 'prospects' | 'deals' | 'payments') => {
     if (hoverCloseTimer.current) {
       window.clearTimeout(hoverCloseTimer.current);
       hoverCloseTimer.current = null;
@@ -183,7 +183,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     setOpenMenu(menu);
   };
 
-  const scheduleClose = (menu: 'account' | 'prospects' | 'payments') => {
+  const scheduleClose = (menu: 'account' | 'prospects' | 'deals' | 'payments') => {
     if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     hoverCloseTimer.current = window.setTimeout(() => {
       setOpenMenu(prev => (prev === menu ? null : prev));
@@ -362,9 +362,11 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               const hoverMenu =
                 item.id === 'prospects'
                   ? 'prospects'
-                  : item.id === 'payments'
-                    ? 'payments'
-                    : null;
+                  : item.id === 'deals'
+                    ? 'deals'
+                    : item.id === 'payments'
+                      ? 'payments'
+                      : null;
               return (
                 <button
                   key={item.id}
@@ -665,6 +667,32 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               </button>{' '}
               to send proposals or promote yourself
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Deals Hover Popover */}
+      {openMenu === 'deals' && (
+        <div
+          className="rf-rail-popover is-deals"
+          role="dialog"
+          aria-label="Deals menu"
+          onMouseEnter={() => openOnHover('deals')}
+          onMouseLeave={() => scheduleClose('deals')}
+        >
+          <div className="rf-rail-prospects-links">
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
+              <span>Active orders</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
+              <span>All orders</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
+              <span>Work diary</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
+              <span>Direct orders</span>
+            </button>
           </div>
         </div>
       )}
