@@ -593,7 +593,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.95rem;
     width: 100%;
   }
 
@@ -617,9 +617,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     width: 100%;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
   }
 
   .rf-rail-item {
