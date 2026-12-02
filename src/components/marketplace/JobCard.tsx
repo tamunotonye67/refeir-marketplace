@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Job } from '../../types';
 import { CountryFlag } from '../common/CountryFlag';
 import { formatMoney } from '../../data/currencies';
@@ -17,6 +17,19 @@ import {
 
 export type JobReaction = 'like' | 'dislike';
 
+const DISLIKE_REASONS = [
+  'Just not interested',
+  'Vague description',
+  'Unrealistic expectations',
+  'Too many applicants',
+  'Job posted too long ago',
+  'Poor reviews about the client',
+  "Doesn't match skills",
+  'I am overqualified',
+  'Budget too low',
+  'Not in my preferred location'
+];
+
 interface JobCardProps {
   job: Job;
   onSelect: (job: Job) => void;
@@ -25,7 +38,7 @@ interface JobCardProps {
   isInvited?: boolean;
   onDeclineInvite?: (jobId: string) => void;
   reaction?: JobReaction;
-  onReact?: (jobId: string, reaction: JobReaction) => void;
+  onReact?: (jobId: string, reaction: JobReaction, reason?: string) => void;
 }
 
 function formatTimeAgo(iso: string): string {
@@ -76,6 +89,27 @@ export const JobCard: React.FC<JobCardProps> = ({
   const isTalent = activeRole === 'TALENT';
   const canReact = activeRole === 'SCOUT' || activeRole === 'TALENT' || !activeRole;
 
+  const [showDislikeMenu, setShowDislikeMenu] = useState(false);
+  const dislikeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showDislikeMenu) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (dislikeRef.current && !dislikeRef.current.contains(e.target as Node)) {
+        setShowDislikeMenu(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowDislikeMenu(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [showDislikeMenu]);
+
   const postedAgo = formatTimeAgo(job.created_at);
   const jobLevel = resolveExperienceLevel(job);
   const estTime = resolveEstimatedTime(job);
@@ -100,19 +134,56 @@ export const JobCard: React.FC<JobCardProps> = ({
 
           {canReact && onReact && (
             <>
+              <div className="rf-jc-dislike-wrap" ref={dislikeRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (reaction === 'dislike') {
+                      onReact(job.id, 'dislike');
+                      setShowDislikeMenu(false);
+                    } else {
+                      setShowDislikeMenu(v => !v);
+                    }
+                  }}
+                  className={`rf-jc-react-btn ${reaction === 'dislike' || showDislikeMenu ? 'is-disliked' : ''}`}
+                  aria-pressed={reaction === 'dislike'}
+                  aria-expanded={showDislikeMenu}
+                  aria-haspopup="menu"
+                  aria-label={`Thumbs down ${job.title}`}
+                  title="Not interested"
+                >
+                  <ThumbsDown size={14} />
+                </button>
+
+                {showDislikeMenu && (
+                  <div className="rf-jc-dislike-menu" role="menu" aria-label="Not interested reasons">
+                    {DISLIKE_REASONS.map(reason => (
+                      <button
+                        key={reason}
+                        type="button"
+                        role="menuitem"
+                        className="rf-jc-dislike-item"
+                        onClick={() => {
+                          onReact(job.id, 'dislike', reason);
+                          setShowDislikeMenu(false);
+                        }}
+                      >
+                        {reason}
+                      </button>
+                    ))}
+                    <p className="rf-jc-dislike-note">
+                      The client will not be notified. Your feedback helps us improve job search.
+                    </p>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
-                onClick={() => onReact(job.id, 'dislike')}
-                className={`rf-jc-react-btn ${reaction === 'dislike' ? 'is-disliked' : ''}`}
-                aria-pressed={reaction === 'dislike'}
-                aria-label={`Thumbs down ${job.title}`}
-                title="Not interested"
-              >
-                <ThumbsDown size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => onReact(job.id, 'like')}
+                onClick={() => {
+                  setShowDislikeMenu(false);
+                  onReact(job.id, 'like');
+                }}
                 className={`rf-jc-react-btn ${reaction === 'like' ? 'is-liked' : ''}`}
                 aria-pressed={reaction === 'like'}
                 aria-label={`Love ${job.title}`}

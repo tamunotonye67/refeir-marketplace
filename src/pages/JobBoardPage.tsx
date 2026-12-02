@@ -255,7 +255,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     showToast('Invite archived', 'Moved to your archived invites.', 'INFO');
   };
 
-  const handleReact = (jobId: string, reaction: JobReaction) => {
+  const handleReact = (jobId: string, reaction: JobReaction, reason?: string) => {
     setJobReactions(prev => {
       const next = { ...prev };
       if (next[jobId] === reaction) {
@@ -268,6 +268,9 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       } catch {}
       return next;
     });
+    if (reaction === 'dislike' && reason) {
+      showToast('Feedback saved', `Got it — "${reason}" will help improve your job feed.`, 'INFO');
+    }
   };
 
   // New Job Form State

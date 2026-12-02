@@ -766,6 +766,52 @@
   color: var(--rf-slate-400);
 }
 
+.rf-jc-dislike-wrap {
+  position: relative;
+}
+
+.rf-jc-dislike-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  width: min(260px, calc(100vw - 2.5rem));
+  padding: 0.5rem 0;
+  border-radius: 12px;
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  box-shadow: 0 12px 32px rgba(8, 18, 12, 0.16);
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-jc-dislike-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 1rem;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.rf-jc-dislike-item:hover {
+  background: var(--rf-bg-deep);
+}
+
+.rf-jc-dislike-note {
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 1rem 0.25rem;
+  border-top: 1px solid var(--rf-navy-border);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--rf-slate-400);
+}
+
 .rf-jc-react-btn {
   width: 34px;
   height: 34px;
