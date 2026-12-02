@@ -68,12 +68,23 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, compact = false }) =
 
   // Compact Minimal 1-Line Utility Bar for focused sessions (e.g. Job Board)
   if (compact) {
+    const linkStyle: React.CSSProperties = {
+      background: 'none',
+      border: 'none',
+      padding: 0,
+      color: isDark ? '#94A3B8' : '#64748B',
+      cursor: 'pointer',
+      fontSize: '0.75rem',
+      fontWeight: 500,
+      whiteSpace: 'nowrap'
+    };
+
     return (
       <footer
         style={{
           backgroundColor: isDark ? 'var(--rf-bg-base)' : '#FFFFFF',
           borderTop: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid rgba(18, 43, 26, 0.08)',
-          padding: '1rem 1.5rem',
+          padding: '0.75rem 1rem',
           marginTop: 'auto',
           width: '100%',
           boxSizing: 'border-box'
@@ -86,45 +97,37 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, compact = false }) =
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '1rem',
-            fontSize: '0.8125rem'
+            gap: '0.5rem 1rem',
+            fontSize: '0.75rem',
+            lineHeight: 1.4
           }}
         >
-          {/* Left: Brand & Copyright */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <RefeirLogo size="sm" />
-            <span style={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 500 }}>
-              © 2026 Refeir Technologies Ltd.
-            </span>
-          </div>
+          <span style={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 500 }}>
+            © 2026 Refeir Technologies Ltd.
+          </span>
 
-          {/* Right: Quick Links */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', fontWeight: 600 }}>
-            <button
-              onClick={() => onNavigate('/terms')}
-              style={{ background: 'none', border: 'none', padding: 0, color: isDark ? '#CBD5E1' : '#475569', cursor: 'pointer', fontSize: '0.8125rem' }}
-            >
+          <nav
+            aria-label="Footer links"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.4rem 0.9rem'
+            }}
+          >
+            <button type="button" onClick={() => onNavigate('/terms')} style={linkStyle}>
               Terms
             </button>
-            <button
-              onClick={() => onNavigate('/privacy')}
-              style={{ background: 'none', border: 'none', padding: 0, color: isDark ? '#CBD5E1' : '#475569', cursor: 'pointer', fontSize: '0.8125rem' }}
-            >
+            <button type="button" onClick={() => onNavigate('/privacy')} style={linkStyle}>
               Privacy
             </button>
-            <button
-              onClick={() => onNavigate('/trust-safety')}
-              style={{ background: 'none', border: 'none', padding: 0, color: isDark ? '#CBD5E1' : '#475569', cursor: 'pointer', fontSize: '0.8125rem' }}
-            >
-              Trust & Safety
+            <button type="button" onClick={() => onNavigate('/trust-safety')} style={linkStyle}>
+              Trust &amp; Safety
             </button>
-            <button
-              onClick={() => onNavigate('/help')}
-              style={{ background: 'none', border: 'none', padding: 0, color: isDark ? '#CBD5E1' : '#475569', cursor: 'pointer', fontSize: '0.8125rem' }}
-            >
-              Help & Support
+            <button type="button" onClick={() => onNavigate('/help')} style={linkStyle}>
+              Help &amp; Support
             </button>
-          </div>
+          </nav>
         </div>
       </footer>
     );
