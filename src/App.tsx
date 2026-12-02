@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from './context/AuthContext';
 import { useMarketplace } from './context/MarketplaceContext';
 import { Header } from './components/common/Header';
+import { AppRailNav } from './components/common/AppRailNav';
 import { Footer } from './components/common/Footer';
 import { ToastContainer } from './components/common/Toast';
 
@@ -816,22 +817,36 @@ export const App: React.FC = () => {
   // Any non-excluded functional/product page uses the minimal 1-line utility footer
   const isCompactFooter = !isFullFooterPage;
 
+  // Signed-in workspace & marketplace pages use the vertical icon-rail navigation
+  const useRailNav =
+    Boolean(currentUser) &&
+    !isChromelessPage &&
+    !isFullFooterPage &&
+    !isTransparentLandingPage;
+
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--rf-navy)' }}>
-      {/* Global Navigation Header */}
+    <div className={useRailNav ? 'rf-shell rf-has-rail' : 'rf-shell'}>
+      {/* Global Navigation */}
       {!isChromelessPage && (
-        <Header
-          onNavigate={navigate}
-          currentPath={currentPath}
-          isTransparent={isTransparentLandingPage}
-        />
+        useRailNav ? (
+          <AppRailNav currentPath={currentPath} onNavigate={navigate} />
+        ) : (
+          <Header
+            onNavigate={navigate}
+            currentPath={currentPath}
+            isTransparent={isTransparentLandingPage}
+          />
+        )
       )}
 
       {/* Main Content Area */}
       <main
+        className="rf-shell-main"
         style={{
           flex: 1,
-          paddingTop: isChromelessPage || isTransparentLandingPage ? 0 : 'var(--rf-header-height, 72px)',
+          paddingTop: useRailNav || isChromelessPage || isTransparentLandingPage
+            ? undefined
+            : 'var(--rf-header-height, 72px)',
           paddingBottom: 0,
           marginBottom: 0
         }}
@@ -840,7 +855,11 @@ export const App: React.FC = () => {
       </main>
 
       {/* Global Footer (full marketing directory or slim 1-line utility bar) */}
-      {!isFooterExcluded && <Footer onNavigate={navigate} compact={isCompactFooter} />}
+      {!isFooterExcluded && (
+        <div className="rf-footer-wrap">
+          <Footer onNavigate={navigate} compact={isCompactFooter} />
+        </div>
+      )}
 
       {/* Global Toast Notifications Container */}
       <ToastContainer />
