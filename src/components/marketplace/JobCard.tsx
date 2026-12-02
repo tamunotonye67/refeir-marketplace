@@ -6,7 +6,6 @@ import { useMarketplace } from '../../context/MarketplaceContext';
 import { useAuth } from '../../context/AuthContext';
 import {
   AlertCircle,
-  ArrowRight,
   BadgeCheck,
   Bookmark,
   Star,
@@ -85,7 +84,6 @@ export const JobCard: React.FC<JobCardProps> = ({
   const { currentUser } = useAuth();
   const scorecard = getClientScorecard(job.client_id, job.client_name);
   const activeRole = currentUser?.active_role;
-  const isTalent = activeRole === 'TALENT';
   const canReact = activeRole === 'SCOUT' || activeRole === 'TALENT' || !activeRole;
 
   const [showDislikeMenu, setShowDislikeMenu] = useState(false);
@@ -118,14 +116,25 @@ export const JobCard: React.FC<JobCardProps> = ({
       : scorecard.pays_on_time_percentage >= 80;
 
   return (
-    <article className="rf-jc">
+    <article
+      className="rf-jc"
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(job)}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(job);
+        }
+      }}
+    >
       <div className="rf-jc-top">
         <div className="rf-jc-pills">
           <span className="rf-jc-posted">{postedAgo}</span>
           {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
         </div>
 
-        <div className="rf-jc-top-right">
+        <div className="rf-jc-top-right" onClick={e => e.stopPropagation()}>
           <div className="rf-jc-budget">
             <div className="rf-jc-budget-label">Fixed budget</div>
             <div className="rf-jc-budget-val">{formatMoney(job.budget)}</div>
@@ -245,8 +254,8 @@ export const JobCard: React.FC<JobCardProps> = ({
           <span className="rf-jc-ontime">{scorecard.pays_on_time_percentage}% on-time payer</span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {isInvited && onDeclineInvite && (
+        {isInvited && onDeclineInvite && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} onClick={e => e.stopPropagation()}>
             <button
               type="button"
               onClick={() => onDeclineInvite(job.id)}
@@ -254,16 +263,8 @@ export const JobCard: React.FC<JobCardProps> = ({
             >
               Decline
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => onSelect(job)}
-            className="rf-btn rf-btn-secondary rf-btn-sm"
-          >
-            <span>{isTalent ? 'Submit proposal' : 'View job'}</span>
-            <ArrowRight size={13} />
-          </button>
-        </div>
+          </div>
+        )}
       </div>
     </article>
   );
