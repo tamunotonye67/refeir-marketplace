@@ -190,7 +190,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   );
 
   return (
-    <aside className="rf-rail" ref={railRef} aria-label="Workspace navigation">
+    <>
+      <div className="rf-rail-frame" aria-hidden="true" />
+      <aside className="rf-rail" ref={railRef} aria-label="Workspace navigation">
       {/* Mobile Top Bar (< 768px) */}
       <div className="rf-rail-mobile-left">
         <button
@@ -588,6 +590,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           )}
         </div>
       )}
-    </aside>
+      </aside>
+    </>
   );
 };
