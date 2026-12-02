@@ -1,32 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { CountryFlag } from '../components/common/CountryFlag';
-import { formatMoney } from '../data/currencies';
+import '../styles/introductions.css';
 import {
-  Users,
   ArrowLeft,
-  Plus,
-  Search,
-  Filter,
+  Building2,
+  Check,
   CheckCircle2,
   Clock,
-  MessageCircle,
-  ExternalLink,
-  ShieldCheck,
-  Building2,
-  DollarSign,
-  TrendingUp,
-  Briefcase,
   Copy,
-  Check,
-  Send,
-  X,
-  AlertCircle,
-  ChevronRight,
-  UserCheck
+  DollarSign,
+  MessageCircle,
+  Plus,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+  X
 } from 'lucide-react';
 
 interface ActiveIntroductionsPageProps {
@@ -35,13 +27,7 @@ interface ActiveIntroductionsPageProps {
 
 export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = ({ onNavigate }) => {
   const { currentUser } = useAuth();
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-  const {
-    talentList,
-    clientIntroductionsList,
-    submitClientIntroduction
-  } = useMarketplace();
+  const { talentList, clientIntroductionsList, submitClientIntroduction } = useMarketplace();
   const { showToast } = useNotification();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,36 +35,37 @@ export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = (
   const [showNewIntroModal, setShowNewIntroModal] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Form State for New Introduction
   const [newClientName, setNewClientName] = useState('');
   const [newCompanyName, setNewCompanyName] = useState('');
   const [newClientEmail, setNewClientEmail] = useState('');
   const [newClientPhone, setNewClientPhone] = useState('');
   const [selectedTalentId, setSelectedTalentId] = useState(talentList[0]?.id || '');
   const [estimatedBudget, setEstimatedBudget] = useState('₦3,500,000');
-  const [introNotes, setIntroNotes] = useState('');
+
+  useEffect(() => {
+    if (!showNewIntroModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowNewIntroModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showNewIntroModal]);
 
   const userId = currentUser ? currentUser.id : 'user-sarah';
   const scoutName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : 'Sarah Adeyemi';
 
-  // Seed / representative introductions if user has none
   const fallbackIntroductions = [
     {
       id: 'intro-demo-1',
       client_contact_name: 'Babajide Adeleke',
       company_name: 'ApexPay Technologies',
       country_iso: 'NG',
-      client_email: 'adeleke@apexpay.ng',
-      talent_id: 'talent-1',
       talent_name: 'Amaka Nwosu',
       talent_role: 'Senior FinTech Architect',
-      talent_country: 'NG',
       stage: 'FUNDED',
-      stage_label: 'Escrow Milestone Funded',
       deal_amount_formatted: '₦4,500,000',
       scout_cut_formatted: '₦450,000',
-      last_activity: 'Milestone 1 funded into Trust Vault • 2 hours ago',
-      created_at: '2026-09-28',
+      last_activity: 'Milestone 1 funded • 2h ago',
       chat_thread_id: 't1'
     },
     {
@@ -86,17 +73,12 @@ export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = (
       client_contact_name: 'Dr. Michael Chen',
       company_name: 'Equator Ventures London',
       country_iso: 'GB',
-      client_email: 'mchen@equatorvc.com',
-      talent_id: 'talent-2',
       talent_name: 'David Kamau',
       talent_role: 'Mobile Wallet Engineer',
-      talent_country: 'KE',
       stage: 'SCOPING',
-      stage_label: 'Scoping & Chat Negotiations',
       deal_amount_formatted: '₦3,800,000',
       scout_cut_formatted: '₦380,000',
-      last_activity: 'Technical proposal under review • 5 hours ago',
-      created_at: '2026-10-01',
+      last_activity: 'Proposal under review • 5h ago',
       chat_thread_id: 't2'
     },
     {
@@ -104,17 +86,12 @@ export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = (
       client_contact_name: 'Fatima Al-Hassan',
       company_name: 'Zambezi Logistics Group',
       country_iso: 'ZA',
-      client_email: 'f.alhassan@zambezilogistics.co.za',
-      talent_id: 'talent-4',
       talent_name: 'Thabo Mokoena',
       talent_role: 'Cloud Infrastructure Lead',
-      talent_country: 'ZA',
       stage: 'COMPLETED',
-      stage_label: 'Completed & 10% Paid',
       deal_amount_formatted: '₦2,400,000',
       scout_cut_formatted: '₦240,000',
-      last_activity: 'Milestone settled • Disbursed to Scout Wallet',
-      created_at: '2026-09-14',
+      last_activity: 'Paid to Scout Wallet',
       chat_thread_id: 't3'
     },
     {
@@ -122,17 +99,12 @@ export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = (
       client_contact_name: 'Kojo Asante',
       company_name: 'Accra HealthTech Inc.',
       country_iso: 'GH',
-      client_email: 'kojo@accrahealth.io',
-      talent_id: 'talent-3',
       talent_name: 'Kofi Mensah',
-      talent_role: 'Full-Stack Logistics Developer',
-      talent_country: 'GH',
+      talent_role: 'Full-Stack Developer',
       stage: 'SCOPING',
-      stage_label: 'Scoping & Chat Negotiations',
       deal_amount_formatted: '₦1,750,000',
       scout_cut_formatted: '₦175,000',
-      last_activity: 'Requirements scoping session active • Yesterday',
-      created_at: '2026-10-04',
+      last_activity: 'Scoping active • Yesterday',
       chat_thread_id: 't4'
     },
     {
@@ -140,66 +112,47 @@ export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = (
       client_contact_name: 'Tariq Al-Mansoor',
       company_name: 'Nile Port Solutions',
       country_iso: 'EG',
-      client_email: 'tariq@nileports.eg',
-      talent_id: 'talent-5',
       talent_name: 'Amina Bello',
-      talent_role: 'UI/UX & Product Design Lead',
-      talent_country: 'NG',
+      talent_role: 'Product Design Lead',
       stage: 'PENDING',
-      stage_label: 'Pending Client Registration',
       deal_amount_formatted: '₦2,200,000',
       scout_cut_formatted: '₦220,000',
-      last_activity: 'Invite link dispatched via WhatsApp • 2 days ago',
-      created_at: '2026-10-05',
+      last_activity: 'Invite sent • 2d ago',
       chat_thread_id: null
     }
   ];
 
-  // User introductions from context
   const myIntroductions = clientIntroductionsList
     .filter(i => i.scout_id === userId)
     .map(i => {
       const stage = i.has_closed_deal
         ? 'COMPLETED'
         : i.deal_project_id
-        ? 'FUNDED'
-        : i.has_registered
-        ? 'SCOPING'
-        : 'PENDING';
-
-      const stage_label = i.has_closed_deal
-        ? 'Completed & 10% Paid'
-        : i.deal_project_id
-        ? 'Escrow Milestone Funded'
-        : i.has_registered
-        ? 'Scoping & Chat Negotiations'
-        : 'Pending Client Registration';
+          ? 'FUNDED'
+          : i.has_registered
+            ? 'SCOPING'
+            : 'PENDING';
 
       return {
         id: i.id,
         client_contact_name: i.client_contact_name,
         company_name: i.company_name,
         country_iso: 'NG',
-        client_email: i.client_email,
-        talent_id: 'talent-1',
         talent_name: 'Recommended Talent',
-        talent_role: 'Verified African Specialist',
-        talent_country: 'NG',
+        talent_role: 'Verified Specialist',
         stage,
-        stage_label,
         deal_amount_formatted: i.deal_amount_formatted || '₦3,000,000',
         scout_cut_formatted: '₦300,000',
-        last_activity: `Logged by Scout • Code ${i.referral_link_code}`,
-        created_at: i.created_at.split('T')[0],
+        last_activity: `Code ${i.referral_link_code}`,
         chat_thread_id: 't1'
       };
     });
 
-  const allIntroductions = myIntroductions.length > 0
-    ? [...myIntroductions, ...fallbackIntroductions.slice(myIntroductions.length)]
-    : fallbackIntroductions;
+  const allIntroductions =
+    myIntroductions.length > 0
+      ? [...myIntroductions, ...fallbackIntroductions.slice(myIntroductions.length)]
+      : fallbackIntroductions;
 
-  // Filtered introductions
   const filteredIntroductions = allIntroductions.filter(item => {
     if (statusFilter !== 'ALL' && item.stage !== statusFilter) return false;
     if (!searchQuery) return true;
@@ -216,14 +169,14 @@ export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = (
     const url = `${window.location.origin}/r/${code}`;
     navigator.clipboard.writeText(url);
     setCopiedId(id);
-    showToast('Introduction Link Copied!', 'Share this link directly with the hiring manager or client.');
+    showToast('Link copied', 'Share this link directly with the client.');
     setTimeout(() => setCopiedId(null), 3000);
   };
 
   const handleCreateIntroduction = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newClientName.trim() || !newCompanyName.trim()) {
-      showToast('Missing Fields', 'Please specify both client contact name and business name.', 'WARNING');
+      showToast('Missing fields', 'Enter both contact name and company name.', 'WARNING');
       return;
     }
 
@@ -237,560 +190,449 @@ export const ActiveIntroductionsPage: React.FC<ActiveIntroductionsPageProps> = (
     );
 
     showToast(
-      'Client Introduction Registered!',
-      `Tracking link generated for ${newCompanyName}. 10% commission is locked for all milestone contracts.`
+      'Introduction logged',
+      `Tracking link created for ${newCompanyName}. 10% commission is locked.`
     );
 
     setNewClientName('');
     setNewCompanyName('');
     setNewClientEmail('');
     setNewClientPhone('');
-    setIntroNotes('');
     setShowNewIntroModal(false);
   };
 
-  return (
-    <div
-      style={{
-        backgroundColor: isDark ? 'var(--rf-bg-base)' : '#FFFFFF',
-        minHeight: '85vh',
-        width: '100%',
-        color: isDark ? '#FFFFFF' : '#122B1A'
-      }}
-    >
-      <div className="rf-container" style={{ paddingTop: '2.5rem', paddingBottom: '6rem' }}>
-        {/* Navigation Breadcrumb */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-          <button
-            onClick={() => onNavigate('/dashboard/scout')}
-            className="rf-btn rf-btn-ghost rf-btn-sm"
-            style={{
-              padding: '0.35rem 0.75rem',
-              color: isDark ? '#94A3B8' : '#475569',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem'
-            }}
-          >
-            <ArrowLeft size={15} />
-            <span>Back to Scout Command Center</span>
-          </button>
-          <span style={{ color: isDark ? '#475569' : '#CBD5E1' }}>/</span>
-          <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: isDark ? '#A3F55B' : '#16A34A' }}>
-            Active Introductions
+  const renderStagePill = (stage: string) => {
+    switch (stage) {
+      case 'FUNDED':
+        return (
+          <span className="rf-ai-pill is-info">
+            <ShieldCheck size={11} />
+            <span>Funded</span>
           </span>
+        );
+      case 'COMPLETED':
+        return (
+          <span className="rf-ai-pill is-success">
+            <CheckCircle2 size={11} />
+            <span>Paid</span>
+          </span>
+        );
+      case 'SCOPING':
+        return (
+          <span className="rf-ai-pill is-warn">
+            <Clock size={11} />
+            <span>Scoping</span>
+          </span>
+        );
+      default:
+        return (
+          <span className="rf-ai-pill">
+            <Clock size={11} />
+            <span>Pending</span>
+          </span>
+        );
+    }
+  };
+
+  return (
+    <div className="rf-ai">
+      <button
+        type="button"
+        onClick={() => onNavigate('/dashboard/scout')}
+        className="rf-ai-back"
+      >
+        <ArrowLeft size={15} />
+        <span>Scout Hub</span>
+      </button>
+
+      {/* Header */}
+      <header className="rf-ai-header">
+        <div>
+          <h1 className="rf-ai-title">Introductions</h1>
+          <p className="rf-ai-sub">
+            Track client-talent intros, active contracts, and 10% rewards.
+          </p>
         </div>
 
-        {/* Page Hero Header */}
-        <div
-          style={{
-            background: isDark
-              ? 'linear-gradient(135deg, rgba(102, 187, 42, 0.12) 0%, rgba(10, 28, 18, 0.95) 100%)'
-              : '#F8FAFC',
-            border: isDark ? '1.5px solid rgba(102, 187, 42, 0.35)' : '1px solid #E2E8F0',
-            borderRadius: '20px',
-            padding: '2.25rem',
-            marginBottom: '2.5rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '1.5rem',
-            boxShadow: isDark ? 'none' : '0 4px 20px rgba(0, 0, 0, 0.04)'
-          }}
-        >
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: isDark ? '#A3F55B' : '#16A34A', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.4rem' }}>
+        <div className="rf-ai-actions">
+          <button
+            type="button"
+            onClick={() => onNavigate('/messages')}
+            className="rf-btn rf-btn-secondary rf-btn-sm"
+          >
+            <MessageCircle size={14} />
+            <span>Messages</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowNewIntroModal(true)}
+            className="rf-btn rf-btn-primary rf-btn-sm"
+          >
+            <Plus size={15} />
+            <span>Log intro</span>
+          </button>
+        </div>
+      </header>
+
+      {/* KPIs */}
+      <section className="rf-ai-kpis" aria-label="Introduction metrics">
+        <div className="rf-ai-kpi">
+          <div className="rf-ai-kpi-top">
+            <span className="rf-ai-kpi-label">Active intros</span>
+            <span className="rf-ai-kpi-icon" aria-hidden="true">
               <Users size={15} />
-              <span>LIVE CLIENT-TALENT INTRODUCTIONS</span>
-            </div>
-            <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A', letterSpacing: '-0.02em', margin: 0 }}>
-              Active Introductions
-            </h1>
-            <p style={{ color: isDark ? '#CBD5E1' : '#475569', fontSize: '0.9375rem', maxWidth: '680px', marginTop: '0.4rem', lineHeight: 1.5 }}>
-              Track live negotiations, contracts in escrow, and completed milestone deliveries between hiring clients and African specialists you connected.
-            </p>
+            </span>
+          </div>
+          <div className="rf-ai-kpi-val">{allIntroductions.length}</div>
+          <div className="rf-ai-kpi-note">Logged introductions</div>
+        </div>
+
+        <div className="rf-ai-kpi">
+          <div className="rf-ai-kpi-top">
+            <span className="rf-ai-kpi-label">In escrow</span>
+            <span className="rf-ai-kpi-icon" aria-hidden="true">
+              <ShieldCheck size={15} />
+            </span>
+          </div>
+          <div className="rf-ai-kpi-val">₦8,300,000</div>
+          <div className="rf-ai-kpi-note">Protected milestones</div>
+        </div>
+
+        <div className="rf-ai-kpi">
+          <div className="rf-ai-kpi-top">
+            <span className="rf-ai-kpi-label">Locked 10% cut</span>
+            <span className="rf-ai-kpi-icon" aria-hidden="true">
+              <DollarSign size={15} />
+            </span>
+          </div>
+          <div className="rf-ai-kpi-val is-accent">₦830,000</div>
+          <div className="rf-ai-kpi-note">Releases on approval</div>
+        </div>
+
+        <div className="rf-ai-kpi">
+          <div className="rf-ai-kpi-top">
+            <span className="rf-ai-kpi-label">Avg. close time</span>
+            <span className="rf-ai-kpi-icon" aria-hidden="true">
+              <TrendingUp size={15} />
+            </span>
+          </div>
+          <div className="rf-ai-kpi-val">5.4 days</div>
+          <div className="rf-ai-kpi-note">Intro to funded</div>
+        </div>
+      </section>
+
+      {/* Pipeline Panel */}
+      <section className="rf-ai-panel" aria-label="Introductions pipeline">
+        <div className="rf-ai-toolbar">
+          <div className="rf-ai-tabs" role="tablist" aria-label="Filter by stage">
+            {[
+              { id: 'ALL', label: 'All' },
+              { id: 'SCOPING', label: 'Scoping' },
+              { id: 'FUNDED', label: 'Funded' },
+              { id: 'COMPLETED', label: 'Paid' },
+              { id: 'PENDING', label: 'Pending' }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === tab.id}
+                onClick={() => setStatusFilter(tab.id as any)}
+                className={`rf-ai-tab ${statusFilter === tab.id ? 'is-active' : ''}`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => onNavigate('/messages')}
-              className="rf-btn rf-btn-secondary"
-              style={{ gap: '0.45rem', fontWeight: 700 }}
-            >
-              <MessageCircle size={15} />
-              <span>Scout Chat Hub</span>
-            </button>
-            <button
-              onClick={() => setShowNewIntroModal(true)}
-              className="rf-btn rf-btn-mint"
-              style={{ gap: '0.45rem', fontWeight: 800 }}
-            >
-              <Plus size={16} />
-              <span>Log New Introduction</span>
-            </button>
+          <div className="rf-ai-search-wrap">
+            <Search size={15} className="rf-ai-search-icon" aria-hidden="true" />
+            <input
+              type="text"
+              className="rf-ai-search"
+              placeholder="Search client or talent..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              aria-label="Search introductions"
+            />
           </div>
         </div>
 
-        {/* 4 Summary Metric Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
-          <div
-            className="rf-card"
-            style={{
-              padding: '1.5rem',
-              background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-              border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-              borderRadius: '16px'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: isDark ? '#94A3B8' : '#64748B' }}>
-                Total Active Intros
-              </span>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: isDark ? 'rgba(102, 187, 42, 0.15)' : '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isDark ? '#A3F55B' : '#16A34A' }}>
-                <Users size={16} />
-              </div>
-            </div>
-            <div style={{ fontSize: '2rem', fontWeight: 900, color: isDark ? '#FFFFFF' : '#122B1A' }}>
-              {allIntroductions.length}
-            </div>
-            <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', marginTop: '0.35rem' }}>
-              Client-talent introductions logged
-            </div>
-          </div>
-
-          <div
-            className="rf-card"
-            style={{
-              padding: '1.5rem',
-              background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-              border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-              borderRadius: '16px'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: isDark ? '#94A3B8' : '#64748B' }}>
-                Contracts In Escrow
-              </span>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: isDark ? 'rgba(56, 189, 248, 0.15)' : '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284C7' }}>
-                <ShieldCheck size={16} />
-              </div>
-            </div>
-            <div style={{ fontSize: '2rem', fontWeight: 900, color: isDark ? '#38BDF8' : '#0284C7' }}>
-              ₦8,300,000
-            </div>
-            <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', marginTop: '0.35rem' }}>
-              Locked in multi-currency Trust Vault
-            </div>
-          </div>
-
-          <div
-            className="rf-card"
-            style={{
-              padding: '1.5rem',
-              background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-              border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-              borderRadius: '16px'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: isDark ? '#94A3B8' : '#64748B' }}>
-                Locked 10% Cut
-              </span>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: isDark ? 'rgba(244, 185, 66, 0.15)' : '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706' }}>
-                <DollarSign size={16} />
-              </div>
-            </div>
-            <div style={{ fontSize: '2rem', fontWeight: 900, color: isDark ? '#A3F55B' : '#16A34A' }}>
-              ₦830,000
-            </div>
-            <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', marginTop: '0.35rem' }}>
-              Scout commission releasing upon milestone sign-off
-            </div>
-          </div>
-
-          <div
-            className="rf-card"
-            style={{
-              padding: '1.5rem',
-              background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-              border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-              borderRadius: '16px'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: isDark ? '#94A3B8' : '#64748B' }}>
-                Closing Velocity
-              </span>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: isDark ? 'rgba(168, 85, 247, 0.15)' : '#F3E8FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9333EA' }}>
-                <TrendingUp size={16} />
-              </div>
-            </div>
-            <div style={{ fontSize: '2rem', fontWeight: 900, color: isDark ? '#FFFFFF' : '#122B1A' }}>
-              5.4 Days
-            </div>
-            <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', marginTop: '0.35rem' }}>
-              Average introduction-to-funded duration
-            </div>
-          </div>
-        </div>
-
-        {/* Filter and Search Bar */}
-        <div
-          className="rf-card"
-          style={{
-            padding: '1.75rem 2rem',
-            marginBottom: '2rem',
-            background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-            border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-            borderRadius: '20px'
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              {[
-                { id: 'ALL', label: 'All Introductions' },
-                { id: 'SCOPING', label: 'In Scoping' },
-                { id: 'FUNDED', label: 'Escrow Funded' },
-                { id: 'COMPLETED', label: 'Settled & Paid' },
-                { id: 'PENDING', label: 'Pending Registration' }
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setStatusFilter(tab.id as any)}
-                  style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: '10px',
-                    fontSize: '0.8125rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    border: 'none',
-                    transition: 'all 0.2s ease',
-                    background: statusFilter === tab.id
-                      ? (isDark ? 'var(--rf-leaf-green)' : '#122B1A')
-                      : (isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9'),
-                    color: statusFilter === tab.id
-                      ? (isDark ? '#07160D' : '#FFFFFF')
-                      : (isDark ? '#94A3B8' : '#475569')
-                  }}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div style={{ position: 'relative', minWidth: '260px' }}>
-              <Search size={15} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--rf-slate-400)' }} />
-              <input
-                type="text"
-                className="rf-input"
-                style={{ paddingLeft: '2.4rem', height: '40px', fontSize: '0.8125rem' }}
-                placeholder="Search client, business or talent..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Introductions Pipeline Table */}
-        <div
-          className="rf-card"
-          style={{
-            padding: '2rem',
-            background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-            border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-            borderRadius: '20px',
-            marginBottom: '2.5rem'
-          }}
-        >
-          <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: '850px' }}>
-              <thead>
-                <tr style={{ borderBottom: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0', color: isDark ? '#94A3B8' : '#64748B', textTransform: 'uppercase', fontSize: '0.6875rem', fontWeight: 700 }}>
-                  <th style={{ padding: '0.75rem 1rem' }}>Hiring Client & Business</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Referred Talent</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Stage Status</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Contract Value</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Scout Reward (10%)</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Latest Activity</th>
-                  <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredIntroductions.map(intro => (
-                  <tr key={intro.id} style={{ borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.05)' : '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '1.15rem 1rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                        <div
-                          style={{
-                            width: '38px',
-                            height: '38px',
-                            borderRadius: '10px',
-                            background: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                            color: isDark ? 'var(--rf-leaf-green)' : '#16A34A'
-                          }}
-                        >
-                          <Building2 size={18} />
+        {/* Desktop Table */}
+        <div className="rf-ai-table-wrap">
+          <table className="rf-ai-table">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Talent</th>
+                <th>Stage</th>
+                <th>Contract</th>
+                <th>10% reward</th>
+                <th>Activity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredIntroductions.map(intro => (
+                <tr key={intro.id}>
+                  <td>
+                    <div className="rf-ai-client-cell">
+                      <div className="rf-ai-avatar" aria-hidden="true">
+                        <Building2 size={16} />
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, color: 'var(--rf-cream)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                          <span>{intro.client_contact_name}</span>
+                          <CountryFlag countryIsoOrName={intro.country_iso} showName={false} />
                         </div>
-                        <div>
-                          <div style={{ fontWeight: 800, color: isDark ? '#FFFFFF' : '#0F172A', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                            <span>{intro.client_contact_name}</span>
-                            <CountryFlag countryIsoOrName={intro.country_iso} showName={false} />
-                          </div>
-                          <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B' }}>
-                            {intro.company_name}
-                          </div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
+                          {intro.company_name}
                         </div>
                       </div>
-                    </td>
+                    </div>
+                  </td>
 
-                    <td style={{ padding: '1.15rem 1rem' }}>
-                      <div style={{ fontWeight: 700, color: isDark ? '#FFFFFF' : '#122B1A' }}>
-                        {intro.talent_name}
-                      </div>
-                      <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B' }}>
-                        {intro.talent_role}
-                      </div>
-                    </td>
+                  <td>
+                    <div style={{ fontWeight: 700, color: 'var(--rf-cream)' }}>{intro.talent_name}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>{intro.talent_role}</div>
+                  </td>
 
-                    <td style={{ padding: '1.15rem 1rem' }}>
-                      {intro.stage === 'FUNDED' ? (
-                        <span className="rf-badge rf-badge-blue rf-text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <ShieldCheck size={12} /> Escrow Funded
-                        </span>
-                      ) : intro.stage === 'COMPLETED' ? (
-                        <span className="rf-badge rf-badge-mint rf-text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <CheckCircle2 size={12} /> Settled & Paid
-                        </span>
-                      ) : intro.stage === 'SCOPING' ? (
-                        <span className="rf-badge rf-badge-warning rf-text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <Clock size={12} /> Active Scoping
-                        </span>
-                      ) : (
-                        <span className="rf-badge rf-badge-neutral rf-text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <Clock size={12} /> Awaiting Sign-up
-                        </span>
-                      )}
-                    </td>
+                  <td>{renderStagePill(intro.stage)}</td>
 
-                    <td style={{ padding: '1.15rem 1rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#0F172A' }}>
-                      {intro.deal_amount_formatted}
-                    </td>
+                  <td style={{ fontWeight: 700, color: 'var(--rf-cream)' }}>{intro.deal_amount_formatted}</td>
 
-                    <td style={{ padding: '1.15rem 1rem', fontWeight: 800, color: isDark ? 'var(--rf-leaf-green)' : '#16A34A' }}>
-                      {intro.scout_cut_formatted}
-                    </td>
+                  <td style={{ fontWeight: 800, color: 'var(--rf-green)' }}>{intro.scout_cut_formatted}</td>
 
-                    <td style={{ padding: '1.15rem 1rem', fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', maxWidth: '200px' }}>
-                      {intro.last_activity}
-                    </td>
+                  <td style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>{intro.last_activity}</td>
 
-                    <td style={{ padding: '1.15rem 1rem', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-                        {intro.chat_thread_id && (
-                          <button
-                            onClick={() => onNavigate(`/messages?thread=${intro.chat_thread_id}`)}
-                            className="rf-btn rf-btn-secondary rf-btn-sm"
-                            style={{ gap: '0.35rem', padding: '0.35rem 0.65rem' }}
-                            title="Open direct chat with parties"
-                          >
-                            <MessageCircle size={13} />
-                            <span>Chat</span>
-                          </button>
-                        )}
+                  <td>
+                    <div className="rf-ai-row-actions">
+                      {intro.chat_thread_id && (
                         <button
-                          onClick={() => handleCopyLink(intro.id, `INT-${intro.id}`)}
-                          className="rf-btn rf-btn-ghost rf-btn-sm"
-                          style={{ padding: '0.35rem', color: isDark ? '#94A3B8' : '#64748B' }}
-                          title="Copy tracking link"
+                          type="button"
+                          onClick={() => onNavigate(`/messages?thread=${intro.chat_thread_id}`)}
+                          className="rf-btn rf-btn-secondary rf-btn-sm"
+                          title="Open chat"
                         >
-                          {copiedId === intro.id ? <Check size={14} color="var(--rf-leaf-green)" /> : <Copy size={14} />}
+                          <MessageCircle size={13} />
+                          <span>Chat</span>
                         </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleCopyLink(intro.id, `INT-${intro.id}`)}
+                        className="rf-btn rf-btn-ghost rf-btn-sm"
+                        style={{ padding: '0.35rem', color: 'var(--rf-slate-400)' }}
+                        title="Copy tracking link"
+                        aria-label={`Copy link for ${intro.company_name}`}
+                      >
+                        {copiedId === intro.id ? <Check size={14} color="var(--rf-green)" /> : <Copy size={14} />}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        {/* 30-Day Escrow Split Guarantee Banner */}
-        <div
-          style={{
-            background: isDark ? 'rgba(102, 187, 42, 0.08)' : '#F0FDF4',
-            border: isDark ? '1px solid rgba(102, 187, 42, 0.25)' : '1px solid #BBF7D0',
-            borderRadius: '16px',
-            padding: '1.5rem 1.75rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1.25rem',
-            color: isDark ? '#CBD5E1' : '#166534',
-            fontSize: '0.875rem'
-          }}
-        >
-          <ShieldCheck size={28} color={isDark ? 'var(--rf-leaf-green)' : '#16A34A'} style={{ flexShrink: 0 }} />
-          <div>
-            <strong style={{ color: isDark ? '#FFFFFF' : '#14532D', fontSize: '0.9375rem' }}>Deterministic Escrow Commission Guarantee:</strong>
-            <p style={{ margin: '0.25rem 0 0 0', lineHeight: 1.5 }}>
-              Once you log an introduction or share your encrypted link, the client's organization is bound to your Scout profile for 30 days. When the contract is funded, Refeir automatically locks 10% of every milestone payment to your sovereign wallet, disbursed the moment work is approved.
-            </p>
-          </div>
+        {/* Mobile Cards */}
+        <ul className="rf-ai-cards">
+          {filteredIntroductions.map(intro => (
+            <li key={intro.id} className="rf-ai-card">
+              <div className="rf-ai-card-top">
+                <div>
+                  <div style={{ fontWeight: 700, color: 'var(--rf-cream)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span>{intro.client_contact_name}</span>
+                    <CountryFlag countryIsoOrName={intro.country_iso} showName={false} />
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
+                    {intro.company_name}
+                  </div>
+                </div>
+                {renderStagePill(intro.stage)}
+              </div>
+
+              <div className="rf-ai-card-grid">
+                <div>
+                  Talent
+                  <b>{intro.talent_name}</b>
+                </div>
+                <div>
+                  10% reward
+                  <b style={{ color: 'var(--rf-green)' }}>{intro.scout_cut_formatted}</b>
+                </div>
+                <div>
+                  Contract
+                  <b>{intro.deal_amount_formatted}</b>
+                </div>
+                <div>
+                  Activity
+                  <b>{intro.last_activity}</b>
+                </div>
+              </div>
+
+              <div className="rf-ai-card-foot">
+                {intro.chat_thread_id ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/messages?thread=${intro.chat_thread_id}`)}
+                    className="rf-btn rf-btn-secondary rf-btn-sm"
+                  >
+                    <MessageCircle size={13} />
+                    <span>Chat</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleCopyLink(intro.id, `INT-${intro.id}`)}
+                  className="rf-btn rf-btn-ghost rf-btn-sm"
+                >
+                  {copiedId === intro.id ? <Check size={14} color="var(--rf-green)" /> : <Copy size={14} />}
+                  <span>{copiedId === intro.id ? 'Copied' : 'Copy link'}</span>
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Guarantee Strip */}
+      <div className="rf-ai-strip">
+        <div className="rf-ai-strip-icon" aria-hidden="true">
+          <ShieldCheck size={16} />
+        </div>
+        <div className="rf-ai-strip-text">
+          <strong>30-day lock:</strong> Logged introductions bind the client to your Scout profile for 30 days, locking your 10% reward on funded milestones.
         </div>
       </div>
 
       {/* Log New Introduction Modal */}
       {showNewIntroModal && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.65)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: '1rem'
+          className="rf-ai-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rf-ai-modal-title"
+          onClick={e => {
+            if (e.target === e.currentTarget) setShowNewIntroModal(false);
           }}
         >
-          <div
-            style={{
-              background: isDark ? '#0D1E13' : '#FFFFFF',
-              border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-              borderRadius: '20px',
-              width: '100%',
-              maxWidth: '560px',
-              padding: '2rem',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
-              position: 'relative',
-              maxHeight: '90vh',
-              overflowY: 'auto'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+          <div className="rf-ai-dialog">
+            <div className="rf-ai-modal-head">
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A' }}>
-                  Log Client Introduction
+                <h3 id="rf-ai-modal-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+                  Log introduction
                 </h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.8125rem', color: isDark ? '#94A3B8' : '#64748B' }}>
-                  Lock your 10% commission prior to contract signing.
+                <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>
+                  Lock your 10% commission before contract signing.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowNewIntroModal(false)}
                 className="rf-btn rf-btn-ghost rf-btn-sm"
-                style={{ padding: '0.4rem', color: isDark ? '#94A3B8' : '#64748B' }}
+                aria-label="Close modal"
+                style={{ padding: '0.35rem' }}
               >
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleCreateIntroduction} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                  Hiring Manager / Contact Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="rf-input"
-                  placeholder="e.g. Tunde Oladipo"
-                  value={newClientName}
-                  onChange={e => setNewClientName(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                  Company / Organization Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="rf-input"
-                  placeholder="e.g. FlutterPay Technologies"
-                  value={newCompanyName}
-                  onChange={e => setNewCompanyName(e.target.value)}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                    Client Email (Optional)
-                  </label>
+            <form onSubmit={handleCreateIntroduction} style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0 }}>
+              <div className="rf-ai-modal-body">
+                <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                  <label className="rf-label">Contact name *</label>
                   <input
-                    type="email"
+                    type="text"
+                    required
                     className="rf-input"
-                    placeholder="client@company.com"
-                    value={newClientEmail}
-                    onChange={e => setNewClientEmail(e.target.value)}
+                    style={{ fontSize: '16px' }}
+                    placeholder="e.g. Tunde Oladipo"
+                    value={newClientName}
+                    onChange={e => setNewClientName(e.target.value)}
                   />
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                    WhatsApp / Phone (Optional)
-                  </label>
+
+                <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                  <label className="rf-label">Company name *</label>
                   <input
-                    type="tel"
+                    type="text"
+                    required
                     className="rf-input"
-                    placeholder="+234 801 234 5678"
-                    value={newClientPhone}
-                    onChange={e => setNewClientPhone(e.target.value)}
+                    style={{ fontSize: '16px' }}
+                    placeholder="e.g. FlutterPay Technologies"
+                    value={newCompanyName}
+                    onChange={e => setNewCompanyName(e.target.value)}
+                  />
+                </div>
+
+                <div className="rf-ai-modal-grid">
+                  <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                    <label className="rf-label">Client email</label>
+                    <input
+                      type="email"
+                      className="rf-input"
+                      style={{ fontSize: '16px' }}
+                      placeholder="client@company.com"
+                      value={newClientEmail}
+                      onChange={e => setNewClientEmail(e.target.value)}
+                    />
+                  </div>
+                  <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                    <label className="rf-label">WhatsApp / phone</label>
+                    <input
+                      type="tel"
+                      className="rf-input"
+                      style={{ fontSize: '16px' }}
+                      placeholder="+234 801 234 5678"
+                      value={newClientPhone}
+                      onChange={e => setNewClientPhone(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                  <label className="rf-label">Referred talent</label>
+                  <select
+                    className="rf-select"
+                    style={{ fontSize: '16px', width: '100%' }}
+                    value={selectedTalentId}
+                    onChange={e => setSelectedTalentId(e.target.value)}
+                  >
+                    {talentList.slice(0, 10).map(t => (
+                      <option key={t.id} value={t.id}>
+                        {t.full_name} ({t.headline})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                  <label className="rf-label">Estimated budget</label>
+                  <input
+                    type="text"
+                    className="rf-input"
+                    style={{ fontSize: '16px' }}
+                    placeholder="₦3,500,000"
+                    value={estimatedBudget}
+                    onChange={e => setEstimatedBudget(e.target.value)}
                   />
                 </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                  Referred Talent
-                </label>
-                <select
-                  className="rf-input"
-                  value={selectedTalentId}
-                  onChange={e => setSelectedTalentId(e.target.value)}
-                >
-                  {talentList.slice(0, 10).map(t => (
-                    <option key={t.id} value={t.id}>
-                      {t.full_name} ({t.headline})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                  Estimated Contract Budget
-                </label>
-                <input
-                  type="text"
-                  className="rf-input"
-                  placeholder="₦3,500,000"
-                  value={estimatedBudget}
-                  onChange={e => setEstimatedBudget(e.target.value)}
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
+              <div className="rf-ai-modal-foot">
                 <button
                   type="button"
                   onClick={() => setShowNewIntroModal(false)}
-                  className="rf-btn rf-btn-ghost"
+                  className="rf-btn rf-btn-secondary rf-btn-sm"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="rf-btn rf-btn-mint"
-                  style={{ fontWeight: 800 }}
-                >
-                  Confirm & Generate Tracking Code
+                <button type="submit" className="rf-btn rf-btn-primary rf-btn-sm">
+                  Save &amp; generate link
                 </button>
               </div>
             </form>
