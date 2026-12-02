@@ -9,7 +9,6 @@ import {
   ArrowRight,
   BadgeCheck,
   Bookmark,
-  Heart,
   Star,
   ThumbsDown,
   Users
@@ -156,41 +155,35 @@ export const JobCard: React.FC<JobCardProps> = ({
                 </button>
 
                 {showDislikeMenu && (
-                  <div className="rf-jc-dislike-menu" role="menu" aria-label="Not interested reasons">
-                    {DISLIKE_REASONS.map(reason => (
-                      <button
-                        key={reason}
-                        type="button"
-                        role="menuitem"
-                        className="rf-jc-dislike-item"
-                        onClick={() => {
-                          onReact(job.id, 'dislike', reason);
-                          setShowDislikeMenu(false);
-                        }}
-                      >
-                        {reason}
-                      </button>
-                    ))}
-                    <p className="rf-jc-dislike-note">
-                      The client will not be notified. Your feedback helps us improve job search.
-                    </p>
-                  </div>
+                  <>
+                    <div
+                      className="rf-jc-dislike-backdrop"
+                      onClick={() => setShowDislikeMenu(false)}
+                      aria-hidden="true"
+                    />
+                    <div className="rf-jc-dislike-menu" role="menu" aria-label="Not interested reasons">
+                      <div className="rf-jc-dislike-handle" aria-hidden="true" />
+                      {DISLIKE_REASONS.map(reason => (
+                        <button
+                          key={reason}
+                          type="button"
+                          role="menuitem"
+                          className="rf-jc-dislike-item"
+                          onClick={() => {
+                            onReact(job.id, 'dislike', reason);
+                            setShowDislikeMenu(false);
+                          }}
+                        >
+                          {reason}
+                        </button>
+                      ))}
+                      <p className="rf-jc-dislike-note">
+                        The client will not be notified. Your feedback helps us improve job search.
+                      </p>
+                    </div>
+                  </>
                 )}
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowDislikeMenu(false);
-                  onReact(job.id, 'like');
-                }}
-                className={`rf-jc-react-btn ${reaction === 'like' ? 'is-liked' : ''}`}
-                aria-pressed={reaction === 'like'}
-                aria-label={`Love ${job.title}`}
-                title="Love this job"
-              >
-                <Heart size={14} fill={reaction === 'like' ? 'currentColor' : 'none'} />
-              </button>
             </>
           )}
 
