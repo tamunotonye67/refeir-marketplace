@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Aperture,
+  ArrowLeft,
   ArrowRight,
   Bell,
   Briefcase,
   ChevronDown,
   CreditCard,
   DollarSign,
+  Download,
+  FileText,
   HelpCircle,
   Home,
   LogOut,
@@ -16,8 +19,10 @@ import {
   MoreHorizontal,
   Pencil,
   Search,
+  Send,
   Settings,
   ShieldCheck,
+  Smartphone,
   Sun,
   TrendingUp,
   User,
@@ -43,7 +48,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     unreadCount,
     markAsRead,
     markAllAsRead,
-    unreadMessagesCount
+    unreadMessagesCount,
+    showToast
   } = useNotification();
 
   const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | 'deals' | 'payments' | null>(null);
@@ -430,10 +436,140 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <div
           className="rf-rail-popover"
           role="dialog"
-          aria-label="Account menu"
+          aria-label={showMoreAccountLinks ? 'More options' : 'Account menu'}
           onMouseEnter={() => openOnHover('account')}
           onMouseLeave={() => scheduleClose('account')}
         >
+          {showMoreAccountLinks ? (
+            <div className="rf-rail-pop-list">
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => setShowMoreAccountLinks(false)}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <ArrowLeft size={16} />
+                  <span>Back</span>
+                </span>
+              </button>
+
+              <div className="rf-rail-divider" />
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  setShowMoreAccountLinks(false);
+                  go('/help');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <Send size={16} />
+                  <span>Send product feedback</span>
+                </span>
+              </button>
+
+              <div className="rf-rail-divider" />
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  showToast('Refeir Desktop App for Windows & macOS is coming soon.', 'info');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <Download size={16} />
+                  <span>Desktop app</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  showToast('Refeir Mobile App for Android is coming soon.', 'info');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <Smartphone size={16} />
+                  <span>Mobile app for Android</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  showToast('Refeir Mobile App for iOS is coming soon.', 'info');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <Smartphone size={16} />
+                  <span>Mobile app for iOS</span>
+                </span>
+              </button>
+
+              <div className="rf-rail-divider" />
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  setShowMoreAccountLinks(false);
+                  go('/disputes');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <FileText size={16} />
+                  <span>Trust, safety, and security</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  setShowMoreAccountLinks(false);
+                  go('/privacy');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <FileText size={16} />
+                  <span>Privacy &amp; data notice</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  setShowMoreAccountLinks(false);
+                  go('/privacy');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <FileText size={16} />
+                  <span>Cookie policy</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => {
+                  setShowMoreAccountLinks(false);
+                  go('/help');
+                }}
+              >
+                <span className="rf-rail-pop-item-left">
+                  <FileText size={16} />
+                  <span>Accessibility statement</span>
+                </span>
+              </button>
+            </div>
+          ) : (
+            <>
           <button
             type="button"
             className="rf-rail-acc-head rf-rail-acc-head-btn"
@@ -637,7 +773,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           <button
             type="button"
             className="rf-rail-pop-item"
-            onClick={() => setShowMoreAccountLinks(v => !v)}
+            onClick={() => setShowMoreAccountLinks(true)}
             aria-expanded={showMoreAccountLinks}
           >
             <span className="rf-rail-pop-item-left">
@@ -645,19 +781,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               <span>More</span>
             </span>
           </button>
-
-          {showMoreAccountLinks && (
-            <div className="rf-rail-pop-list" style={{ paddingTop: '0.15rem' }}>
-              <button type="button" className="rf-rail-pop-item" onClick={() => go('/verification')}>
-                <span>Identity verification</span>
-              </button>
-              <button type="button" className="rf-rail-pop-item" onClick={() => go('/disputes')}>
-                <span>Trust &amp; disputes</span>
-              </button>
-              <button type="button" className="rf-rail-pop-item" onClick={() => go('/help')}>
-                <span>Help &amp; support</span>
-              </button>
-            </div>
+            </>
           )}
         </div>
       )}
