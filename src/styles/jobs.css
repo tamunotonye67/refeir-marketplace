@@ -41,8 +41,9 @@
   position: relative;
   display: none;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 1.45rem 1.75rem 0.95rem;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.75rem 1.75rem 1.2rem;
   border-radius: 16px;
   background: linear-gradient(135deg, #134a36 0%, #0d3b2b 100%);
   color: #ffffff;
@@ -98,10 +99,10 @@
   font-family: var(--rf-font-sans);
   font-size: clamp(1.375rem, 1.1rem + 1.15vw, 1.75rem);
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.28;
   letter-spacing: -0.015em;
   color: #ffffff;
-  margin: 0.35rem 0 1rem;
+  margin: 0.5rem 0 1.35rem;
 }
 
 .rf-jb-hero-btn {
@@ -393,7 +394,8 @@
 
 @media (min-width: 640px) {
   .rf-jb-hero {
-    padding: 1.5rem 2rem 0.95rem;
+    padding: 1.85rem 2.25rem 1.2rem;
+    min-height: 236px;
   }
 
   .rf-jb-hero-art {
