@@ -1077,6 +1077,29 @@
   border-radius: 16px;
 }
 
+.rf-jb-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+.rf-jb-load-more {
+  border: 1.5px solid var(--rf-green);
+  background: transparent;
+  color: var(--rf-green);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 0.6rem 1.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rf-jb-load-more:hover {
+  background: var(--rf-mint-light);
+}
+
 /* ---------- Breakpoints (Mobile-first) ---------- */
 @media (min-width: 480px) {
   .rf-jb {

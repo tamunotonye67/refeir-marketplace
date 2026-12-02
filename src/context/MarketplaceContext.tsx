@@ -162,8 +162,23 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   });
 
   const [jobsList, setJobsList] = useState<Job[]>(() => {
-    const saved = localStorage.getItem('refeir_jobs');
-    return saved ? JSON.parse(saved) : SEED_JOBS;
+    try {
+      const saved = localStorage.getItem('refeir_jobs');
+      if (!saved) return SEED_JOBS;
+      const parsed = JSON.parse(saved) as Job[];
+      const seedMap = new Map(SEED_JOBS.map(j => [j.id, j]));
+      const merged = parsed.map(j => {
+        const seed = seedMap.get(j.id);
+        return seed ? { ...seed, ...j, job_type: j.job_type ?? seed.job_type, hourly_rate_min: j.hourly_rate_min ?? seed.hourly_rate_min, hourly_rate_max: j.hourly_rate_max ?? seed.hourly_rate_max, hours_per_week: j.hours_per_week ?? seed.hours_per_week, hiring_now: j.hiring_now ?? seed.hiring_now } : j;
+      });
+      const existingIds = new Set(merged.map(j => j.id));
+      for (const seed of SEED_JOBS) {
+        if (!existingIds.has(seed.id)) merged.push(seed);
+      }
+      return merged;
+    } catch {
+      return SEED_JOBS;
+    }
   });
 
   const [projectsList, setProjectsList] = useState<Project[]>(() => {

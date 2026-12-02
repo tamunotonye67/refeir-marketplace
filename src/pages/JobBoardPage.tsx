@@ -146,6 +146,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
   const [showFiltersModal, setShowFiltersModal] = useState(false);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(4);
   const [availabilityToggles, setAvailabilityToggles] = useState<{
     workNow: boolean;
     openForWork: boolean;
@@ -178,6 +179,10 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   });
   const [appliedFilters, setAppliedFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
   const [draftFilters, setDraftFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
+
+  useEffect(() => {
+    setVisibleCount(4);
+  }, [feedTab, searchQuery, appliedFilters]);
 
   const toggleDraftArray = (key: keyof JobFilters, value: string) => {
     setDraftFilters(prev => {
@@ -375,9 +380,17 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         }
 
         if (appliedFilters.jobTypes.length > 0) {
-          const isHourly = /hour|hr|retainer/i.test(`${job.title} ${job.description}`);
+          const isHourly =
+            job.job_type === 'HOURLY' ||
+            (!job.job_type && /hour|hr|retainer/i.test(`${job.title} ${job.description}`));
           const jobType = isHourly ? 'Hourly' : 'Fixed-price';
           if (!appliedFilters.jobTypes.includes(jobType)) return false;
+        }
+
+        if (appliedFilters.hoursPerWeek.length > 0) {
+          if (!job.hours_per_week || !appliedFilters.hoursPerWeek.includes(job.hours_per_week)) {
+            return false;
+          }
         }
 
         if (appliedFilters.clientHistory.length > 0) {
@@ -725,7 +738,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               </button>
             </div>
           )}
-          {filteredJobs.map(job => (
+          {filteredJobs.slice(0, visibleCount).map(job => (
             <JobCard
               key={job.id}
               job={job}
@@ -738,6 +751,18 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               onReact={handleReact}
             />
           ))}
+
+          {visibleCount < filteredJobs.length && (
+            <div className="rf-jb-load-more-wrap">
+              <button
+                type="button"
+                onClick={() => setVisibleCount(c => c + 4)}
+                className="rf-jb-load-more"
+              >
+                Load more jobs
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="rf-jb-empty">

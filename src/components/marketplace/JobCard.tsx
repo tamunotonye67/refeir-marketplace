@@ -134,9 +134,16 @@ export const JobCard: React.FC<JobCardProps> = ({
   const jobLevel = resolveExperienceLevel(job);
   const estTime = resolveEstimatedTime(job);
   const isHiringNow =
-    job.hiring_now ??
-    (job.status === 'OPEN' && /day|week|immediate|urgent|now/i.test(job.deadline || ''));
+    job.hiring_now !== undefined
+      ? job.hiring_now
+      : job.status === 'OPEN' && /(urgent|immediate|asap|today|now|^[1-5]\s*day)/i.test(job.deadline || '');
   const proposalsLabel = formatProposalsRange(job.proposals_count);
+  const rateLabel =
+    job.job_type === 'HOURLY'
+      ? job.hourly_rate_min && job.hourly_rate_max
+        ? `Hourly: ${formatLocalizedMoney(job.hourly_rate_min, currentUser?.country)} - ${formatLocalizedMoney(job.hourly_rate_max, currentUser?.country)}`
+        : `Hourly: ${formatLocalizedMoney(job.hourly_rate_min || job.budget, currentUser?.country)}/hr`
+      : `Fixed-price: ${formatLocalizedMoney(job.budget, currentUser?.country)}`;
   const isPaymentVerified =
     job.payment_verified !== undefined
       ? job.payment_verified
@@ -240,7 +247,7 @@ export const JobCard: React.FC<JobCardProps> = ({
       <h3 className="rf-jc-title">{job.title}</h3>
 
       <div className="rf-jc-specs">
-        <span>Fixed budget: {formatLocalizedMoney(job.budget, currentUser?.country)}</span>
+        <span>{rateLabel}</span>
         <span aria-hidden="true">•</span>
         <span>Level: {jobLevel}</span>
         <span aria-hidden="true">•</span>

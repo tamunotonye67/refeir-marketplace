@@ -291,6 +291,9 @@ export interface Job {
   category: string;
   skills: string[];
   budget: Money;
+  job_type?: 'FIXED' | 'HOURLY';
+  hourly_rate_min?: Money;
+  hourly_rate_max?: Money;
   deadline: string;
   country_preference: string; // 'Africa-wide' or specific country/region
   remote: boolean;
