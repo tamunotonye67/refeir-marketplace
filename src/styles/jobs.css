@@ -1055,14 +1055,32 @@
   max-width: 100%;
 }
 
+.rf-jc-actions-always,
+.rf-jc-actions-mobile-only {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
 .rf-jc-hiring-pill {
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 0.65rem;
   padding: 4px 5px 4px 12px;
   border-radius: 999px;
   background: #eaf7e6;
   max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .rf-jc-hiring-pill {
+    display: inline-flex;
+  }
+
+  .rf-jc-actions-mobile-only,
+  .rf-jc-hiring-badge-mobile {
+    display: none;
+  }
 }
 
 [data-theme="dark"] .rf-jc-hiring-pill {

@@ -174,7 +174,7 @@ export const JobCard: React.FC<JobCardProps> = ({
         <div className="rf-jc-top-row">
           <span className="rf-jc-posted">{postedAgo}</span>
           <div className="rf-jc-top-right" onClick={e => e.stopPropagation()}>
-            {isHiringNow ? (
+            {isHiringNow && (
               <div className="rf-jc-hiring-pill">
                 <div
                   className="rf-jc-hiring-trigger"
@@ -195,80 +195,81 @@ export const JobCard: React.FC<JobCardProps> = ({
                   Apply now
                 </button>
               </div>
-            ) : (
-              <>
-                {canReact && onReact && (
-                  <div className="rf-jc-dislike-wrap" ref={dislikeRef}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (reaction === 'dislike') {
-                          onReact(job.id, 'dislike');
-                          setShowDislikeMenu(false);
-                        } else {
-                          setShowDislikeMenu(v => !v);
-                        }
-                      }}
-                      className={`rf-jc-react-btn ${reaction === 'dislike' || showDislikeMenu ? 'is-disliked' : ''}`}
-                      aria-pressed={reaction === 'dislike'}
-                      aria-expanded={showDislikeMenu}
-                      aria-haspopup="menu"
-                      aria-label={`Thumbs down ${job.title}`}
-                      title="Not interested"
-                    >
-                      <ThumbsDown size={14} />
-                    </button>
+            )}
 
-                    {showDislikeMenu && (
-                      <>
-                        <div
-                          className="rf-jc-dislike-backdrop"
-                          onClick={() => setShowDislikeMenu(false)}
-                          aria-hidden="true"
-                        />
-                        <div className="rf-jc-dislike-menu" role="menu" aria-label="Not interested reasons">
-                          <div className="rf-jc-dislike-handle" aria-hidden="true" />
-                          {DISLIKE_REASONS.map(reason => (
-                            <button
-                              key={reason}
-                              type="button"
-                              role="menuitem"
-                              className="rf-jc-dislike-item"
-                              onClick={() => {
-                                onReact(job.id, 'dislike', reason);
-                                setShowDislikeMenu(false);
-                              }}
-                            >
-                              {reason}
-                            </button>
-                          ))}
-                          <p className="rf-jc-dislike-note">
-                            The client will not be notified. Your feedback helps us improve job search.
-                          </p>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {onTogglePin && (
+            <div className={isHiringNow ? 'rf-jc-actions-mobile-only' : 'rf-jc-actions-always'}>
+              {canReact && onReact && (
+                <div className="rf-jc-dislike-wrap" ref={dislikeRef}>
                   <button
                     type="button"
-                    onClick={() => onTogglePin(job.id)}
-                    className={`rf-jc-pin-btn ${isPinned ? 'is-pinned' : ''}`}
-                    aria-pressed={isPinned}
-                    aria-label={isPinned ? `Unpin ${job.title}` : `Pin ${job.title}`}
-                    title={isPinned ? 'Remove from pinned jobs' : 'Pin job'}
+                    onClick={() => {
+                      if (reaction === 'dislike') {
+                        onReact(job.id, 'dislike');
+                        setShowDislikeMenu(false);
+                      } else {
+                        setShowDislikeMenu(v => !v);
+                      }
+                    }}
+                    className={`rf-jc-react-btn ${reaction === 'dislike' || showDislikeMenu ? 'is-disliked' : ''}`}
+                    aria-pressed={reaction === 'dislike'}
+                    aria-expanded={showDislikeMenu}
+                    aria-haspopup="menu"
+                    aria-label={`Thumbs down ${job.title}`}
+                    title="Not interested"
                   >
-                    <Bookmark size={15} fill={isPinned ? 'currentColor' : 'none'} />
+                    <ThumbsDown size={14} />
                   </button>
-                )}
-              </>
-            )}
+
+                  {showDislikeMenu && (
+                    <>
+                      <div
+                        className="rf-jc-dislike-backdrop"
+                        onClick={() => setShowDislikeMenu(false)}
+                        aria-hidden="true"
+                      />
+                      <div className="rf-jc-dislike-menu" role="menu" aria-label="Not interested reasons">
+                        <div className="rf-jc-dislike-handle" aria-hidden="true" />
+                        {DISLIKE_REASONS.map(reason => (
+                          <button
+                            key={reason}
+                            type="button"
+                            role="menuitem"
+                            className="rf-jc-dislike-item"
+                            onClick={() => {
+                              onReact(job.id, 'dislike', reason);
+                              setShowDislikeMenu(false);
+                            }}
+                          >
+                            {reason}
+                          </button>
+                        ))}
+                        <p className="rf-jc-dislike-note">
+                          The client will not be notified. Your feedback helps us improve job search.
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {onTogglePin && (
+                <button
+                  type="button"
+                  onClick={() => onTogglePin(job.id)}
+                  className={`rf-jc-pin-btn ${isPinned ? 'is-pinned' : ''}`}
+                  aria-pressed={isPinned}
+                  aria-label={isPinned ? `Unpin ${job.title}` : `Pin ${job.title}`}
+                  title={isPinned ? 'Remove from pinned jobs' : 'Pin job'}
+                >
+                  <Bookmark size={15} fill={isPinned ? 'currentColor' : 'none'} />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="rf-jc-pills">
+          {isHiringNow && <span className="rf-jc-pill is-accent rf-jc-hiring-badge-mobile">Hiring now</span>}
           <span className="rf-jc-pill is-invite">Proposals: {proposalsLabel}</span>
           {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
         </div>
