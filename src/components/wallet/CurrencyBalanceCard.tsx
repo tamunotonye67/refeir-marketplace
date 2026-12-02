@@ -43,12 +43,12 @@ export const CurrencyBalanceCard: React.FC<CurrencyBalanceCardProps> = ({
       <div className="rf-wl-ccy-meta">
         <span>
           {hasPending
-            ? `Pending: ${formatMoney({ amount_minor: balance.pending_minor, currency: balance.currency })}`
-            : 'No pending holds'}
+            ? `Pending ${formatMoney({ amount_minor: balance.pending_minor, currency: balance.currency })}`
+            : 'No pending'}
         </span>
         <span>
           {hasProcessing
-            ? `In transit: ${formatMoney({ amount_minor: balance.processing_minor, currency: balance.currency })}`
+            ? `In transit ${formatMoney({ amount_minor: balance.processing_minor, currency: balance.currency })}`
             : 'Available'}
         </span>
       </div>

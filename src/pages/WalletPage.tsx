@@ -68,6 +68,27 @@ function getStatusPillClass(status: Transaction['status']): string {
   }
 }
 
+function formatTxType(type: TransactionType): string {
+  switch (type) {
+    case 'PROJECT_PAYMENT_PROTECTION_HOLD':
+      return 'Milestone hold';
+    case 'PLATFORM_FEE_COLLECTION':
+      return 'Platform fee';
+    case 'TALENT_EARNING_RELEASE':
+      return 'Milestone payout';
+    case 'SCOUT_COMMISSION_CREDIT':
+      return 'Scout commission';
+    case 'PAYOUT_WITHDRAWAL':
+      return 'Withdrawal';
+    case 'REFUND_RETURN':
+      return 'Refund';
+    case 'DISPUTE_SETTLEMENT':
+      return 'Dispute settlement';
+    default:
+      return String(type).replace(/_/g, ' ').toLowerCase();
+  }
+}
+
 export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
   const { currentUser, updateProfile } = useAuth();
   const {
@@ -131,41 +152,41 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
   const readinessSteps = [
     {
       id: 'kyc',
-      title: 'Identity verified (KYC)',
-      desc: compliance.isVerified ? 'Government ID & liveness cleared' : 'Required before funds can be disbursed',
+      title: 'Verify identity',
+      desc: compliance.isVerified ? 'ID verified' : 'Upload a government ID',
       done: compliance.isVerified,
-      actionLabel: 'Verify KYC',
+      actionLabel: 'Verify',
       onAction: () => onNavigate('/verification')
     },
     {
       id: 'tax',
-      title: 'Tax profile & TIN',
+      title: 'Tax info',
       desc: compliance.isTaxCompliant
         ? `TIN ${compliance.taxIdNumber || 'verified'} (${userCountry})`
-        : 'Add your local Tax Identification Number',
+        : 'Add your tax ID',
       done: compliance.isTaxCompliant,
-      actionLabel: 'Add TIN',
+      actionLabel: 'Add',
       onAction: () => setShowTaxModal(true)
     },
     {
       id: 'payout',
-      title: 'Payout channel linked',
+      title: 'Payout method',
       desc:
         wallet.payout_methods.length > 0
-          ? `${wallet.payout_methods.length} verified destination${wallet.payout_methods.length === 1 ? '' : 's'} ready`
-          : 'Link a bank account or mobile money wallet',
+          ? `${wallet.payout_methods.length} linked`
+          : 'Add a bank or mobile wallet',
       done: wallet.payout_methods.length > 0,
-      actionLabel: 'Link channel',
+      actionLabel: 'Add',
       onAction: () => setShowAddPayoutModal(true)
     },
     {
       id: 'bachs',
-      title: 'Bachs seller settlement',
+      title: 'Bachs payouts',
       desc: bachsStatus.payoutsActive
-        ? 'Automated split payouts active'
+        ? 'Active'
         : bachsStatus.hasAccount
-          ? 'Complete onboarding in Bachs panel'
-          : 'Activate Bachs sub-account for direct splits',
+          ? 'Finish setup below'
+          : 'Enable direct payouts',
       done: bachsStatus.payoutsActive
     }
   ];
@@ -192,10 +213,9 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
       {/* Header */}
       <header className="rf-wl-header">
         <div>
-          <div className="rf-wl-eyebrow">Multi-currency financial overview</div>
-          <h1 className="rf-wl-title">Wallet &amp; Payouts</h1>
+          <h1 className="rf-wl-title">Wallet</h1>
           <p className="rf-wl-subtitle">
-            Native currency settlement across Africa &amp; USD, with audited statements and compliance controls.
+            Manage your balances, payout methods, and transactions.
           </p>
         </div>
 
@@ -207,28 +227,28 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
             title="Configure Tax ID & Jurisdiction"
           >
             <Percent size={14} />
-            <span>Tax Profile ({userCountry})</span>
+            <span>Tax info</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowStatementModal(true)}
             className="rf-wl-btn rf-wl-btn-primary rf-wl-btn-sm"
-            title="Generate & Download Audited Statement of Account"
+            title="Download Statement of Account"
           >
             <FileText size={14} />
-            <span>Download Statement</span>
+            <span>Statement</span>
           </button>
         </div>
       </header>
 
-      {/* Top Overview: Hero Balance + Payout Readiness */}
-      <section className="rf-wl-overview" aria-label="Balance and payout readiness">
+      {/* Top Overview: Hero Balance + Payout Setup */}
+      <section className="rf-wl-overview" aria-label="Balance and payout setup">
         <div className="rf-wl-hero">
           <div className="rf-wl-hero-top">
             <span className="rf-wl-hero-label">
               <Wallet size={15} />
-              <span>Available to withdraw</span>
+              <span>Available balance</span>
             </span>
 
             {balancesList.length > 0 && (
@@ -260,7 +280,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
             <div>
               <div className="rf-wl-hero-stat-label">
                 <Clock size={12} />
-                <span>Pending clearance</span>
+                <span>Pending</span>
               </div>
               <div className="rf-wl-hero-stat-value">
                 {formatMoney({
@@ -286,7 +306,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
             <div>
               <div className="rf-wl-hero-stat-label">
                 <Building size={12} />
-                <span>Payout channels</span>
+                <span>Payout methods</span>
               </div>
               <div className="rf-wl-hero-stat-value">
                 {wallet.payout_methods.length} linked
@@ -317,22 +337,21 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
 
           <p className="rf-wl-hero-note">
             {readyToWithdraw
-              ? `Transfer rails active for ${compliance.taxIdNumber || userCountry} — local bank and mobile money payouts enabled.`
-              : 'Complete the payout readiness checklist to unlock instant withdrawals.'}
+              ? 'Ready for local bank and mobile money payouts.'
+              : 'Finish your payout setup to withdraw funds.'}
           </p>
         </div>
 
-        {/* Payout Readiness Checklist */}
+        {/* Payout Setup Checklist */}
         <aside className="rf-wl-panel" aria-labelledby="wl-ready-title">
           <div className="rf-wl-panel-head">
             <div>
               <h2 id="wl-ready-title" className="rf-wl-h2">
-                Payout readiness
+                Payout setup
               </h2>
-              <p className="rf-wl-panel-sub">Required regulatory &amp; settlement checks</p>
             </div>
             <span className={`rf-wl-pill ${readyToWithdraw ? 'is-success' : 'is-warn'}`}>
-              {readyToWithdraw ? 'Transfer cleared' : 'Setup incomplete'}
+              {readyToWithdraw ? 'Ready' : 'Incomplete'}
             </span>
           </div>
 
@@ -391,11 +410,11 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
             <Ticket size={18} />
           </div>
           <div className="rf-wl-strip-text">
-            <strong>Airfee Token Vault ({totalTokensCount} available):</strong> Active token{' '}
-            <code>{activeAirfeeToken ? activeAirfeeToken.code : 'RF-AIRTOKEN-2026-08'}</code> waives 100% of platform fees.
+            <strong>Airfee Tokens ({totalTokensCount}):</strong> Use{' '}
+            <code>{activeAirfeeToken ? activeAirfeeToken.code : 'RF-AIRTOKEN-2026-08'}</code> for 0% platform fees.
           </div>
           <div className="rf-wl-strip-meta">
-            Saved to date: <b>₦180,000</b>
+            Saved: <b>₦180,000</b>
           </div>
           <button
             type="button"
@@ -411,17 +430,17 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
             <ShieldCheck size={18} />
           </div>
           <div className="rf-wl-strip-text">
-            <strong>Protected Client Trust Vault:</strong> Milestone funds remain in regulated custody and release only upon your approval.
+            <strong>Client Protection:</strong> Milestone funds stay protected until you approve the work.
           </div>
           <div className="rf-wl-strip-meta">
-            Custody fee: <b>0%</b>
+            Fee: <b>0%</b>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('/dashboard/client')}
             className="rf-wl-btn rf-wl-btn-outline rf-wl-btn-sm"
           >
-            Client Dashboard
+            Dashboard
           </button>
         </div>
       ) : (
@@ -430,17 +449,17 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
             <CheckCircle2 size={18} />
           </div>
           <div className="rf-wl-strip-text">
-            <strong>Talent Protected Net Earnings:</strong> Approved deliverables release directly into your multi-currency wallet with transparent fees.
+            <strong>Protected Earnings:</strong> Released milestones go straight to your wallet.
           </div>
           <div className="rf-wl-strip-meta">
-            Settlement: <b>Direct local payout</b>
+            Payouts: <b>Direct local</b>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('/dashboard/talent')}
             className="rf-wl-btn rf-wl-btn-outline rf-wl-btn-sm"
           >
-            Talent Dashboard
+            Dashboard
           </button>
         </div>
       )}
@@ -449,9 +468,8 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
       <section className="rf-wl-section" aria-labelledby="wl-ccy-title">
         <div className="rf-wl-section-head">
           <h2 id="wl-ccy-title" className="rf-wl-h2">
-            Currency wallets
+            Balances
           </h2>
-          <span className="rf-wl-panel-sub">Click any currency to inspect or withdraw</span>
         </div>
 
         <div className="rf-wl-ccy-grid">
@@ -466,17 +484,14 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Payout Channels & Bachs Connect Split */}
+      {/* Payout Methods & Bachs Connect Split */}
       <div className="rf-wl-split">
         <section className="rf-wl-panel" aria-labelledby="wl-methods-title">
           <div className="rf-wl-panel-head">
             <div>
               <h2 id="wl-methods-title" className="rf-wl-h2">
-                Payout channels
+                Payout methods
               </h2>
-              <p className="rf-wl-panel-sub">
-                Bank accounts and mobile money wallets for withdrawals.
-              </p>
             </div>
             <button
               type="button"
@@ -484,7 +499,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
               className="rf-wl-btn rf-wl-btn-outline rf-wl-btn-sm"
             >
               <Plus size={14} />
-              <span>Add channel</span>
+              <span>Add method</span>
             </button>
           </div>
 
@@ -493,9 +508,9 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
               <div className="rf-wl-empty-icon">
                 <Building size={20} />
               </div>
-              <h3 className="rf-wl-empty-title">No payout channels linked</h3>
+              <h3 className="rf-wl-empty-title">No payout methods yet</h3>
               <p className="rf-wl-empty-text">
-                Link a local bank account, mobile money wallet (M-Pesa, MTN MoMo), or stablecoin address to receive payouts.
+                Add a bank account or mobile money wallet to withdraw.
               </p>
               <button
                 type="button"
@@ -503,7 +518,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
                 className="rf-wl-btn rf-wl-btn-primary rf-wl-btn-sm"
               >
                 <Plus size={14} />
-                <span>Link your first channel</span>
+                <span>Add payout method</span>
               </button>
             </div>
           ) : (
@@ -571,16 +586,13 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
         />
       </div>
 
-      {/* Transaction History / Ledger */}
+      {/* Transactions */}
       <section className="rf-wl-panel" aria-labelledby="wl-tx-title">
         <div className="rf-wl-panel-head">
           <div>
             <h2 id="wl-tx-title" className="rf-wl-h2">
-              Transaction history
+              Transactions
             </h2>
-            <p className="rf-wl-panel-sub">
-              Immutable double-entry ledger across milestone releases, fees, and withdrawals.
-            </p>
           </div>
 
           <div className="rf-wl-tabs" role="tablist" aria-label="Filter transactions">
@@ -589,7 +601,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
                 { id: 'ALL', label: 'All' },
                 { id: 'EARNINGS', label: 'Earnings' },
                 { id: 'WITHDRAWALS', label: 'Withdrawals' },
-                { id: 'HOLDS', label: 'Holds & Fees' }
+                { id: 'HOLDS', label: 'Fees & holds' }
               ] as const
             ).map(tab => (
               <button
@@ -611,9 +623,9 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
             <div className="rf-wl-empty-icon">
               <FileText size={20} />
             </div>
-            <h3 className="rf-wl-empty-title">No transactions found</h3>
+            <h3 className="rf-wl-empty-title">No transactions yet</h3>
             <p className="rf-wl-empty-text" style={{ marginBottom: 0 }}>
-              Transactions matching this filter will appear here once payments or payouts settle.
+              Your earnings, fees, and withdrawals will appear here.
             </p>
           </div>
         ) : (
@@ -623,8 +635,8 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
               <table className="rf-wl-table">
                 <thead>
                   <tr>
-                    <th>Transaction</th>
-                    <th>Payment rail</th>
+                    <th>Activity</th>
+                    <th>Method</th>
                     <th>Date</th>
                     <th>Status</th>
                     <th>Amount</th>
@@ -646,7 +658,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
                               {isOut ? <ArrowUpRight size={15} /> : <ArrowDownLeft size={15} />}
                             </span>
                             <div>
-                              <div className="rf-wl-tx-title">{tx.type.replace(/_/g, ' ').toLowerCase()}</div>
+                              <div className="rf-wl-tx-title">{formatTxType(tx.type)}</div>
                               <div className="rf-wl-tx-ref">{tx.reference_code}</div>
                             </div>
                           </div>
@@ -684,7 +696,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
                         {isOut ? <ArrowUpRight size={15} /> : <ArrowDownLeft size={15} />}
                       </span>
                       <div>
-                        <div className="rf-wl-tx-title">{tx.type.replace(/_/g, ' ').toLowerCase()}</div>
+                        <div className="rf-wl-tx-title">{formatTxType(tx.type)}</div>
                         <div className="rf-wl-tx-ref">
                           {tx.reference_code} • {tx.payment_provider}
                         </div>

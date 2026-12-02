@@ -309,11 +309,9 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
       <div className="rf-wl-panel-head">
         <div>
           <h2 id="wl-bachs-title" className="rf-wl-h2">
-            Bachs Seller Settlement
+            Bachs payouts
           </h2>
-          <p className="rf-wl-panel-sub">
-            Receive automated project splits and withdraw directly via Bachs Connect.
-          </p>
+          <p className="rf-wl-panel-sub">Direct bank payouts via Bachs.</p>
         </div>
 
         {account ? (
@@ -352,7 +350,7 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
       {loading ? (
         <div className="rf-wl-empty">
           <p className="rf-wl-empty-text" style={{ margin: 0 }}>
-            Checking Bachs Connect status...
+            Checking Bachs status...
           </p>
         </div>
       ) : !account && !errorMsg ? (
@@ -360,9 +358,9 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
           <div className="rf-wl-empty-icon">
             <Building size={20} />
           </div>
-          <h3 className="rf-wl-empty-title">Activate your seller payout rail</h3>
+          <h3 className="rf-wl-empty-title">Enable Bachs payouts</h3>
           <p className="rf-wl-empty-text">
-            Create a Bachs recipient sub-account to receive automated settlement splits when client payments clear.
+            Set up a Bachs account to receive direct bank payouts.
           </p>
           <button
             type="button"
@@ -371,7 +369,7 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
             className="rf-wl-btn rf-wl-btn-primary rf-wl-btn-sm"
           >
             <ShieldCheck size={15} />
-            <span>{actionBusy ? 'Creating account...' : 'Activate Bachs Seller Account'}</span>
+            <span>{actionBusy ? 'Setting up...' : 'Set up Bachs'}</span>
           </button>
         </div>
       ) : account ? (
@@ -402,14 +400,14 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
               className="rf-wl-btn rf-wl-btn-outline rf-wl-btn-sm"
             >
               <ExternalLink size={14} />
-              <span>{account.payouts_status === 'active' ? 'Update details' : 'Complete onboarding'}</span>
+              <span>{account.payouts_status === 'active' ? 'Account settings' : 'Complete setup'}</span>
             </button>
           </div>
 
           {account.requirements_due.length > 0 && (
             <div className="rf-wl-notice is-warn">
               <AlertCircle size={16} />
-              <span>Pending requirements: {account.requirements_due.join(', ')}</span>
+              <span>Action needed: {account.requirements_due.join(', ')}</span>
             </div>
           )}
 
@@ -440,7 +438,7 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
               }}
             >
               <span style={{ fontSize: '0.875rem', fontWeight: 700 }}>
-                Bachs Destinations ({destinations.length})
+                Bank accounts ({destinations.length})
               </span>
               <button
                 type="button"
@@ -448,7 +446,7 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
                 className="rf-wl-btn rf-wl-btn-ghost rf-wl-btn-sm"
               >
                 <Plus size={14} />
-                <span>{showDestForm ? 'Cancel' : 'Add bank destination'}</span>
+                <span>{showDestForm ? 'Cancel' : 'Add bank'}</span>
               </button>
             </div>
 
