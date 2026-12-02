@@ -2610,9 +2610,10 @@
     right: 4% !important;
   }
 
-  /* 1. Hide theme toggle icon and login button on mobile navbar */
+  /* 1. Hide theme toggle icon, login, and sign up buttons on mobile navbar */
   .rf-header-theme-btn,
-  .rf-header-login-btn {
+  .rf-header-login-btn,
+  .rf-header-signup-btn {
     display: none !important;
   }
 

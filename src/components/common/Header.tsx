@@ -2882,7 +2882,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
 
                 <button
                   onClick={() => onNavigate('/signup')}
-                  className="rf-btn rf-btn-primary rf-btn-sm"
+                  className="rf-btn rf-btn-primary rf-btn-sm rf-header-signup-btn"
                   style={{
                     fontWeight: 500,
                     fontSize: '0.84rem',
