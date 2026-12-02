@@ -445,10 +445,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     type="button"
                     role="switch"
                     aria-checked={onlineForMessages}
-                    className={`rf-rail-switch ${onlineForMessages ? 'is-on' : ''}`}
+                    className={`rf-rail-toggle ${onlineForMessages ? 'is-on' : ''}`}
                     onClick={toggleOnlineMessages}
                     aria-label="Toggle online for messages"
-                  />
+                  >
+                    <span className="rf-rail-toggle-knob" />
+                  </button>
                 </div>
 
                 <div className="rf-rail-drawer-divider" />
@@ -609,7 +611,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     type="button"
                     role="switch"
                     aria-checked={newMainMenu}
-                    className={`rf-rail-switch ${newMainMenu ? 'is-on' : ''}`}
+                    className={`rf-rail-toggle ${newMainMenu ? 'is-on' : ''}`}
                     onClick={() => {
                       setNewMainMenu(prev => {
                         const next = !prev;
@@ -620,7 +622,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                       });
                     }}
                     aria-label="Toggle new main menu"
-                  />
+                  >
+                    <span className="rf-rail-toggle-knob" />
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -1310,7 +1314,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               type="button"
               role="switch"
               aria-checked={newMainMenu}
-              className={`rf-rail-switch ${newMainMenu ? 'is-on' : ''}`}
+              className={`rf-rail-toggle ${newMainMenu ? 'is-on' : ''}`}
               onClick={() => {
                 setNewMainMenu(prev => {
                   const next = !prev;
@@ -1321,7 +1325,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 });
               }}
               aria-label="Toggle new main menu"
-            />
+            >
+              <span className="rf-rail-toggle-knob" />
+            </button>
           </div>
 
           <button
