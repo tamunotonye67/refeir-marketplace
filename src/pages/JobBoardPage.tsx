@@ -779,6 +779,26 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             );
           })()}
 
+          {/* Mobile Quick Shortcuts above Dismissible Banner (< 768px) */}
+          <div className="rf-jb-mobile-shortcuts">
+            <button
+              type="button"
+              className="rf-jb-mobile-shortcut"
+              onClick={() => onNavigate('/proposals')}
+            >
+              <span>My proposals</span>
+              <ChevronRight size={18} className="rf-jb-mobile-shortcut-arrow" />
+            </button>
+            <button
+              type="button"
+              className="rf-jb-mobile-shortcut"
+              onClick={() => onNavigate('/account/profile')}
+            >
+              <span>My profile</span>
+              <ChevronRight size={18} className="rf-jb-mobile-shortcut-arrow" />
+            </button>
+          </div>
+
           {/* Dismissible Refeir Pro Banner */}
           {showProBanner && !currentUser?.is_pro && (
             <div className="rf-jb-pro-banner" role="region" aria-label="Refeir Pro">
@@ -836,26 +856,6 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 <X size={15} />
               </button>
             )}
-          </div>
-
-          {/* Mobile Quick Shortcuts above Feed Tabs (< 768px) */}
-          <div className="rf-jb-mobile-shortcuts">
-            <button
-              type="button"
-              className="rf-jb-mobile-shortcut"
-              onClick={() => onNavigate('/proposals')}
-            >
-              <span>My proposals</span>
-              <ChevronRight size={18} className="rf-jb-mobile-shortcut-arrow" />
-            </button>
-            <button
-              type="button"
-              className="rf-jb-mobile-shortcut"
-              onClick={() => onNavigate('/account/profile')}
-            >
-              <span>My profile</span>
-              <ChevronRight size={18} className="rf-jb-mobile-shortcut-arrow" />
-            </button>
           </div>
 
           {/* Feed Tabs + Filter Trigger */}
