@@ -106,7 +106,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     },
     {
       id: 'prospects',
-      label: 'Prospects',
+      label: 'Gigs',
       icon: TrendingUp,
       path: '/proposals',
       match: ['/proposals', '/my-services', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
@@ -608,7 +608,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <div
           className="rf-rail-popover is-prospects"
           role="dialog"
-          aria-label="Prospects menu"
+          aria-label="Gigs menu"
           onMouseEnter={() => openOnHover('prospects')}
           onMouseLeave={() => scheduleClose('prospects')}
         >
