@@ -950,6 +950,7 @@
   position: relative;
   width: 100%;
   min-width: 0;
+  overflow: hidden;
 }
 
 .rf-jc-skills {
@@ -962,6 +963,8 @@
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
   padding-right: 2.25rem;
+  padding-bottom: 16px;
+  margin-bottom: -16px;
   max-width: 100%;
 }
 
@@ -1349,6 +1352,8 @@
     flex-wrap: wrap;
     overflow: visible;
     padding-right: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
   }
 
   .rf-jc-skills-more-wrap {
