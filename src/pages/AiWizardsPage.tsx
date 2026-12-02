@@ -115,7 +115,7 @@ const PILLARS: Record<PillarType, PillarConfig> = {
     ],
     compare: {
       oldLabel: 'Traditional production',
-      newLabel: 'Refeir AI studio',
+      newLabel: 'Refrica studio',
       oldCost: '$20k – $75k',
       newCost: '$1.2k – $6.5k',
       oldCostMax: 75000,

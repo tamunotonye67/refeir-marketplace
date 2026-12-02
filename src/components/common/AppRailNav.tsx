@@ -121,7 +121,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     { id: 'payments', label: 'Payments', icon: DollarSign, path: '/wallet', match: ['/wallet'] },
     {
       id: 'ai',
-      label: 'Refeir AI',
+      label: 'Refrica',
       icon: Aperture,
       path: '/ai-wizards',
       match: ['/ai-wizards', '/ai-studios', '/ai-agents']
