@@ -35,7 +35,7 @@ import {
   Info,
   DollarSign,
   X,
-  BellRing,
+  Radar,
   Pencil,
   TrendingUp
 } from 'lucide-react';
@@ -620,7 +620,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             <div className="rf-jb-pro-banner" role="region" aria-label="Refeir Pro">
               <div className="rf-jb-pro-main">
                 <span className="rf-jb-pro-icon" aria-hidden="true">
-                  <BellRing size={15} />
+                  <Radar size={16} />
                 </span>
                 <span>
                   Stop scrolling job boards—let your dream role ping you first.
