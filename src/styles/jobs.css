@@ -979,6 +979,24 @@
   box-shadow: 0 10px 24px -18px rgba(18, 43, 26, 0.22);
 }
 
+.rf-jc-featured-tab {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -1.125rem 0 0.2rem -1.125rem;
+  padding: 0.42rem 1rem 0.42rem 0.9rem;
+  border-top-left-radius: 15px;
+  border-bottom-right-radius: 18px;
+  border-right: 1px solid var(--rf-navy-border);
+  border-bottom: 1px solid var(--rf-navy-border);
+  background: var(--rf-bg-card);
+  color: var(--rf-slate-300);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
 .rf-jc-top {
   display: flex;
   flex-direction: column;
@@ -1540,6 +1558,10 @@
 
   .rf-jc {
     padding: 1.375rem;
+  }
+
+  .rf-jc-featured-tab {
+    margin: -1.375rem 0 0.25rem -1.375rem;
   }
 
   .rf-jc-budget {

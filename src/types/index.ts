@@ -303,6 +303,7 @@ export interface Job {
   estimated_time?: string;
   hours_per_week?: string;
   hiring_now?: boolean;
+  is_featured?: boolean;
   payment_verified?: boolean;
   created_at: string;
 }

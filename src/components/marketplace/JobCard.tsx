@@ -6,6 +6,7 @@ import { useMarketplace } from '../../context/MarketplaceContext';
 import { useAuth } from '../../context/AuthContext';
 import {
   AlertCircle,
+  Award,
   BadgeCheck,
   Bookmark,
   ChevronRight,
@@ -163,6 +164,12 @@ export const JobCard: React.FC<JobCardProps> = ({
         }
       }}
     >
+      {job.is_featured && (
+        <div className="rf-jc-featured-tab">
+          <Award size={14} />
+          <span>Featured</span>
+        </div>
+      )}
       <div className="rf-jc-top">
         <div className="rf-jc-top-row">
           <span className="rf-jc-posted">{postedAgo}</span>
