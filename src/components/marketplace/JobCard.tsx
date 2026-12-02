@@ -89,20 +89,20 @@ export const JobCard: React.FC<JobCardProps> = ({
 
   const [showDislikeMenu, setShowDislikeMenu] = useState(false);
   const dislikeRef = useRef<HTMLDivElement>(null);
-  const [skillsExpanded, setSkillsExpanded] = useState(false);
-  const [skillsOverflow, setSkillsOverflow] = useState(false);
+  const [canScrollSkillsRight, setCanScrollSkillsRight] = useState(false);
   const skillsRef = useRef<HTMLDivElement>(null);
 
+  const updateSkillsScroll = () => {
+    const el = skillsRef.current;
+    if (!el) return;
+    setCanScrollSkillsRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  };
+
   useEffect(() => {
-    const checkOverflow = () => {
-      const el = skillsRef.current;
-      if (!el || skillsExpanded) return;
-      setSkillsOverflow(el.scrollWidth > el.clientWidth + 2);
-    };
-    checkOverflow();
-    window.addEventListener('resize', checkOverflow);
-    return () => window.removeEventListener('resize', checkOverflow);
-  }, [job.skills, skillsExpanded]);
+    updateSkillsScroll();
+    window.addEventListener('resize', updateSkillsScroll);
+    return () => window.removeEventListener('resize', updateSkillsScroll);
+  }, [job.skills]);
 
   useEffect(() => {
     if (!showDislikeMenu) return;
@@ -244,8 +244,13 @@ export const JobCard: React.FC<JobCardProps> = ({
 
       <p className="rf-jc-desc">{job.description}</p>
 
-      <div className={`rf-jc-skills-wrap ${skillsExpanded ? 'is-expanded' : ''}`}>
-        <div ref={skillsRef} className={`rf-jc-skills ${skillsExpanded ? 'is-expanded' : ''}`}>
+      <div className="rf-jc-skills-wrap">
+        <div
+          ref={skillsRef}
+          className="rf-jc-skills"
+          onScroll={updateSkillsScroll}
+          onClick={e => e.stopPropagation()}
+        >
           {job.skills.map(s => (
             <span key={s} className="rf-jc-skill">
               {s}
@@ -253,17 +258,17 @@ export const JobCard: React.FC<JobCardProps> = ({
           ))}
         </div>
 
-        {!skillsExpanded && skillsOverflow && (
+        {canScrollSkillsRight && (
           <div className="rf-jc-skills-more-wrap">
             <button
               type="button"
               className="rf-jc-skills-more-btn"
               onClick={e => {
                 e.stopPropagation();
-                setSkillsExpanded(true);
+                skillsRef.current?.scrollBy({ left: 160, behavior: 'smooth' });
               }}
-              aria-label="Show remaining skills"
-              title="Show all skills"
+              aria-label="Scroll to more skills"
+              title="More skills"
             >
               <ChevronRight size={15} />
             </button>
