@@ -39,11 +39,11 @@
 /* ---------- Hero Promo Slideshow ---------- */
 .rf-jb-hero {
   position: relative;
-  display: none;
+  display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.75rem 1.75rem 1.2rem;
+  gap: 1rem;
+  padding: 1.35rem 1.25rem 1rem;
   border-radius: 16px;
   background: linear-gradient(135deg, #134a36 0%, #0d3b2b 100%);
   color: #ffffff;
@@ -352,7 +352,7 @@
 
 .rf-jb-hero-seg {
   position: relative;
-  width: 68px;
+  width: 52px;
   height: 3.5px;
   border: 0;
   padding: 0;
@@ -394,8 +394,13 @@
 
 @media (min-width: 640px) {
   .rf-jb-hero {
+    gap: 1.25rem;
     padding: 1.85rem 2.25rem 1.2rem;
     min-height: 236px;
+  }
+
+  .rf-jb-hero-seg {
+    width: 68px;
   }
 
   .rf-jb-hero-art {
