@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Aperture,
+  ArrowRight,
   Bell,
   Briefcase,
+  ChevronDown,
+  CreditCard,
   DollarSign,
   HelpCircle,
   Home,
@@ -12,10 +15,12 @@ import {
   Moon,
   Search,
   Settings,
+  ShieldCheck,
   Sun,
   TrendingUp,
   User,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
@@ -41,7 +46,23 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_online_messages') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const [showProCard, setShowProCard] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_rail_pro_dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
   const railRef = useRef<HTMLElement>(null);
+  const hoverCloseTimer = useRef<number | null>(null);
 
   const basePath = currentPath.split('?')[0];
   const activeRole = currentUser?.active_role;
@@ -107,6 +128,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
+      if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     };
   }, []);
 
@@ -118,6 +140,15 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     ? `${currentUser.first_name} ${currentUser.last_name}`.trim()
     : 'Refeir Member';
 
+  const roleLabel =
+    activeRole === 'CLIENT'
+      ? 'Client'
+      : activeRole === 'SCOUT'
+        ? 'Scout'
+        : 'Talent';
+
+  const planLabel = currentUser?.is_pro ? `${roleLabel} • Refeir Pro` : `${roleLabel} Basic`;
+
   const isItemActive = (match: string[]) =>
     match.some(m => basePath === m || (m !== '/' && basePath.startsWith(`${m}/`)));
 
@@ -126,6 +157,35 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     setMobileDrawerOpen(false);
     onNavigate(path);
   };
+
+  const openAccountOnHover = () => {
+    if (hoverCloseTimer.current) {
+      window.clearTimeout(hoverCloseTimer.current);
+      hoverCloseTimer.current = null;
+    }
+    setOpenMenu('account');
+  };
+
+  const scheduleCloseAccount = () => {
+    if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
+    hoverCloseTimer.current = window.setTimeout(() => {
+      setOpenMenu(prev => (prev === 'account' ? null : prev));
+    }, 180);
+  };
+
+  const toggleOnlineMessages = () => {
+    setOnlineForMessages(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem('refeir_online_messages', next ? '1' : '0');
+      } catch {}
+      return next;
+    });
+  };
+
+  const switchableRoles = (['TALENT', 'SCOUT', 'CLIENT'] as UserRole[]).filter(
+    r => currentUser?.roles.includes(r) && r !== currentUser.active_role
+  );
 
   return (
     <aside className="rf-rail" ref={railRef} aria-label="Workspace navigation">
@@ -170,7 +230,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         </button>
         <button
           type="button"
-          className="rf-rail-avatar-btn"
+          className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
           onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
           aria-label="Account menu"
         >
@@ -227,19 +287,25 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             Rf
           </button>
 
-          <button
-            type="button"
-            className="rf-rail-avatar-btn"
-            onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
-            aria-label="Account menu"
-            title={displayName}
+          <div
+            className="rf-rail-avatar-wrap"
+            onMouseEnter={openAccountOnHover}
+            onMouseLeave={scheduleCloseAccount}
           >
-            {currentUser?.avatar_url ? (
-              <img src={currentUser.avatar_url} alt={displayName} />
-            ) : (
-              <span>{initials}</span>
-            )}
-          </button>
+            <button
+              type="button"
+              className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
+              onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
+              aria-label="Account menu"
+              aria-expanded={openMenu === 'account'}
+            >
+              {currentUser?.avatar_url ? (
+                <img src={currentUser.avatar_url} alt={displayName} />
+              ) : (
+                <span>{initials}</span>
+              )}
+            </button>
+          </div>
 
           <nav className="rf-rail-nav" aria-label="Primary">
             {navItems.map(item => {
@@ -290,52 +356,176 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         </div>
       </div>
 
-      {/* Account Popover */}
+      {/* Rich Account Popover (Hover on Desktop, Tap on Mobile) */}
       {openMenu === 'account' && (
-        <div className="rf-rail-popover" role="dialog" aria-label="Account menu">
-          <div className="rf-rail-pop-head">
+        <div
+          className="rf-rail-popover"
+          role="dialog"
+          aria-label="Account menu"
+          onMouseEnter={openAccountOnHover}
+          onMouseLeave={scheduleCloseAccount}
+        >
+          <div className="rf-rail-acc-head">
+            <div className="rf-rail-acc-avatar">
+              {currentUser?.avatar_url ? (
+                <img src={currentUser.avatar_url} alt={displayName} />
+              ) : (
+                <span>{initials}</span>
+              )}
+            </div>
             <div>
               <div className="rf-rail-pop-name">{displayName}</div>
-              <div className="rf-rail-pop-sub">{currentUser?.email}</div>
+              <div className="rf-rail-pop-sub">{planLabel}</div>
             </div>
           </div>
 
-          {currentUser && currentUser.roles.length > 0 && (
-            <div className="rf-rail-pop-roles">
-              {(['TALENT', 'SCOUT', 'CLIENT'] as UserRole[])
-                .filter(r => currentUser.roles.includes(r))
-                .map(role => (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => {
-                      switchRole(role);
-                      setOpenMenu(null);
-                    }}
-                    className={`rf-rail-role-chip ${currentUser.active_role === role ? 'is-active' : ''}`}
-                  >
-                    {role}
-                  </button>
-                ))}
+          <div className="rf-rail-switch-row">
+            <span>Online for messages</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={onlineForMessages}
+              onClick={toggleOnlineMessages}
+              className={`rf-rail-toggle ${onlineForMessages ? 'is-on' : ''}`}
+              aria-label="Online for messages"
+            >
+              <span className="rf-rail-toggle-knob" />
+            </button>
+          </div>
+
+          <div className="rf-rail-divider" />
+
+          <div className="rf-rail-pop-list">
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/account/profile')}>
+              <span className="rf-rail-pop-item-left">
+                <User size={16} />
+                <span>My profile</span>
+              </span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(dashboardPath)}>
+              <span className="rf-rail-pop-item-left">
+                <TrendingUp size={16} />
+                <span>Stats and trends</span>
+              </span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/pricing')}>
+              <span className="rf-rail-pop-item-left">
+                <CreditCard size={16} />
+                <span>Membership</span>
+              </span>
+            </button>
+          </div>
+
+          {showProCard && !currentUser?.is_pro && (
+            <div
+              className="rf-rail-pro-box"
+              role="button"
+              tabIndex={0}
+              onClick={() => go('/pricing')}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') go('/pricing');
+              }}
+            >
+              <span className="rf-rail-pro-title">
+                <span>Try Refeir Pro</span>
+                <ArrowRight size={14} />
+              </span>
+              <p className="rf-rail-pro-desc">
+                Subscribers get priority job pings and faster escrow payouts. Cancel anytime.
+              </p>
+              <button
+                type="button"
+                className="rf-rail-pro-close"
+                aria-label="Dismiss Refeir Pro card"
+                onClick={e => {
+                  e.stopPropagation();
+                  setShowProCard(false);
+                  try {
+                    localStorage.setItem('refeir_rail_pro_dismissed', '1');
+                  } catch {}
+                }}
+              >
+                <X size={14} />
+              </button>
             </div>
           )}
 
-          <button type="button" className="rf-rail-pop-item" onClick={() => go('/account/profile')}>
-            <User size={15} />
-            <span>My Profile</span>
-          </button>
-          <button type="button" className="rf-rail-pop-item" onClick={() => go('/account-settings')}>
-            <Settings size={15} />
-            <span>Account Settings</span>
-          </button>
-          <button
-            type="button"
-            className="rf-rail-pop-item"
-            onClick={() => toggleTheme()}
-          >
-            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-            <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-          </button>
+          <div className="rf-rail-pop-list">
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <span className="rf-rail-pop-item-left">
+                <Zap size={16} />
+                <span>Refeir Credits</span>
+              </span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/verification')}>
+              <span className="rf-rail-pop-item-left">
+                <ShieldCheck size={16} />
+                <span>Account health</span>
+              </span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={toggleTheme}>
+              <span className="rf-rail-pop-item-left">
+                {theme === 'dark' ? <Moon size={16} /> : <Sun size={16} />}
+                <span>Theme: {theme === 'dark' ? 'Dark' : 'Light'}</span>
+              </span>
+              <ChevronDown size={15} />
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/account-settings')}>
+              <span className="rf-rail-pop-item-left">
+                <Settings size={16} />
+                <span>Settings</span>
+              </span>
+            </button>
+          </div>
+
+          {switchableRoles.length > 0 && (
+            <>
+              <div className="rf-rail-divider" />
+              <div>
+                <div className="rf-rail-accounts-label">Switch accounts</div>
+                {switchableRoles.map(role => {
+                  const badgeClass =
+                    role === 'CLIENT' ? 'is-client' : role === 'SCOUT' ? 'is-scout' : 'is-talent';
+                  const title =
+                    role === 'CLIENT'
+                      ? `${displayName} (Client)`
+                      : role === 'SCOUT'
+                        ? `${displayName} (Scout)`
+                        : `${displayName} (Talent)`;
+                  const sub =
+                    role === 'CLIENT'
+                      ? 'Client • Basic'
+                      : role === 'SCOUT'
+                        ? 'Scout • Verified'
+                        : 'Talent • Basic';
+                  return (
+                    <button
+                      key={role}
+                      type="button"
+                      className="rf-rail-account-row"
+                      onClick={() => {
+                        switchRole(role);
+                        setOpenMenu(null);
+                      }}
+                    >
+                      <span className={`rf-rail-account-badge ${badgeClass}`}>
+                        {role.charAt(0)}
+                      </span>
+                      <div>
+                        <div className="rf-rail-pop-name" style={{ fontSize: '0.84rem' }}>
+                          {title}
+                        </div>
+                        <div className="rf-rail-pop-sub">{sub}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          <div className="rf-rail-divider" />
+
           <button
             type="button"
             className="rf-rail-pop-item is-danger"
@@ -345,8 +535,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               onNavigate('/');
             }}
           >
-            <LogOut size={15} />
-            <span>Log out</span>
+            <span className="rf-rail-pop-item-left">
+              <LogOut size={16} />
+              <span>Log out</span>
+            </span>
           </button>
         </div>
       )}
@@ -357,11 +549,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           <div className="rf-rail-pop-head">
             <span className="rf-rail-pop-name">Notifications</span>
             {unreadCount > 0 && (
-              <button
-                type="button"
-                className="rf-jb-side-link"
-                onClick={markAllAsRead}
-              >
+              <button type="button" className="rf-jb-side-link" onClick={markAllAsRead}>
                 Mark all read
               </button>
             )}
