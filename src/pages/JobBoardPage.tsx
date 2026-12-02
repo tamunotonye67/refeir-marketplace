@@ -35,7 +35,6 @@ import {
   Info,
   DollarSign,
   X,
-  Tag,
   Pencil,
   TrendingUp
 } from 'lucide-react';
@@ -620,10 +619,13 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             <div className="rf-jb-pro-banner" role="region" aria-label="Refeir Pro">
               <div className="rf-jb-pro-main">
                 <span className="rf-jb-pro-icon" aria-hidden="true">
-                  <Tag size={15} />
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="9" cy="15" r="3.2" />
+                    <path d="M5.2 11.2a5.5 5.5 0 0 0 7.6 7.6l5.6-5.6-2.4-.7 3.6-4.2-4.2 3.6-.7-2.4-5.5 1.7Z" />
+                  </svg>
                 </span>
                 <span>
-                  Stop scrolling job boards—let your dream role ping your first.
+                  Stop scrolling job boards—let your dream role ping you first.
                 </span>
               </div>
 
