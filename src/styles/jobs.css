@@ -350,6 +350,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   border-bottom: 1px solid var(--rf-navy-border);
+  overflow: hidden;
 }
 
 .rf-jb-filter-btn {
@@ -588,15 +589,23 @@
 .rf-jb-chips {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 16px;
+  margin-bottom: -16px;
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .rf-jb-chips::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
 }
 
 .rf-jb-chip {
@@ -1346,6 +1355,17 @@
   .rf-jb-filter-btn:hover,
   .rf-jb-filter-btn.is-open {
     background: var(--rf-mint-light);
+  }
+
+  .rf-jb-tabs-row {
+    overflow: visible;
+  }
+
+  .rf-jb-chips {
+    gap: 1.25rem;
+    overflow: visible;
+    padding-bottom: 0;
+    margin-bottom: 0;
   }
 
   .rf-jc-skills {
