@@ -286,7 +286,6 @@ export const JobCard: React.FC<JobCardProps> = ({
             <Star size={12} fill="#F4B942" color="#F4B942" />
             <span>{scorecard.overall_rating}</span>
           </span>
-          <span className="rf-jc-ontime">{scorecard.pays_on_time_percentage}% on-time payer</span>
         </div>
 
         {isInvited && onDeclineInvite && (
