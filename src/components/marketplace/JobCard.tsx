@@ -224,17 +224,17 @@ export const JobCard: React.FC<JobCardProps> = ({
       <h3 className="rf-jc-title">{job.title}</h3>
 
       <div className="rf-jc-specs">
-        <span>
-          Fixed budget: <strong>{formatMoney(job.budget)}</strong>
-        </span>
+        <span>Fixed budget: {formatMoney(job.budget)}</span>
         <span aria-hidden="true">•</span>
-        <span>
-          Level: <strong>{jobLevel}</strong>
-        </span>
+        <span>Level: {jobLevel}</span>
         <span aria-hidden="true">•</span>
-        <span>
-          Est. Time: <strong>{estTime}</strong>
-        </span>
+        <span>Est. Time: {estTime}</span>
+        {job.hours_per_week && (
+          <>
+            <span aria-hidden="true">•</span>
+            <span>{job.hours_per_week}</span>
+          </>
+        )}
       </div>
 
       <p className="rf-jc-desc">{job.description}</p>

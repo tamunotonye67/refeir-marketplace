@@ -755,12 +755,8 @@
   align-items: center;
   gap: 0.4rem 0.75rem;
   font-size: 0.78rem;
+  font-weight: 500;
   color: var(--rf-slate-400);
-}
-
-.rf-jc-specs strong {
-  color: var(--rf-cream);
-  font-weight: 700;
 }
 
 .rf-jc-verified {

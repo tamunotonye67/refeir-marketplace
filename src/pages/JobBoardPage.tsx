@@ -283,6 +283,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [newCountryPref, setNewCountryPref] = useState('Africa-wide');
   const [newExperienceLevel, setNewExperienceLevel] = useState<'Beginner' | 'Intermediate' | 'Expert'>('Intermediate');
   const [newEstimatedTime, setNewEstimatedTime] = useState('Less than 1 week');
+  const [newHoursPerWeek, setNewHoursPerWeek] = useState('');
 
   // Proposal State
   const [proposalPrice, setProposalPrice] = useState('450000');
@@ -472,6 +473,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       country_preference: newCountryPref,
       experience_level: newExperienceLevel,
       estimated_time: newEstimatedTime,
+      hours_per_week: newHoursPerWeek || undefined,
       payment_verified: true,
       remote: true
     });
@@ -1052,16 +1054,31 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 </div>
               </div>
 
-              <div className="rf-form-group">
-                <label className="rf-label">Geographic Preference</label>
-                <select className="rf-select" value={newCountryPref} onChange={e => setNewCountryPref(e.target.value)}>
-                  <option value="Africa-wide">Africa-wide (All Countries)</option>
-                  <option value="West Africa">West Africa</option>
-                  <option value="East Africa">East Africa</option>
-                  <option value="Southern Africa">Southern Africa</option>
-                  <option value="North Africa">North Africa</option>
-                  <option value="Central Africa">Central Africa</option>
-                </select>
+              <div className="rf-grid-2">
+                <div className="rf-form-group">
+                  <label className="rf-label">Hours per week (Optional)</label>
+                  <select
+                    className="rf-select"
+                    value={newHoursPerWeek}
+                    onChange={e => setNewHoursPerWeek(e.target.value)}
+                  >
+                    <option value="">Not specified</option>
+                    <option value="Less than 30 hrs/week">Less than 30 hrs/week</option>
+                    <option value="30+ hrs/week">30+ hrs/week</option>
+                  </select>
+                </div>
+
+                <div className="rf-form-group">
+                  <label className="rf-label">Geographic Preference</label>
+                  <select className="rf-select" value={newCountryPref} onChange={e => setNewCountryPref(e.target.value)}>
+                    <option value="Africa-wide">Africa-wide (All Countries)</option>
+                    <option value="West Africa">West Africa</option>
+                    <option value="East Africa">East Africa</option>
+                    <option value="Southern Africa">Southern Africa</option>
+                    <option value="North Africa">North Africa</option>
+                    <option value="Central Africa">Central Africa</option>
+                  </select>
+                </div>
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>

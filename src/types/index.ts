@@ -298,6 +298,7 @@ export interface Job {
   status: 'OPEN' | 'IN_REVIEW' | 'HIRED' | 'CLOSED';
   experience_level?: 'Beginner' | 'Intermediate' | 'Expert';
   estimated_time?: string;
+  hours_per_week?: string;
   payment_verified?: boolean;
   created_at: string;
 }
