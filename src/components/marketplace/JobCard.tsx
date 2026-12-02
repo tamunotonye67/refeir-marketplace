@@ -235,11 +235,6 @@ export const JobCard: React.FC<JobCardProps> = ({
         <span>
           Est. Time: <strong>{estTime}</strong>
         </span>
-        <span aria-hidden="true">•</span>
-        <span className={`rf-jc-verified ${isPaymentVerified ? '' : 'is-unverified'}`}>
-          {isPaymentVerified ? <BadgeCheck size={14} /> : <AlertCircle size={14} />}
-          <span>{isPaymentVerified ? 'Payment verified' : 'Payment unverified'}</span>
-        </span>
       </div>
 
       <p className="rf-jc-desc">{job.description}</p>
@@ -278,6 +273,10 @@ export const JobCard: React.FC<JobCardProps> = ({
 
       <div className="rf-jc-foot">
         <div className="rf-jc-meta">
+          <span className={`rf-jc-verified ${isPaymentVerified ? '' : 'is-unverified'}`}>
+            {isPaymentVerified ? <BadgeCheck size={14} /> : <AlertCircle size={14} />}
+            <span>{isPaymentVerified ? 'Payment verified' : 'Payment unverified'}</span>
+          </span>
           <CountryFlag countryIsoOrName={job.client_country} />
           <span className="rf-jc-proposals">
             <Users size={14} />
