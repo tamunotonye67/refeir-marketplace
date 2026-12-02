@@ -4,7 +4,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
-import { JobCard } from '../components/marketplace/JobCard';
+import { JobCard, JobReaction } from '../components/marketplace/JobCard';
 import { ClientReputationScorecard } from '../components/marketplace/ClientReputationScorecard';
 import { CountryFlag } from '../components/common/CountryFlag';
 import { formatMoney, createMoney } from '../data/currencies';
@@ -45,6 +45,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const userKey = currentUser?.id || 'guest';
   const pinnedStorageKey = `refeir_pinned_jobs_${userKey}`;
   const invitesStorageKey = `refeir_job_invites_${userKey}`;
+  const reactionsStorageKey = `refeir_job_reactions_${userKey}`;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [feedTab, setFeedTab] = useState<FeedTab>('BEST_MATCHES');
@@ -65,6 +66,14 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       return jobsList.slice(0, 2).map(j => j.id);
     }
   });
+  const [jobReactions, setJobReactions] = useState<Record<string, JobReaction>>(() => {
+    try {
+      const saved = localStorage.getItem(reactionsStorageKey);
+      return saved ? (JSON.parse(saved) as Record<string, JobReaction>) : {};
+    } catch {
+      return {};
+    }
+  });
   const [showPostJobModal, setShowPostJobModal] = useState(false);
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
 
@@ -81,7 +90,13 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     } catch {
       setInvitedJobIds(jobsList.slice(0, 2).map(j => j.id));
     }
-  }, [pinnedStorageKey, invitesStorageKey, jobsList.length]);
+    try {
+      const savedReactions = localStorage.getItem(reactionsStorageKey);
+      setJobReactions(savedReactions ? (JSON.parse(savedReactions) as Record<string, JobReaction>) : {});
+    } catch {
+      setJobReactions({});
+    }
+  }, [pinnedStorageKey, invitesStorageKey, reactionsStorageKey, jobsList.length]);
 
   const handleTogglePin = (jobId: string) => {
     setPinnedJobIds(prev => {
@@ -110,6 +125,21 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     showToast('Invite declined', 'Removed from your invites list.', 'INFO');
   };
 
+  const handleReact = (jobId: string, reaction: JobReaction) => {
+    setJobReactions(prev => {
+      const next = { ...prev };
+      if (next[jobId] === reaction) {
+        delete next[jobId];
+      } else {
+        next[jobId] = reaction;
+      }
+      try {
+        localStorage.setItem(reactionsStorageKey, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   // New Job Form State
   const [newTitle, setNewTitle] = useState('');
   const [newCategory, setNewCategory] = useState('Development & Tech');
@@ -118,6 +148,8 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [newBudget, setNewBudget] = useState('500000');
   const [newCurrency, setNewCurrency] = useState('NGN');
   const [newCountryPref, setNewCountryPref] = useState('Africa-wide');
+  const [newExperienceLevel, setNewExperienceLevel] = useState<'Beginner' | 'Intermediate' | 'Expert'>('Intermediate');
+  const [newEstimatedTime, setNewEstimatedTime] = useState('Less than 1 week');
 
   // Proposal State
   const [proposalPrice, setProposalPrice] = useState('450000');
@@ -185,6 +217,9 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       skills: newSkills.split(',').map(s => s.trim()).filter(Boolean),
       budget: createMoney(parseFloat(newBudget) || 300000, newCurrency),
       country_preference: newCountryPref,
+      experience_level: newExperienceLevel,
+      estimated_time: newEstimatedTime,
+      payment_verified: true,
       remote: true
     });
 
@@ -329,6 +364,8 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               onTogglePin={handleTogglePin}
               isInvited={invitedJobIds.includes(job.id)}
               onDeclineInvite={feedTab === 'INVITES' ? handleDeclineInvite : undefined}
+              reaction={jobReactions[job.id]}
+              onReact={handleReact}
             />
           ))}
         </div>
@@ -472,6 +509,35 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                     <option value="KES">KES (KSh)</option>
                     <option value="ZAR">ZAR (R)</option>
                     <option value="USD">USD ($)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '1rem' }}>
+                <div className="rf-form-group">
+                  <label className="rf-label">Experience Level</label>
+                  <select
+                    className="rf-select"
+                    value={newExperienceLevel}
+                    onChange={e => setNewExperienceLevel(e.target.value as 'Beginner' | 'Intermediate' | 'Expert')}
+                  >
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Expert">Expert</option>
+                  </select>
+                </div>
+
+                <div className="rf-form-group">
+                  <label className="rf-label">Est. Time</label>
+                  <select
+                    className="rf-select"
+                    value={newEstimatedTime}
+                    onChange={e => setNewEstimatedTime(e.target.value)}
+                  >
+                    <option value="Less than 1 week">Less than 1 week</option>
+                    <option value="1 to 4 weeks">1 to 4 weeks</option>
+                    <option value="1 to 3 months">1 to 3 months</option>
+                    <option value="3+ months">3+ months</option>
                   </select>
                 </div>
               </div>

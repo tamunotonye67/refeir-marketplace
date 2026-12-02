@@ -1581,6 +1581,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       remote: job.remote !== undefined ? job.remote : true,
       proposals_count: 0,
       status: 'OPEN',
+      experience_level: job.experience_level || 'Intermediate',
+      estimated_time: job.estimated_time || '1 to 4 weeks',
+      payment_verified: job.payment_verified !== undefined ? job.payment_verified : true,
       created_at: new Date().toISOString()
     };
     setJobsList(prev => [newJob, ...prev]);

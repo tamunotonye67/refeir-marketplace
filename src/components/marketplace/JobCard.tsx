@@ -4,7 +4,18 @@ import { CountryFlag } from '../common/CountryFlag';
 import { formatMoney } from '../../data/currencies';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowRight, Bookmark, Star, Users } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  BadgeCheck,
+  Bookmark,
+  Heart,
+  Star,
+  ThumbsDown,
+  Users
+} from 'lucide-react';
+
+export type JobReaction = 'like' | 'dislike';
 
 interface JobCardProps {
   job: Job;
@@ -13,6 +24,39 @@ interface JobCardProps {
   onTogglePin?: (jobId: string) => void;
   isInvited?: boolean;
   onDeclineInvite?: (jobId: string) => void;
+  reaction?: JobReaction;
+  onReact?: (jobId: string, reaction: JobReaction) => void;
+}
+
+function formatTimeAgo(iso: string): string {
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return 'Posted recently';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'Posted just now';
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `Posted ${mins} minute${mins === 1 ? '' : 's'} ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `Posted ${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `Posted ${days} day${days === 1 ? '' : 's'} ago`;
+  const months = Math.floor(days / 30);
+  return `Posted ${months} month${months === 1 ? '' : 's'} ago`;
+}
+
+function resolveExperienceLevel(job: Job): 'Beginner' | 'Intermediate' | 'Expert' {
+  if (job.experience_level) return job.experience_level;
+  if (/senior|lead|architect|principal|staff|enterprise/i.test(job.title)) return 'Expert';
+  if (/junior|entry|beginner|intern/i.test(job.title)) return 'Beginner';
+  return 'Intermediate';
+}
+
+function resolveEstimatedTime(job: Job): string {
+  if (job.estimated_time) return job.estimated_time;
+  const d = (job.deadline || '').toLowerCase();
+  if (d.includes('3 day') || d.includes('5 day') || d.includes('week')) return 'Less than 1 week';
+  if (d.includes('14') || d.includes('2 week') || d.includes('21')) return '1 to 4 weeks';
+  if (d.includes('30') || d.includes('month')) return '1 to 3 months';
+  return '1 to 4 weeks';
 }
 
 export const JobCard: React.FC<JobCardProps> = ({
@@ -21,12 +65,24 @@ export const JobCard: React.FC<JobCardProps> = ({
   isPinned = false,
   onTogglePin,
   isInvited = false,
-  onDeclineInvite
+  onDeclineInvite,
+  reaction,
+  onReact
 }) => {
   const { getClientScorecard } = useMarketplace();
   const { currentUser } = useAuth();
   const scorecard = getClientScorecard(job.client_id, job.client_name);
-  const isTalent = currentUser?.active_role === 'TALENT';
+  const activeRole = currentUser?.active_role;
+  const isTalent = activeRole === 'TALENT';
+  const canReact = activeRole === 'SCOUT' || activeRole === 'TALENT' || !activeRole;
+
+  const postedAgo = formatTimeAgo(job.created_at);
+  const jobLevel = resolveExperienceLevel(job);
+  const estTime = resolveEstimatedTime(job);
+  const isPaymentVerified =
+    job.payment_verified !== undefined
+      ? job.payment_verified
+      : scorecard.pays_on_time_percentage >= 80;
 
   return (
     <article className="rf-jc">
@@ -35,6 +91,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           <span className="rf-jc-pill is-accent">{job.category}</span>
           <span className="rf-jc-pill">{job.country_preference}</span>
           {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
+          <span className="rf-jc-posted">{postedAgo}</span>
         </div>
 
         <div className="rf-jc-top-right">
@@ -42,6 +99,31 @@ export const JobCard: React.FC<JobCardProps> = ({
             <div className="rf-jc-budget-label">Fixed budget</div>
             <div className="rf-jc-budget-val">{formatMoney(job.budget)}</div>
           </div>
+
+          {canReact && onReact && (
+            <>
+              <button
+                type="button"
+                onClick={() => onReact(job.id, 'dislike')}
+                className={`rf-jc-react-btn ${reaction === 'dislike' ? 'is-disliked' : ''}`}
+                aria-pressed={reaction === 'dislike'}
+                aria-label={`Thumbs down ${job.title}`}
+                title="Not interested"
+              >
+                <ThumbsDown size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onReact(job.id, 'like')}
+                className={`rf-jc-react-btn ${reaction === 'like' ? 'is-liked' : ''}`}
+                aria-pressed={reaction === 'like'}
+                aria-label={`Love ${job.title}`}
+                title="Love this job"
+              >
+                <Heart size={14} fill={reaction === 'like' ? 'currentColor' : 'none'} />
+              </button>
+            </>
+          )}
 
           {onTogglePin && (
             <button
@@ -61,6 +143,21 @@ export const JobCard: React.FC<JobCardProps> = ({
       <h3 onClick={() => onSelect(job)} className="rf-jc-title">
         {job.title}
       </h3>
+
+      <div className="rf-jc-specs">
+        <span>
+          Level: <strong>{jobLevel}</strong>
+        </span>
+        <span aria-hidden="true">•</span>
+        <span>
+          Est. Time: <strong>{estTime}</strong>
+        </span>
+        <span aria-hidden="true">•</span>
+        <span className={`rf-jc-verified ${isPaymentVerified ? '' : 'is-unverified'}`}>
+          {isPaymentVerified ? <BadgeCheck size={14} /> : <AlertCircle size={14} />}
+          <span>{isPaymentVerified ? 'Payment verified' : 'Payment unverified'}</span>
+        </span>
+      </div>
 
       <div className="rf-jc-client">
         <span className="rf-jc-client-name">{job.client_name}</span>

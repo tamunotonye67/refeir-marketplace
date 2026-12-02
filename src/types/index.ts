@@ -296,6 +296,9 @@ export interface Job {
   remote: boolean;
   proposals_count: number;
   status: 'OPEN' | 'IN_REVIEW' | 'HIRED' | 'CLOSED';
+  experience_level?: 'Beginner' | 'Intermediate' | 'Expert';
+  estimated_time?: string;
+  payment_verified?: boolean;
   created_at: string;
 }
 
