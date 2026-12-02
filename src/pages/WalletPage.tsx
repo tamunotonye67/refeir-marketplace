@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CurrencyBalanceCard } from '../components/wallet/CurrencyBalanceCard';
@@ -32,6 +32,7 @@ import {
 
 interface WalletPageProps {
   onNavigate: (path: string) => void;
+  currentPath?: string;
 }
 
 type TxFilter = 'ALL' | 'EARNINGS' | 'WITHDRAWALS' | 'HOLDS';
@@ -89,7 +90,7 @@ function formatTxType(type: TransactionType): string {
   }
 }
 
-export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
+export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath }) => {
   const { currentUser, updateProfile } = useAuth();
   const {
     getUserWallet,
@@ -139,6 +140,30 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
     setActiveCurrencyWithdraw(currency);
     setActiveAvailableMinor(availableMinor);
   };
+
+  useEffect(() => {
+    const query = currentPath?.includes('?')
+      ? currentPath.slice(currentPath.indexOf('?'))
+      : window.location.search;
+    const tab = new URLSearchParams(query).get('tab');
+    if (!tab) return;
+
+    if (tab === 'transactions') {
+      setTxFilter('ALL');
+      setTimeout(() => document.getElementById('wallet-transactions')?.scrollIntoView({ behavior: 'smooth' }), 60);
+    } else if (tab === 'billing') {
+      setTxFilter('EARNINGS');
+      setTimeout(() => document.getElementById('wallet-transactions')?.scrollIntoView({ behavior: 'smooth' }), 60);
+    } else if (tab === 'withdraw') {
+      handleOpenWithdraw(activeBalance.currency, activeBalance.available_minor);
+    } else if (tab === 'reports') {
+      setShowStatementModal(true);
+    } else if (tab === 'taxes') {
+      setShowTaxModal(true);
+    } else if (tab === 'overview') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [currentPath]);
 
   const countryCode =
     userCountry === 'Ghana'
@@ -587,7 +612,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Transactions */}
-      <section className="rf-wl-panel" aria-labelledby="wl-tx-title">
+      <section id="wallet-transactions" className="rf-wl-panel" aria-labelledby="wl-tx-title">
         <div className="rf-wl-panel-head">
           <div>
             <h2 id="wl-tx-title" className="rf-wl-h2">

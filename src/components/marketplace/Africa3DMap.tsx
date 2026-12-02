@@ -560,7 +560,7 @@ export const Africa3DMap: React.FC<Africa3DMapProps> = ({ onNavigate }) => {
         {/* Category Badge — No Icons */}
         <div style={{ display: 'inline-flex', alignItems: 'center', background: 'rgba(102, 187, 42, 0.14)', border: '1px solid rgba(102, 187, 42, 0.35)', padding: '0.35rem 0.95rem', borderRadius: '9999px', marginBottom: '1rem' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#66BB2A', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            Refeir AI Intelligence
+            Refrica Intelligence
           </span>
         </div>
 
@@ -589,7 +589,7 @@ export const Africa3DMap: React.FC<Africa3DMapProps> = ({ onNavigate }) => {
             maxWidth: '520px'
           }}
         >
-          Benchmark real-time market rates across African tech hubs, discover vetted engineers and creators, and let Refeir AI match you with top talent optimized for your budget.
+          Benchmark real-time market rates across African tech hubs, discover vetted engineers and creators, and let Refrica match you with top talent optimized for your budget.
         </p>
 
         {/* Active Selected Hub Card */}
