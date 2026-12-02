@@ -20,7 +20,6 @@ import '../styles/jobs.css';
 import {
   Briefcase,
   ChevronDown,
-  ChevronRight,
   ChevronUp,
   Plus,
   Search,
@@ -149,8 +148,6 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
   const [showFiltersModal, setShowFiltersModal] = useState(false);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
-  const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
-  const [showCompletedItems, setShowCompletedItems] = useState(false);
   const [visibleCount, setVisibleCount] = useState(4);
   const [availabilityToggles, setAvailabilityToggles] = useState<{
     workNow: boolean;
@@ -170,39 +167,11 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       const next = { ...prev, [key]: !prev[key] };
       try {
         localStorage.setItem(`refeir_availability_${userKey}`, JSON.stringify(next));
-        if (key === 'openForWork') localStorage.setItem('refeir_avail_badge', next.openForWork ? '1' : '0');
-        if (key === 'boostProfile') localStorage.setItem('refeir_boost_profile', next.boostProfile ? '1' : '0');
       } catch {}
       showToast(label, `${label} is now ${next[key] ? 'On' : 'Off'}.`, 'INFO');
       return next;
     });
   };
-
-  useEffect(() => {
-    const syncPrefs = () => {
-      try {
-        const openForWork = localStorage.getItem('refeir_avail_badge') !== '0';
-        const boostProfile = localStorage.getItem('refeir_boost_profile') === '1';
-        setAvailabilityToggles(prev => {
-          const next = { ...prev, openForWork, boostProfile };
-          localStorage.setItem(`refeir_availability_${userKey}`, JSON.stringify(next));
-          return next;
-        });
-      } catch {}
-    };
-    const syncTab = () => {
-      try {
-        const tab = new URLSearchParams(window.location.search).get('tab');
-        if (tab === 'saved' || tab === 'pinned') setFeedTab('PINNED');
-      } catch {}
-    };
-    window.addEventListener('refeir-pref-sync', syncPrefs);
-    window.addEventListener('popstate', syncTab);
-    return () => {
-      window.removeEventListener('refeir-pref-sync', syncPrefs);
-      window.removeEventListener('popstate', syncTab);
-    };
-  }, [userKey]);
   const [showProBanner, setShowProBanner] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_jobs_pro_banner_dismissed') !== '1';
@@ -1008,19 +977,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         <aside className="rf-jb-sidebar" aria-label="Profile and availability">
           {/* Profile Card */}
           <div className="rf-jb-side-card">
-            <div
-              className="rf-jb-side-profile"
-              role="button"
-              tabIndex={0}
-              onClick={() => onNavigate('/profile')}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onNavigate('/profile');
-                }
-              }}
-              style={{ cursor: 'pointer' }}
-            >
+            <div className="rf-jb-side-profile">
               <div className="rf-jb-side-avatar">
                 {currentUser?.avatar_url ? (
                   <img src={currentUser.avatar_url} alt={displayName} />
@@ -1837,142 +1794,6 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 Apply filters
               </button>
             </footer>
-          </div>
-        </div>
-      )}
-
-      {/* Complete Your Profile Modal */}
-      {showCompleteProfileModal && (
-        <div
-          className="rf-jb-profile-backdrop"
-          onClick={() => setShowCompleteProfileModal(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="rf-cp-title"
-        >
-          <div className="rf-jb-profile-modal" onClick={e => e.stopPropagation()}>
-            <div className="rf-jb-profile-head">
-              <h2 id="rf-cp-title" className="rf-jb-profile-title">
-                Complete your profile
-              </h2>
-              <button
-                type="button"
-                className="rf-jb-profile-close"
-                onClick={() => setShowCompleteProfileModal(false)}
-                aria-label="Close modal"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <p className="rf-jb-profile-sub">
-              Talent and scouts with complete, quality profiles are <strong>4.5 times</strong> more likely to get hired by clients.
-            </p>
-
-            <div className="rf-jb-profile-grid">
-              <div className="rf-jb-profile-summary">
-                <div className="rf-jb-profile-avatar">
-                  {currentUser?.avatar_url ? (
-                    <img
-                      src={currentUser.avatar_url}
-                      alt={`${currentUser.first_name} ${currentUser.last_name}`}
-                    />
-                  ) : (
-                    <span>
-                      {(currentUser?.first_name?.charAt(0) || 'R') + (currentUser?.last_name?.charAt(0) || '')}
-                    </span>
-                  )}
-                </div>
-                <span className="rf-jb-profile-pct">100% Complete</span>
-                <h3 className="rf-jb-profile-done">Well done!</h3>
-                <button
-                  type="button"
-                  className="rf-jb-side-link"
-                  style={{ alignSelf: 'center' }}
-                  onClick={() => {
-                    setShowCompleteProfileModal(false);
-                    onNavigate('/profile');
-                  }}
-                >
-                  Learn more
-                </button>
-              </div>
-
-              <div className="rf-jb-profile-list">
-                {[
-                  {
-                    title: 'Employment history',
-                    desc: 'Past job experiences and positions (+10%)',
-                    path: '/profile'
-                  },
-                  {
-                    title: 'Video introduction',
-                    desc: 'A short 30–60 second intro (+10%)',
-                    path: '/profile'
-                  },
-                  {
-                    title: 'Certifications',
-                    desc: 'Recognized skills and knowledge (+5%)',
-                    path: '/profile'
-                  }
-                ].map(item => (
-                  <button
-                    key={item.title}
-                    type="button"
-                    className="rf-jb-profile-row"
-                    onClick={() => {
-                      setShowCompleteProfileModal(false);
-                      onNavigate(item.path);
-                    }}
-                  >
-                    <div>
-                      <div className="rf-jb-profile-row-title">{item.title}</div>
-                      <div className="rf-jb-profile-row-desc">{item.desc}</div>
-                    </div>
-                    <ChevronRight size={18} className="rf-jb-profile-row-arrow" />
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  className="rf-jb-profile-show-completed"
-                  onClick={() => setShowCompletedItems(v => !v)}
-                  aria-expanded={showCompletedItems}
-                >
-                  <span>{showCompletedItems ? 'Hide completed (7)' : 'Show completed (7)'}</span>
-                  {showCompletedItems ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                </button>
-
-                {showCompletedItems && (
-                  <div className="rf-jb-profile-completed-list">
-                    {[
-                      'Profile photo uploaded',
-                      'Headline & professional bio',
-                      'Core skills & categories',
-                      'Country & localized rate',
-                      'Portfolio deliverables',
-                      'Identity verification',
-                      'Payout method configured'
-                    ].map(doneItem => (
-                      <div key={doneItem} className="rf-jb-profile-completed-item">
-                        <CheckCircle2 size={15} />
-                        <span>{doneItem}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="rf-jb-profile-foot">
-              <button
-                type="button"
-                className="rf-jb-profile-close-btn"
-                onClick={() => setShowCompleteProfileModal(false)}
-              >
-                Close
-              </button>
-            </div>
           </div>
         </div>
       )}

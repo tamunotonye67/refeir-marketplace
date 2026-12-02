@@ -20,14 +20,10 @@ import { ClientDashboard } from './pages/ClientDashboard';
 import { ProjectWorkspace } from './pages/ProjectWorkspace';
 import { ReferralLandingPage } from './pages/ReferralLandingPage';
 import { WalletPage } from './pages/WalletPage';
-import { ProposalsPage } from './pages/ProposalsPage';
-import { MyServicesPage } from './pages/MyServicesPage';
-import { OrdersPage } from './pages/OrdersPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { DisputesPage } from './pages/DisputesPage';
 import { VerificationPage } from './pages/VerificationPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
-import { MyProfilePage } from './pages/MyProfilePage';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
 import { AdminPortalPage } from './pages/AdminPortalPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -542,49 +538,13 @@ export const App: React.FC = () => {
           return (
           <>
             <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <WalletPage onNavigate={navigate} currentPath={currentPath} />
+              <WalletPage onNavigate={navigate} />
             </div>
             <AuthGateWall pageName="Wallet" onNavigate={navigate} />
           </>
         );
         }
-        return <WalletPage onNavigate={navigate} currentPath={currentPath} />;
-      case '/proposals':
-        if (!currentUser) {
-          return (
-            <>
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <ProposalsPage onNavigate={navigate} />
-              </div>
-              <AuthGateWall pageName="Proposals and offers" onNavigate={navigate} />
-            </>
-          );
-        }
-        return <ProposalsPage onNavigate={navigate} />;
-      case '/my-services':
-        if (!currentUser) {
-          return (
-            <>
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <MyServicesPage onNavigate={navigate} />
-              </div>
-              <AuthGateWall pageName="My services" onNavigate={navigate} />
-            </>
-          );
-        }
-        return <MyServicesPage onNavigate={navigate} />;
-      case '/orders':
-        if (!currentUser) {
-          return (
-            <>
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <OrdersPage onNavigate={navigate} currentPath={currentPath} />
-              </div>
-              <AuthGateWall pageName="Deals and orders" onNavigate={navigate} />
-            </>
-          );
-        }
-        return <OrdersPage onNavigate={navigate} currentPath={currentPath} />;
+        return <WalletPage onNavigate={navigate} />;
       case '/messages':
         if (!currentUser) {
           return (
@@ -627,13 +587,13 @@ export const App: React.FC = () => {
           return (
           <>
             <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <MyProfilePage onNavigate={navigate} />
+              <ProfileSettingsPage onNavigate={navigate} />
             </div>
             <AuthGateWall pageName="My Profile" onNavigate={navigate} />
           </>
         );
         }
-        return <MyProfilePage onNavigate={navigate} />;
+        return <ProfileSettingsPage onNavigate={navigate} />;
       case '/settings':
       case '/account-settings':
         if (!currentUser) {

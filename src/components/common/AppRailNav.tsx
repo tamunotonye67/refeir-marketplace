@@ -89,7 +89,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         ? '/dashboard/scout'
         : '/dashboard/talent';
 
-  const contractsPath = '/orders';
+  const contractsPath = activeRole === 'SCOUT' ? '/introductions' : dashboardPath;
 
   const homePath = activeRole === 'CLIENT' ? '/dashboard/client' : '/jobs';
 
@@ -98,7 +98,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     { id: 'home', label: 'Home', icon: Home, path: homePath, match: activeRole === 'CLIENT' ? ['/dashboard/client'] : ['/jobs'] },
     {
       id: 'messages',
-      label: 'Chats',
+      label: 'Messages',
       icon: MessageSquare,
       path: '/messages',
       match: ['/messages'],
@@ -106,22 +106,22 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     },
     {
       id: 'prospects',
-      label: 'Gigs',
+      label: 'Prospects',
       icon: TrendingUp,
-      path: '/proposals',
-      match: ['/proposals', '/my-services', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
+      path: dashboardPath,
+      match: ['/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
     },
     {
       id: 'deals',
       label: 'Deals',
       icon: Briefcase,
       path: contractsPath,
-      match: ['/orders', '/introductions', '/projects']
+      match: ['/introductions', '/projects']
     },
     { id: 'payments', label: 'Payments', icon: DollarSign, path: '/wallet', match: ['/wallet'] },
     {
       id: 'ai',
-      label: 'Refrica',
+      label: 'Refeir AI',
       icon: Aperture,
       path: '/ai-wizards',
       match: ['/ai-wizards', '/ai-studios', '/ai-agents']
@@ -195,7 +195,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       const next = !prev;
       try {
         localStorage.setItem('refeir_avail_badge', next ? '1' : '0');
-        window.dispatchEvent(new Event('refeir-pref-sync'));
       } catch {}
       return next;
     });
@@ -206,7 +205,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       const next = !prev;
       try {
         localStorage.setItem('refeir_boost_profile', next ? '1' : '0');
-        window.dispatchEvent(new Event('refeir-pref-sync'));
       } catch {}
       return next;
     });
@@ -608,18 +606,18 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <div
           className="rf-rail-popover is-prospects"
           role="dialog"
-          aria-label="Gigs menu"
+          aria-label="Prospects menu"
           onMouseEnter={() => openOnHover('prospects')}
           onMouseLeave={() => scheduleClose('prospects')}
         >
           <div className="rf-rail-prospects-links">
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/proposals')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(dashboardPath)}>
               <span>Proposals and offers</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/jobs?tab=saved')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/jobs')}>
               <span>Saved job posts</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/my-services')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/marketplace')}>
               <span>My services</span>
             </button>
           </div>
@@ -683,16 +681,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           onMouseLeave={() => scheduleClose('deals')}
         >
           <div className="rf-rail-prospects-links">
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=active')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
               <span>Active orders</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=all')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
               <span>All orders</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=diary')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
               <span>Work diary</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=direct')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(contractsPath)}>
               <span>Direct orders</span>
             </button>
           </div>
@@ -709,22 +707,22 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           onMouseLeave={() => scheduleClose('payments')}
         >
           <div className="rf-rail-prospects-links">
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=overview')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
               <span>Overview</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=transactions')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
               <span>Transactions</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=withdraw')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
               <span>Withdraw earnings</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=billing')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
               <span>Billings and earnings</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=reports')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
               <span>My reports</span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=taxes')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
               <span>Taxes</span>
             </button>
           </div>

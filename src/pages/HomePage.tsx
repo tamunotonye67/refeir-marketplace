@@ -3379,7 +3379,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 7A. REFRICA PRICING & TALENT INSIGHTS */}
+      {/* 7A. REFEIR AI PRICING & TALENT INSIGHTS */}
       <section className="rf-ai-pricing-section" style={{ background: 'var(--rf-bg-base)' }}>
         <div className="rf-container" style={{ maxWidth: '1270px' }}>
           <AIPricingInsights
