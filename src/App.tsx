@@ -27,6 +27,7 @@ import { MessagesPage } from './pages/MessagesPage';
 import { DisputesPage } from './pages/DisputesPage';
 import { VerificationPage } from './pages/VerificationPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
+import { MyProfilePage } from './pages/MyProfilePage';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
 import { AdminPortalPage } from './pages/AdminPortalPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -626,13 +627,13 @@ export const App: React.FC = () => {
           return (
           <>
             <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <ProfileSettingsPage onNavigate={navigate} />
+              <MyProfilePage onNavigate={navigate} />
             </div>
             <AuthGateWall pageName="My Profile" onNavigate={navigate} />
           </>
         );
         }
-        return <ProfileSettingsPage onNavigate={navigate} />;
+        return <MyProfilePage onNavigate={navigate} />;
       case '/settings':
       case '/account-settings':
         if (!currentUser) {

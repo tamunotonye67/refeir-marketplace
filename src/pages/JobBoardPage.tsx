@@ -1008,7 +1008,19 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         <aside className="rf-jb-sidebar" aria-label="Profile and availability">
           {/* Profile Card */}
           <div className="rf-jb-side-card">
-            <div className="rf-jb-side-profile">
+            <div
+              className="rf-jb-side-profile"
+              role="button"
+              tabIndex={0}
+              onClick={() => onNavigate('/profile')}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigate('/profile');
+                }
+              }}
+              style={{ cursor: 'pointer' }}
+            >
               <div className="rf-jb-side-avatar">
                 {currentUser?.avatar_url ? (
                   <img src={currentUser.avatar_url} alt={displayName} />
