@@ -156,18 +156,11 @@ export const JobCard: React.FC<JobCardProps> = ({
       }}
     >
       <div className="rf-jc-top">
-        <div className="rf-jc-top-left">
+        <div className="rf-jc-top-row">
           <span className="rf-jc-posted">{postedAgo}</span>
-          <div className="rf-jc-pills">
-            {isHiringNow && <span className="rf-jc-pill is-accent">Hiring now</span>}
-            <span className="rf-jc-pill is-invite">Proposals: {proposalsLabel}</span>
-            {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
-          </div>
-        </div>
-
-        <div className="rf-jc-top-right" onClick={e => e.stopPropagation()}>
-          {canReact && onReact && (
-            <>
+          <div className="rf-jc-top-right" onClick={e => e.stopPropagation()}>
+            {canReact && onReact && (
+              <>
               <div className="rf-jc-dislike-wrap" ref={dislikeRef}>
                 <button
                   type="button"
@@ -234,6 +227,13 @@ export const JobCard: React.FC<JobCardProps> = ({
               <Bookmark size={15} fill={isPinned ? 'currentColor' : 'none'} />
             </button>
           )}
+          </div>
+        </div>
+
+        <div className="rf-jc-pills">
+          {isHiringNow && <span className="rf-jc-pill is-accent">Hiring now</span>}
+          <span className="rf-jc-pill is-invite">Proposals: {proposalsLabel}</span>
+          {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
         </div>
       </div>
 
