@@ -899,9 +899,9 @@
 }
 
 .rf-jc-title {
-  font-family: var(--rf-font-display);
+  font-family: var(--rf-font-sans);
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--rf-cream);
   line-height: 1.35;
   margin: 0;
