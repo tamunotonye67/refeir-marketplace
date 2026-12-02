@@ -5,12 +5,10 @@ import { ServiceCard } from '../components/marketplace/ServiceCard';
 import { ReferModal } from '../components/referral/ReferModal';
 import { TalentProfile, Service, AfricanRegion } from '../types';
 import { REGIONS, AFRICAN_COUNTRIES } from '../data/countries';
+import '../styles/marketplace.css';
 import {
-  Search,
-  Filter,
-  SlidersHorizontal,
-  Globe2,
   CheckCircle2,
+  Search,
   X
 } from 'lucide-react';
 
@@ -192,176 +190,137 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
     if (talent) setSelectedTalentForRefer(talent);
   };
 
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) ||
+    selectedRegion !== 'ALL' ||
+    selectedCountry !== 'ALL' ||
+    selectedCategory !== 'ALL' ||
+    verifiedOnly;
+
+  const resetAllFilters = () => {
+    setSearchQuery('');
+    setSelectedRegion('ALL');
+    setSelectedCountry('ALL');
+    setSelectedCategory('ALL');
+    setVerifiedOnly(false);
+  };
+
   return (
-    <div className="rf-container" style={{ paddingTop: '2.5rem', paddingBottom: '4rem' }}>
-      {/* Header Bar */}
-      <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-          <div>
-            <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em' }}>
-              Find Talent
-            </h1>
-            <p style={{ color: 'var(--rf-slate-300)', fontSize: '0.9375rem', marginTop: '0.25rem' }}>
-              Search vetted talent or browse guaranteed referral services across 54 African countries.
-            </p>
-          </div>
+    <div className="rf-mp">
+      {/* Header */}
+      <header className="rf-mp-header">
+        <div>
+          <h1 className="rf-mp-title">Find talent</h1>
+          <p className="rf-mp-subtitle">
+            Browse vetted professionals and services across 54 African countries.
+          </p>
+        </div>
 
-          {/* View Tab Switcher: Talent vs Services */}
-          <div
-            style={{
-              display: 'flex',
-              background: 'var(--rf-bg-surface-hover)',
-              border: '1px solid var(--rf-bg-card-border)',
-              borderRadius: 'var(--rf-radius-md)',
-              padding: '3px',
-              width: 'min(100%, 380px)'
-            }}
+        <div className="rf-mp-tabs" role="tablist" aria-label="Marketplace view">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'TALENT'}
+            onClick={() => setActiveTab('TALENT')}
+            className={`rf-mp-tab ${activeTab === 'TALENT' ? 'is-active' : ''}`}
           >
+            Talent ({filteredTalent.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'SERVICES'}
+            onClick={() => setActiveTab('SERVICES')}
+            className={`rf-mp-tab ${activeTab === 'SERVICES' ? 'is-active' : ''}`}
+          >
+            Services ({filteredServices.length})
+          </button>
+        </div>
+      </header>
+
+      {/* Search, Category Chips & Filters */}
+      <section className="rf-mp-toolbar" aria-label="Search and filter marketplace">
+        <div className="rf-mp-search-wrap">
+          <Search size={18} className="rf-mp-search-icon" aria-hidden="true" />
+          <input
+            type="text"
+            className="rf-mp-search-input"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search skills, roles, or names (e.g. Fintech, Node.js, Flutter, Cairo)..."
+            aria-label="Search talent or services"
+          />
+          {searchQuery && (
             <button
-              onClick={() => setActiveTab('TALENT')}
-              style={{
-                flex: 1,
-                padding: '0.5rem 0.75rem',
-                borderRadius: 'var(--rf-radius-sm)',
-                fontSize: '0.875rem',
-                fontWeight: 700,
-                color: activeTab === 'TALENT' ? '#FFFFFF' : 'var(--rf-slate-400)',
-                backgroundColor: activeTab === 'TALENT' ? 'var(--rf-leaf-green)' : 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-                textAlign: 'center'
-              }}
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="rf-mp-clear-btn"
+              aria-label="Clear search"
             >
-              Talents ({filteredTalent.length})
+              <X size={15} />
             </button>
-            <button
-              onClick={() => setActiveTab('SERVICES')}
-              style={{
-                flex: 1,
-                padding: '0.5rem 0.75rem',
-                borderRadius: 'var(--rf-radius-sm)',
-                fontSize: '0.875rem',
-                fontWeight: 700,
-                color: activeTab === 'SERVICES' ? '#FFFFFF' : 'var(--rf-slate-400)',
-                backgroundColor: activeTab === 'SERVICES' ? 'var(--rf-leaf-green)' : 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-                textAlign: 'center'
-              }}
-            >
-              Services ({filteredServices.length})
-            </button>
-          </div>
+          )}
         </div>
 
-        {/* Search & Filter Controls Bar */}
-        <div
-          style={{
-            background: 'var(--rf-navy-surface)',
-            border: '1px solid var(--rf-navy-border)',
-            borderRadius: 'var(--rf-radius-lg)',
-            padding: '1.25rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1rem'
-          }}
-        >
-          {/* Main Search Input */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <Search size={18} style={{ position: 'absolute', left: '1rem', color: 'var(--rf-slate-400)' }} />
-            <input
-              type="text"
-              className="rf-input"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search by skill, name, role (e.g. 'Fintech Figma', 'Node.js Architect', 'Flutter', 'Cairo')..."
-              style={{ paddingLeft: '2.75rem', fontSize: '0.9375rem' }}
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                style={{ position: 'absolute', right: '1rem', color: 'var(--rf-slate-400)' }}
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          {/* Filter Pills: Region, Country, Category, Verified */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
-            {/* Region Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flex: '1 1 140px' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>
-                Region:
-              </span>
-              <select
-                className="rf-select"
-                value={selectedRegion}
-                onChange={e => setSelectedRegion(e.target.value)}
-                style={{ padding: '0.375rem 0.75rem', fontSize: '0.8125rem', width: '100%' }}
-              >
-                <option value="ALL">All Africa</option>
-                {REGIONS.map(r => (
-                  <option key={r} value={r}>{r}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Country Dropdown Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flex: '1 1 140px' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>
-                Country:
-              </span>
-              <select
-                className="rf-select"
-                value={selectedCountry}
-                onChange={e => setSelectedCountry(e.target.value)}
-                style={{ padding: '0.375rem 0.75rem', fontSize: '0.8125rem', width: '100%' }}
-              >
-                <option value="ALL">All 54 Countries</option>
-                {AFRICAN_COUNTRIES.map(c => (
-                  <option key={c.id} value={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Category Filter */}
-            {activeTab === 'SERVICES' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flex: '1 1 140px' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>
-                  Category:
-                </span>
-                <select
-                  className="rf-select"
-                  value={selectedCategory}
-                  onChange={e => setSelectedCategory(e.target.value)}
-                  style={{ padding: '0.375rem 0.75rem', fontSize: '0.8125rem', width: '100%' }}
-                >
-                  {categories.map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {/* Verified Only Checkbox */}
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.8125rem', color: 'var(--rf-cream)', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={verifiedOnly}
-                onChange={e => setVerifiedOnly(e.target.checked)}
-                style={{ accentColor: 'var(--rf-mint)' }}
-              />
-              <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', whiteSpace: 'nowrap' }}>
-                <CheckCircle2 size={14} color="var(--rf-mint)" />
-                Verified Only
-              </span>
-            </label>
-          </div>
+        <div className="rf-mp-chips" role="group" aria-label="Filter by category">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`rf-mp-chip ${selectedCategory === cat ? 'is-active' : ''}`}
+            >
+              {cat === 'ALL' ? 'All categories' : cat}
+            </button>
+          ))}
         </div>
-      </div>
+
+        <div className="rf-mp-filters">
+          <select
+            aria-label="Filter by region"
+            className="rf-mp-select"
+            value={selectedRegion}
+            onChange={e => setSelectedRegion(e.target.value)}
+          >
+            <option value="ALL">All regions</option>
+            {REGIONS.map(r => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by country"
+            className="rf-mp-select"
+            value={selectedCountry}
+            onChange={e => setSelectedCountry(e.target.value)}
+          >
+            <option value="ALL">All 54 countries</option>
+            {AFRICAN_COUNTRIES.map(c => (
+              <option key={c.id} value={c.name}>{c.name}</option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setVerifiedOnly(v => !v)}
+            aria-pressed={verifiedOnly}
+            className={`rf-mp-toggle ${verifiedOnly ? 'is-active' : ''}`}
+          >
+            <CheckCircle2 size={14} />
+            <span>Verified only</span>
+          </button>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="rf-mp-reset"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Grid Results */}
       {activeTab === 'TALENT' ? (
@@ -377,23 +336,17 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
             ))}
           </div>
         ) : (
-          <div style={{ textAlign: 'center', padding: '4rem 1rem', background: 'var(--rf-bg-surface-hover)', border: '1px solid var(--rf-bg-card-border)', borderRadius: 'var(--rf-radius-lg)' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--rf-cream)', marginBottom: '0.5rem' }}>
-              No Talent Found
-            </h3>
-            <p style={{ color: 'var(--rf-slate-400)', fontSize: '0.875rem', maxWidth: '400px', margin: '0 auto 1.5rem' }}>
-              Try broadening your search terms or clearing your country and regional filters.
+          <div className="rf-mp-empty">
+            <h3>No talent matches your filters</h3>
+            <p>
+              Try broadening your search or clearing your category and location filters.
             </p>
             <button
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedRegion('ALL');
-                setSelectedCountry('ALL');
-                setVerifiedOnly(false);
-              }}
+              type="button"
+              onClick={resetAllFilters}
               className="rf-btn rf-btn-secondary"
             >
-              Reset All Filters
+              Reset filters
             </button>
           </div>
         )
@@ -409,19 +362,17 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
           ))}
         </div>
       ) : (
-        <div style={{ textAlign: 'center', padding: '4rem 1rem', background: 'var(--rf-bg-surface-hover)', border: '1px solid var(--rf-bg-card-border)', borderRadius: 'var(--rf-radius-lg)' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--rf-cream)', marginBottom: '0.5rem' }}>
-            No Services Found
-          </h3>
+        <div className="rf-mp-empty">
+          <h3>No services match your filters</h3>
+          <p>
+            Try broadening your search or clearing your category and location filters.
+          </p>
           <button
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedCategory('ALL');
-              setSelectedCountry('ALL');
-            }}
+            type="button"
+            onClick={resetAllFilters}
             className="rf-btn rf-btn-secondary"
           >
-            Reset Filters
+            Reset filters
           </button>
         </div>
       )}
