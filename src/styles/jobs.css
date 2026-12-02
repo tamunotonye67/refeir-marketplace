@@ -81,22 +81,22 @@
   padding: 0.9rem 2.5rem 0.9rem 1rem;
   border-radius: 16px;
   background: linear-gradient(135deg, #ecfccb 0%, #f7fee7 52%, #fef9c3 100%);
-  border: 1px solid rgba(101, 163, 13, 0.28);
+  border: 0;
   color: #143a26;
   margin-bottom: 1rem;
 }
 
 [data-theme="dark"] .rf-jb-pro-banner {
   background: linear-gradient(135deg, rgba(132, 204, 22, 0.16) 0%, rgba(234, 179, 8, 0.12) 100%);
-  border-color: rgba(163, 245, 91, 0.28);
   color: #f4faf5;
 }
 
 .rf-jb-pro-main {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: 0.55rem;
   font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.45;
   color: #1f4b30;
 }
@@ -105,29 +105,16 @@
   color: rgba(244, 250, 245, 0.9);
 }
 
-.rf-jb-pro-main strong {
-  color: #122b1a;
-  font-weight: 800;
-}
-
-[data-theme="dark"] .rf-jb-pro-main strong {
-  color: #ffffff;
-}
-
 .rf-jb-pro-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(132, 204, 22, 0.22);
   color: #166534;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 [data-theme="dark"] .rf-jb-pro-icon {
-  background: rgba(163, 245, 91, 0.16);
   color: #a3f55b;
 }
 
