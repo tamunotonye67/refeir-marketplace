@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Job, Proposal } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useAuth } from '../context/AuthContext';
@@ -40,10 +40,75 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
+  type FeedTab = 'BEST_MATCHES' | 'MOST_RECENT' | 'PINNED' | 'INVITES';
+
+  const userKey = currentUser?.id || 'guest';
+  const pinnedStorageKey = `refeir_pinned_jobs_${userKey}`;
+  const invitesStorageKey = `refeir_job_invites_${userKey}`;
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [feedTab, setFeedTab] = useState<FeedTab>('BEST_MATCHES');
+  const [pinnedJobIds, setPinnedJobIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(pinnedStorageKey);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [invitedJobIds, setInvitedJobIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(invitesStorageKey);
+      if (saved) return JSON.parse(saved) as string[];
+      return jobsList.slice(0, 2).map(j => j.id);
+    } catch {
+      return jobsList.slice(0, 2).map(j => j.id);
+    }
+  });
   const [showPostJobModal, setShowPostJobModal] = useState(false);
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedPins = localStorage.getItem(pinnedStorageKey);
+      setPinnedJobIds(savedPins ? (JSON.parse(savedPins) as string[]) : []);
+    } catch {
+      setPinnedJobIds([]);
+    }
+    try {
+      const savedInvites = localStorage.getItem(invitesStorageKey);
+      setInvitedJobIds(savedInvites ? (JSON.parse(savedInvites) as string[]) : jobsList.slice(0, 2).map(j => j.id));
+    } catch {
+      setInvitedJobIds(jobsList.slice(0, 2).map(j => j.id));
+    }
+  }, [pinnedStorageKey, invitesStorageKey, jobsList.length]);
+
+  const handleTogglePin = (jobId: string) => {
+    setPinnedJobIds(prev => {
+      const exists = prev.includes(jobId);
+      const next = exists ? prev.filter(id => id !== jobId) : [...prev, jobId];
+      try {
+        localStorage.setItem(pinnedStorageKey, JSON.stringify(next));
+      } catch {}
+      showToast(
+        exists ? 'Removed from pinned' : 'Job pinned',
+        exists ? 'Job removed from your pinned list.' : 'Saved to your Pinned jobs tab.',
+        'INFO'
+      );
+      return next;
+    });
+  };
+
+  const handleDeclineInvite = (jobId: string) => {
+    setInvitedJobIds(prev => {
+      const next = prev.filter(id => id !== jobId);
+      try {
+        localStorage.setItem(invitesStorageKey, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    showToast('Invite declined', 'Removed from your invites list.', 'INFO');
+  };
 
   // New Job Form State
   const [newTitle, setNewTitle] = useState('');
@@ -59,17 +124,54 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [proposalTimeline, setProposalTimeline] = useState('14');
   const [proposalMsg, setProposalMsg] = useState('');
 
-  const filteredJobs = jobsList.filter(job => {
-    if (selectedCategory !== 'ALL' && job.category !== selectedCategory) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchTitle = job.title.toLowerCase().includes(q);
-      const matchDesc = job.description.toLowerCase().includes(q);
-      const matchSkill = job.skills.some(s => s.toLowerCase().includes(q));
-      if (!matchTitle && !matchDesc && !matchSkill) return false;
+  const userSkills = useMemo(() => {
+    const profile = talentList.find(t => t.id === currentUser?.id || t.user_id === currentUser?.id);
+    return (profile?.skills || currentUser?.skills || ['React', 'Node.js', 'TypeScript', 'Figma']).map(s =>
+      s.toLowerCase()
+    );
+  }, [talentList, currentUser]);
+
+  const filteredJobs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    const base = jobsList.filter(job => {
+      if (feedTab === 'PINNED' && !pinnedJobIds.includes(job.id)) return false;
+      if (feedTab === 'INVITES' && !invitedJobIds.includes(job.id)) return false;
+      if (q) {
+        const matchTitle = job.title.toLowerCase().includes(q);
+        const matchDesc = job.description.toLowerCase().includes(q);
+        const matchSkill = job.skills.some(s => s.toLowerCase().includes(q));
+        if (!matchTitle && !matchDesc && !matchSkill) return false;
+      }
+      return true;
+    });
+
+    if (feedTab === 'MOST_RECENT') {
+      return [...base].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
     }
-    return true;
-  });
+
+    if (feedTab === 'BEST_MATCHES') {
+      const scoreJob = (job: Job) => {
+        const skillMatches = job.skills.filter(s =>
+          userSkills.some(us => s.toLowerCase().includes(us) || us.includes(s.toLowerCase()))
+        ).length;
+        const countryMatch =
+          currentUser?.country &&
+          (job.country_preference === 'Africa-wide' ||
+            job.country_preference.toLowerCase().includes(currentUser.country.toLowerCase()))
+            ? 2
+            : 0;
+        const inviteBonus = invitedJobIds.includes(job.id) ? 2 : 0;
+        const lowCompetition = Math.max(0, 10 - job.proposals_count) * 0.2;
+        return skillMatches * 3 + countryMatch + inviteBonus + lowCompetition;
+      };
+      return [...base].sort((a, b) => scoreJob(b) - scoreJob(a));
+    }
+
+    return base;
+  }, [jobsList, feedTab, pinnedJobIds, invitedJobIds, searchQuery, userSkills, currentUser]);
 
   const handleCreateJob = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +202,6 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     e.preventDefault();
     if (!selectedJobForProposal) return;
 
-    // Ensure user is signed in as talent
     if (!currentUser) {
       login('amaka@refeir.africa');
     }
@@ -139,12 +240,11 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const activeRole = currentUser?.active_role;
   const canPostJob = activeRole === 'CLIENT' || activeRole === 'ADMIN';
 
-  const jobCategories = [
-    'ALL',
-    'Development & Tech',
-    'Design & Creative',
-    'AI & Data Science',
-    'Marketing & Sales'
+  const feedTabs: { id: FeedTab; label: string; count?: number }[] = [
+    { id: 'BEST_MATCHES', label: 'Best matches' },
+    { id: 'MOST_RECENT', label: 'Most recent' },
+    { id: 'PINNED', label: 'Pinned jobs', count: pinnedJobIds.length },
+    { id: 'INVITES', label: 'Invites', count: invitedJobIds.length }
   ];
 
   return (
@@ -174,7 +274,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         )}
       </header>
 
-      {/* Search & Category Chips */}
+      {/* Search & Feed Tabs */}
       <section className="rf-jb-toolbar" aria-label="Search and filter jobs">
         <div className="rf-jb-search-wrap">
           <Search size={17} className="rf-jb-search-icon" aria-hidden="true" />
@@ -198,15 +298,20 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           )}
         </div>
 
-        <div className="rf-jb-chips" role="group" aria-label="Filter by category">
-          {jobCategories.map(cat => (
+        <div className="rf-jb-chips" role="tablist" aria-label="Job feed views">
+          {feedTabs.map(tab => (
             <button
-              key={cat}
+              key={tab.id}
               type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`rf-jb-chip ${selectedCategory === cat ? 'is-active' : ''}`}
+              role="tab"
+              aria-selected={feedTab === tab.id}
+              onClick={() => setFeedTab(tab.id)}
+              className={`rf-jb-chip ${feedTab === tab.id ? 'is-active' : ''}`}
             >
-              {cat === 'ALL' ? 'All categories' : cat}
+              <span>{tab.label}</span>
+              {typeof tab.count === 'number' && tab.count > 0 && (
+                <span className="rf-jb-chip-count">({tab.count})</span>
+              )}
             </button>
           ))}
         </div>
@@ -220,26 +325,38 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               key={job.id}
               job={job}
               onSelect={j => setSelectedJobForProposal(j)}
+              isPinned={pinnedJobIds.includes(job.id)}
+              onTogglePin={handleTogglePin}
+              isInvited={invitedJobIds.includes(job.id)}
+              onDeclineInvite={feedTab === 'INVITES' ? handleDeclineInvite : undefined}
             />
           ))}
         </div>
       ) : (
         <div className="rf-jb-empty">
           <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.0625rem', fontWeight: 700 }}>
-            No jobs match your search
+            {feedTab === 'PINNED'
+              ? 'No pinned jobs yet'
+              : feedTab === 'INVITES'
+                ? 'No job invites right now'
+                : 'No jobs match your search'}
           </h3>
           <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--rf-slate-400)' }}>
-            Try another keyword or clear your category filter.
+            {feedTab === 'PINNED'
+              ? 'Tap the bookmark icon on any job to save it here.'
+              : feedTab === 'INVITES'
+                ? 'Direct invitations from clients will appear here.'
+                : 'Try another keyword or switch to Best matches.'}
           </p>
           <button
             type="button"
             onClick={() => {
               setSearchQuery('');
-              setSelectedCategory('ALL');
+              setFeedTab('BEST_MATCHES');
             }}
             className="rf-btn rf-btn-secondary rf-btn-sm"
           >
-            Clear filters
+            {feedTab === 'PINNED' || feedTab === 'INVITES' ? 'Browse best matches' : 'Clear search'}
           </button>
         </div>
       )}

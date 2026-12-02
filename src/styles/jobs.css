@@ -168,6 +168,12 @@
   font-weight: 700;
 }
 
+.rf-jb-chip-count {
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
 /* ---------- Job List & Job Card ---------- */
 .rf-jb-list {
   display: flex;
@@ -224,6 +230,49 @@
   border-color: transparent;
   color: var(--rf-green);
   font-weight: 700;
+}
+
+.rf-jc-pill.is-invite {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: transparent;
+  color: #0284c7;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .rf-jc-pill.is-invite {
+  color: #38bdf8;
+}
+
+.rf-jc-top-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.rf-jc-pin-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--rf-navy-border);
+  background: transparent;
+  color: var(--rf-slate-400);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.rf-jc-pin-btn:hover {
+  background: var(--rf-bg-deep);
+  color: var(--rf-cream);
+  border-color: var(--rf-green);
+}
+
+.rf-jc-pin-btn.is-pinned {
+  background: var(--rf-mint-light);
+  border-color: var(--rf-green);
+  color: var(--rf-green);
 }
 
 .rf-jc-budget {

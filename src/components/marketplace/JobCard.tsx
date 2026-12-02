@@ -4,14 +4,25 @@ import { CountryFlag } from '../common/CountryFlag';
 import { formatMoney } from '../../data/currencies';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowRight, Star, Users } from 'lucide-react';
+import { ArrowRight, Bookmark, Star, Users } from 'lucide-react';
 
 interface JobCardProps {
   job: Job;
   onSelect: (job: Job) => void;
+  isPinned?: boolean;
+  onTogglePin?: (jobId: string) => void;
+  isInvited?: boolean;
+  onDeclineInvite?: (jobId: string) => void;
 }
 
-export const JobCard: React.FC<JobCardProps> = ({ job, onSelect }) => {
+export const JobCard: React.FC<JobCardProps> = ({
+  job,
+  onSelect,
+  isPinned = false,
+  onTogglePin,
+  isInvited = false,
+  onDeclineInvite
+}) => {
   const { getClientScorecard } = useMarketplace();
   const { currentUser } = useAuth();
   const scorecard = getClientScorecard(job.client_id, job.client_name);
@@ -23,12 +34,27 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect }) => {
         <div className="rf-jc-pills">
           <span className="rf-jc-pill is-accent">{job.category}</span>
           <span className="rf-jc-pill">{job.country_preference}</span>
-          <span className="rf-jc-pill">5% + 5% fee</span>
+          {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
         </div>
 
-        <div className="rf-jc-budget">
-          <div className="rf-jc-budget-label">Fixed budget</div>
-          <div className="rf-jc-budget-val">{formatMoney(job.budget)}</div>
+        <div className="rf-jc-top-right">
+          <div className="rf-jc-budget">
+            <div className="rf-jc-budget-label">Fixed budget</div>
+            <div className="rf-jc-budget-val">{formatMoney(job.budget)}</div>
+          </div>
+
+          {onTogglePin && (
+            <button
+              type="button"
+              onClick={() => onTogglePin(job.id)}
+              className={`rf-jc-pin-btn ${isPinned ? 'is-pinned' : ''}`}
+              aria-pressed={isPinned}
+              aria-label={isPinned ? `Unpin ${job.title}` : `Pin ${job.title}`}
+              title={isPinned ? 'Remove from pinned jobs' : 'Pin job'}
+            >
+              <Bookmark size={15} fill={isPinned ? 'currentColor' : 'none'} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -66,14 +92,25 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect }) => {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSelect(job)}
-          className="rf-btn rf-btn-secondary rf-btn-sm"
-        >
-          <span>{isTalent ? 'Submit proposal' : 'View job'}</span>
-          <ArrowRight size={13} />
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          {isInvited && onDeclineInvite && (
+            <button
+              type="button"
+              onClick={() => onDeclineInvite(job.id)}
+              className="rf-btn rf-btn-ghost rf-btn-sm"
+            >
+              Decline
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onSelect(job)}
+            className="rf-btn rf-btn-secondary rf-btn-sm"
+          >
+            <span>{isTalent ? 'Submit proposal' : 'View job'}</span>
+            <ArrowRight size={13} />
+          </button>
+        </div>
       </div>
     </article>
   );
