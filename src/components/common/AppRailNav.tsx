@@ -45,7 +45,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     unreadMessagesCount
   } = useNotification();
 
-  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | 'payments' | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
     try {
@@ -118,7 +118,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       path: contractsPath,
       match: ['/introductions', '/projects']
     },
-    { id: 'finances', label: 'Finances', icon: DollarSign, path: '/wallet', match: ['/wallet'] },
+    { id: 'payments', label: 'Payments', icon: DollarSign, path: '/wallet', match: ['/wallet'] },
     {
       id: 'ai',
       label: 'Refeir AI',
@@ -175,7 +175,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     onNavigate(path);
   };
 
-  const openOnHover = (menu: 'account' | 'prospects') => {
+  const openOnHover = (menu: 'account' | 'prospects' | 'payments') => {
     if (hoverCloseTimer.current) {
       window.clearTimeout(hoverCloseTimer.current);
       hoverCloseTimer.current = null;
@@ -183,7 +183,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     setOpenMenu(menu);
   };
 
-  const scheduleClose = (menu: 'account' | 'prospects') => {
+  const scheduleClose = (menu: 'account' | 'prospects' | 'payments') => {
     if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     hoverCloseTimer.current = window.setTimeout(() => {
       setOpenMenu(prev => (prev === menu ? null : prev));
@@ -359,15 +359,20 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             {navItems.map(item => {
               const Icon = item.icon;
               const active = isItemActive(item.match);
-              const isProspects = item.id === 'prospects';
+              const hoverMenu =
+                item.id === 'prospects'
+                  ? 'prospects'
+                  : item.id === 'payments'
+                    ? 'payments'
+                    : null;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => go(item.path)}
-                  onMouseEnter={isProspects ? () => openOnHover('prospects') : undefined}
-                  onMouseLeave={isProspects ? () => scheduleClose('prospects') : undefined}
-                  className={`rf-rail-item ${active || (isProspects && openMenu === 'prospects') ? 'is-active' : ''}`}
+                  onMouseEnter={hoverMenu ? () => openOnHover(hoverMenu) : undefined}
+                  onMouseLeave={hoverMenu ? () => scheduleClose(hoverMenu) : undefined}
+                  className={`rf-rail-item ${active || (hoverMenu && openMenu === hoverMenu) ? 'is-active' : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
                   <span className="rf-rail-item-icon">
@@ -660,6 +665,38 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               </button>{' '}
               to send proposals or promote yourself
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Payments Hover Popover */}
+      {openMenu === 'payments' && (
+        <div
+          className="rf-rail-popover is-payments"
+          role="dialog"
+          aria-label="Payments menu"
+          onMouseEnter={() => openOnHover('payments')}
+          onMouseLeave={() => scheduleClose('payments')}
+        >
+          <div className="rf-rail-prospects-links">
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <span>Overview</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <span>Transactions</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <span>Withdraw earnings</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <span>Billings and earnings</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <span>My reports</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <span>Taxes</span>
+            </button>
           </div>
         </div>
       )}
