@@ -8,6 +8,7 @@ import {
   AlertCircle,
   BadgeCheck,
   Bookmark,
+  ChevronRight,
   Star,
   ThumbsDown,
   Users
@@ -88,6 +89,20 @@ export const JobCard: React.FC<JobCardProps> = ({
 
   const [showDislikeMenu, setShowDislikeMenu] = useState(false);
   const dislikeRef = useRef<HTMLDivElement>(null);
+  const [skillsExpanded, setSkillsExpanded] = useState(false);
+  const [skillsOverflow, setSkillsOverflow] = useState(false);
+  const skillsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const checkOverflow = () => {
+      const el = skillsRef.current;
+      if (!el || skillsExpanded) return;
+      setSkillsOverflow(el.scrollWidth > el.clientWidth + 2);
+    };
+    checkOverflow();
+    window.addEventListener('resize', checkOverflow);
+    return () => window.removeEventListener('resize', checkOverflow);
+  }, [job.skills, skillsExpanded]);
 
   useEffect(() => {
     if (!showDislikeMenu) return;
@@ -229,12 +244,31 @@ export const JobCard: React.FC<JobCardProps> = ({
 
       <p className="rf-jc-desc">{job.description}</p>
 
-      <div className="rf-jc-skills">
-        {job.skills.map(s => (
-          <span key={s} className="rf-jc-skill">
-            {s}
-          </span>
-        ))}
+      <div className={`rf-jc-skills-wrap ${skillsExpanded ? 'is-expanded' : ''}`}>
+        <div ref={skillsRef} className={`rf-jc-skills ${skillsExpanded ? 'is-expanded' : ''}`}>
+          {job.skills.map(s => (
+            <span key={s} className="rf-jc-skill">
+              {s}
+            </span>
+          ))}
+        </div>
+
+        {!skillsExpanded && skillsOverflow && (
+          <div className="rf-jc-skills-more-wrap">
+            <button
+              type="button"
+              className="rf-jc-skills-more-btn"
+              onClick={e => {
+                e.stopPropagation();
+                setSkillsExpanded(true);
+              }}
+              aria-label="Show remaining skills"
+              title="Show all skills"
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="rf-jc-foot">
