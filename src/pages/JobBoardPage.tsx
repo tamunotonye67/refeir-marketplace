@@ -29,7 +29,7 @@ import {
   Info,
   DollarSign,
   X,
-  Zap
+  Ticket
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -539,7 +539,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         <div className="rf-jb-pro-banner" role="region" aria-label="Refeir Pro">
           <div className="rf-jb-pro-main">
             <span className="rf-jb-pro-icon" aria-hidden="true">
-              <Zap size={15} />
+              <Ticket size={15} />
             </span>
             <span>
               <strong>Find jobs faster:</strong> Get personalized pings to find your best leads, first.
