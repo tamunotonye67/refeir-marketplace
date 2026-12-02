@@ -331,7 +331,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   aria-current={active ? 'page' : undefined}
                 >
                   <span className="rf-rail-item-icon">
-                    <Icon size={18} strokeWidth={active ? 2.2 : 1.75} />
+                    <Icon size={16} strokeWidth={active ? 2.2 : 1.75} />
                     {typeof item.badge === 'number' && item.badge > 0 && (
                       <span className="rf-rail-dot" />
                     )}
@@ -351,7 +351,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             aria-label="Notifications"
             title="Notifications"
           >
-            <Bell size={18} />
+            <Bell size={17} />
             {unreadCount > 0 && <span className="rf-rail-dot" />}
           </button>
 
@@ -362,7 +362,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             aria-label="Help center"
             title="Help"
           >
-            <HelpCircle size={18} />
+            <HelpCircle size={17} />
           </button>
         </div>
       </div>

@@ -482,11 +482,11 @@
 @media (min-width: 768px) {
   .rf-shell.rf-has-rail .rf-shell-main {
     padding-top: 0;
-    padding-left: 84px;
+    padding-left: 80px;
   }
 
   .rf-shell.rf-has-rail .rf-footer-wrap {
-    padding-left: 84px;
+    padding-left: 80px;
   }
 
   .rf-rail {
@@ -494,15 +494,21 @@
     bottom: 0;
     left: 0;
     right: auto;
-    width: 84px;
+    width: 80px;
     height: 100vh;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem 0.5rem;
+    padding: 0.75rem 0.4rem;
     border-bottom: 0;
     border-right: 1px solid var(--rf-navy-border);
     background: #f5f6f7;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .rf-rail::-webkit-scrollbar {
+    display: none;
   }
 
   [data-theme="dark"] .rf-rail {
@@ -529,31 +535,47 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.875rem;
+    gap: 0.5rem;
     width: 100%;
+  }
+
+  .rf-rail-brand {
+    width: 34px;
+    height: 34px;
+    font-size: 0.95rem;
+  }
+
+  .rf-rail-avatar-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .rf-rail-avatar-btn img {
+    width: 34px !important;
+    height: 34px !important;
   }
 
   .rf-rail-nav {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.15rem;
     width: 100%;
-    margin-top: 0.25rem;
+    margin-top: 0.1rem;
   }
 
   .rf-rail-item {
     width: 100%;
     border: 0;
     background: transparent;
-    padding: 0.35rem 0.2rem;
+    padding: 0.2rem 0.15rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.28rem;
+    gap: 0.18rem;
     color: var(--rf-slate-300);
     font-family: inherit;
-    font-size: 0.6875rem;
+    font-size: 0.65rem;
     font-weight: 500;
     cursor: pointer;
     transition: color 140ms ease;
@@ -561,9 +583,9 @@
 
   .rf-rail-item-icon {
     position: relative;
-    width: 42px;
-    height: 36px;
-    border-radius: 10px;
+    width: 36px;
+    height: 30px;
+    border-radius: 9px;
     display: grid;
     place-items: center;
     transition: background-color 140ms ease, color 140ms ease;
@@ -593,8 +615,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.2rem;
+    padding-top: 0.35rem;
     width: 100%;
+  }
+
+  .rf-rail-icon-btn {
+    width: 34px;
+    height: 34px;
   }
 
   .rf-rail-popover {
