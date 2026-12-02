@@ -6,7 +6,7 @@
 .rf-jb {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 1.25rem 0.75rem 3.5rem;
+  padding: 1.25rem 0.75rem 5.5rem;
   color: var(--rf-cream);
   font-family: var(--rf-font-sans);
 }
@@ -271,11 +271,15 @@
 }
 
 .rf-jb-filter-btn {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1.125rem + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
   height: 44px;
-  padding: 0 0.95rem;
+  padding: 0 1.05rem;
   border-radius: 999px;
   border: 1px solid var(--rf-navy-border);
-  background: var(--rf-bg-deep);
+  background: var(--rf-bg-card);
   color: var(--rf-cream);
   font-family: inherit;
   font-size: 0.875rem;
@@ -286,13 +290,14 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  box-shadow: 0 8px 24px rgba(8, 18, 12, 0.2);
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
 .rf-jb-filter-btn:hover,
 .rf-jb-filter-btn.is-open {
   border-color: var(--rf-green);
-  background: var(--rf-mint-light);
+  background: var(--rf-bg-card);
   color: var(--rf-green);
 }
 
@@ -501,9 +506,10 @@
 .rf-jb-chips {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 1.125rem;
   overflow-x: auto;
   scrollbar-width: none;
+  border-bottom: 1px solid var(--rf-navy-border);
 }
 
 .rf-jb-chips::-webkit-scrollbar {
@@ -511,27 +517,29 @@
 }
 
 .rf-jb-chip {
-  border: 1px solid var(--rf-navy-border);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
   background: transparent;
-  color: var(--rf-slate-300);
+  color: var(--rf-slate-400);
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 0.375rem 0.875rem;
-  border-radius: 999px;
+  padding: 0.45rem 0.1rem 0.65rem;
+  border-radius: 0;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  flex-shrink: 0;
+  transition: border-color 140ms ease, color 140ms ease;
 }
 
 .rf-jb-chip:hover {
-  border-color: rgba(46, 125, 50, 0.4);
   color: var(--rf-cream);
 }
 
 .rf-jb-chip.is-active {
-  background: var(--rf-mint-light);
-  border-color: var(--rf-green);
+  background: transparent;
+  border-bottom-color: var(--rf-green);
   color: var(--rf-green);
   font-weight: 700;
 }
@@ -863,5 +871,45 @@
 
   .rf-jb-toolbar {
     padding: 1rem 1.125rem;
+  }
+
+  .rf-jb-filter-btn {
+    position: static;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    background: var(--rf-bg-deep);
+    padding: 0 0.95rem;
+    box-shadow: none;
+  }
+
+  .rf-jb-filter-btn:hover,
+  .rf-jb-filter-btn.is-open {
+    background: var(--rf-mint-light);
+  }
+
+  .rf-jb-chips {
+    gap: 0.4rem;
+    border-bottom: 0;
+  }
+
+  .rf-jb-chip {
+    border: 1px solid var(--rf-navy-border);
+    margin-bottom: 0;
+    color: var(--rf-slate-300);
+    font-size: 0.8125rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 999px;
+  }
+
+  .rf-jb-chip:hover {
+    border-color: rgba(46, 125, 50, 0.4);
+    color: var(--rf-cream);
+  }
+
+  .rf-jb-chip.is-active {
+    background: var(--rf-mint-light);
+    border-color: var(--rf-green);
+    color: var(--rf-green);
   }
 }
