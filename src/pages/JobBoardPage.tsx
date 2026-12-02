@@ -177,6 +177,23 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       return true;
     }
   });
+  const filterHintKey = `refeir_filter_hint_seen_at_${userKey}`;
+  const [showFilterHint, setShowFilterHint] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(filterHintKey);
+      if (!saved) return true;
+      const elapsed = Date.now() - Number(saved);
+      return Number.isNaN(elapsed) || elapsed > 7 * 24 * 60 * 60 * 1000;
+    } catch {
+      return true;
+    }
+  });
+  const dismissFilterHint = () => {
+    setShowFilterHint(false);
+    try {
+      localStorage.setItem(filterHintKey, String(Date.now()));
+    } catch {}
+  };
   const [appliedFilters, setAppliedFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
   const [draftFilters, setDraftFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
 
@@ -694,22 +711,47 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setDraftFilters(appliedFilters);
-                setShowFiltersModal(true);
-              }}
-              className={`rf-jb-filter-btn ${showFiltersModal || activeFilterCount > 0 ? 'is-open' : ''}`}
-              aria-expanded={showFiltersModal}
-              aria-label="Filters"
-            >
-              <SlidersHorizontal size={16} />
-              <span className="rf-jb-filter-label">Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="rf-jb-filter-count">{activeFilterCount}</span>
+            <div className="rf-jb-filter-wrap">
+              {showFilterHint && (
+                <div className="rf-jb-filter-hint" role="status" aria-label="Job Filters tip">
+                  <div className="rf-jb-filter-hint-head">
+                    <div className="rf-jb-filter-hint-title-row">
+                      <span className="rf-jb-filter-hint-title">Job Filters</span>
+                      <span className="rf-jb-filter-hint-badge">New</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={dismissFilterHint}
+                      className="rf-jb-filter-hint-close"
+                      aria-label="Dismiss tip"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <p className="rf-jb-filter-hint-text">
+                    Find jobs you&apos;re interested in. Narrow down your results by rate, location, client history, and more.
+                  </p>
+                </div>
               )}
-            </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  dismissFilterHint();
+                  setDraftFilters(appliedFilters);
+                  setShowFiltersModal(true);
+                }}
+                className={`rf-jb-filter-btn ${showFiltersModal || activeFilterCount > 0 ? 'is-open' : ''}`}
+                aria-expanded={showFiltersModal}
+                aria-label="Filters"
+              >
+                <SlidersHorizontal size={16} />
+                <span className="rf-jb-filter-label">Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="rf-jb-filter-count">{activeFilterCount}</span>
+                )}
+              </button>
+            </div>
           </div>
 
       {/* Job Cards */}

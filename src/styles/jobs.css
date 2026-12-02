@@ -398,6 +398,87 @@
   justify-content: center;
 }
 
+.rf-jb-filter-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rf-jb-filter-hint {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+  z-index: 95;
+  width: min(295px, calc(100vw - 2rem));
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: #26282a;
+  color: #ffffff;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.rf-jb-filter-hint::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  right: 22px;
+  width: 12px;
+  height: 12px;
+  background: #26282a;
+  transform: rotate(45deg);
+}
+
+.rf-jb-filter-hint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.rf-jb-filter-hint-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rf-jb-filter-hint-title {
+  font-family: var(--rf-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.rf-jb-filter-hint-badge {
+  background: #ffffff;
+  color: #18181b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.45rem;
+  border-radius: 6px;
+  line-height: 1.2;
+}
+
+.rf-jb-filter-hint-close {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 0.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.rf-jb-filter-hint-close:hover {
+  color: #ffffff;
+}
+
+.rf-jb-filter-hint-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+}
+
 /* ---------- Filters Drawer / Panel ---------- */
 .rf-jb-filter-backdrop {
   position: fixed;
@@ -1380,6 +1461,17 @@
   .rf-jb-filter-btn:hover,
   .rf-jb-filter-btn.is-open {
     background: var(--rf-mint-light);
+  }
+
+  .rf-jb-filter-hint {
+    position: absolute;
+    right: -4px;
+    bottom: calc(100% + 12px);
+    width: 295px;
+  }
+
+  .rf-jb-filter-hint::after {
+    right: 16px;
   }
 
   .rf-jb-tabs-row {
