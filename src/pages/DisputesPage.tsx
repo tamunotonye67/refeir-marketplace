@@ -343,7 +343,7 @@ export const DisputesPage: React.FC<DisputesPageProps> = ({ onNavigate }) => {
           ))}
         </div>
 
-        <div style={{ position: 'relative', width: '280px' }}>
+        <div style={{ position: 'relative', width: 'min(100%, 280px)' }}>
           <Search size={14} color="var(--rf-slate-400)" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"

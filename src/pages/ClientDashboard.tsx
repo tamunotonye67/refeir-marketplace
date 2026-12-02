@@ -951,7 +951,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
                 gap: '1.5rem'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, minWidth: '280px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, minWidth: 'min(100%, 280px)' }}>
                 <img
                   src={proj.talent_avatar}
                   alt={proj.talent_name}

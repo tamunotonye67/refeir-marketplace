@@ -120,7 +120,7 @@ export const ScoutProfilePage: React.FC<ScoutProfilePageProps> = ({
             border: '1px solid var(--rf-navy-border)',
             borderRadius: 'var(--rf-radius-lg)',
             padding: '1.25rem',
-            minWidth: '280px'
+            minWidth: 'min(100%, 280px)'
           }}
         >
           <div>

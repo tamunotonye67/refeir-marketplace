@@ -388,7 +388,7 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
             border: '1px solid var(--rf-navy-border)',
             borderRadius: 'var(--rf-radius-lg)',
             padding: '1.25rem',
-            minWidth: '280px'
+            minWidth: 'min(100%, 280px)'
           }}
         >
           <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--rf-slate-400)' }}>
