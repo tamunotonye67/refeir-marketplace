@@ -623,7 +623,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                   <Tag size={15} />
                 </span>
                 <span>
-                  Find jobs faster: Get personalized pings to find your best leads, first.
+                  Stop scrolling job boards—let your dream role ping your first.
                 </span>
               </div>
 
