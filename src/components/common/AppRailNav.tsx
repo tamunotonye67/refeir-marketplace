@@ -13,6 +13,7 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  MoreHorizontal,
   Pencil,
   Search,
   Settings,
@@ -54,6 +55,14 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       return true;
     }
   });
+  const [newMainMenu, setNewMainMenu] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_new_main_menu') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const [showMoreAccountLinks, setShowMoreAccountLinks] = useState(false);
   const [openForWork, setOpenForWork] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_avail_badge') !== '0';
@@ -590,6 +599,26 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
           <div className="rf-rail-divider" />
 
+          <div className="rf-rail-switch-row">
+            <span>New main menu</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={newMainMenu}
+              className={`rf-rail-switch ${newMainMenu ? 'is-on' : ''}`}
+              onClick={() => {
+                setNewMainMenu(prev => {
+                  const next = !prev;
+                  try {
+                    localStorage.setItem('refeir_new_main_menu', next ? '1' : '0');
+                  } catch {}
+                  return next;
+                });
+              }}
+              aria-label="Toggle new main menu"
+            />
+          </div>
+
           <button
             type="button"
             className="rf-rail-pop-item is-danger"
@@ -604,6 +633,32 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               <span>Log out</span>
             </span>
           </button>
+
+          <button
+            type="button"
+            className="rf-rail-pop-item"
+            onClick={() => setShowMoreAccountLinks(v => !v)}
+            aria-expanded={showMoreAccountLinks}
+          >
+            <span className="rf-rail-pop-item-left">
+              <MoreHorizontal size={16} />
+              <span>More</span>
+            </span>
+          </button>
+
+          {showMoreAccountLinks && (
+            <div className="rf-rail-pop-list" style={{ paddingTop: '0.15rem' }}>
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/verification')}>
+                <span>Identity verification</span>
+              </button>
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/disputes')}>
+                <span>Trust &amp; disputes</span>
+              </button>
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/help')}>
+                <span>Help &amp; support</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 
