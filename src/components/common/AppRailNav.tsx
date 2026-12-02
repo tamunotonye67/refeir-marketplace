@@ -98,7 +98,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     { id: 'home', label: 'Home', icon: Home, path: homePath, match: activeRole === 'CLIENT' ? ['/dashboard/client'] : ['/jobs'] },
     {
       id: 'messages',
-      label: 'Messages',
+      label: 'Chats',
       icon: MessageSquare,
       path: '/messages',
       match: ['/messages'],
