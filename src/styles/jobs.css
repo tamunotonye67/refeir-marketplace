@@ -775,8 +775,16 @@
 
 .rf-jc-skills {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.rf-jc-skills::-webkit-scrollbar {
+  display: none;
 }
 
 .rf-jc-skill {
@@ -788,6 +796,7 @@
   color: var(--rf-slate-300);
   border: 1px solid var(--rf-navy-border);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .rf-jc-foot {
@@ -898,5 +907,10 @@
     background: var(--rf-mint-light);
     border-color: var(--rf-green);
     color: var(--rf-green);
+  }
+
+  .rf-jc-skills {
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 }
