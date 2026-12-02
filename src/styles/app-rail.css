@@ -438,48 +438,242 @@
   line-height: 1.4;
 }
 
-/* ---------- Mobile Slide-Down Drawer ---------- */
+/* ---------- Mobile Full-Height Left Drawer ---------- */
 .rf-rail-drawer-backdrop {
   position: fixed;
-  inset: 56px 0 0 0;
+  inset: 0;
   background: rgba(8, 18, 12, 0.45);
-  z-index: 940;
+  z-index: 985;
 }
 
 .rf-rail-drawer {
   position: fixed;
-  top: 56px;
+  top: 0;
   left: 0;
-  right: 0;
+  bottom: 0;
+  width: min(330px, calc(100vw - 1.5rem));
+  max-width: 100%;
   background: var(--rf-bg-card);
-  border-bottom: 1px solid var(--rf-navy-border);
-  padding: 0.75rem;
-  z-index: 945;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  box-shadow: 0 14px 32px rgba(8, 18, 12, 0.2);
+  border-right: 1px solid var(--rf-navy-border);
+  padding: 0.85rem 0.75rem 1.25rem;
+  z-index: 990;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: 12px 0 36px rgba(8, 18, 12, 0.16);
 }
 
-.rf-rail-drawer-btn {
-  border: 1px solid var(--rf-navy-border);
-  background: var(--rf-bg-deep);
-  color: var(--rf-cream);
-  border-radius: 12px;
-  padding: 0.65rem 0.75rem;
+.rf-rail-drawer-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-family: inherit;
-  font-size: 0.825rem;
-  font-weight: 600;
+  justify-content: space-between;
+  padding: 0.15rem 0.35rem 0.75rem;
+}
+
+.rf-rail-drawer-logo {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--rf-font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--rf-cream);
   cursor: pointer;
 }
 
-.rf-rail-drawer-btn.is-active {
+.rf-rail-drawer-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--rf-navy-border);
+  background: var(--rf-bg-card);
+  color: var(--rf-cream);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.rf-rail-drawer-profile {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.6rem 0.45rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.rf-rail-drawer-profile:hover {
+  background: var(--rf-bg-deep);
+}
+
+.rf-rail-drawer-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   background: var(--rf-mint-light);
-  border-color: var(--rf-green);
   color: var(--rf-green);
+  font-family: var(--rf-font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.rf-rail-drawer-avatar img {
+  width: 38px !important;
+  height: 38px !important;
+  object-fit: cover;
+  display: block;
+}
+
+.rf-rail-drawer-profile-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rf-rail-drawer-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rf-rail-drawer-plan {
+  font-size: 0.8125rem;
+  color: var(--rf-slate-400);
+}
+
+.rf-rail-drawer-divider {
+  height: 1px;
+  background: var(--rf-navy-border);
+  margin: 0.45rem 0.25rem 0.65rem;
+}
+
+.rf-rail-drawer-body,
+.rf-rail-drawer-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.rf-rail-drawer-group.is-spaced {
+  margin-top: 1.15rem;
+}
+
+.rf-rail-drawer-bottom {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.rf-rail-drawer-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--rf-cream);
+  border-radius: 8px;
+  padding: 0.7rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.rf-rail-drawer-item:hover {
+  background: var(--rf-bg-deep);
+}
+
+.rf-rail-drawer-item.is-active {
+  background: rgba(148, 163, 184, 0.22);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .rf-rail-drawer-item.is-active {
+  background: rgba(163, 245, 91, 0.14);
+  color: var(--rf-green);
+}
+
+.rf-rail-drawer-item.is-danger {
+  color: #dc2626;
+}
+
+.rf-rail-drawer-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.rf-rail-drawer-chevron {
+  color: var(--rf-slate-400);
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.rf-rail-drawer-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.rf-rail-drawer-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-rail-drawer-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.15rem 0 0.35rem 2.35rem;
+}
+
+.rf-rail-drawer-sub-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--rf-slate-300);
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rf-rail-drawer-sub-item:hover {
+  background: var(--rf-bg-deep);
+  color: var(--rf-cream);
 }
 
 /* ---------- Desktop Left Icon Rail (>= 768px) ---------- */

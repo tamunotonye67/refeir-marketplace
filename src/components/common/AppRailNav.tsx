@@ -6,6 +6,7 @@ import {
   Bell,
   Briefcase,
   ChevronDown,
+  ChevronRight,
   CreditCard,
   DollarSign,
   Download,
@@ -54,6 +55,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | 'deals' | 'payments' | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'payments' | 'help' | null>(null);
+  const [mobileAccountView, setMobileAccountView] = useState(false);
   const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_online_messages') !== '0';
@@ -187,6 +190,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   const go = (path: string) => {
     setOpenMenu(null);
     setMobileDrawerOpen(false);
+    setMobileAccountView(false);
+    setMobileAccordion(null);
     onNavigate(path);
   };
 
@@ -307,34 +312,354 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Full-Height Left Drawer (< 768px) */}
       {mobileDrawerOpen && (
         <>
-          <div className="rf-rail-drawer-backdrop" onClick={() => setMobileDrawerOpen(false)} />
-          <div className="rf-rail-drawer" role="navigation" aria-label="Mobile workspace links">
-            {navItems.map(item => {
-              const Icon = item.icon;
-              const active = isItemActive(item.match);
-              return (
+          <div
+            className="rf-rail-drawer-backdrop"
+            onClick={() => {
+              setMobileDrawerOpen(false);
+              setMobileAccountView(false);
+            }}
+          />
+          <div className="rf-rail-drawer" role="navigation" aria-label="Mobile workspace menu">
+            <div className="rf-rail-drawer-header">
+              <button
+                type="button"
+                className="rf-rail-drawer-logo"
+                onClick={() => go('/jobs')}
+              >
+                refeir
+              </button>
+              <button
+                type="button"
+                className="rf-rail-drawer-close"
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  setMobileAccountView(false);
+                }}
+                aria-label="Close navigation menu"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {mobileAccountView ? (
+              <div className="rf-rail-drawer-body">
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => go(item.path)}
-                  className={`rf-rail-drawer-btn ${active ? 'is-active' : ''}`}
+                  className="rf-rail-drawer-item"
+                  onClick={() => setMobileAccountView(false)}
                 >
-                  <Icon size={16} />
-                  <span>{item.label}</span>
+                  <span className="rf-rail-drawer-item-left">
+                    <ArrowLeft size={18} />
+                    <span>Back</span>
+                  </span>
                 </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => go('/help')}
-              className={`rf-rail-drawer-btn ${basePath === '/help' ? 'is-active' : ''}`}
-            >
-              <HelpCircle size={16} />
-              <span>Help</span>
-            </button>
+                <div className="rf-rail-drawer-divider" />
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/account/profile')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <User size={18} />
+                    <span>My profile</span>
+                  </span>
+                </button>
+                <div className="rf-rail-switch-row" style={{ padding: '0.55rem 0.75rem' }}>
+                  <span>Online for messages</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={onlineForMessages}
+                    className={`rf-rail-switch ${onlineForMessages ? 'is-on' : ''}`}
+                    onClick={toggleOnlineMessages}
+                    aria-label="Toggle online for messages"
+                  />
+                </div>
+                <button type="button" className="rf-rail-drawer-item" onClick={toggleTheme}>
+                  <span className="rf-rail-drawer-item-left">
+                    {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                    <span>Theme: {theme === 'dark' ? 'Dark' : 'Light'}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/account-settings')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <Settings size={18} />
+                    <span>Settings</span>
+                  </span>
+                </button>
+                {switchableRoles.length > 0 && (
+                  <>
+                    <div className="rf-rail-drawer-divider" />
+                    <div className="rf-rail-accounts-label">Switch accounts</div>
+                    {switchableRoles.map(role => (
+                      <button
+                        key={role}
+                        type="button"
+                        className="rf-rail-drawer-item"
+                        onClick={() => {
+                          switchRole(role);
+                          setMobileDrawerOpen(false);
+                          setMobileAccountView(false);
+                        }}
+                      >
+                        <span className="rf-rail-drawer-item-left">
+                          <span className={`rf-rail-account-badge ${role === 'CLIENT' ? 'is-client' : role === 'SCOUT' ? 'is-scout' : 'is-talent'}`}>
+                            {role.charAt(0)}
+                          </span>
+                          <span>
+                            {displayName} ({role === 'CLIENT' ? 'Client' : role === 'SCOUT' ? 'Scout' : 'Talent'})
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </>
+                )}
+                <div className="rf-rail-drawer-divider" />
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item is-danger"
+                  onClick={() => {
+                    setMobileDrawerOpen(false);
+                    setMobileAccountView(false);
+                    logout();
+                    onNavigate('/');
+                  }}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <LogOut size={18} />
+                    <span>Log out</span>
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-profile"
+                  onClick={() => setMobileAccountView(true)}
+                >
+                  <span className="rf-rail-drawer-avatar">
+                    {currentUser?.avatar_url ? (
+                      <img src={currentUser.avatar_url} alt={displayName} />
+                    ) : (
+                      <span>{initials}</span>
+                    )}
+                  </span>
+                  <span className="rf-rail-drawer-profile-text">
+                    <span className="rf-rail-drawer-name">{displayName}</span>
+                    <span className="rf-rail-drawer-plan">{planLabel}</span>
+                  </span>
+                  <ChevronRight size={18} className="rf-rail-drawer-chevron" />
+                </button>
+
+                <div className="rf-rail-drawer-divider" />
+
+                <div className="rf-rail-drawer-group">
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${isItemActive(['/marketplace']) ? 'is-active' : ''}`}
+                    onClick={() => go('/marketplace')}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <Search size={18} />
+                      <span>Search</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${isItemActive(activeRole === 'CLIENT' ? ['/dashboard/client'] : ['/jobs']) ? 'is-active' : ''}`}
+                    onClick={() => go(homePath)}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <Home size={18} />
+                      <span>Home</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${isItemActive(['/messages']) ? 'is-active' : ''}`}
+                    onClick={() => go('/messages')}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <MessageSquare size={18} />
+                      <span>Chats</span>
+                    </span>
+                    {unreadMessagesCount > 0 && (
+                      <span className="rf-rail-drawer-badge">{unreadMessagesCount}</span>
+                    )}
+                  </button>
+                </div>
+
+                <div className="rf-rail-drawer-group is-spaced">
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${isItemActive(['/proposals', '/my-services']) ? 'is-active' : ''}`}
+                    onClick={() => setMobileAccordion(v => (v === 'gigs' ? null : 'gigs'))}
+                    aria-expanded={mobileAccordion === 'gigs'}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <TrendingUp size={18} />
+                      <span>Gigs</span>
+                    </span>
+                    <ChevronDown
+                      size={17}
+                      className={`rf-rail-drawer-chevron ${mobileAccordion === 'gigs' ? 'is-open' : ''}`}
+                    />
+                  </button>
+                  {mobileAccordion === 'gigs' && (
+                    <div className="rf-rail-drawer-sub">
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/proposals')}>
+                        Proposals and offers
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/jobs?tab=pinned')}>
+                        Saved job posts
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/my-services')}>
+                        My services
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${isItemActive(['/orders', '/introductions', '/projects']) ? 'is-active' : ''}`}
+                    onClick={() => setMobileAccordion(v => (v === 'deals' ? null : 'deals'))}
+                    aria-expanded={mobileAccordion === 'deals'}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <Briefcase size={18} />
+                      <span>Deals</span>
+                    </span>
+                    <ChevronDown
+                      size={17}
+                      className={`rf-rail-drawer-chevron ${mobileAccordion === 'deals' ? 'is-open' : ''}`}
+                    />
+                  </button>
+                  {mobileAccordion === 'deals' && (
+                    <div className="rf-rail-drawer-sub">
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=active')}>
+                        Active orders
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=all')}>
+                        All orders
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=diary')}>
+                        Work diary
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=direct')}>
+                        Direct orders
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${isItemActive(['/wallet']) ? 'is-active' : ''}`}
+                    onClick={() => setMobileAccordion(v => (v === 'payments' ? null : 'payments'))}
+                    aria-expanded={mobileAccordion === 'payments'}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <DollarSign size={18} />
+                      <span>Payments</span>
+                    </span>
+                    <ChevronDown
+                      size={17}
+                      className={`rf-rail-drawer-chevron ${mobileAccordion === 'payments' ? 'is-open' : ''}`}
+                    />
+                  </button>
+                  {mobileAccordion === 'payments' && (
+                    <div className="rf-rail-drawer-sub">
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=overview')}>
+                        Overview
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=transactions')}>
+                        Transactions
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=withdraw')}>
+                        Withdraw earnings
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=billings')}>
+                        Billings and earnings
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=reports')}>
+                        My reports
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=taxes')}>
+                        Taxes
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${isItemActive(['/ai-wizards', '/ai-studios', '/ai-agents']) ? 'is-active' : ''}`}
+                    onClick={() => go('/ai-wizards')}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <Aperture size={18} />
+                      <span>Refrica</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div className="rf-rail-drawer-bottom">
+                  <button
+                    type="button"
+                    className="rf-rail-drawer-item"
+                    onClick={() => {
+                      setMobileDrawerOpen(false);
+                      setOpenMenu('notifications');
+                    }}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <Bell size={18} />
+                      <span>Notifications</span>
+                    </span>
+                    {unreadCount > 0 && (
+                      <span className="rf-rail-drawer-badge">{unreadCount}</span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`rf-rail-drawer-item ${basePath === '/help' ? 'is-active' : ''}`}
+                    onClick={() => setMobileAccordion(v => (v === 'help' ? null : 'help'))}
+                    aria-expanded={mobileAccordion === 'help'}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <HelpCircle size={18} />
+                      <span>Help</span>
+                    </span>
+                    <ChevronDown
+                      size={17}
+                      className={`rf-rail-drawer-chevron ${mobileAccordion === 'help' ? 'is-open' : ''}`}
+                    />
+                  </button>
+                  {mobileAccordion === 'help' && (
+                    <div className="rf-rail-drawer-sub">
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/help')}>
+                        Help &amp; support
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/verification')}>
+                        Identity verification
+                      </button>
+                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/disputes')}>
+                        Trust &amp; disputes
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </>
       )}
