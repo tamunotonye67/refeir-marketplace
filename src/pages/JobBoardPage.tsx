@@ -29,7 +29,9 @@ import {
   Info,
   DollarSign,
   X,
-  Zap
+  Tag,
+  Pencil,
+  TrendingUp
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -138,6 +140,29 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
   const [showFiltersModal, setShowFiltersModal] = useState(false);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [availabilityToggles, setAvailabilityToggles] = useState<{
+    workNow: boolean;
+    openForWork: boolean;
+    boostProfile: boolean;
+  }>(() => {
+    try {
+      const saved = localStorage.getItem(`refeir_availability_${userKey}`);
+      return saved ? JSON.parse(saved) : { workNow: false, openForWork: true, boostProfile: false };
+    } catch {
+      return { workNow: false, openForWork: true, boostProfile: false };
+    }
+  });
+
+  const toggleAvailability = (key: 'workNow' | 'openForWork' | 'boostProfile', label: string) => {
+    setAvailabilityToggles(prev => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem(`refeir_availability_${userKey}`, JSON.stringify(next));
+      } catch {}
+      showToast(label, `${label} is now ${next[key] ? 'On' : 'Off'}.`, 'INFO');
+      return next;
+    });
+  };
   const [showProBanner, setShowProBanner] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_jobs_pro_banner_dismissed') !== '1';
@@ -507,78 +532,108 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     { id: 'INVITES', label: 'Invites', count: invitedJobIds.length }
   ];
 
+  const displayName = currentUser
+    ? `${currentUser.first_name} ${currentUser.last_name ? `${currentUser.last_name.charAt(0)}.` : ''}`.trim()
+    : 'Refeir Member';
+
+  const profileInitials = currentUser
+    ? `${currentUser.first_name?.charAt(0) || ''}${currentUser.last_name?.charAt(0) || ''}`.toUpperCase() || 'R'
+    : 'R';
+
+  const primaryHeadline =
+    currentUser?.headline ||
+    (activeRole === 'CLIENT'
+      ? 'Client • Trust Vault Escrow'
+      : activeRole === 'SCOUT'
+        ? 'Verified Refeir Scout'
+        : `${userSkills.slice(0, 2).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' | ') || 'Talent'}...`);
+
   return (
     <div className="rf-jb">
-      {/* Header */}
-      <header className="rf-jb-header">
-        <div>
-          <h1 className="rf-jb-title">Open jobs</h1>
-          <p className="rf-jb-sub">
-            {activeRole === 'CLIENT'
-              ? 'Post a project or browse active listings across Africa.'
-              : activeRole === 'SCOUT'
-                ? 'Browse open client requirements and match vetted talent.'
-                : 'Browse protected contracts and submit proposals.'}
-          </p>
-        </div>
+      <div className="rf-jb-layout">
+        <div className="rf-jb-main">
+          {/* Hero Promo Card */}
+          <section className="rf-jb-hero" aria-label="Refeir highlights">
+            <div className="rf-jb-hero-copy">
+              <span className="rf-jb-hero-eyebrow">
+                {activeRole === 'CLIENT'
+                  ? 'Hire vetted African talent'
+                  : activeRole === 'SCOUT'
+                    ? 'Place vetted talent faster'
+                    : 'Get hired faster'}
+              </span>
+              <h1 className="rf-jb-hero-title">
+                {activeRole === 'CLIENT'
+                  ? 'Post escrow-protected contracts and reach top talent in minutes'
+                  : activeRole === 'SCOUT'
+                    ? 'Match top specialists to active briefs and earn guaranteed scout fees'
+                    : 'Boosted Proposals first place winners see up to 2X increase in hires'}
+              </h1>
+              <button
+                type="button"
+                onClick={() => (canPostJob ? setShowPostJobModal(true) : onNavigate('/pricing'))}
+                className="rf-jb-hero-btn"
+              >
+                {canPostJob ? 'Post a job' : 'Learn how'}
+              </button>
+            </div>
 
-        {canPostJob && (
-          <button
-            type="button"
-            onClick={() => setShowPostJobModal(true)}
-            className="rf-btn rf-btn-primary"
-          >
-            <Plus size={16} />
-            <span>Post a job</span>
-          </button>
-        )}
-      </header>
+            <div className="rf-jb-hero-art" aria-hidden="true">
+              <div className="rf-jb-hero-stack">
+                <div className="rf-jb-hero-card is-top">
+                  <span className="rf-jb-hero-badge">BOOSTED</span>
+                  <span className="rf-jb-hero-line is-w70" />
+                  <span className="rf-jb-hero-line is-w45" />
+                </div>
+                <div className="rf-jb-hero-card is-mid" />
+                <div className="rf-jb-hero-card is-back" />
+              </div>
+            </div>
+          </section>
 
-      {/* Dismissible Refeir Pro Banner */}
-      {showProBanner && !currentUser?.is_pro && (
-        <div className="rf-jb-pro-banner" role="region" aria-label="Refeir Pro">
-          <div className="rf-jb-pro-main">
-            <span className="rf-jb-pro-icon" aria-hidden="true">
-              <Zap size={16} />
-            </span>
-            <span>
-              Find jobs faster: Get personalized pings to find your best leads, first.
-            </span>
-          </div>
+          {/* Dismissible Refeir Pro Banner */}
+          {showProBanner && !currentUser?.is_pro && (
+            <div className="rf-jb-pro-banner" role="region" aria-label="Refeir Pro">
+              <div className="rf-jb-pro-main">
+                <span className="rf-jb-pro-icon" aria-hidden="true">
+                  <Tag size={15} />
+                </span>
+                <span>
+                  Find jobs faster: Get personalized pings to find your best leads, first.
+                </span>
+              </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('/pricing')}
-            className="rf-jb-pro-cta"
-          >
-            Join Refeir Pro
-          </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/pricing')}
+                className="rf-jb-pro-cta"
+              >
+                Join Refeir Pro
+              </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setShowProBanner(false);
-              try {
-                localStorage.setItem('refeir_jobs_pro_banner_dismissed', '1');
-              } catch {}
-            }}
-            className="rf-jb-pro-close"
-            aria-label="Dismiss banner"
-          >
-            <X size={15} />
-          </button>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowProBanner(false);
+                  try {
+                    localStorage.setItem('refeir_jobs_pro_banner_dismissed', '1');
+                  } catch {}
+                }}
+                className="rf-jb-pro-close"
+                aria-label="Dismiss banner"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          )}
 
-      {/* Search & Feed Tabs */}
-      <section className="rf-jb-toolbar" aria-label="Search and filter jobs">
-        <div className="rf-jb-search-row">
+          {/* Standalone Search */}
           <div className="rf-jb-search-wrap">
             <Search size={17} className="rf-jb-search-icon" aria-hidden="true" />
             <input
               type="text"
               className="rf-jb-search"
-              placeholder="Search job titles, skills, or deliverables..."
+              placeholder="Search for jobs"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               aria-label="Search jobs"
@@ -595,41 +650,43 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setDraftFilters(appliedFilters);
-              setShowFiltersModal(true);
-            }}
-            className={`rf-jb-filter-btn ${showFiltersModal || activeFilterCount > 0 ? 'is-open' : ''}`}
-            aria-expanded={showFiltersModal}
-          >
-            <SlidersHorizontal size={15} />
-            <span>Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="rf-jb-filter-count">{activeFilterCount}</span>
-            )}
-          </button>
-        </div>
+          {/* Feed Tabs + Filter Trigger */}
+          <div className="rf-jb-tabs-row">
+            <div className="rf-jb-chips" role="tablist" aria-label="Job feed views">
+              {feedTabs.map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={feedTab === tab.id}
+                  onClick={() => setFeedTab(tab.id)}
+                  className={`rf-jb-chip ${feedTab === tab.id ? 'is-active' : ''}`}
+                >
+                  <span>{tab.label}</span>
+                  {typeof tab.count === 'number' && tab.count > 0 && (
+                    <span className="rf-jb-chip-count">({tab.count})</span>
+                  )}
+                </button>
+              ))}
+            </div>
 
-        <div className="rf-jb-chips" role="tablist" aria-label="Job feed views">
-          {feedTabs.map(tab => (
             <button
-              key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={feedTab === tab.id}
-              onClick={() => setFeedTab(tab.id)}
-              className={`rf-jb-chip ${feedTab === tab.id ? 'is-active' : ''}`}
+              onClick={() => {
+                setDraftFilters(appliedFilters);
+                setShowFiltersModal(true);
+              }}
+              className={`rf-jb-filter-btn ${showFiltersModal || activeFilterCount > 0 ? 'is-open' : ''}`}
+              aria-expanded={showFiltersModal}
+              aria-label="Filters"
             >
-              <span>{tab.label}</span>
-              {typeof tab.count === 'number' && tab.count > 0 && (
-                <span className="rf-jb-chip-count">({tab.count})</span>
+              <SlidersHorizontal size={16} />
+              <span className="rf-jb-filter-label">Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="rf-jb-filter-count">{activeFilterCount}</span>
               )}
             </button>
-          ))}
-        </div>
-      </section>
+          </div>
 
       {/* Job Cards */}
       {filteredJobs.length > 0 ? (
@@ -720,6 +777,133 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           )}
         </div>
       )}
+        </div>
+
+        {/* Desktop Right Sidebar */}
+        <aside className="rf-jb-sidebar" aria-label="Profile and availability">
+          {/* Profile Card */}
+          <div className="rf-jb-side-card">
+            <div className="rf-jb-side-profile">
+              <div className="rf-jb-side-avatar">
+                {currentUser?.avatar_url ? (
+                  <img src={currentUser.avatar_url} alt={displayName} />
+                ) : (
+                  <span>{profileInitials}</span>
+                )}
+                <span className="rf-jb-side-online" aria-hidden="true" />
+              </div>
+              <div className="rf-jb-side-who">
+                <div className="rf-jb-side-name">{displayName}</div>
+                <div className="rf-jb-side-role">{primaryHeadline}</div>
+              </div>
+            </div>
+
+            <div className="rf-jb-side-vis">
+              <span>Profile visibility</span>
+              <span className="rf-jb-side-vis-val">Public</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('/dashboard')}
+              className="rf-jb-side-link"
+            >
+              Complete your profile
+            </button>
+
+            <div className="rf-jb-side-progress-row">
+              <div className="rf-jb-side-progress-track">
+                <div className="rf-jb-side-progress-fill" style={{ width: '100%' }} />
+              </div>
+              <span className="rf-jb-side-progress-pct">100% Complete</span>
+            </div>
+          </div>
+
+          {/* Reach More Clients Card */}
+          <div className="rf-jb-side-card">
+            <h2 className="rf-jb-side-title">Reach more clients</h2>
+
+            <div className="rf-jb-side-toggles">
+              <button
+                type="button"
+                onClick={() => toggleAvailability('workNow', 'Work Now')}
+                className="rf-jb-side-toggle-row"
+              >
+                <span className="rf-jb-side-toggle-label">
+                  <Clock size={14} />
+                  <span>Work Now</span>
+                </span>
+                <span className="rf-jb-side-toggle-right">
+                  <span className={`rf-jb-side-pill ${availabilityToggles.workNow ? 'is-on' : ''}`}>
+                    {availabilityToggles.workNow ? 'On' : 'Off'}
+                  </span>
+                  <Pencil size={13} />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => toggleAvailability('openForWork', 'Open for work')}
+                className="rf-jb-side-toggle-row"
+              >
+                <span className="rf-jb-side-toggle-label">
+                  <CheckCircle2 size={14} />
+                  <span>Open for work</span>
+                </span>
+                <span className="rf-jb-side-toggle-right">
+                  <span className={`rf-jb-side-pill ${availabilityToggles.openForWork ? 'is-on' : ''}`}>
+                    {availabilityToggles.openForWork ? 'On' : 'Off'}
+                  </span>
+                  <Pencil size={13} />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => toggleAvailability('boostProfile', 'Boost your profile')}
+                className="rf-jb-side-toggle-row"
+              >
+                <span className="rf-jb-side-toggle-label">
+                  <TrendingUp size={14} />
+                  <span>Boost your profile</span>
+                </span>
+                <span className="rf-jb-side-toggle-right">
+                  <span className={`rf-jb-side-pill ${availabilityToggles.boostProfile ? 'is-on' : ''}`}>
+                    {availabilityToggles.boostProfile ? 'On' : 'Off'}
+                  </span>
+                  <Pencil size={13} />
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Credits Card */}
+          <div className="rf-jb-side-card">
+            <div className="rf-jb-side-credits-head">
+              <span className="rf-jb-side-title" style={{ margin: 0 }}>
+                Refeir Credits: {currentUser?.is_pro ? 'Pro' : '20'}
+              </span>
+            </div>
+            <div className="rf-jb-side-credits-links">
+              <button
+                type="button"
+                onClick={() => onNavigate('/wallet')}
+                className="rf-jb-side-link"
+              >
+                View details
+              </button>
+              <span className="rf-jb-side-sep" aria-hidden="true">|</span>
+              <button
+                type="button"
+                onClick={() => onNavigate('/pricing')}
+                className="rf-jb-side-link"
+              >
+                {currentUser?.is_pro ? 'Manage Pro' : 'Get Refeir Pro'}
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
 
       {/* Post a Job Modal */}
       {showPostJobModal && (
