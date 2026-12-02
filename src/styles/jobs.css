@@ -676,6 +676,14 @@
   gap: 0.625rem;
 }
 
+.rf-jc-top-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
 .rf-jc-pills {
   display: flex;
   flex-wrap: wrap;

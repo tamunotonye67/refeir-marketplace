@@ -10,8 +10,7 @@ import {
   Bookmark,
   ChevronRight,
   Star,
-  ThumbsDown,
-  Users
+  ThumbsDown
 } from 'lucide-react';
 
 export type JobReaction = 'like' | 'dislike';
@@ -60,6 +59,15 @@ function resolveExperienceLevel(job: Job): 'Beginner' | 'Intermediate' | 'Expert
   if (/senior|lead|architect|principal|staff|enterprise/i.test(job.title)) return 'Expert';
   if (/junior|entry|beginner|intern/i.test(job.title)) return 'Beginner';
   return 'Intermediate';
+}
+
+function formatProposalsRange(count: number): string {
+  if (count < 5) return 'Fewer than 5';
+  if (count <= 10) return '5 to 10';
+  if (count <= 15) return '10 to 15';
+  if (count <= 20) return '15 to 20';
+  if (count <= 50) return '20 to 50';
+  return '50+';
 }
 
 function resolveEstimatedTime(job: Job): string {
@@ -125,6 +133,10 @@ export const JobCard: React.FC<JobCardProps> = ({
   const postedAgo = formatTimeAgo(job.created_at);
   const jobLevel = resolveExperienceLevel(job);
   const estTime = resolveEstimatedTime(job);
+  const isHiringNow =
+    job.hiring_now ??
+    (job.status === 'OPEN' && /day|week|immediate|urgent|now/i.test(job.deadline || ''));
+  const proposalsLabel = formatProposalsRange(job.proposals_count);
   const isPaymentVerified =
     job.payment_verified !== undefined
       ? job.payment_verified
@@ -144,9 +156,13 @@ export const JobCard: React.FC<JobCardProps> = ({
       }}
     >
       <div className="rf-jc-top">
-        <div className="rf-jc-pills">
+        <div className="rf-jc-top-left">
           <span className="rf-jc-posted">{postedAgo}</span>
-          {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
+          <div className="rf-jc-pills">
+            {isHiringNow && <span className="rf-jc-pill is-accent">Hiring now</span>}
+            <span className="rf-jc-pill is-invite">Proposals: {proposalsLabel}</span>
+            {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
+          </div>
         </div>
 
         <div className="rf-jc-top-right" onClick={e => e.stopPropagation()}>
@@ -278,10 +294,6 @@ export const JobCard: React.FC<JobCardProps> = ({
             <span>{isPaymentVerified ? 'Payment verified' : 'Payment unverified'}</span>
           </span>
           <CountryFlag countryIsoOrName={job.client_country} />
-          <span className="rf-jc-proposals">
-            <Users size={14} />
-            <span>{job.proposals_count} proposals</span>
-          </span>
           <span className="rf-jc-rating">
             <Star size={12} fill="#F4B942" color="#F4B942" />
             <span>{scorecard.overall_rating}</span>

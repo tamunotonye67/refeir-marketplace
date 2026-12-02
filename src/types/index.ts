@@ -299,6 +299,7 @@ export interface Job {
   experience_level?: 'Beginner' | 'Intermediate' | 'Expert';
   estimated_time?: string;
   hours_per_week?: string;
+  hiring_now?: boolean;
   payment_verified?: boolean;
   created_at: string;
 }
