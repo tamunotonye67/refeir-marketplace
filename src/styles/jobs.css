@@ -987,6 +987,7 @@
 
 .rf-jc-top-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.625rem;
@@ -1033,6 +1034,126 @@
   display: flex;
   align-items: flex-start;
   gap: 0.625rem;
+  max-width: 100%;
+}
+
+.rf-jc-hiring-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 4px 5px 4px 12px;
+  border-radius: 999px;
+  background: #eaf7e6;
+  max-width: 100%;
+}
+
+[data-theme="dark"] .rf-jc-hiring-pill {
+  background: rgba(22, 163, 74, 0.16);
+}
+
+.rf-jc-hiring-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #18181b;
+  cursor: default;
+  white-space: nowrap;
+  outline: none;
+}
+
+[data-theme="dark"] .rf-jc-hiring-trigger {
+  color: var(--rf-cream);
+}
+
+.rf-jc-hiring-icon {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .rf-jc-hiring-icon {
+  color: var(--rf-slate-300);
+}
+
+.rf-jc-hiring-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background: #222426;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.35;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  white-space: nowrap;
+  max-width: calc(100vw - 2rem);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 60;
+}
+
+.rf-jc-hiring-tooltip::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: #222426;
+}
+
+.rf-jc-hiring-trigger:hover .rf-jc-hiring-tooltip,
+.rf-jc-hiring-trigger:focus-visible .rf-jc-hiring-tooltip,
+.rf-jc-hiring-trigger:focus .rf-jc-hiring-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 639px) {
+  .rf-jc-hiring-tooltip {
+    left: 0;
+    transform: translateY(-4px);
+    white-space: normal;
+    width: max-content;
+  }
+
+  .rf-jc-hiring-tooltip::before {
+    left: 28px;
+    transform: rotate(45deg);
+  }
+
+  .rf-jc-hiring-trigger:hover .rf-jc-hiring-tooltip,
+  .rf-jc-hiring-trigger:focus-visible .rf-jc-hiring-tooltip,
+  .rf-jc-hiring-trigger:focus .rf-jc-hiring-tooltip {
+    transform: translateY(0);
+  }
+}
+
+.rf-jc-apply-pill {
+  border: 0;
+  border-radius: 999px;
+  background: #108a00;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.38rem 0.95rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
+}
+
+.rf-jc-apply-pill:hover {
+  background: #0d7200;
 }
 
 .rf-jc-pin-btn {
