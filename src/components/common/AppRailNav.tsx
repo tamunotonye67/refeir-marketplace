@@ -34,6 +34,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { useTheme } from '../../context/ThemeContext';
 import { UserRole } from '../../types';
+import { RefeirLogo } from './RefeirLogo';
 import '../../styles/app-rail.css';
 
 interface AppRailNavProps {
@@ -57,6 +58,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'payments' | 'help' | null>(null);
   const [mobileAccountView, setMobileAccountView] = useState(false);
+  const [mobileMoreView, setMobileMoreView] = useState(false);
   const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_online_messages') !== '0';
@@ -191,6 +193,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     setOpenMenu(null);
     setMobileDrawerOpen(false);
     setMobileAccountView(false);
+    setMobileMoreView(false);
     setMobileAccordion(null);
     onNavigate(path);
   };
@@ -258,7 +261,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           onClick={() => go('/jobs')}
           aria-label="Refeir Open Jobs"
         >
-          Rf
+          Re
         </button>
       </div>
 
@@ -266,43 +269,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <button
           type="button"
           className="rf-rail-icon-btn"
-          onClick={() => go('/marketplace')}
-          aria-label="Search marketplace"
-        >
-          <Search size={18} />
-        </button>
-        <button
-          type="button"
-          className="rf-rail-icon-btn"
-          onClick={() => {
-            setMobileDrawerOpen(false);
-            setOpenMenu(v => (v === 'notifications' ? null : 'notifications'));
-          }}
-          aria-label="Notifications"
-        >
-          <Bell size={18} />
-          {unreadCount > 0 && <span className="rf-rail-dot" />}
-        </button>
-        <button
-          type="button"
-          className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
-          onClick={() => {
-            setMobileDrawerOpen(false);
-            setOpenMenu(v => (v === 'account' ? null : 'account'));
-          }}
-          aria-label="Account menu"
-        >
-          {currentUser?.avatar_url ? (
-            <img src={currentUser.avatar_url} alt={displayName} />
-          ) : (
-            <span>{initials}</span>
-          )}
-        </button>
-        <button
-          type="button"
-          className="rf-rail-icon-btn"
           onClick={() => {
             setOpenMenu(null);
+            setMobileAccountView(false);
+            setMobileMoreView(false);
             setMobileDrawerOpen(v => !v);
           }}
           aria-label="Toggle navigation menu"
@@ -320,6 +290,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             onClick={() => {
               setMobileDrawerOpen(false);
               setMobileAccountView(false);
+              setMobileMoreView(false);
             }}
           />
           <div className="rf-rail-drawer" role="navigation" aria-label="Mobile workspace menu">
@@ -328,8 +299,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 type="button"
                 className="rf-rail-drawer-logo"
                 onClick={() => go('/jobs')}
+                aria-label="Refeir Open Jobs"
               >
-                refeir
+                <RefeirLogo size="sm" isLight={theme === 'dark'} showTagline={false} />
               </button>
               <button
                 type="button"
@@ -337,6 +309,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 onClick={() => {
                   setMobileDrawerOpen(false);
                   setMobileAccountView(false);
+                  setMobileMoreView(false);
                 }}
                 aria-label="Close navigation menu"
               >
@@ -344,7 +317,109 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               </button>
             </div>
 
-            {mobileAccountView ? (
+            {mobileMoreView ? (
+              <div className="rf-rail-drawer-body">
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => setMobileMoreView(false)}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <ArrowLeft size={18} />
+                    <span>Back</span>
+                  </span>
+                </button>
+                <div className="rf-rail-drawer-divider" />
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/help')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <Send size={18} />
+                    <span>Send product feedback</span>
+                  </span>
+                </button>
+                <div className="rf-rail-drawer-divider" />
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => {
+                    showToast('Refeir Desktop App for Windows & macOS is coming soon.', 'info');
+                  }}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <Download size={18} />
+                    <span>Desktop app</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => {
+                    showToast('Refeir Mobile App for Android is coming soon.', 'info');
+                  }}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <Smartphone size={18} />
+                    <span>Mobile app for Android</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => {
+                    showToast('Refeir Mobile App for iOS is coming soon.', 'info');
+                  }}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <Smartphone size={18} />
+                    <span>Mobile app for iOS</span>
+                  </span>
+                </button>
+                <div className="rf-rail-drawer-divider" />
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/disputes')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <FileText size={18} />
+                    <span>Trust, safety, and security</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/privacy')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <FileText size={18} />
+                    <span>Privacy &amp; data notice</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/privacy')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <FileText size={18} />
+                    <span>Cookie policy</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/help')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <FileText size={18} />
+                    <span>Accessibility statement</span>
+                  </span>
+                </button>
+              </div>
+            ) : mobileAccountView ? (
               <div className="rf-rail-drawer-body">
                 <button
                   type="button"
@@ -359,12 +434,19 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <div className="rf-rail-drawer-divider" />
                 <button
                   type="button"
-                  className="rf-rail-drawer-item"
+                  className="rf-rail-drawer-profile"
                   onClick={() => go('/account/profile')}
                 >
-                  <span className="rf-rail-drawer-item-left">
-                    <User size={18} />
-                    <span>My profile</span>
+                  <span className="rf-rail-drawer-avatar">
+                    {currentUser?.avatar_url ? (
+                      <img src={currentUser.avatar_url} alt={displayName} />
+                    ) : (
+                      <span>{initials}</span>
+                    )}
+                  </span>
+                  <span className="rf-rail-drawer-profile-text">
+                    <span className="rf-rail-drawer-name">{displayName}</span>
+                    <span className="rf-rail-drawer-plan">{planLabel}</span>
                   </span>
                 </button>
                 <div className="rf-rail-switch-row" style={{ padding: '0.55rem 0.75rem' }}>
@@ -378,6 +460,36 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     aria-label="Toggle online for messages"
                   />
                 </div>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/account/profile')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <User size={18} />
+                    <span>My profile</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/pricing')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <ShieldCheck size={18} />
+                    <span>Membership plan</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => go('/pricing')}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <CreditCard size={18} />
+                    <span>Refeir Credits</span>
+                  </span>
+                </button>
                 <button type="button" className="rf-rail-drawer-item" onClick={toggleTheme}>
                   <span className="rf-rail-drawer-item-left">
                     {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
@@ -398,30 +510,66 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   <>
                     <div className="rf-rail-drawer-divider" />
                     <div className="rf-rail-accounts-label">Switch accounts</div>
-                    {switchableRoles.map(role => (
-                      <button
-                        key={role}
-                        type="button"
-                        className="rf-rail-drawer-item"
-                        onClick={() => {
-                          switchRole(role);
-                          setMobileDrawerOpen(false);
-                          setMobileAccountView(false);
-                        }}
-                      >
-                        <span className="rf-rail-drawer-item-left">
-                          <span className={`rf-rail-account-badge ${role === 'CLIENT' ? 'is-client' : role === 'SCOUT' ? 'is-scout' : 'is-talent'}`}>
+                    {switchableRoles.map(role => {
+                      const badgeClass =
+                        role === 'CLIENT' ? 'is-client' : role === 'SCOUT' ? 'is-scout' : 'is-talent';
+                      const title =
+                        role === 'CLIENT'
+                          ? `${displayName} (Client)`
+                          : role === 'SCOUT'
+                            ? `${displayName} (Scout)`
+                            : `${displayName} (Talent)`;
+                      const sub =
+                        role === 'CLIENT'
+                          ? 'Client • Basic'
+                          : role === 'SCOUT'
+                            ? 'Scout • Verified'
+                            : 'Talent • Basic';
+                      return (
+                        <button
+                          key={role}
+                          type="button"
+                          className="rf-rail-account-row"
+                          onClick={() => {
+                            switchRole(role);
+                            setMobileDrawerOpen(false);
+                            setMobileAccountView(false);
+                          }}
+                        >
+                          <span className={`rf-rail-account-badge ${badgeClass}`}>
                             {role.charAt(0)}
                           </span>
-                          <span>
-                            {displayName} ({role === 'CLIENT' ? 'Client' : role === 'SCOUT' ? 'Scout' : 'Talent'})
-                          </span>
-                        </span>
-                      </button>
-                    ))}
+                          <div>
+                            <div className="rf-rail-pop-name" style={{ fontSize: '0.84rem' }}>
+                              {title}
+                            </div>
+                            <div className="rf-rail-pop-sub">{sub}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </>
                 )}
                 <div className="rf-rail-drawer-divider" />
+                <div className="rf-rail-switch-row" style={{ padding: '0.55rem 0.75rem' }}>
+                  <span>New main menu</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={newMainMenu}
+                    className={`rf-rail-switch ${newMainMenu ? 'is-on' : ''}`}
+                    onClick={() => {
+                      setNewMainMenu(prev => {
+                        const next = !prev;
+                        try {
+                          localStorage.setItem('refeir_new_main_menu', next ? '1' : '0');
+                        } catch {}
+                        return next;
+                      });
+                    }}
+                    aria-label="Toggle new main menu"
+                  />
+                </div>
                 <button
                   type="button"
                   className="rf-rail-drawer-item is-danger"
@@ -435,6 +583,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   <span className="rf-rail-drawer-item-left">
                     <LogOut size={18} />
                     <span>Log out</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => setMobileMoreView(true)}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <MoreHorizontal size={18} />
+                    <span>More</span>
                   </span>
                 </button>
               </div>
@@ -674,7 +832,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             aria-label="Refeir Open Jobs"
             title="Refeir"
           >
-            Rf
+            Re
           </button>
 
           <div
