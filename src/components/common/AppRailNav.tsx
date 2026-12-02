@@ -169,6 +169,15 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileDrawerOpen]);
+
   const initials = currentUser
     ? `${currentUser.first_name?.charAt(0) || ''}${currentUser.last_name?.charAt(0) || ''}`.toUpperCase() || 'R'
     : 'R';
@@ -318,7 +327,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
           <div className="rf-rail-mobile-sheet">
             {mobileMoreView ? (
-              <div className="rf-rail-drawer-body">
+              <div key="mobile-more" className="rf-rail-drawer-body rf-rail-submenu-anim">
                 <button
                   type="button"
                   className="rf-rail-drawer-item"
@@ -420,7 +429,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 </button>
               </div>
             ) : (
-              <div className="rf-rail-drawer-body">
+              <div key="mobile-account" className="rf-rail-drawer-body rf-rail-submenu-anim">
                 <button
                   type="button"
                   className="rf-rail-drawer-profile"
@@ -1014,7 +1023,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           onMouseLeave={() => scheduleClose('account')}
         >
           {showMoreAccountLinks ? (
-            <div className="rf-rail-pop-list">
+            <div key="desktop-more" className="rf-rail-pop-list rf-rail-submenu-anim">
               <button
                 type="button"
                 className="rf-rail-pop-item"
