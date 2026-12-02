@@ -480,13 +480,35 @@
 
 /* ---------- Desktop Left Icon Rail (>= 768px) ---------- */
 @media (min-width: 768px) {
+  .rf-shell.rf-has-rail {
+    background-color: #f5f6f7;
+    padding-top: 10px;
+    padding-left: 80px;
+    padding-right: 10px;
+  }
+
+  [data-theme="dark"] .rf-shell.rf-has-rail {
+    background-color: var(--rf-bg-deep);
+  }
+
   .rf-shell.rf-has-rail .rf-shell-main {
     padding-top: 0;
-    padding-left: 80px;
+    padding-left: 0;
+    background-color: var(--rf-navy);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    border-bottom: 0;
+    overflow: hidden;
+  }
+
+  [data-theme="dark"] .rf-shell.rf-has-rail .rf-shell-main {
+    border-color: var(--rf-navy-border);
   }
 
   .rf-shell.rf-has-rail .rf-footer-wrap {
-    padding-left: 80px;
+    padding-left: 0;
+    background-color: var(--rf-navy);
   }
 
   .rf-rail {
@@ -501,7 +523,7 @@
     justify-content: space-between;
     padding: 0.75rem 0.4rem;
     border-bottom: 0;
-    border-right: 1px solid var(--rf-navy-border);
+    border-right: 0;
     background: #f5f6f7;
     overflow-y: auto;
     scrollbar-width: none;
