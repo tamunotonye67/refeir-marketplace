@@ -45,10 +45,12 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const userKey = currentUser?.id || 'guest';
   const pinnedStorageKey = `refeir_pinned_jobs_${userKey}`;
   const invitesStorageKey = `refeir_job_invites_${userKey}`;
+  const archivedInvitesStorageKey = `refeir_archived_job_invites_${userKey}`;
   const reactionsStorageKey = `refeir_job_reactions_${userKey}`;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [feedTab, setFeedTab] = useState<FeedTab>('BEST_MATCHES');
+  const [showArchivedInvites, setShowArchivedInvites] = useState(false);
   const [pinnedJobIds, setPinnedJobIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(pinnedStorageKey);
@@ -60,10 +62,17 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const [invitedJobIds, setInvitedJobIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(invitesStorageKey);
-      if (saved) return JSON.parse(saved) as string[];
-      return jobsList.slice(0, 2).map(j => j.id);
+      return saved ? (JSON.parse(saved) as string[]) : [];
     } catch {
-      return jobsList.slice(0, 2).map(j => j.id);
+      return [];
+    }
+  });
+  const [archivedInviteIds, setArchivedInviteIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(archivedInvitesStorageKey);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
     }
   });
   const [jobReactions, setJobReactions] = useState<Record<string, JobReaction>>(() => {
@@ -86,9 +95,15 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     }
     try {
       const savedInvites = localStorage.getItem(invitesStorageKey);
-      setInvitedJobIds(savedInvites ? (JSON.parse(savedInvites) as string[]) : jobsList.slice(0, 2).map(j => j.id));
+      setInvitedJobIds(savedInvites ? (JSON.parse(savedInvites) as string[]) : []);
     } catch {
-      setInvitedJobIds(jobsList.slice(0, 2).map(j => j.id));
+      setInvitedJobIds([]);
+    }
+    try {
+      const savedArchived = localStorage.getItem(archivedInvitesStorageKey);
+      setArchivedInviteIds(savedArchived ? (JSON.parse(savedArchived) as string[]) : []);
+    } catch {
+      setArchivedInviteIds([]);
     }
     try {
       const savedReactions = localStorage.getItem(reactionsStorageKey);
@@ -96,7 +111,8 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     } catch {
       setJobReactions({});
     }
-  }, [pinnedStorageKey, invitesStorageKey, reactionsStorageKey, jobsList.length]);
+    setShowArchivedInvites(false);
+  }, [pinnedStorageKey, invitesStorageKey, archivedInvitesStorageKey, reactionsStorageKey]);
 
   const handleTogglePin = (jobId: string) => {
     setPinnedJobIds(prev => {
@@ -122,7 +138,14 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       } catch {}
       return next;
     });
-    showToast('Invite declined', 'Removed from your invites list.', 'INFO');
+    setArchivedInviteIds(prev => {
+      const next = prev.includes(jobId) ? prev : [jobId, ...prev];
+      try {
+        localStorage.setItem(archivedInvitesStorageKey, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    showToast('Invite archived', 'Moved to your archived invites.', 'INFO');
   };
 
   const handleReact = (jobId: string, reaction: JobReaction) => {
@@ -168,7 +191,10 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
 
     const base = jobsList.filter(job => {
       if (feedTab === 'PINNED' && !pinnedJobIds.includes(job.id)) return false;
-      if (feedTab === 'INVITES' && !invitedJobIds.includes(job.id)) return false;
+      if (feedTab === 'INVITES') {
+        const targetIds = showArchivedInvites ? archivedInviteIds : invitedJobIds;
+        if (!targetIds.includes(job.id)) return false;
+      }
       if (q) {
         const matchTitle = job.title.toLowerCase().includes(q);
         const matchDesc = job.description.toLowerCase().includes(q);
@@ -203,7 +229,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     }
 
     return base;
-  }, [jobsList, feedTab, pinnedJobIds, invitedJobIds, searchQuery, userSkills, currentUser]);
+  }, [jobsList, feedTab, pinnedJobIds, invitedJobIds, archivedInviteIds, showArchivedInvites, searchQuery, userSkills, currentUser]);
 
   const handleCreateJob = (e: React.FormEvent) => {
     e.preventDefault();
@@ -355,6 +381,29 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       {/* Job Cards */}
       {filteredJobs.length > 0 ? (
         <div className="rf-jb-list">
+          {feedTab === 'INVITES' && showArchivedInvites && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+              <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-slate-400)' }}>
+                Archived invites
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowArchivedInvites(false)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: 'var(--rf-green)',
+                  fontSize: '0.8125rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  padding: 0,
+                  textDecoration: 'underline'
+                }}
+              >
+                Back to active invites
+              </button>
+            </div>
+          )}
           {filteredJobs.map(job => (
             <JobCard
               key={job.id}
@@ -363,7 +412,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               isPinned={pinnedJobIds.includes(job.id)}
               onTogglePin={handleTogglePin}
               isInvited={invitedJobIds.includes(job.id)}
-              onDeclineInvite={feedTab === 'INVITES' ? handleDeclineInvite : undefined}
+              onDeclineInvite={feedTab === 'INVITES' && !showArchivedInvites ? handleDeclineInvite : undefined}
               reaction={jobReactions[job.id]}
               onReact={handleReact}
             />
@@ -375,26 +424,47 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             {feedTab === 'PINNED'
               ? 'No pinned jobs yet'
               : feedTab === 'INVITES'
-                ? 'No job invites right now'
+                ? showArchivedInvites
+                  ? 'No archived invites'
+                  : 'No invites yet'
                 : 'No jobs match your search'}
           </h3>
           <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--rf-slate-400)' }}>
             {feedTab === 'PINNED'
               ? 'Tap the bookmark icon on any job to save it here.'
               : feedTab === 'INVITES'
-                ? 'Direct invitations from clients will appear here.'
+                ? "Clients can invite you to apply when your profile matches what they're looking for."
                 : 'Try another keyword or switch to Best matches.'}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setFeedTab('BEST_MATCHES');
-            }}
-            className="rf-btn rf-btn-secondary rf-btn-sm"
-          >
-            {feedTab === 'PINNED' || feedTab === 'INVITES' ? 'Browse best matches' : 'Clear search'}
-          </button>
+          {feedTab === 'INVITES' ? (
+            <button
+              type="button"
+              onClick={() => setShowArchivedInvites(v => !v)}
+              style={{
+                border: 0,
+                background: 'transparent',
+                color: 'var(--rf-green)',
+                fontSize: '0.875rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                padding: '0.25rem 0.5rem'
+              }}
+            >
+              {showArchivedInvites ? 'Back to active invites' : 'View archived invites'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setFeedTab('BEST_MATCHES');
+              }}
+              className="rf-btn rf-btn-secondary rf-btn-sm"
+            >
+              {feedTab === 'PINNED' ? 'Browse best matches' : 'Clear search'}
+            </button>
+          )}
         </div>
       )}
 
