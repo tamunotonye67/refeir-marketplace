@@ -17,7 +17,6 @@ import {
   Search,
   Filter,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
   Clock,
   Send,
@@ -165,14 +164,6 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           <span>Post a job</span>
         </button>
       </header>
-
-      {/* Slim Fee Policy Strip */}
-      <div className="rf-jb-strip">
-        <ShieldCheck size={16} />
-        <span>
-          <strong>5% + 5% split fee:</strong> For open proposals, client and talent each pay 5% at the final milestone. Keep all messages on Refeir.
-        </span>
-      </div>
 
       {/* Search & Category Chips */}
       <section className="rf-jb-toolbar" aria-label="Search and filter jobs">
