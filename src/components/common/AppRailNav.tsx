@@ -199,15 +199,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         >
           Rf
         </button>
-        <button
-          type="button"
-          className="rf-rail-icon-btn"
-          onClick={() => setMobileDrawerOpen(v => !v)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileDrawerOpen}
-        >
-          {mobileDrawerOpen ? <X size={18} /> : <Menu size={18} />}
-        </button>
       </div>
 
       <div className="rf-rail-mobile-right">
@@ -222,7 +213,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <button
           type="button"
           className="rf-rail-icon-btn"
-          onClick={() => setOpenMenu(v => (v === 'notifications' ? null : 'notifications'))}
+          onClick={() => {
+            setMobileDrawerOpen(false);
+            setOpenMenu(v => (v === 'notifications' ? null : 'notifications'));
+          }}
           aria-label="Notifications"
         >
           <Bell size={18} />
@@ -231,7 +225,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <button
           type="button"
           className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
-          onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
+          onClick={() => {
+            setMobileDrawerOpen(false);
+            setOpenMenu(v => (v === 'account' ? null : 'account'));
+          }}
           aria-label="Account menu"
         >
           {currentUser?.avatar_url ? (
@@ -239,6 +236,18 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           ) : (
             <span>{initials}</span>
           )}
+        </button>
+        <button
+          type="button"
+          className="rf-rail-icon-btn"
+          onClick={() => {
+            setOpenMenu(null);
+            setMobileDrawerOpen(v => !v);
+          }}
+          aria-label="Toggle navigation menu"
+          aria-expanded={mobileDrawerOpen}
+        >
+          {mobileDrawerOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
