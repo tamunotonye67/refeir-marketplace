@@ -712,6 +712,23 @@
     padding: 0.75rem 0.6rem;
   }
 
+  .rf-rail-acc-head-btn {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 0.35rem;
+    margin: -0.35rem -0.35rem 0.25rem;
+    transition: background-color 120ms ease;
+  }
+
+  .rf-rail-acc-head-btn:hover {
+    background: var(--rf-bg-deep);
+  }
+
   .rf-rail-prospects-links {
     display: flex;
     flex-direction: column;

@@ -425,7 +425,11 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           onMouseEnter={() => openOnHover('account')}
           onMouseLeave={() => scheduleClose('account')}
         >
-          <div className="rf-rail-acc-head">
+          <button
+            type="button"
+            className="rf-rail-acc-head rf-rail-acc-head-btn"
+            onClick={() => go('/account/profile')}
+          >
             <div className="rf-rail-acc-avatar">
               {currentUser?.avatar_url ? (
                 <img src={currentUser.avatar_url} alt={displayName} />
@@ -437,7 +441,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               <div className="rf-rail-pop-name">{displayName}</div>
               <div className="rf-rail-pop-sub">{planLabel}</div>
             </div>
-          </div>
+          </button>
 
           <div className="rf-rail-switch-row">
             <span>Online for messages</span>
