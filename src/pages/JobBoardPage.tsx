@@ -838,6 +838,26 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             )}
           </div>
 
+          {/* Mobile Quick Shortcuts above Feed Tabs (< 768px) */}
+          <div className="rf-jb-mobile-shortcuts">
+            <button
+              type="button"
+              className="rf-jb-mobile-shortcut"
+              onClick={() => onNavigate('/proposals')}
+            >
+              <span>My proposals</span>
+              <ChevronRight size={18} className="rf-jb-mobile-shortcut-arrow" />
+            </button>
+            <button
+              type="button"
+              className="rf-jb-mobile-shortcut"
+              onClick={() => onNavigate('/account/profile')}
+            >
+              <span>My profile</span>
+              <ChevronRight size={18} className="rf-jb-mobile-shortcut-arrow" />
+            </button>
+          </div>
+
           {/* Feed Tabs + Filter Trigger */}
           <div className="rf-jb-tabs-row">
             <div className="rf-jb-chips" role="tablist" aria-label="Job feed views">
