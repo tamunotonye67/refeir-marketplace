@@ -3,6 +3,7 @@ import { Job } from '../../types';
 import { CountryFlag } from '../common/CountryFlag';
 import { formatMoney } from '../../data/currencies';
 import { useMarketplace } from '../../context/MarketplaceContext';
+import { useAuth } from '../../context/AuthContext';
 import { ArrowRight, Star, Users } from 'lucide-react';
 
 interface JobCardProps {
@@ -12,7 +13,9 @@ interface JobCardProps {
 
 export const JobCard: React.FC<JobCardProps> = ({ job, onSelect }) => {
   const { getClientScorecard } = useMarketplace();
+  const { currentUser } = useAuth();
   const scorecard = getClientScorecard(job.client_id, job.client_name);
+  const isTalent = currentUser?.active_role === 'TALENT';
 
   return (
     <article className="rf-jc">
@@ -68,7 +71,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onSelect }) => {
           onClick={() => onSelect(job)}
           className="rf-btn rf-btn-secondary rf-btn-sm"
         >
-          <span>View job</span>
+          <span>{isTalent ? 'Submit proposal' : 'View job'}</span>
           <ArrowRight size={13} />
         </button>
       </div>

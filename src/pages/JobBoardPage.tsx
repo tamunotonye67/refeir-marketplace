@@ -136,6 +136,9 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     );
   };
 
+  const activeRole = currentUser?.active_role;
+  const canPostJob = activeRole === 'CLIENT' || activeRole === 'ADMIN';
+
   const jobCategories = [
     'ALL',
     'Development & Tech',
@@ -151,18 +154,24 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         <div>
           <h1 className="rf-jb-title">Open jobs</h1>
           <p className="rf-jb-sub">
-            Browse protected contracts or post a project to reach vetted talent.
+            {activeRole === 'CLIENT'
+              ? 'Post a project or browse active listings across Africa.'
+              : activeRole === 'SCOUT'
+                ? 'Browse open client requirements and match vetted talent.'
+                : 'Browse protected contracts and submit proposals.'}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowPostJobModal(true)}
-          className="rf-btn rf-btn-primary"
-        >
-          <Plus size={16} />
-          <span>Post a job</span>
-        </button>
+        {canPostJob && (
+          <button
+            type="button"
+            onClick={() => setShowPostJobModal(true)}
+            className="rf-btn rf-btn-primary"
+          >
+            <Plus size={16} />
+            <span>Post a job</span>
+          </button>
+        )}
       </header>
 
       {/* Search & Category Chips */}
@@ -406,7 +415,9 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             >
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A', margin: 0, lineHeight: 1.35 }}>
-                  Submit Proposal for {selectedJobForProposal.title}
+                  {activeRole === 'CLIENT' || activeRole === 'SCOUT'
+                    ? selectedJobForProposal.title
+                    : `Submit Proposal for ${selectedJobForProposal.title}`}
                 </h3>
                 <p style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', margin: '4px 0 0 0' }}>
                   Client Budget: {formatMoney(selectedJobForProposal.budget)} • Client: {selectedJobForProposal.client_name} ({selectedJobForProposal.client_country})
@@ -434,20 +445,61 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                   transition: 'all 0.15s ease',
                   marginTop: '2px'
                 }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.background = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(18, 43, 26, 0.1)';
-                  e.currentTarget.style.color = isDark ? '#FFFFFF' : '#122B1A';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.background = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(18, 43, 26, 0.05)';
-                  e.currentTarget.style.color = isDark ? '#94A3B8' : '#475569';
-                }}
               >
                 <X size={20} strokeWidth={2.2} style={{ flexShrink: 0 }} />
               </button>
             </div>
 
-            {/* Form with Internal Sleek Scroll Body & Fixed Footer */}
+            {activeRole === 'CLIENT' || activeRole === 'SCOUT' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+                <div className="rp-sleek-scroll" style={{ padding: '1.5rem 1.75rem', overflowY: 'auto', flex: 1 }}>
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <ClientReputationScorecard
+                      clientId={selectedJobForProposal.client_id}
+                      clientName={selectedJobForProposal.client_name}
+                    />
+                  </div>
+                  <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: isDark ? '#CBD5E1' : '#334155', margin: '0 0 1rem' }}>
+                    {selectedJobForProposal.description}
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
+                    {selectedJobForProposal.skills.map(skill => (
+                      <span key={skill} className="rf-jc-skill">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    padding: '1rem 1.75rem',
+                    borderTop: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid rgba(18, 43, 26, 0.08)',
+                    display: 'flex',
+                    gap: '0.75rem',
+                    background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
+                    flexShrink: 0
+                  }}
+                >
+                  <button type="button" onClick={() => setSelectedJobForProposal(null)} className="rf-btn rf-btn-secondary" style={{ flex: 1 }}>
+                    Close
+                  </button>
+                  {activeRole === 'SCOUT' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedJobForProposal(null);
+                        onNavigate('/marketplace');
+                      }}
+                      className="rf-btn rf-btn-primary"
+                      style={{ flex: 1 }}
+                    >
+                      Browse talent to refer
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleSubmitProposal} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
               <div
                 className="rp-sleek-scroll"
@@ -574,6 +626,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       )}
