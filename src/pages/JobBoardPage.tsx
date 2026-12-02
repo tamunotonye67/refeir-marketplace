@@ -167,11 +167,39 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       const next = { ...prev, [key]: !prev[key] };
       try {
         localStorage.setItem(`refeir_availability_${userKey}`, JSON.stringify(next));
+        if (key === 'openForWork') localStorage.setItem('refeir_avail_badge', next.openForWork ? '1' : '0');
+        if (key === 'boostProfile') localStorage.setItem('refeir_boost_profile', next.boostProfile ? '1' : '0');
       } catch {}
       showToast(label, `${label} is now ${next[key] ? 'On' : 'Off'}.`, 'INFO');
       return next;
     });
   };
+
+  useEffect(() => {
+    const syncPrefs = () => {
+      try {
+        const openForWork = localStorage.getItem('refeir_avail_badge') !== '0';
+        const boostProfile = localStorage.getItem('refeir_boost_profile') === '1';
+        setAvailabilityToggles(prev => {
+          const next = { ...prev, openForWork, boostProfile };
+          localStorage.setItem(`refeir_availability_${userKey}`, JSON.stringify(next));
+          return next;
+        });
+      } catch {}
+    };
+    const syncTab = () => {
+      try {
+        const tab = new URLSearchParams(window.location.search).get('tab');
+        if (tab === 'saved' || tab === 'pinned') setFeedTab('PINNED');
+      } catch {}
+    };
+    window.addEventListener('refeir-pref-sync', syncPrefs);
+    window.addEventListener('popstate', syncTab);
+    return () => {
+      window.removeEventListener('refeir-pref-sync', syncPrefs);
+      window.removeEventListener('popstate', syncTab);
+    };
+  }, [userKey]);
   const [showProBanner, setShowProBanner] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_jobs_pro_banner_dismissed') !== '1';
