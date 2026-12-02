@@ -10,6 +10,7 @@ import { CountryFlag } from '../components/common/CountryFlag';
 import { formatMoney, createMoney } from '../data/currencies';
 import { calculateProposalJobBreakdown } from '../services/commissionEngine';
 import { AFRICAN_COUNTRIES } from '../data/countries';
+import '../styles/jobs.css';
 import {
   Briefcase,
   Plus,
@@ -136,124 +137,112 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     );
   };
 
+  const jobCategories = [
+    'ALL',
+    'Development & Tech',
+    'Design & Creative',
+    'AI & Data Science',
+    'Marketing & Sales'
+  ];
+
   return (
-    <div
-      style={{
-        backgroundColor: isDark ? 'var(--rf-bg-base)' : '#FFFFFF',
-        minHeight: '85vh',
-        width: '100%',
-        color: isDark ? '#FFFFFF' : '#122B1A'
-      }}
-    >
-      <div className="rf-container" style={{ paddingTop: '2.5rem', paddingBottom: '5rem' }}>
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: isDark ? 'var(--rf-leaf-green)' : '#16A34A', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.25rem' }}>
-              <Briefcase size={14} />
-              <span>PAN-AFRICAN JOB BOARD</span>
-            </div>
-            <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A', letterSpacing: '-0.02em' }}>
-              Open Jobs
-            </h1>
-            <p style={{ color: isDark ? '#94A3B8' : '#475569', fontSize: '0.9375rem', marginTop: '0.25rem' }}>
-              Browse open contracts with Trust Vault protection or post your requirements to reach vetted talent.
-            </p>
-          </div>
-
-          <button
-            onClick={() => setShowPostJobModal(true)}
-            className="rf-btn rf-btn-primary rf-btn-lg"
-            style={{ gap: '0.5rem' }}
-          >
-            <Plus size={18} />
-            <span>Post a Job Requirement</span>
-          </button>
-        </div>
-
-        {/* Mandatory In-Platform Rule & Proposal Fee Split Banner */}
-        <div
-          style={{
-            background: isDark
-              ? 'linear-gradient(135deg, rgba(102, 187, 42, 0.12) 0%, rgba(13, 34, 23, 0.95) 100%)'
-              : '#FFFFFF',
-            border: isDark ? '1.5px solid rgba(102, 187, 42, 0.35)' : '1.5px solid rgba(46, 125, 50, 0.25)',
-            boxShadow: isDark ? 'none' : '0 4px 20px rgba(0, 0, 0, 0.04)',
-            borderRadius: '16px',
-            padding: '1.25rem 1.5rem',
-            marginBottom: '2rem'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '26px',
-                height: '26px',
-                borderRadius: '7px',
-                background: isDark ? 'rgba(102, 187, 42, 0.2)' : 'rgba(46, 125, 50, 0.1)',
-                border: isDark ? '1px solid rgba(102, 187, 42, 0.4)' : '1px solid rgba(46, 125, 50, 0.25)',
-                color: isDark ? 'var(--rf-leaf-green)' : '#2E7D32',
-                flexShrink: 0
-              }}
-            >
-              <ShieldCheck size={16} />
-            </span>
-            <span style={{ fontSize: '0.9375rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A' }}>
-              Proposal-Based Jobs: 5% Client + 5% Talent Split Fee
-            </span>
-            <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', background: isDark ? '#A3F55B' : '#DCFCE7', color: isDark ? '#07160D' : '#15803D', border: isDark ? 'none' : '1px solid #86EFAC', fontWeight: 800 }}>
-              Direct Job Board Rule
-            </span>
-          </div>
-          <p style={{ fontSize: '0.8125rem', color: isDark ? '#CBD5E1' : '#334155', margin: 0, lineHeight: 1.5 }}>
-            For jobs initiated through open proposals (without a Scout), Refeir takes 5% from the client and 5% from the talent at the final milestone. <strong style={{ color: isDark ? '#FFFFFF' : '#0F172A' }}>All chatting and negotiations must be conducted strictly within the platform.</strong>
+    <div className="rf-jb">
+      {/* Header */}
+      <header className="rf-jb-header">
+        <div>
+          <h1 className="rf-jb-title">Open jobs</h1>
+          <p className="rf-jb-sub">
+            Browse protected contracts or post a project to reach vetted talent.
           </p>
         </div>
 
-      {/* Filter and Search Bar */}
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '2rem' }}>
-        <div style={{ flex: '1 1 300px', position: 'relative' }}>
-          <Search size={18} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--rf-slate-400)' }} />
+        <button
+          type="button"
+          onClick={() => setShowPostJobModal(true)}
+          className="rf-btn rf-btn-primary"
+        >
+          <Plus size={16} />
+          <span>Post a job</span>
+        </button>
+      </header>
+
+      {/* Slim Fee Policy Strip */}
+      <div className="rf-jb-strip">
+        <ShieldCheck size={16} />
+        <span>
+          <strong>5% + 5% split fee:</strong> For open proposals, client and talent each pay 5% at the final milestone. Keep all messages on Refeir.
+        </span>
+      </div>
+
+      {/* Search & Category Chips */}
+      <section className="rf-jb-toolbar" aria-label="Search and filter jobs">
+        <div className="rf-jb-search-wrap">
+          <Search size={17} className="rf-jb-search-icon" aria-hidden="true" />
           <input
             type="text"
-            className="rf-input"
-            style={{ paddingLeft: '2.75rem' }}
-            placeholder="Search by job title, deliverables, tech stack..."
+            className="rf-jb-search"
+            placeholder="Search job titles, skills, or deliverables..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
+            aria-label="Search jobs"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="rf-jb-clear"
+              aria-label="Clear search"
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <Filter size={16} color="var(--rf-slate-400)" />
-          <select
-            className="rf-select"
-            value={selectedCategory}
-            onChange={e => setSelectedCategory(e.target.value)}
-            style={{ minWidth: '180px' }}
+        <div className="rf-jb-chips" role="group" aria-label="Filter by category">
+          {jobCategories.map(cat => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`rf-jb-chip ${selectedCategory === cat ? 'is-active' : ''}`}
+            >
+              {cat === 'ALL' ? 'All categories' : cat}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Job Cards */}
+      {filteredJobs.length > 0 ? (
+        <div className="rf-jb-list">
+          {filteredJobs.map(job => (
+            <JobCard
+              key={job.id}
+              job={job}
+              onSelect={j => setSelectedJobForProposal(j)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rf-jb-empty">
+          <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.0625rem', fontWeight: 700 }}>
+            No jobs match your search
+          </h3>
+          <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--rf-slate-400)' }}>
+            Try another keyword or clear your category filter.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setSelectedCategory('ALL');
+            }}
+            className="rf-btn rf-btn-secondary rf-btn-sm"
           >
-            <option value="ALL">All Categories</option>
-            <option value="Development & Tech">Development & Tech</option>
-            <option value="Design & Creative">Design & Creative</option>
-            <option value="AI & Data Science">AI & Data Science</option>
-            <option value="Marketing & Sales">Marketing & Sales</option>
-          </select>
+            Clear filters
+          </button>
         </div>
-      </div>
-
-      {/* Job Cards Grid */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-        {filteredJobs.map(job => (
-          <JobCard
-            key={job.id}
-            job={job}
-            onSelect={j => setSelectedJobForProposal(j)}
-          />
-        ))}
-      </div>
+      )}
 
       {/* Post a Job Modal */}
       {showPostJobModal && (
@@ -597,7 +586,6 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           </div>
         </div>
       )}
-      </div>
     </div>
   );
 };
