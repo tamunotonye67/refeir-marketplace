@@ -95,9 +95,9 @@
 }
 
 .rf-jb-hero-title {
-  font-family: var(--rf-font-display);
-  font-size: clamp(1.2rem, 1rem + 0.95vw, 1.5rem);
-  font-weight: 700;
+  font-family: var(--rf-font-sans);
+  font-size: clamp(1.375rem, 1.1rem + 1.15vw, 1.75rem);
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.015em;
   color: #ffffff;
