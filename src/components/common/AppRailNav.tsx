@@ -13,6 +13,7 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  Pencil,
   Search,
   Settings,
   ShieldCheck,
@@ -44,13 +45,27 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     unreadMessagesCount
   } = useNotification();
 
-  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_online_messages') !== '0';
     } catch {
       return true;
+    }
+  });
+  const [openForWork, setOpenForWork] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_avail_badge') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const [boostProfile, setBoostProfile] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_boost_profile') === '1';
+    } catch {
+      return false;
     }
   });
   const [showProCard, setShowProCard] = useState<boolean>(() => {
@@ -90,8 +105,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       badge: unreadMessagesCount
     },
     {
-      id: 'opportunities',
-      label: 'Opportunities',
+      id: 'prospects',
+      label: 'Prospects',
       icon: TrendingUp,
       path: dashboardPath,
       match: ['/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
@@ -160,19 +175,39 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     onNavigate(path);
   };
 
-  const openAccountOnHover = () => {
+  const openOnHover = (menu: 'account' | 'prospects') => {
     if (hoverCloseTimer.current) {
       window.clearTimeout(hoverCloseTimer.current);
       hoverCloseTimer.current = null;
     }
-    setOpenMenu('account');
+    setOpenMenu(menu);
   };
 
-  const scheduleCloseAccount = () => {
+  const scheduleClose = (menu: 'account' | 'prospects') => {
     if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     hoverCloseTimer.current = window.setTimeout(() => {
-      setOpenMenu(prev => (prev === 'account' ? null : prev));
+      setOpenMenu(prev => (prev === menu ? null : prev));
     }, 180);
+  };
+
+  const toggleOpenForWork = () => {
+    setOpenForWork(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem('refeir_avail_badge', next ? '1' : '0');
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleBoostProfile = () => {
+    setBoostProfile(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem('refeir_boost_profile', next ? '1' : '0');
+      } catch {}
+      return next;
+    });
   };
 
   const toggleOnlineMessages = () => {
@@ -302,8 +337,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
           <div
             className="rf-rail-avatar-wrap"
-            onMouseEnter={openAccountOnHover}
-            onMouseLeave={scheduleCloseAccount}
+            onMouseEnter={() => openOnHover('account')}
+            onMouseLeave={() => scheduleClose('account')}
           >
             <button
               type="button"
@@ -324,12 +359,15 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             {navItems.map(item => {
               const Icon = item.icon;
               const active = isItemActive(item.match);
+              const isProspects = item.id === 'prospects';
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => go(item.path)}
-                  className={`rf-rail-item ${active ? 'is-active' : ''}`}
+                  onMouseEnter={isProspects ? () => openOnHover('prospects') : undefined}
+                  onMouseLeave={isProspects ? () => scheduleClose('prospects') : undefined}
+                  className={`rf-rail-item ${active || (isProspects && openMenu === 'prospects') ? 'is-active' : ''}`}
                   aria-current={active ? 'page' : undefined}
                 >
                   <span className="rf-rail-item-icon">
@@ -375,8 +413,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           className="rf-rail-popover"
           role="dialog"
           aria-label="Account menu"
-          onMouseEnter={openAccountOnHover}
-          onMouseLeave={scheduleCloseAccount}
+          onMouseEnter={() => openOnHover('account')}
+          onMouseLeave={() => scheduleClose('account')}
         >
           <div className="rf-rail-acc-head">
             <div className="rf-rail-acc-avatar">
@@ -553,6 +591,76 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               <span>Log out</span>
             </span>
           </button>
+        </div>
+      )}
+
+      {/* Prospects Hover Popover */}
+      {openMenu === 'prospects' && (
+        <div
+          className="rf-rail-popover is-prospects"
+          role="dialog"
+          aria-label="Prospects menu"
+          onMouseEnter={() => openOnHover('prospects')}
+          onMouseLeave={() => scheduleClose('prospects')}
+        >
+          <div className="rf-rail-prospects-links">
+            <button type="button" className="rf-rail-pop-item" onClick={() => go(dashboardPath)}>
+              <span>Proposals and offers</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/jobs')}>
+              <span>Saved job posts</span>
+            </button>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/marketplace')}>
+              <span>My services</span>
+            </button>
+          </div>
+
+          <div className="rf-rail-divider" />
+
+          <div className="rf-rail-prospects-section-title">Reach more clients</div>
+
+          <div className="rf-rail-prospects-toggles">
+            <button
+              type="button"
+              className="rf-rail-prospects-toggle"
+              onClick={toggleOpenForWork}
+            >
+              <div>
+                <div className="rf-rail-prospects-toggle-name">Open for work</div>
+                <div className="rf-rail-prospects-toggle-val">{openForWork ? 'On' : 'Off'}</div>
+              </div>
+              <Pencil size={15} className="rf-rail-prospects-edit" />
+            </button>
+
+            <button
+              type="button"
+              className="rf-rail-prospects-toggle"
+              onClick={toggleBoostProfile}
+            >
+              <div>
+                <div className="rf-rail-prospects-toggle-name">Boost your profile</div>
+                <div className="rf-rail-prospects-toggle-val">{boostProfile ? 'On' : 'Off'}</div>
+              </div>
+              <Pencil size={15} className="rf-rail-prospects-edit" />
+            </button>
+          </div>
+
+          <div className="rf-rail-prospects-credits">
+            <div className="rf-rail-prospects-credits-row">
+              <span>Refeir Credits</span>
+              <span className="rf-rail-prospects-credits-val">{currentUser?.is_pro ? 80 : 20}</span>
+            </div>
+            <p className="rf-rail-prospects-credits-note">
+              <button
+                type="button"
+                className="rf-rail-prospects-credits-link"
+                onClick={() => go('/pricing')}
+              >
+                Get Refeir Credits
+              </button>{' '}
+              to send proposals or promote yourself
+            </p>
+          </div>
         </div>
       )}
 

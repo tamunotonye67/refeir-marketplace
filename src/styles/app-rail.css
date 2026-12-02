@@ -693,4 +693,102 @@
     top: auto;
     bottom: 1rem;
   }
+
+  .rf-rail-popover.is-prospects {
+    top: 230px;
+    width: 285px;
+    padding: 0.75rem 0.6rem 0.9rem;
+  }
+
+  .rf-rail-prospects-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .rf-rail-prospects-section-title {
+    padding: 0.25rem 0.625rem 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--rf-slate-400);
+  }
+
+  .rf-rail-prospects-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .rf-rail-prospects-toggle {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    padding: 0.45rem 0.625rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .rf-rail-prospects-toggle:hover {
+    background: var(--rf-bg-deep);
+  }
+
+  .rf-rail-prospects-toggle-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--rf-cream);
+  }
+
+  .rf-rail-prospects-toggle-val {
+    font-size: 0.8125rem;
+    color: var(--rf-slate-400);
+    margin-top: 0.1rem;
+  }
+
+  .rf-rail-prospects-edit {
+    color: var(--rf-slate-400);
+    flex-shrink: 0;
+  }
+
+  .rf-rail-prospects-credits {
+    padding: 0.55rem 0.625rem 0.15rem;
+  }
+
+  .rf-rail-prospects-credits-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--rf-cream);
+  }
+
+  .rf-rail-prospects-credits-val {
+    font-weight: 600;
+  }
+
+  .rf-rail-prospects-credits-note {
+    margin: 0.35rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--rf-slate-400);
+  }
+
+  .rf-rail-prospects-credits-link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    color: #108a00;
+    text-decoration: underline;
+    cursor: pointer;
+  }
 }
