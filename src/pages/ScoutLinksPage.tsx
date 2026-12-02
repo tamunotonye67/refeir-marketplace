@@ -1,46 +1,37 @@
-import React, { useState, useId, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { ReferralEngine } from '../services/referralEngine';
 import { CountryFlag } from '../components/common/CountryFlag';
-import { formatMoney } from '../data/currencies';
+import '../styles/scout-links.css';
 import {
-  Share2,
   ArrowLeft,
-  QrCode,
-  Copy,
   Check,
+  Copy,
   Download,
   ExternalLink,
-  ShieldCheck,
-  Plus,
-  Search,
   MessageCircle,
-  Link2,
-  Eye,
-  CheckCircle2,
-  Smartphone,
+  Plus,
   Printer,
-  X,
-  Globe2
+  Search,
+  Share2,
+  ShieldCheck,
+  X
 } from 'lucide-react';
 
 interface ScoutLinksPageProps {
   onNavigate: (path: string) => void;
 }
 
-// Pure SVG Deterministic QR Code Generator (Zero npm dependency)
 const DeterministicQrSvg: React.FC<{
   value: string;
   size?: number;
   fgColor?: string;
   bgColor?: string;
-}> = ({ value, size = 200, fgColor = '#07160D', bgColor = '#FFFFFF' }) => {
+}> = ({ value, size = 180, fgColor = '#07160D', bgColor = '#FFFFFF' }) => {
   const matrixSize = 25;
 
-  // Simple string hash for deterministic grid pattern
   const hashString = (str: string) => {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -52,13 +43,9 @@ const DeterministicQrSvg: React.FC<{
 
   const seed = hashString(value);
 
-  // Check if coordinates belong to finder patterns (top-left, top-right, bottom-left)
   const isFinderPattern = (r: number, c: number) => {
-    // Top-left
     if (r < 7 && c < 7) return true;
-    // Top-right
     if (r < 7 && c >= matrixSize - 7) return true;
-    // Bottom-left
     if (r >= matrixSize - 7 && c < 7) return true;
     return false;
   };
@@ -68,15 +55,12 @@ const DeterministicQrSvg: React.FC<{
     return Math.abs(r - center) <= 2 && Math.abs(c - center) <= 2;
   };
 
-  const isTimingPattern = (r: number, c: number) => {
-    return (r === 6 || c === 6) && !isFinderPattern(r, c);
-  };
+  const isTimingPattern = (r: number, c: number) =>
+    (r === 6 || c === 6) && !isFinderPattern(r, c);
 
   const getCellColor = (r: number, c: number) => {
-    // Center badge hole
     if (isCenterBadge(r, c)) return false;
 
-    // Finder patterns
     const inBox = (row: number, col: number, startR: number, startC: number) => {
       const relR = row - startR;
       const relC = col - startC;
@@ -89,13 +73,11 @@ const DeterministicQrSvg: React.FC<{
     if (r < 7 && c >= matrixSize - 7) return inBox(r, c, 0, matrixSize - 7);
     if (r >= matrixSize - 7 && c < 7) return inBox(r, c, matrixSize - 7, 0);
 
-    // Timing pattern
     if (isTimingPattern(r, c)) {
       return (r + c) % 2 === 0;
     }
 
-    // Deterministic pseudo-random module based on string + position
-    const cellHash = (seed + r * 37 + c * 59 + (r * c)) % 100;
+    const cellHash = (seed + r * 37 + c * 59 + r * c) % 100;
     return cellHash > 48;
   };
 
@@ -128,12 +110,10 @@ const DeterministicQrSvg: React.FC<{
       width={size}
       height={size}
       viewBox={`0 0 ${size} ${size}`}
-      style={{ display: 'block', background: bgColor, borderRadius: '12px' }}
+      style={{ display: 'block', background: bgColor, borderRadius: '10px', maxWidth: '100%', height: 'auto' }}
     >
       <rect width={size} height={size} fill={bgColor} />
       {cells}
-
-      {/* Center Refeir Logo Badge */}
       <circle cx={centerPx} cy={centerPx} r={badgeRadius} fill={bgColor} />
       <circle cx={centerPx} cy={centerPx} r={badgeRadius - 2} fill="#07160D" />
       <text
@@ -153,17 +133,13 @@ const DeterministicQrSvg: React.FC<{
 
 export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) => {
   const { currentUser } = useAuth();
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const { referralsList, talentList } = useMarketplace();
   const { showToast } = useNotification();
 
   const userId = currentUser ? currentUser.id : 'user-sarah';
   const scoutName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : 'Sarah Adeyemi';
-
   const myReferrals = referralsList.filter(r => r.scout_id === userId);
 
-  // Seed representative referral links if user has none or few
   const defaultLinks = [
     {
       id: 'ref-demo-1',
@@ -175,8 +151,7 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
       scans_count: 89,
       conversions_count: 6,
       created_at: '2026-09-18',
-      campaign: 'Direct Network',
-      last_activity: '12 mins ago'
+      campaign: 'Direct Network'
     },
     {
       id: 'ref-demo-2',
@@ -188,8 +163,7 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
       scans_count: 61,
       conversions_count: 4,
       created_at: '2026-09-24',
-      campaign: 'Nairobi Tech Summit',
-      last_activity: '45 mins ago'
+      campaign: 'Nairobi Tech Summit'
     },
     {
       id: 'ref-demo-3',
@@ -201,8 +175,7 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
       scans_count: 38,
       conversions_count: 2,
       created_at: '2026-09-29',
-      campaign: 'Accra Dev Community',
-      last_activity: '3 hours ago'
+      campaign: 'Accra Dev Community'
     },
     {
       id: 'ref-demo-4',
@@ -214,52 +187,58 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
       scans_count: 22,
       conversions_count: 1,
       created_at: '2026-10-02',
-      campaign: 'Johannesburg Meetup',
-      last_activity: 'Yesterday'
+      campaign: 'Johannesburg Meetup'
     },
     {
       id: 'ref-demo-univ',
       referral_code: `SCOUT-${currentUser?.id?.slice(-4).toUpperCase() || 'SARAH'}`,
       target_type: 'UNIVERSAL',
-      target_label: 'Universal Scout Client Onboarding Portal',
+      target_label: 'Universal Client Portal',
       country_iso: 'NG',
       clicks_count: 538,
       scans_count: 142,
       conversions_count: 8,
       created_at: '2026-09-01',
-      campaign: 'Global Scout Card',
-      last_activity: '5 mins ago'
+      campaign: 'Global Scout Card'
     }
   ];
 
-  const allLinks = myReferrals.length > 0
-    ? [
-        ...myReferrals.map(r => ({
-          id: r.id,
-          referral_code: r.referral_code,
-          target_type: 'TALENT',
-          target_label: `${r.talent_name} (${r.service_title || 'Engineering'})`,
-          country_iso: r.country_iso || 'NG',
-          clicks_count: r.clicks_count || 12,
-          scans_count: Math.round((r.clicks_count || 12) * 0.25),
-          conversions_count: r.status === 'HIRED' || r.status === 'PAID' ? 1 : 0,
-          created_at: r.created_at.split('T')[0],
-          campaign: r.campaign || 'Direct',
-          last_activity: 'Recent'
-        })),
-        ...defaultLinks.filter(d => !myReferrals.some(r => r.referral_code === d.referral_code))
-      ]
-    : defaultLinks;
+  const allLinks =
+    myReferrals.length > 0
+      ? [
+          ...myReferrals.map(r => ({
+            id: r.id,
+            referral_code: r.referral_code,
+            target_type: 'TALENT',
+            target_label: `${r.talent_name} (${r.service_title || 'Engineering'})`,
+            country_iso: r.country_iso || 'NG',
+            clicks_count: r.clicks_count || 12,
+            scans_count: Math.round((r.clicks_count || 12) * 0.25),
+            conversions_count: r.status === 'HIRED' || r.status === 'PAID' ? 1 : 0,
+            created_at: r.created_at.split('T')[0],
+            campaign: r.campaign || 'Direct'
+          })),
+          ...defaultLinks.filter(d => !myReferrals.some(r => r.referral_code === d.referral_code))
+        ]
+      : defaultLinks;
 
   const [selectedLink, setSelectedLink] = useState(allLinks[0]);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
 
-  // New Link Builder Form
   const [targetType, setTargetType] = useState<'UNIVERSAL' | 'TALENT'>('TALENT');
   const [newSelectedTalent, setNewSelectedTalent] = useState(talentList[0]?.id || '');
   const [campaignTag, setCampaignTag] = useState('');
+
+  useEffect(() => {
+    if (!showCreateModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowCreateModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showCreateModal]);
 
   const currentUrl = `${window.location.origin}/r/${selectedLink.referral_code}`;
 
@@ -267,17 +246,17 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
     const url = `${window.location.origin}/r/${code}`;
     navigator.clipboard.writeText(url);
     setCopiedCode(code);
-    showToast('Link Copied!', 'Attribution cookie active for 30 days upon client visit.');
+    showToast('Link copied', 'Attribution stays locked for 30 days upon visit.');
     setTimeout(() => setCopiedCode(null), 3000);
   };
 
   const handleWhatsAppShare = (code: string, label: string) => {
     const url = `${window.location.origin}/r/${code}`;
-    const text = `Hi! I recommend checking out ${label} on Refeir:\n${url}\n\n⚖️ Transparent Disclosure: As an official Refeir Scout, I may receive a referral commission upon project completion.`;
+    const text = `Hi! I recommend ${label} on Refeir:\n${url}\n\nDisclosure: As a Refeir Scout, I may earn a referral reward upon project completion.`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
 
-  const handleLinkedInShare = (code: string, label: string) => {
+  const handleLinkedInShare = (code: string) => {
     const url = `${window.location.origin}/r/${code}`;
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank');
   };
@@ -294,15 +273,16 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
     document.body.appendChild(downloadLink);
     downloadLink.click();
     document.body.removeChild(downloadLink);
-    showToast('QR Code Downloaded', `High-resolution SVG saved for ${selectedLink.referral_code}.`);
+    showToast('QR downloaded', `Saved SVG for ${selectedLink.referral_code}.`);
   };
 
   const handleCreateLink = (e: React.FormEvent) => {
     e.preventDefault();
     const code = ReferralEngine.generateCode();
-    const label = targetType === 'UNIVERSAL'
-      ? 'Universal Client Portal'
-      : (talentList.find(t => t.id === newSelectedTalent)?.full_name || 'Selected Talent');
+    const label =
+      targetType === 'UNIVERSAL'
+        ? 'Universal Client Portal'
+        : talentList.find(t => t.id === newSelectedTalent)?.full_name || 'Selected Talent';
 
     const created = {
       id: `ref-custom-${Date.now()}`,
@@ -314,14 +294,13 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
       scans_count: 0,
       conversions_count: 0,
       created_at: new Date().toISOString().split('T')[0],
-      campaign: campaignTag || 'Custom Campaign',
-      last_activity: 'Just created'
+      campaign: campaignTag || 'Custom'
     };
 
     allLinks.unshift(created);
     setSelectedLink(created);
     setShowCreateModal(false);
-    showToast('New Scout Link Generated!', `Tracking code ${code} is live with 30-day attribution.`);
+    showToast('Link created', `Code ${code} is live with 30-day attribution.`);
   };
 
   const filteredLinks = allLinks.filter(item => {
@@ -335,500 +314,383 @@ export const ScoutLinksPage: React.FC<ScoutLinksPageProps> = ({ onNavigate }) =>
   });
 
   return (
-    <div
-      style={{
-        backgroundColor: isDark ? 'var(--rf-bg-base)' : '#FFFFFF',
-        minHeight: '85vh',
-        width: '100%',
-        color: isDark ? '#FFFFFF' : '#122B1A'
-      }}
-    >
-      <div className="rf-container" style={{ paddingTop: '2.5rem', paddingBottom: '6rem' }}>
-        {/* Navigation Breadcrumb */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+    <div className="rf-sl">
+      <button
+        type="button"
+        onClick={() => onNavigate('/dashboard/scout')}
+        className="rf-sl-back"
+      >
+        <ArrowLeft size={15} />
+        <span>Scout Hub</span>
+      </button>
+
+      {/* Header */}
+      <header className="rf-sl-header">
+        <div>
+          <h1 className="rf-sl-title">Referral links</h1>
+          <p className="rf-sl-sub">
+            Create tracking links and QR codes for your referrals.
+          </p>
+        </div>
+
+        <div className="rf-sl-actions">
           <button
-            onClick={() => onNavigate('/dashboard/scout')}
-            className="rf-btn rf-btn-ghost rf-btn-sm"
-            style={{
-              padding: '0.35rem 0.75rem',
-              color: isDark ? '#94A3B8' : '#475569',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem'
-            }}
+            type="button"
+            onClick={() => onNavigate('/telemetry')}
+            className="rf-btn rf-btn-secondary rf-btn-sm"
           >
-            <ArrowLeft size={15} />
-            <span>Back to Scout Command Center</span>
+            <ExternalLink size={14} />
+            <span>Analytics</span>
           </button>
-          <span style={{ color: isDark ? '#475569' : '#CBD5E1' }}>/</span>
-          <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: isDark ? '#A3F55B' : '#16A34A' }}>
-            Scout Links & QR
-          </span>
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="rf-btn rf-btn-primary rf-btn-sm"
+          >
+            <Plus size={15} />
+            <span>New link</span>
+          </button>
         </div>
+      </header>
 
-        {/* Hero Banner */}
-        <div
-          style={{
-            background: isDark
-              ? 'linear-gradient(135deg, rgba(102, 187, 42, 0.12) 0%, rgba(10, 28, 18, 0.95) 100%)'
-              : '#F8FAFC',
-            border: isDark ? '1.5px solid rgba(102, 187, 42, 0.35)' : '1px solid #E2E8F0',
-            borderRadius: '20px',
-            padding: '2.25rem',
-            marginBottom: '2.5rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '1.5rem',
-            boxShadow: isDark ? 'none' : '0 4px 20px rgba(0, 0, 0, 0.04)'
-          }}
-        >
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: isDark ? '#A3F55B' : '#16A34A', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.4rem' }}>
-              <QrCode size={15} />
-              <span>ENCRYPTED REFERRAL TRACKING SUITE</span>
-            </div>
-            <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A', letterSpacing: '-0.02em', margin: 0 }}>
-              Referral Links
-            </h1>
-            <p style={{ color: isDark ? '#CBD5E1' : '#475569', fontSize: '0.9375rem', maxWidth: '680px', marginTop: '0.4rem', lineHeight: 1.5 }}>
-              Generate tamper-proof referral links and high-res QR codes for social outreach, WhatsApp pitches, or printable badges at conferences.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => onNavigate('/telemetry')}
-              className="rf-btn rf-btn-secondary"
-              style={{ gap: '0.45rem', fontWeight: 700 }}
-            >
-              <ExternalLink size={15} />
-              <span>Click Telemetry</span>
-            </button>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="rf-btn rf-btn-mint"
-              style={{ gap: '0.45rem', fontWeight: 800 }}
-            >
-              <Plus size={16} />
-              <span>Create Custom Link</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Dynamic Interactive QR Generator & Live Share Showcase */}
-        <div
-          className="rf-card"
-          style={{
-            padding: '2rem 2.25rem',
-            marginBottom: '2.5rem',
-            background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-            border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-            borderRadius: '20px'
-          }}
-        >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '2.5rem', alignItems: 'center' }}>
-            {/* Left: QR Display Card */}
-            <div
-              style={{
-                background: isDark ? '#0A1C12' : '#F8FAFC',
-                border: isDark ? '1.5px solid rgba(102, 187, 42, 0.25)' : '1px solid #E2E8F0',
-                borderRadius: '18px',
-                padding: '2rem',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                textAlign: 'center',
-                boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.2)' : '0 10px 25px rgba(0,0,0,0.03)'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-                <span className="rf-badge rf-badge-mint rf-text-xs">
-                  Official Refeir Scout
-                </span>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: isDark ? '#94A3B8' : '#64748B' }}>
-                  {scoutName}
-                </span>
-              </div>
-
-              {/* QR Code SVG */}
-              <div style={{ padding: '12px', background: '#FFFFFF', borderRadius: '16px', boxShadow: '0 4px 14px rgba(0,0,0,0.08)' }}>
-                <DeterministicQrSvg value={currentUrl} size={190} fgColor="#07160D" bgColor="#FFFFFF" />
-              </div>
-
-              <div style={{ marginTop: '1.25rem' }}>
-                <div style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '1.1rem', color: isDark ? '#FFFFFF' : '#0F172A' }}>
-                  {selectedLink.referral_code}
-                </div>
-                <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', marginTop: '0.2rem' }}>
-                  Scan with camera to open with 30-day attribution lock
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: '0.65rem', marginTop: '1.5rem', width: '100%' }}>
-                <button
-                  onClick={handleDownloadQr}
-                  className="rf-btn rf-btn-secondary"
-                  style={{ flex: 1, justifyContent: 'center', gap: '0.4rem', fontSize: '0.8125rem' }}
-                >
-                  <Download size={14} />
-                  <span>Download SVG</span>
-                </button>
-                <button
-                  onClick={() => window.print()}
-                  className="rf-btn rf-btn-ghost"
-                  style={{ padding: '0.5rem 0.75rem', color: isDark ? '#CBD5E1' : '#475569' }}
-                  title="Print Badge"
-                >
-                  <Printer size={15} />
-                </button>
-              </div>
+      {/* QR & Share Showcase */}
+      <section className="rf-sl-panel" aria-label="Selected link details">
+        <div className="rf-sl-showcase">
+          <div className="rf-sl-qr-box">
+            <div className="rf-sl-qr-head">
+              <span className="rf-sl-pill">Official Scout</span>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
+                {scoutName}
+              </span>
             </div>
 
-            {/* Right: Link Controls & Multi-Channel Sharing */}
+            <div className="rf-sl-qr-frame">
+              <DeterministicQrSvg value={currentUrl} size={180} fgColor="#07160D" bgColor="#FFFFFF" />
+            </div>
+
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: isDark ? '#A3F55B' : '#16A34A', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-                <Link2 size={14} />
-                <span>ACTIVE TRACKING LINK DETAILS</span>
-              </div>
-
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A', margin: '0 0 0.5rem 0' }}>
-                {selectedLink.target_label}
-              </h3>
-              <p style={{ color: isDark ? '#CBD5E1' : '#475569', fontSize: '0.875rem', lineHeight: 1.5, margin: '0 0 1.5rem 0' }}>
-                Campaign: <strong>{selectedLink.campaign}</strong> • Created: {selectedLink.created_at}
-              </p>
-
-              {/* URL Box with Copy */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  background: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F1F5F9',
-                  border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #CBD5E1',
-                  borderRadius: '12px',
-                  padding: '0.4rem 0.6rem 0.4rem 1rem',
-                  gap: '0.5rem',
-                  marginBottom: '1.75rem'
-                }}
-              >
-                <span style={{ fontFamily: 'monospace', fontSize: '0.8125rem', color: isDark ? '#FFFFFF' : '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
-                  {currentUrl}
-                </span>
-                <button
-                  onClick={() => handleCopyLink(selectedLink.referral_code)}
-                  className="rf-btn rf-btn-mint rf-btn-sm"
-                  style={{ gap: '0.35rem', fontWeight: 700 }}
-                >
-                  {copiedCode === selectedLink.referral_code ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copiedCode === selectedLink.referral_code ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-
-              {/* Multi-Channel Distribution */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: isDark ? '#94A3B8' : '#64748B', marginBottom: '0.75rem' }}>
-                  1-Click Multi-Channel Distribution
-                </span>
-                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <button
-                    onClick={() => handleWhatsAppShare(selectedLink.referral_code, selectedLink.target_label)}
-                    className="rf-btn"
-                    style={{ backgroundColor: '#25D366', color: '#FFFFFF', gap: '0.45rem', fontWeight: 700 }}
-                  >
-                    <MessageCircle size={15} />
-                    <span>Share on WhatsApp</span>
-                  </button>
-                  <button
-                    onClick={() => handleLinkedInShare(selectedLink.referral_code, selectedLink.target_label)}
-                    className="rf-btn"
-                    style={{ backgroundColor: '#0A66C2', color: '#FFFFFF', gap: '0.45rem', fontWeight: 700 }}
-                  >
-                    <Share2 size={15} />
-                    <span>Share on LinkedIn</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      const tweet = `Connecting premier African tech talent with global clients on @RefeirMarketplace: ${currentUrl}`;
-                      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`, '_blank');
-                    }}
-                    className="rf-btn"
-                    style={{ backgroundColor: isDark ? '#1E293B' : '#0F172A', color: '#FFFFFF', gap: '0.45rem', fontWeight: 700 }}
-                  >
-                    <span>Share on X</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Attribution Window Callout */}
-              <div
-                style={{
-                  background: isDark ? 'rgba(102, 187, 42, 0.08)' : '#F0FDF4',
-                  border: isDark ? '1px solid rgba(102, 187, 42, 0.2)' : '1px solid #BBF7D0',
-                  borderRadius: '12px',
-                  padding: '1rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.85rem'
-                }}
-              >
-                <ShieldCheck size={20} color={isDark ? 'var(--rf-leaf-green)' : '#16A34A'} style={{ flexShrink: 0 }} />
-                <span style={{ fontSize: '0.8125rem', color: isDark ? '#CBD5E1' : '#166534', lineHeight: 1.4 }}>
-                  <strong>30-Day Escrow Protection:</strong> Visitors are stamped with an irreversible cryptographic session token. Even if they sign up later on another device, your 10% commission remains locked.
-                </span>
+              <div className="rf-sl-code-lg">{selectedLink.referral_code}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem' }}>
+                Scan to open with 30-day attribution
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* All Scout Tracking Links Table */}
-        <div
-          className="rf-card"
-          style={{
-            padding: '2rem',
-            background: isDark ? 'var(--rf-bg-card)' : '#FFFFFF',
-            border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-            borderRadius: '20px',
-            marginBottom: '2.5rem'
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
+            <div className="rf-sl-qr-actions">
+              <button
+                type="button"
+                onClick={handleDownloadQr}
+                className="rf-btn rf-btn-secondary rf-btn-sm"
+                style={{ flex: 1, justifyContent: 'center' }}
+              >
+                <Download size={14} />
+                <span>Download SVG</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="rf-btn rf-btn-ghost rf-btn-sm"
+                title="Print QR badge"
+                aria-label="Print QR badge"
+              >
+                <Printer size={15} />
+              </button>
+            </div>
+          </div>
+
+          <div className="rf-sl-details">
             <div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A', margin: 0 }}>
-                Active Tracking Links & QR Library
-              </h3>
-              <p style={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.875rem', margin: '4px 0 0 0' }}>
-                Select any link to inspect QR codes or distribute across channels.
+              <h2 className="rf-sl-target">{selectedLink.target_label}</h2>
+              <p className="rf-sl-meta">
+                Campaign: <strong>{selectedLink.campaign}</strong> • Created {selectedLink.created_at}
               </p>
             </div>
 
-            <div style={{ position: 'relative', width: '260px' }}>
-              <Search size={15} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--rf-slate-400)' }} />
-              <input
-                type="text"
-                className="rf-input"
-                style={{ paddingLeft: '2.4rem', height: '38px', fontSize: '0.8125rem' }}
-                placeholder="Filter by code or talent..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-              />
+            <div className="rf-sl-url-bar">
+              <span className="rf-sl-url-text">{currentUrl}</span>
+              <button
+                type="button"
+                onClick={() => handleCopyLink(selectedLink.referral_code)}
+                className="rf-btn rf-btn-primary rf-btn-sm"
+              >
+                {copiedCode === selectedLink.referral_code ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copiedCode === selectedLink.referral_code ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+
+            <div>
+              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--rf-slate-400)', marginBottom: '0.5rem' }}>
+                Share
+              </div>
+              <div className="rf-sl-share-row">
+                <button
+                  type="button"
+                  onClick={() => handleWhatsAppShare(selectedLink.referral_code, selectedLink.target_label)}
+                  className="rf-sl-share-btn is-wa"
+                >
+                  <MessageCircle size={14} />
+                  <span>WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLinkedInShare(selectedLink.referral_code)}
+                  className="rf-sl-share-btn is-li"
+                >
+                  <Share2 size={14} />
+                  <span>LinkedIn</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const tweet = `Connecting vetted African tech talent with global teams on @RefeirMarketplace: ${currentUrl}`;
+                    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`, '_blank');
+                  }}
+                  className="rf-sl-share-btn is-x"
+                >
+                  <span>Post on X</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="rf-sl-note">
+              <ShieldCheck size={16} />
+              <span>
+                <strong>30-day attribution:</strong> Visitors get a persistent session token so your 10% reward stays locked even if they return later.
+              </span>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem', minWidth: '780px' }}>
-              <thead>
-                <tr style={{ borderBottom: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0', color: isDark ? '#94A3B8' : '#64748B', textTransform: 'uppercase', fontSize: '0.6875rem', fontWeight: 700 }}>
-                  <th style={{ padding: '0.75rem 1rem' }}>Code</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Target Destination</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Campaign</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Clicks</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>QR Scans</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Conversions</th>
-                  <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredLinks.map(link => {
-                  const isSelected = selectedLink.referral_code === link.referral_code;
-                  return (
-                    <tr
-                      key={link.id}
-                      onClick={() => setSelectedLink(link)}
-                      style={{
-                        borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.05)' : '1px solid #F1F5F9',
-                        cursor: 'pointer',
-                        background: isSelected
-                          ? (isDark ? 'rgba(102, 187, 42, 0.07)' : '#F0FDF4')
-                          : 'transparent',
-                        transition: 'background 0.15s ease'
-                      }}
-                    >
-                      <td style={{ padding: '1rem', fontFamily: 'monospace', fontWeight: 800, color: isDark ? 'var(--rf-leaf-green)' : '#16A34A' }}>
-                        {link.referral_code}
-                      </td>
-                      <td style={{ padding: '1rem' }}>
-                        <div style={{ fontWeight: 800, color: isDark ? '#FFFFFF' : '#0F172A', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <span>{link.target_label}</span>
-                          <CountryFlag countryIsoOrName={link.country_iso} showName={false} />
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B' }}>
-                          {link.target_type === 'UNIVERSAL' ? 'Client Onboarding' : 'Direct Talent Referral'}
-                        </div>
-                      </td>
-                      <td style={{ padding: '1rem', color: isDark ? '#CBD5E1' : '#475569' }}>
-                        {link.campaign}
-                      </td>
-                      <td style={{ padding: '1rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A' }}>
-                        {link.clicks_count}
-                      </td>
-                      <td style={{ padding: '1rem', color: isDark ? '#38BDF8' : '#0284C7', fontWeight: 700 }}>
-                        {link.scans_count}
-                      </td>
-                      <td style={{ padding: '1rem' }}>
-                        <span className="rf-badge rf-badge-mint rf-text-xs">
-                          {link.conversions_count} Deals
-                        </span>
-                      </td>
-                      <td style={{ padding: '1rem', textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', gap: '0.35rem' }} onClick={e => e.stopPropagation()}>
-                          <button
-                            onClick={() => handleCopyLink(link.referral_code)}
-                            className="rf-btn rf-btn-ghost rf-btn-sm"
-                            style={{ padding: '0.35rem', color: isDark ? '#94A3B8' : '#64748B' }}
-                            title="Copy Link"
-                          >
-                            {copiedCode === link.referral_code ? <Check size={14} color="var(--rf-leaf-green)" /> : <Copy size={14} />}
-                          </button>
-                          <button
-                            onClick={() => handleWhatsAppShare(link.referral_code, link.target_label)}
-                            className="rf-btn rf-btn-sm"
-                            style={{ backgroundColor: '#25D366', color: '#FFF', padding: '0.35rem 0.6rem' }}
-                            title="Share on WhatsApp"
-                          >
-                            <MessageCircle size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {/* Links Library */}
+      <section className="rf-sl-panel" aria-labelledby="sl-lib-title">
+        <div className="rf-sl-panel-head">
+          <h2 id="sl-lib-title" className="rf-sl-h2">
+            Your links
+          </h2>
+
+          <div className="rf-sl-search-wrap">
+            <Search size={15} className="rf-sl-search-icon" aria-hidden="true" />
+            <input
+              type="text"
+              className="rf-sl-search"
+              placeholder="Search code or talent..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              aria-label="Filter links"
+            />
           </div>
         </div>
-      </div>
 
-      {/* Modal: Create Custom Scout Link */}
+        {/* Desktop Table */}
+        <div className="rf-sl-table-wrap">
+          <table className="rf-sl-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Destination</th>
+                <th>Campaign</th>
+                <th>Clicks</th>
+                <th>QR scans</th>
+                <th>Deals</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredLinks.map(link => {
+                const isSelected = selectedLink.referral_code === link.referral_code;
+                return (
+                  <tr
+                    key={link.id}
+                    onClick={() => setSelectedLink(link)}
+                    className={isSelected ? 'is-selected' : ''}
+                  >
+                    <td>
+                      <span className="rf-sl-code">{link.referral_code}</span>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 700, color: 'var(--rf-cream)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <span>{link.target_label}</span>
+                        <CountryFlag countryIsoOrName={link.country_iso} showName={false} />
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
+                        {link.target_type === 'UNIVERSAL' ? 'Client portal' : 'Talent referral'}
+                      </div>
+                    </td>
+                    <td>{link.campaign}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--rf-cream)' }}>{link.clicks_count}</td>
+                    <td>{link.scans_count}</td>
+                    <td>
+                      <span className="rf-sl-pill">{link.conversions_count} deals</span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'inline-flex', gap: '0.35rem' }} onClick={e => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyLink(link.referral_code)}
+                          className="rf-btn rf-btn-ghost rf-btn-sm"
+                          style={{ padding: '0.35rem' }}
+                          title="Copy link"
+                          aria-label={`Copy ${link.referral_code}`}
+                        >
+                          {copiedCode === link.referral_code ? (
+                            <Check size={14} color="var(--rf-green)" />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleWhatsAppShare(link.referral_code, link.target_label)}
+                          className="rf-sl-share-btn is-wa"
+                          style={{ padding: '0.35rem 0.6rem', borderRadius: '8px' }}
+                          title="Share on WhatsApp"
+                          aria-label={`Share ${link.referral_code} on WhatsApp`}
+                        >
+                          <MessageCircle size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile Cards */}
+        <ul className="rf-sl-cards">
+          {filteredLinks.map(link => {
+            const isSelected = selectedLink.referral_code === link.referral_code;
+            return (
+              <li
+                key={link.id}
+                onClick={() => setSelectedLink(link)}
+                className={`rf-sl-card ${isSelected ? 'is-selected' : ''}`}
+              >
+                <div className="rf-sl-card-top">
+                  <div>
+                    <span className="rf-sl-code">{link.referral_code}</span>
+                    <div style={{ fontWeight: 700, color: 'var(--rf-cream)', marginTop: '0.15rem' }}>
+                      {link.target_label}
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
+                      {link.campaign}
+                    </div>
+                  </div>
+                  <span className="rf-sl-pill">{link.conversions_count} deals</span>
+                </div>
+
+                <div className="rf-sl-card-meta">
+                  <span>
+                    <strong style={{ color: 'var(--rf-cream)' }}>{link.clicks_count}</strong> clicks
+                  </span>
+                  <span>
+                    <strong style={{ color: 'var(--rf-cream)' }}>{link.scans_count}</strong> scans
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Modal: Create Custom Link */}
       {showCreateModal && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.65)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: '1rem'
+          className="rf-sl-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rf-sl-modal-title"
+          onClick={e => {
+            if (e.target === e.currentTarget) setShowCreateModal(false);
           }}
         >
-          <div
-            style={{
-              background: isDark ? '#0D1E13' : '#FFFFFF',
-              border: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0',
-              borderRadius: '20px',
-              width: '100%',
-              maxWidth: '520px',
-              padding: '2rem',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.3)'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+          <div className="rf-sl-dialog">
+            <div className="rf-sl-modal-head">
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A' }}>
-                  Create New Tracking Link
+                <h3 id="rf-sl-modal-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+                  New referral link
                 </h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.8125rem', color: isDark ? '#94A3B8' : '#64748B' }}>
-                  Generate an encrypted link and dynamic QR code.
+                <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>
+                  Generate a tracking link and QR code.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowCreateModal(false)}
                 className="rf-btn rf-btn-ghost rf-btn-sm"
-                style={{ padding: '0.4rem', color: isDark ? '#94A3B8' : '#64748B' }}
+                aria-label="Close modal"
+                style={{ padding: '0.35rem' }}
               >
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleCreateLink} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                  Destination Type
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                  <button
-                    type="button"
-                    onClick={() => setTargetType('TALENT')}
-                    style={{
-                      padding: '0.75rem',
-                      borderRadius: '10px',
-                      border: targetType === 'TALENT' ? '2px solid var(--rf-leaf-green)' : '1px solid #CBD5E1',
-                      background: targetType === 'TALENT' ? (isDark ? 'rgba(102, 187, 42, 0.1)' : '#DCFCE7') : 'transparent',
-                      color: isDark ? '#FFFFFF' : '#122B1A',
-                      fontWeight: 700,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    Specific Talent Profile
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTargetType('UNIVERSAL')}
-                    style={{
-                      padding: '0.75rem',
-                      borderRadius: '10px',
-                      border: targetType === 'UNIVERSAL' ? '2px solid var(--rf-leaf-green)' : '1px solid #CBD5E1',
-                      background: targetType === 'UNIVERSAL' ? (isDark ? 'rgba(102, 187, 42, 0.1)' : '#DCFCE7') : 'transparent',
-                      color: isDark ? '#FFFFFF' : '#122B1A',
-                      fontWeight: 700,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    Universal Client Portal
-                  </button>
-                </div>
-              </div>
-
-              {targetType === 'TALENT' && (
+            <form onSubmit={handleCreateLink} style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0 }}>
+              <div className="rf-sl-modal-body">
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                    Select Talent
-                  </label>
-                  <select
-                    className="rf-input"
-                    value={newSelectedTalent}
-                    onChange={e => setNewSelectedTalent(e.target.value)}
-                  >
-                    {talentList.slice(0, 10).map(t => (
-                      <option key={t.id} value={t.id}>
-                        {t.full_name} ({t.headline})
-                      </option>
-                    ))}
-                  </select>
+                  <span className="rf-label" style={{ display: 'block', marginBottom: '0.4rem' }}>
+                    Destination
+                  </span>
+                  <div className="rf-sl-type-grid">
+                    <button
+                      type="button"
+                      onClick={() => setTargetType('TALENT')}
+                      className={`rf-sl-type-btn ${targetType === 'TALENT' ? 'is-active' : ''}`}
+                    >
+                      Specific talent
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTargetType('UNIVERSAL')}
+                      className={`rf-sl-type-btn ${targetType === 'UNIVERSAL' ? 'is-active' : ''}`}
+                    >
+                      Client portal
+                    </button>
+                  </div>
                 </div>
-              )}
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.35rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                  Campaign Tag / Event Name (Optional)
-                </label>
-                <input
-                  type="text"
-                  className="rf-input"
-                  placeholder="e.g. Lagos Tech Fest 2026"
-                  value={campaignTag}
-                  onChange={e => setCampaignTag(e.target.value)}
-                />
+                {targetType === 'TALENT' && (
+                  <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                    <label className="rf-label">Talent</label>
+                    <select
+                      className="rf-select"
+                      style={{ fontSize: '16px', width: '100%' }}
+                      value={newSelectedTalent}
+                      onChange={e => setNewSelectedTalent(e.target.value)}
+                    >
+                      {talentList.slice(0, 10).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.full_name} ({t.headline})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="rf-form-group" style={{ marginBottom: 0 }}>
+                  <label className="rf-label">Campaign tag (optional)</label>
+                  <input
+                    type="text"
+                    className="rf-input"
+                    style={{ fontSize: '16px' }}
+                    placeholder="e.g. Lagos Tech Fest 2026"
+                    value={campaignTag}
+                    onChange={e => setCampaignTag(e.target.value)}
+                  />
+                </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
+              <div className="rf-sl-modal-foot">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="rf-btn rf-btn-ghost"
+                  className="rf-btn rf-btn-secondary rf-btn-sm"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="rf-btn rf-btn-mint"
-                  style={{ fontWeight: 800 }}
-                >
-                  Generate Link & QR
+                <button type="submit" className="rf-btn rf-btn-primary rf-btn-sm">
+                  Create link &amp; QR
                 </button>
               </div>
             </form>
