@@ -36,18 +36,48 @@
   min-width: 0;
 }
 
-/* ---------- Hero Promo Card ---------- */
+/* ---------- Hero Promo Slideshow ---------- */
 .rf-jb-hero {
   position: relative;
   display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.35rem 1.25rem;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.45rem 1.75rem 0.95rem;
   border-radius: 16px;
   background: linear-gradient(135deg, #134a36 0%, #0d3b2b 100%);
   color: #ffffff;
   overflow: hidden;
+  transition: background 240ms ease;
+}
+
+.rf-jb-hero.is-dark {
+  background: linear-gradient(135deg, #212326 0%, #17191b 100%);
+}
+
+.rf-jb-hero-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.9rem;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 4;
+}
+
+.rf-jb-hero-close:hover {
+  color: #ffffff;
+}
+
+.rf-jb-hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
 
 .rf-jb-hero-copy {
@@ -66,23 +96,23 @@
 
 .rf-jb-hero-title {
   font-family: var(--rf-font-display);
-  font-size: clamp(1.2rem, 1rem + 1vw, 1.55rem);
+  font-size: clamp(1.2rem, 1rem + 0.95vw, 1.5rem);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.015em;
   color: #ffffff;
-  margin: 0.35rem 0 1.125rem;
+  margin: 0.35rem 0 1rem;
 }
 
 .rf-jb-hero-btn {
   border: 0;
   border-radius: 999px;
   background: #ffffff;
-  color: #0d3b2b;
+  color: #14171a;
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  padding: 0.55rem 1.25rem;
+  padding: 0.52rem 1.25rem;
   cursor: pointer;
   transition: transform 140ms ease, background-color 140ms ease;
 }
@@ -95,6 +125,7 @@
 .rf-jb-hero-art {
   display: none;
   flex-shrink: 0;
+  padding-right: 1.25rem;
 }
 
 .rf-jb-hero-stack {
@@ -163,9 +194,206 @@
   width: 48%;
 }
 
+/* Insights Slide Art */
+.rf-jb-hero-insights {
+  width: 156px;
+  height: 108px;
+  border-radius: 10px;
+  background: #e2ece4;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-jb-hero-win-bar {
+  height: 20px;
+  background: #cbd8ce;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+}
+
+.rf-jb-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.rf-jb-hero-dot.is-blue {
+  background: #3b82f6;
+}
+
+.rf-jb-hero-dot.is-green {
+  background: #16a34a;
+}
+
+.rf-jb-hero-win-body {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.rf-jb-hero-bars-art {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 54px;
+}
+
+.rf-jb-hero-col {
+  width: 12px;
+  border-radius: 3px 3px 0 0;
+}
+
+.rf-jb-hero-col.is-1 {
+  height: 30px;
+  background: #a78bfa;
+}
+
+.rf-jb-hero-col.is-2 {
+  height: 40px;
+  background: #f472b6;
+}
+
+.rf-jb-hero-col.is-3 {
+  height: 52px;
+  background: #16a34a;
+}
+
+.rf-jb-hero-trend-art {
+  color: #16a34a;
+  border-left: 1.5px solid #a3e635;
+  border-bottom: 1.5px solid #a3e635;
+  padding: 4px 4px 2px 6px;
+}
+
+/* Contracts Slide Art */
+.rf-jb-hero-contract {
+  width: 150px;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-jb-hero-contract-sheet {
+  position: relative;
+  width: 96px;
+  height: 102px;
+  border-radius: 8px;
+  background: #eef2ef;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.rf-jb-hero-c-line {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.rf-jb-hero-c-line.is-short {
+  width: 45%;
+  background: #8b5cf6;
+  margin-bottom: 4px;
+}
+
+.rf-jb-hero-c-line.is-mid {
+  width: 70%;
+}
+
+.rf-jb-hero-c-seal {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+/* Slideshow Controls */
+.rf-jb-hero-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.1rem;
+}
+
+.rf-jb-hero-pause {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.rf-jb-hero-segments {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rf-jb-hero-seg {
+  position: relative;
+  width: 68px;
+  height: 3.5px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.rf-jb-hero-seg-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: #ffffff;
+  border-radius: 999px;
+}
+
+.rf-jb-hero-seg.is-done .rf-jb-hero-seg-fill {
+  width: 100%;
+}
+
+@keyframes rf-hero-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.rf-jb-hero-seg.is-active .rf-jb-hero-seg-fill {
+  animation: rf-hero-progress 6s linear forwards;
+}
+
+.rf-jb-hero-seg.is-active.is-paused .rf-jb-hero-seg-fill {
+  width: 55%;
+  animation: none;
+}
+
 @media (min-width: 640px) {
   .rf-jb-hero {
-    padding: 1.65rem 2rem;
+    padding: 1.5rem 2rem 0.95rem;
   }
 
   .rf-jb-hero-art {

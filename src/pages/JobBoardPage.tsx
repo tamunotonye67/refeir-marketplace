@@ -36,6 +36,8 @@ import {
   DollarSign,
   X,
   Zap,
+  Pause,
+  Play,
   Pencil,
   TrendingUp
 } from 'lucide-react';
@@ -194,6 +196,18 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       localStorage.setItem(filterHintKey, String(Date.now()));
     } catch {}
   };
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [showHeroBanner, setShowHeroBanner] = useState(true);
+
+  useEffect(() => {
+    if (heroPaused || !showHeroBanner) return;
+    const timer = window.setInterval(() => {
+      setHeroSlide(prev => (prev + 1) % 3);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [heroPaused, showHeroBanner]);
+
   const [appliedFilters, setAppliedFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
   const [draftFilters, setDraftFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
 
@@ -593,44 +607,146 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     <div className="rf-jb">
       <div className="rf-jb-layout">
         <div className="rf-jb-main">
-          {/* Hero Promo Card */}
-          <section className="rf-jb-hero" aria-label="Refeir highlights">
-            <div className="rf-jb-hero-copy">
-              <span className="rf-jb-hero-eyebrow">
-                {activeRole === 'CLIENT'
-                  ? 'Hire vetted African talent'
-                  : activeRole === 'SCOUT'
-                    ? 'Place vetted talent faster'
-                    : 'Get hired faster'}
-              </span>
-              <h1 className="rf-jb-hero-title">
-                {activeRole === 'CLIENT'
-                  ? 'Post escrow-protected contracts and reach top talent in minutes'
-                  : activeRole === 'SCOUT'
-                    ? 'Match top specialists to active briefs and earn guaranteed scout fees'
-                    : 'Boosted Proposals first place winners see up to 2X increase in hires'}
-              </h1>
-              <button
-                type="button"
-                onClick={() => (canPostJob ? setShowPostJobModal(true) : onNavigate('/pricing'))}
-                className="rf-jb-hero-btn"
-              >
-                {canPostJob ? 'Post a job' : 'Learn how'}
-              </button>
-            </div>
+          {/* Hero Promo Slideshow */}
+          {showHeroBanner && (() => {
+            const heroSlides = [
+              {
+                id: 'boosted',
+                theme: 'is-green',
+                eyebrow:
+                  activeRole === 'CLIENT'
+                    ? 'Hire vetted African talent'
+                    : activeRole === 'SCOUT'
+                      ? 'Place vetted talent faster'
+                      : 'Get hired faster',
+                title:
+                  activeRole === 'CLIENT'
+                    ? 'Post escrow-protected contracts and reach top talent in minutes'
+                    : activeRole === 'SCOUT'
+                      ? 'Match top specialists to active briefs and earn guaranteed scout fees'
+                      : 'Boosted Proposals help top talent stand out and win 2X faster',
+                cta: canPostJob ? 'Post a job' : 'Learn how',
+                action: () => (canPostJob ? setShowPostJobModal(true) : onNavigate('/pricing'))
+              },
+              {
+                id: 'insights',
+                theme: 'is-dark',
+                eyebrow: 'Gain a winning edge',
+                title:
+                  'Unlock proposal insights on applicants, bids, and hiring activity with Refeir Pro',
+                cta: 'Learn more',
+                action: () => onNavigate('/pricing')
+              },
+              {
+                id: 'contracts',
+                theme: 'is-dark',
+                eyebrow: 'Direct Contracts & Trust Vault',
+                title:
+                  'Keep more of what you earn with a 5% fee and USD escrow protection on Refeir.',
+                cta: activeRole === 'SCOUT' ? 'Share scout link' : 'View wallet',
+                action: () => onNavigate(activeRole === 'SCOUT' ? '/scout-links' : '/wallet')
+              }
+            ];
+            const slide = heroSlides[heroSlide];
 
-            <div className="rf-jb-hero-art" aria-hidden="true">
-              <div className="rf-jb-hero-stack">
-                <div className="rf-jb-hero-card is-top">
-                  <span className="rf-jb-hero-badge">BOOSTED</span>
-                  <span className="rf-jb-hero-line is-w70" />
-                  <span className="rf-jb-hero-line is-w45" />
+            return (
+              <section className={`rf-jb-hero ${slide.theme}`} aria-label="Refeir highlights">
+                <button
+                  type="button"
+                  className="rf-jb-hero-close"
+                  onClick={() => setShowHeroBanner(false)}
+                  aria-label="Close highlights"
+                >
+                  <X size={16} />
+                </button>
+
+                <div className="rf-jb-hero-inner">
+                  <div className="rf-jb-hero-copy">
+                    <span className="rf-jb-hero-eyebrow">{slide.eyebrow}</span>
+                    <h1 className="rf-jb-hero-title">{slide.title}</h1>
+                    <button
+                      type="button"
+                      onClick={slide.action}
+                      className="rf-jb-hero-btn"
+                    >
+                      {slide.cta}
+                    </button>
+                  </div>
+
+                  <div className="rf-jb-hero-art" aria-hidden="true">
+                    {slide.id === 'boosted' && (
+                      <div className="rf-jb-hero-stack">
+                        <div className="rf-jb-hero-card is-top">
+                          <span className="rf-jb-hero-badge">BOOSTED</span>
+                          <span className="rf-jb-hero-line is-w70" />
+                          <span className="rf-jb-hero-line is-w45" />
+                        </div>
+                        <div className="rf-jb-hero-card is-mid" />
+                        <div className="rf-jb-hero-card is-back" />
+                      </div>
+                    )}
+
+                    {slide.id === 'insights' && (
+                      <div className="rf-jb-hero-insights">
+                        <div className="rf-jb-hero-win-bar">
+                          <span className="rf-jb-hero-dot is-blue" />
+                          <span className="rf-jb-hero-dot is-green" />
+                        </div>
+                        <div className="rf-jb-hero-win-body">
+                          <div className="rf-jb-hero-bars-art">
+                            <span className="rf-jb-hero-col is-1" />
+                            <span className="rf-jb-hero-col is-2" />
+                            <span className="rf-jb-hero-col is-3" />
+                          </div>
+                          <div className="rf-jb-hero-trend-art">
+                            <TrendingUp size={34} strokeWidth={2.6} />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {slide.id === 'contracts' && (
+                      <div className="rf-jb-hero-contract">
+                        <div className="rf-jb-hero-contract-sheet">
+                          <span className="rf-jb-hero-c-line is-short" />
+                          <span className="rf-jb-hero-c-line" />
+                          <span className="rf-jb-hero-c-line" />
+                          <span className="rf-jb-hero-c-line is-mid" />
+                          <span className="rf-jb-hero-c-seal" />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="rf-jb-hero-card is-mid" />
-                <div className="rf-jb-hero-card is-back" />
-              </div>
-            </div>
-          </section>
+
+                <div className="rf-jb-hero-controls">
+                  <button
+                    type="button"
+                    className="rf-jb-hero-pause"
+                    onClick={() => setHeroPaused(p => !p)}
+                    aria-label={heroPaused ? 'Play slideshow' : 'Pause slideshow'}
+                  >
+                    {heroPaused ? <Play size={11} /> : <Pause size={11} />}
+                  </button>
+                  <div className="rf-jb-hero-segments" role="tablist" aria-label="Slide selector">
+                    {heroSlides.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={heroSlide === idx}
+                        aria-label={`Slide ${idx + 1}: ${s.eyebrow}`}
+                        onClick={() => setHeroSlide(idx)}
+                        className={`rf-jb-hero-seg ${idx < heroSlide ? 'is-done' : ''} ${heroSlide === idx ? (heroPaused ? 'is-active is-paused' : 'is-active') : ''}`}
+                      >
+                        <span className="rf-jb-hero-seg-fill" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            );
+          })()}
 
           {/* Dismissible Refeir Pro Banner */}
           {showProBanner && !currentUser?.is_pro && (
