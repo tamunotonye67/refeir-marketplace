@@ -2,7 +2,7 @@ import React from 'react';
 import { Service } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { CountryFlag } from '../common/CountryFlag';
-import { formatCompactMoney } from '../../data/currencies';
+import { formatLocalizedMoney } from '../../data/currencies';
 import '../../styles/service-card.css';
 import { Award, Clock, RefreshCw, Share2, ShieldCheck, ShoppingBag } from 'lucide-react';
 
@@ -75,7 +75,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
         <div className="rf-sc-foot">
           <div>
             <div className="rf-sc-price-label">From</div>
-            <div className="rf-sc-price">{formatCompactMoney(service.price)}</div>
+            <div className="rf-sc-price">{formatLocalizedMoney(service.price, currentUser?.country, true)}</div>
           </div>
 
           <div className="rf-sc-actions">

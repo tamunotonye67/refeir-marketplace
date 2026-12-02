@@ -134,3 +134,100 @@ export function convertCurrency(
     timestamp: new Date().toISOString()
   };
 }
+
+const COUNTRY_CURRENCY_MAP: Record<string, string> = {
+  nigeria: 'NGN',
+  ng: 'NGN',
+  kenya: 'KES',
+  ke: 'KES',
+  ghana: 'GHS',
+  gh: 'GHS',
+  'south africa': 'ZAR',
+  za: 'ZAR',
+  egypt: 'EGP',
+  eg: 'EGP',
+  morocco: 'MAD',
+  ma: 'MAD',
+  rwanda: 'RWF',
+  rw: 'RWF',
+  tanzania: 'TZS',
+  tz: 'TZS',
+  uganda: 'UGX',
+  ug: 'UGX',
+  senegal: 'XOF',
+  sn: 'XOF',
+  "côte d'ivoire": 'XOF',
+  "cote d'ivoire": 'XOF',
+  ci: 'XOF',
+  benin: 'XOF',
+  bj: 'XOF',
+  togo: 'XOF',
+  tg: 'XOF',
+  'united kingdom': 'GBP',
+  uk: 'GBP',
+  gb: 'GBP',
+  canada: 'CAD',
+  ca: 'CAD',
+  australia: 'AUD',
+  au: 'AUD',
+  'united arab emirates': 'AED',
+  uae: 'AED',
+  ae: 'AED',
+  singapore: 'SGD',
+  sg: 'SGD',
+  germany: 'EUR',
+  de: 'EUR',
+  france: 'EUR',
+  fr: 'EUR',
+  netherlands: 'EUR',
+  nl: 'EUR',
+  ireland: 'EUR',
+  ie: 'EUR',
+  spain: 'EUR',
+  es: 'EUR',
+  italy: 'EUR',
+  it: 'EUR',
+  belgium: 'EUR',
+  be: 'EUR',
+  'united states': 'USD',
+  usa: 'USD',
+  us: 'USD'
+};
+
+/**
+ * Resolve the user's display currency code from their registered/profile country.
+ * Defaults to USD when country is unknown or not mapped.
+ */
+export function getCurrencyForCountry(country?: string): string {
+  if (!country) return 'USD';
+  const key = country.trim().toLowerCase();
+  return COUNTRY_CURRENCY_MAP[key] || 'USD';
+}
+
+/**
+ * Convert a Money amount into the viewer's local country currency for display.
+ */
+export function localizeMoney(money: Money, userCountry?: string): Money {
+  const targetCurrency = getCurrencyForCountry(userCountry);
+  return convertCurrency(money, targetCurrency).converted;
+}
+
+/**
+ * Format a Money amount in the viewer's local country currency.
+ */
+export function formatLocalizedMoney(
+  money: Money,
+  userCountry?: string,
+  compact: boolean = false
+): string {
+  const localized = localizeMoney(money, userCountry);
+  return compact ? formatCompactMoney(localized) : formatMoney(localized);
+}
+
+/**
+ * Resolve strict USD settlement Money for payment gateway processing.
+ */
+export function getUsdSettlementMoney(money: Money): Money {
+  return convertCurrency(money, 'USD').converted;
+}
+

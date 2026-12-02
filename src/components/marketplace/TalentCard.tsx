@@ -2,7 +2,7 @@ import React from 'react';
 import { TalentProfile } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { CountryFlag } from '../common/CountryFlag';
-import { formatCompactMoney } from '../../data/currencies';
+import { formatLocalizedMoney } from '../../data/currencies';
 import { Briefcase, CheckCircle2, Eye, Share2, Star } from 'lucide-react';
 import '../../styles/talent-card.css';
 
@@ -81,7 +81,7 @@ export const TalentCard: React.FC<TalentCardProps> = ({
       <div className="rf-tc-foot">
         <div className="rf-tc-price-wrap">
           <div className="rf-tc-price-label">From</div>
-          <div className="rf-tc-price">{formatCompactMoney(talent.starting_price)}</div>
+          <div className="rf-tc-price">{formatLocalizedMoney(talent.starting_price, currentUser?.country, true)}</div>
         </div>
 
         <div className="rf-tc-actions">

@@ -7,7 +7,13 @@ import { useTheme } from '../context/ThemeContext';
 import { JobCard, JobReaction } from '../components/marketplace/JobCard';
 import { ClientReputationScorecard } from '../components/marketplace/ClientReputationScorecard';
 import { CountryFlag } from '../components/common/CountryFlag';
-import { formatMoney, createMoney } from '../data/currencies';
+import {
+  formatMoney,
+  createMoney,
+  formatLocalizedMoney,
+  getCurrencyForCountry,
+  getUsdSettlementMoney
+} from '../data/currencies';
 import { calculateProposalJobBreakdown } from '../services/commissionEngine';
 import { AFRICAN_COUNTRIES } from '../data/countries';
 import '../styles/jobs.css';
@@ -1130,7 +1136,10 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                     : `Submit Proposal for ${selectedJobForProposal.title}`}
                 </h3>
                 <p style={{ fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B', margin: '4px 0 0 0' }}>
-                  Client Budget: {formatMoney(selectedJobForProposal.budget)} • Client: {selectedJobForProposal.client_name} ({selectedJobForProposal.client_country})
+                  Client Budget: {formatLocalizedMoney(selectedJobForProposal.budget, currentUser?.country)}
+                  {getCurrencyForCountry(currentUser?.country) !== 'USD' &&
+                    ` (${formatMoney(getUsdSettlementMoney(selectedJobForProposal.budget))} USD)`}{' '}
+                  • Settled strictly in USD • Client: {selectedJobForProposal.client_name} ({selectedJobForProposal.client_country})
                 </p>
               </div>
 
@@ -1266,7 +1275,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                       Client Escrow Total (Amount + 5% Fee):
                     </span>
                     <span style={{ fontSize: '0.875rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#0F172A' }}>
-                      {formatMoney(proposalBreakdown.client_total_amount)}
+                      {formatLocalizedMoney(proposalBreakdown.client_total_amount, currentUser?.country)}
                     </span>
                   </div>
 
@@ -1275,12 +1284,14 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                       Talent Net Payout (Amount - 5% Success Fee at Final Milestone):
                     </span>
                     <span style={{ fontSize: '0.9375rem', fontWeight: 900, color: isDark ? '#A3F55B' : '#15803D' }}>
-                      {formatMoney(proposalBreakdown.talent_net_amount)}
+                      {formatLocalizedMoney(proposalBreakdown.talent_net_amount, currentUser?.country)}
                     </span>
                   </div>
 
                   <div style={{ fontSize: '0.72rem', color: isDark ? '#94A3B8' : '#64748B', borderTop: isDark ? '1px solid var(--rf-bg-card-border)' : '1px solid #E2E8F0', paddingTop: '0.5rem', marginTop: '0.5rem' }}>
-                    Refeir collects 5% from client + 5% from talent upon final milestone release (10% total Refeir revenue).
+                    All escrow &amp; payment gateway transactions settle strictly in USD (Client Escrow:{' '}
+                    <strong>{formatMoney(getUsdSettlementMoney(proposalBreakdown.client_total_amount))} USD</strong> • Talent Net:{' '}
+                    <strong>{formatMoney(getUsdSettlementMoney(proposalBreakdown.talent_net_amount))} USD</strong>). Refeir collects 5% from client + 5% from talent upon final milestone release.
                   </div>
                 </div>
 

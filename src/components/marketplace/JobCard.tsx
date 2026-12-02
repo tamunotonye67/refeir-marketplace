@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Job } from '../../types';
 import { CountryFlag } from '../common/CountryFlag';
-import { formatMoney } from '../../data/currencies';
+import { formatLocalizedMoney } from '../../data/currencies';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -224,7 +224,7 @@ export const JobCard: React.FC<JobCardProps> = ({
       <h3 className="rf-jc-title">{job.title}</h3>
 
       <div className="rf-jc-specs">
-        <span>Fixed budget: {formatMoney(job.budget)}</span>
+        <span>Fixed budget: {formatLocalizedMoney(job.budget, currentUser?.country)}</span>
         <span aria-hidden="true">•</span>
         <span>Level: {jobLevel}</span>
         <span aria-hidden="true">•</span>
