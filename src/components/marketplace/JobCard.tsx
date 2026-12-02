@@ -88,10 +88,8 @@ export const JobCard: React.FC<JobCardProps> = ({
     <article className="rf-jc">
       <div className="rf-jc-top">
         <div className="rf-jc-pills">
-          <span className="rf-jc-pill is-accent">{job.category}</span>
-          <span className="rf-jc-pill">{job.country_preference}</span>
-          {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
           <span className="rf-jc-posted">{postedAgo}</span>
+          {isInvited && <span className="rf-jc-pill is-invite">Invited</span>}
         </div>
 
         <div className="rf-jc-top-right">
