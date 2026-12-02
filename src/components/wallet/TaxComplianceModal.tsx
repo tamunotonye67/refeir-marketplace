@@ -1,22 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User, TaxIdType, TaxBusinessType } from '../../types';
 import { TAX_JURISDICTIONS, getTaxJurisdiction } from '../../data/taxJurisdictions';
 import { useNotification } from '../../context/NotificationContext';
-import {
-  ShieldCheck,
-  Building,
-  CheckCircle2,
-  AlertCircle,
-  FileText,
-  Download,
-  X,
-  Globe2,
-  Lock,
-  Save,
-  HelpCircle,
-  Percent,
-  Check
-} from 'lucide-react';
+import '../../styles/tax-modal.css';
+import { Check, Download, ShieldCheck, X } from 'lucide-react';
 
 interface TaxComplianceModalProps {
   user: User | null;
@@ -32,21 +19,35 @@ export const TaxComplianceModal: React.FC<TaxComplianceModalProps> = ({
   const { showToast } = useNotification();
 
   const [selectedCountry, setSelectedCountry] = useState<string>(user?.tax_country || user?.country || 'Nigeria');
-  const [taxIdType, setTaxIdType] = useState<TaxIdType>(user?.tax_id_type || (user?.country === 'Nigeria' ? 'NIGERIA_TIN' : 'INTERNATIONAL_TAX_ID'));
-  const [taxIdNumber, setTaxIdNumber] = useState<string>(user?.tax_id_number || (user?.country === 'Nigeria' ? '23891024-0001' : ''));
-  const [businessType, setBusinessType] = useState<TaxBusinessType>(user?.tax_business_type || 'INDIVIDUAL_FREELANCER');
+  const [taxIdType, setTaxIdType] = useState<TaxIdType>(
+    user?.tax_id_type || (user?.country === 'Nigeria' ? 'NIGERIA_TIN' : 'INTERNATIONAL_TAX_ID')
+  );
+  const [taxIdNumber, setTaxIdNumber] = useState<string>(
+    user?.tax_id_number || (user?.country === 'Nigeria' ? '23891024-0001' : '')
+  );
+  const [businessType, setBusinessType] = useState<TaxBusinessType>(
+    user?.tax_business_type || 'INDIVIDUAL_FREELANCER'
+  );
   const [rcNumber, setRcNumber] = useState<string>(user?.registered_company_rc || '');
   const [vatRegistered, setVatRegistered] = useState<boolean>(user?.vat_registered || false);
   const [vatIdNumber, setVatIdNumber] = useState<string>(user?.vat_id_number || '');
-  const [exemptionStatus, setExemptionStatus] = useState<string>(user?.tax_exemption_status || 'NONE');
+  const [exemptionStatus] = useState<string>(user?.tax_exemption_status || 'NONE');
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'SETTINGS' | 'CERTIFICATE'>('SETTINGS');
 
   const jurisdiction = getTaxJurisdiction(selectedCountry);
+  const showRcField = selectedCountry === 'Nigeria' && businessType !== 'INDIVIDUAL_FREELANCER';
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const handleCountryChange = (newCountry: string) => {
     setSelectedCountry(newCountry);
-    const j = getTaxJurisdiction(newCountry);
     if (newCountry === 'Nigeria') {
       setTaxIdType('NIGERIA_TIN');
     } else if (newCountry === 'Kenya') {
@@ -67,7 +68,7 @@ export const TaxComplianceModal: React.FC<TaxComplianceModalProps> = ({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => setTimeout(resolve, 400));
 
     onSaveTaxProfile({
       tax_country: selectedCountry,
@@ -81,343 +82,289 @@ export const TaxComplianceModal: React.FC<TaxComplianceModalProps> = ({
     });
 
     setIsSaving(false);
-    showToast('Tax Information Updated', `Your ${selectedCountry} tax profile has been verified and saved for reporting.`, 'SUCCESS');
+    showToast('Tax info saved', `Your ${selectedCountry} tax profile is up to date.`, 'SUCCESS');
     onClose();
   };
 
   const handleDownloadTaxCertificate = () => {
-    showToast('Tax Certificate Generated', `Downloading Form WHT/FIRS Annual Tax Certificate for ${selectedCountry}...`, 'INFO');
+    showToast('Certificate ready', `Preparing your ${selectedCountry} WHT tax certificate...`, 'INFO');
     setTimeout(() => {
       window.print();
-    }, 300);
+    }, 250);
   };
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(3, 10, 6, 0.88)',
-        backdropFilter: 'blur(10px)',
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.5rem',
-        overflowY: 'auto'
+      className="rf-tm-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rf-tm-title"
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        className="rf-statement-modal-wrapper"
-        style={{
-          background: 'var(--rf-navy-surface)',
-          border: '1.5px solid var(--rf-navy-border)',
-          borderRadius: 'var(--rf-radius-2xl)',
-          width: '100%',
-          maxWidth: '780px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.7)',
-          overflow: 'hidden'
-        }}
-      >
-        {/* Modal Header */}
-        <div
-          style={{
-            padding: '1.25rem 1.75rem',
-            borderBottom: '1px solid var(--rf-navy-border)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)'
-          }}
-        >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'rgba(244, 185, 66, 0.15)',
-                  border: '1px solid rgba(244, 185, 66, 0.35)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#F4B942',
-                  flexShrink: 0
-                }}
-              >
-                <Percent size={17} />
-              </div>
-              <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-cream)', margin: 0, lineHeight: 1.2 }}>
-                Tax Information
+      <div className="rf-tm-dialog">
+        {/* Header */}
+        <header className="rf-tm-head">
+          <div className="rf-tm-head-top">
+            <div>
+              <h2 id="rf-tm-title" className="rf-tm-title">
+                Tax info
               </h2>
+              <p className="rf-tm-sub">
+                Set your tax residency and ID for payouts and statements.
+              </p>
             </div>
-            <p style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', margin: '4px 0 0 0', paddingLeft: '2.65rem', lineHeight: 1.3 }}>
-              Nigeria (HQ / FIRS) & International Tax Residency
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <button
-              onClick={() => setActiveTab('SETTINGS')}
-              className={`rf-btn rf-btn-sm ${activeTab === 'SETTINGS' ? 'rf-btn-mint' : 'rf-btn-ghost'}`}
-              style={{ fontSize: '0.8125rem' }}
-            >
-              Tax Settings
-            </button>
-            <button
-              onClick={() => setActiveTab('CERTIFICATE')}
-              className={`rf-btn rf-btn-sm ${activeTab === 'CERTIFICATE' ? 'rf-btn-mint' : 'rf-btn-ghost'}`}
-              style={{ fontSize: '0.8125rem' }}
-            >
-              Tax Certificate (WHT)
-            </button>
-            <button
+              type="button"
               onClick={onClose}
-              className="rf-btn rf-btn-ghost rf-btn-sm"
-              style={{ padding: '0.4rem', color: 'var(--rf-slate-400)' }}
+              className="rf-tm-close"
+              aria-label="Close tax modal"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
-        </div>
 
-        {/* Modal Body */}
-        <div style={{ padding: '1.75rem', overflowY: 'auto' }}>
-          {activeTab === 'SETTINGS' ? (
-            <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              {/* Headquarters Info Notice */}
-              <div
-                className="rf-card-callout-green"
-                style={{
-                  padding: '1.1rem 1.25rem'
-                }}
-              >
-                <div style={{ color: 'var(--rf-cream)', fontSize: '0.875rem', fontWeight: 800, marginBottom: '0.35rem' }}>
-                  Refeir Technologies Ltd. (Nigeria Headquarters)
-                </div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
-                  CAC RC Number: <strong style={{ color: 'var(--rf-cream)' }}>RC-1892044</strong> • FIRS Tax ID: <strong style={{ color: 'var(--rf-mint)' }}>24891023-0001</strong>. All platform service charges generated in Nigeria include 7.5% statutory VAT. Cross-border earnings are settled under international tax treaties.
-                </div>
-              </div>
+          <div className="rf-tm-tabs" role="tablist" aria-label="Tax sections">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'SETTINGS'}
+              onClick={() => setActiveTab('SETTINGS')}
+              className={`rf-tm-tab ${activeTab === 'SETTINGS' ? 'is-active' : ''}`}
+            >
+              Tax settings
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'CERTIFICATE'}
+              onClick={() => setActiveTab('CERTIFICATE')}
+              className={`rf-tm-tab ${activeTab === 'CERTIFICATE' ? 'is-active' : ''}`}
+            >
+              Tax certificate
+            </button>
+          </div>
+        </header>
 
-              {/* Country Selection */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-cream)', marginBottom: '0.4rem' }}>
-                  Country of Tax Residency
+        {activeTab === 'SETTINGS' ? (
+          <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0 }}>
+            <div className="rf-tm-body">
+              {/* Country */}
+              <div className="rf-tm-field">
+                <label htmlFor="tm-country" className="rf-tm-label">
+                  Country of residency
                 </label>
                 <select
+                  id="tm-country"
                   value={selectedCountry}
                   onChange={e => handleCountryChange(e.target.value)}
-                  className="rf-select"
-                  style={{ width: '100%' }}
+                  className="rf-tm-select"
                 >
                   {Object.keys(TAX_JURISDICTIONS).map(c => (
                     <option key={c} value={c}>
-                      {c} {c === 'Nigeria' ? '★ (Platform Headquarters - FIRS)' : ''}
+                      {c}
                     </option>
                   ))}
                 </select>
-                <span style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', marginTop: '4px', display: 'block' }}>
-                  Governing Authority: <strong style={{ color: 'var(--rf-mint)' }}>{jurisdiction.tax_authority}</strong>
+                <span className="rf-tm-hint">
+                  Tax authority: {jurisdiction.tax_authority}
                 </span>
               </div>
 
-              {/* Business Classification */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-cream)', marginBottom: '0.4rem' }}>
-                  Taxpayer Classification
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.625rem' }}>
+              {/* Classification */}
+              <div className="rf-tm-field">
+                <span className="rf-tm-label">Taxpayer type</span>
+                <div className="rf-tm-cards">
                   {[
-                    { id: 'INDIVIDUAL_FREELANCER', label: 'Individual / Freelancer', desc: 'Personal income earner / independent contractor' },
-                    { id: 'REGISTERED_BUSINESS', label: 'Registered Business / Sole Prop', desc: 'CAC Registered Business Name or Sole Proprietor' },
-                    { id: 'CORPORATION_ENTERPRISE', label: 'Limited Liability / Corp', desc: 'Registered Company (RC / Inc / Ltd)' }
-                  ].map(b => (
-                    <div
-                      key={b.id}
-                      onClick={() => setBusinessType(b.id as TaxBusinessType)}
-                      style={{
-                        padding: '0.75rem',
-                        borderRadius: 'var(--rf-radius-md)',
-                        border: businessType === b.id ? '1.5px solid var(--rf-mint)' : '1px solid var(--rf-navy-border)',
-                        background: businessType === b.id ? 'rgba(54, 224, 160, 0.08)' : 'rgba(255, 255, 255, 0.02)',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: 'var(--rf-cream)' }}>{b.label}</div>
-                      <div style={{ fontSize: '0.6875rem', color: 'var(--rf-slate-400)', marginTop: '2px' }}>{b.desc}</div>
-                    </div>
-                  ))}
+                    { id: 'INDIVIDUAL_FREELANCER', label: 'Individual', desc: 'Freelancer or sole earner' },
+                    { id: 'REGISTERED_BUSINESS', label: 'Registered business', desc: 'Business name or sole prop' },
+                    { id: 'CORPORATION_ENTERPRISE', label: 'Company', desc: 'Limited liability / Corp' }
+                  ].map(b => {
+                    const selected = businessType === b.id;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setBusinessType(b.id as TaxBusinessType)}
+                        className={`rf-tm-card-opt ${selected ? 'is-selected' : ''}`}
+                        aria-pressed={selected}
+                      >
+                        <div className="rf-tm-card-top">
+                          <span className="rf-tm-card-title">{b.label}</span>
+                          <span className="rf-tm-radio" aria-hidden="true">
+                            {selected && <Check size={10} strokeWidth={3} />}
+                          </span>
+                        </div>
+                        <span className="rf-tm-card-desc">{b.desc}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Tax Identification Number (Adaptive) */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-cream)', marginBottom: '0.4rem' }}>
+              {/* Tax ID & Optional RC Number */}
+              <div className={showRcField ? 'rf-tm-grid-2' : undefined}>
+                <div className="rf-tm-field">
+                  <label htmlFor="tm-tax-id" className="rf-tm-label">
                     {jurisdiction.primary_tax_id_name} *
                   </label>
                   <input
+                    id="tm-tax-id"
                     type="text"
                     required
                     value={taxIdNumber}
                     onChange={e => setTaxIdNumber(e.target.value)}
                     placeholder={jurisdiction.tax_id_placeholder}
-                    className="rf-input"
-                    style={{ width: '100%', fontFamily: 'var(--rf-font-mono)' }}
+                    className="rf-tm-input is-mono"
                   />
-                  <span style={{ fontSize: '0.6875rem', color: 'var(--rf-slate-400)', marginTop: '2px', display: 'block' }}>
-                    Used on official Statement of Account & Withholding Tax certificates.
+                  <span className="rf-tm-hint">
+                    Shown on statements and tax certificates.
                   </span>
                 </div>
 
-                {selectedCountry === 'Nigeria' && businessType !== 'INDIVIDUAL_FREELANCER' && (
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-cream)', marginBottom: '0.4rem' }}>
-                      CAC RC Registration Number
+                {showRcField && (
+                  <div className="rf-tm-field">
+                    <label htmlFor="tm-rc-number" className="rf-tm-label">
+                      CAC RC number
                     </label>
                     <input
+                      id="tm-rc-number"
                       type="text"
                       value={rcNumber}
                       onChange={e => setRcNumber(e.target.value)}
-                      placeholder="e.g. RC-1892044 or BN-392109"
-                      className="rf-input"
-                      style={{ width: '100%', fontFamily: 'var(--rf-font-mono)' }}
+                      placeholder="RC-1892044"
+                      className="rf-tm-input is-mono"
                     />
                   </div>
                 )}
               </div>
 
-              {/* VAT & Tax Exemption Options */}
-              <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid var(--rf-navy-border)', borderRadius: 'var(--rf-radius-md)', padding: '1rem 1.25rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+              {/* VAT Toggle */}
+              <div className="rf-tm-switch-box">
+                <div className="rf-tm-switch-row">
                   <div>
-                    <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
-                      VAT Registration Status ({jurisdiction.vat_rate_percent}% statutory rate)
-                    </span>
-                    <p style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', margin: '2px 0 0 0' }}>
-                      Check if your business is registered for Value Added Tax with {jurisdiction.tax_authority.split('(')[0].trim()}.
-                    </p>
+                    <div className="rf-tm-label">VAT registered</div>
+                    <div className="rf-tm-hint">
+                      {jurisdiction.vat_rate_percent}% statutory rate with {jurisdiction.tax_authority.split('(')[0].trim()}
+                    </div>
                   </div>
-                  <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={vatRegistered}
-                      onChange={e => setVatRegistered(e.target.checked)}
-                      style={{ width: '18px', height: '18px', accentColor: 'var(--rf-mint)' }}
-                    />
-                  </label>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={vatRegistered}
+                    aria-label="Toggle VAT registration"
+                    onClick={() => setVatRegistered(v => !v)}
+                    className={`rf-tm-switch ${vatRegistered ? 'is-on' : ''}`}
+                  />
                 </div>
 
                 {vatRegistered && (
-                  <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--rf-navy-border)' }}>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--rf-cream)', marginBottom: '0.35rem' }}>
-                      VAT Identification Number
+                  <div className="rf-tm-field">
+                    <label htmlFor="tm-vat-id" className="rf-tm-label">
+                      VAT ID number
                     </label>
                     <input
+                      id="tm-vat-id"
                       type="text"
                       value={vatIdNumber}
                       onChange={e => setVatIdNumber(e.target.value)}
-                      placeholder="e.g. NG-VAT-1892044"
-                      className="rf-input"
-                      style={{ width: '100%', fontFamily: 'var(--rf-font-mono)', fontSize: '0.8125rem' }}
+                      placeholder="NG-VAT-1892044"
+                      className="rf-tm-input is-mono"
                     />
                   </div>
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
-                <button type="button" onClick={onClose} className="rf-btn rf-btn-secondary rf-btn-md">
-                  Cancel
-                </button>
-                <button type="submit" disabled={isSaving} className="rf-btn rf-btn-mint rf-btn-md" style={{ fontWeight: 800, gap: '0.4rem' }}>
-                  <Save size={15} />
-                  <span>{isSaving ? 'Saving Tax Profile...' : 'Save & Verify Tax Profile'}</span>
-                </button>
-              </div>
-            </form>
-          ) : (
-            /* Tax Certificate & Summary Tab */
-            <div>
-              <div
-                style={{
-                  background: 'var(--rf-bg-page)',
-                  border: '1.5px solid var(--rf-navy-border)',
-                  borderRadius: 'var(--rf-radius-lg)',
-                  padding: '2rem',
-                  marginBottom: '1.5rem'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid rgba(244, 185, 66, 0.4)', paddingBottom: '1.25rem', marginBottom: '1.5rem' }}>
-                  <div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--rf-cream)' }}>
-                      ANNUAL WITHHOLDING TAX (WHT) CREDIT CERTIFICATE
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', marginTop: '2px' }}>
-                      Refeir Technologies Ltd. • Statutory Tax Filing Schedule (FIRS & Pan-African DTT)
-                    </div>
-                  </div>
-                  <div className="rf-badge rf-badge-mint rf-text-xs">
-                    TAX YEAR 2026
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.8125rem', marginBottom: '1.5rem' }}>
-                  <div>
-                    <span style={{ color: 'var(--rf-slate-400)', fontSize: '0.75rem' }}>Taxpayer Name:</span>
-                    <div style={{ fontWeight: 800, color: 'var(--rf-cream)' }}>{user?.first_name} {user?.last_name}</div>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--rf-slate-400)', fontSize: '0.75rem' }}>Tax Identification Number:</span>
-                    <div style={{ fontWeight: 800, color: 'var(--rf-mint)', fontFamily: 'var(--rf-font-mono)' }}>{taxIdNumber || '23891024-0001'}</div>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--rf-slate-400)', fontSize: '0.75rem' }}>Tax Residency Jurisdiction:</span>
-                    <div style={{ fontWeight: 800, color: 'var(--rf-cream)' }}>{selectedCountry} ({jurisdiction.tax_authority.split('(')[0].trim()})</div>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--rf-slate-400)', fontSize: '0.75rem' }}>Applicable Withholding Rate:</span>
-                    <div style={{ fontWeight: 800, color: '#F4B942' }}>{jurisdiction.withholding_tax_percent}% Statutory WHT</div>
-                  </div>
-                </div>
-
-                <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid var(--rf-navy-border)', borderRadius: 'var(--rf-radius-md)', padding: '1rem', marginBottom: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                    <span style={{ color: 'var(--rf-slate-300)', fontSize: '0.8125rem' }}>Gross Qualifying Contract Volume:</span>
-                    <strong style={{ color: 'var(--rf-cream)' }}>₦3,450,000.00</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                    <span style={{ color: 'var(--rf-slate-300)', fontSize: '0.8125rem' }}>Total Refeir Platform Service Fees (7.5% VAT inclusive):</span>
-                    <strong style={{ color: 'var(--rf-cream)' }}>₦172,500.00</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.5rem', borderTop: '1px solid var(--rf-navy-border)' }}>
-                    <span style={{ color: 'var(--rf-mint)', fontSize: '0.875rem', fontWeight: 800 }}>Total Withholding Tax Remittance Credit:</span>
-                    <strong style={{ color: 'var(--rf-mint)', fontSize: '1rem' }}>₦172,500.00</strong>
-                  </div>
-                </div>
-
-                <p style={{ fontSize: '0.6875rem', color: 'var(--rf-slate-400)', lineHeight: 1.5, margin: 0 }}>
-                  This certificate confirms statutory tax deduction credits on independent professional contractor payments remitted under the Nigerian Companies Income Tax Act (CITA) / Personal Income Tax Act (PITA) and corresponding bilateral double taxation agreements.
-                </p>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-                <button onClick={onClose} className="rf-btn rf-btn-secondary rf-btn-md">
-                  Close
-                </button>
-                <button onClick={handleDownloadTaxCertificate} className="rf-btn rf-btn-mint rf-btn-md" style={{ fontWeight: 800, gap: '0.4rem' }}>
-                  <Download size={15} />
-                  <span>Download / Print WHT Certificate</span>
-                </button>
+              {/* Subtle platform entity note */}
+              <div className="rf-tm-footnote">
+                <ShieldCheck size={15} />
+                <span>
+                  Refeir Technologies Ltd. (RC-1892044 • FIRS 24891023-0001). Platform fees in Nigeria include 7.5% VAT.
+                </span>
               </div>
             </div>
-          )}
-        </div>
+
+            <footer className="rf-tm-foot">
+              <button type="button" onClick={onClose} className="rf-btn rf-btn-secondary rf-btn-md">
+                Cancel
+              </button>
+              <button type="submit" disabled={isSaving} className="rf-btn rf-btn-primary rf-btn-md">
+                {isSaving ? 'Saving...' : 'Save tax info'}
+              </button>
+            </footer>
+          </form>
+        ) : (
+          <>
+            <div className="rf-tm-body">
+              <div className="rf-tm-cert">
+                <div className="rf-tm-cert-head">
+                  <div>
+                    <h3 className="rf-tm-cert-title">Withholding Tax Certificate</h3>
+                    <p className="rf-tm-cert-sub">
+                      Refeir Technologies Ltd. • Statutory Tax Summary
+                    </p>
+                  </div>
+                  <span className="rf-tm-pill">Tax year 2026</span>
+                </div>
+
+                <div className="rf-tm-kv">
+                  <div>
+                    <div className="rf-tm-kv-label">Taxpayer name</div>
+                    <div className="rf-tm-kv-val">
+                      {user ? `${user.first_name} ${user.last_name}`.trim() : 'Refeir User'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="rf-tm-kv-label">Tax ID</div>
+                    <div className="rf-tm-kv-val" style={{ fontFamily: 'var(--rf-font-mono)' }}>
+                      {taxIdNumber || '23891024-0001'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="rf-tm-kv-label">Residency</div>
+                    <div className="rf-tm-kv-val">
+                      {selectedCountry} ({jurisdiction.tax_authority.split('(')[0].trim()})
+                    </div>
+                  </div>
+                  <div>
+                    <div className="rf-tm-kv-label">Withholding rate</div>
+                    <div className="rf-tm-kv-val">{jurisdiction.withholding_tax_percent}% WHT</div>
+                  </div>
+                </div>
+
+                <div className="rf-tm-summary">
+                  <div className="rf-tm-sum-row">
+                    <span>Gross qualifying volume</span>
+                    <strong>₦3,450,000.00</strong>
+                  </div>
+                  <div className="rf-tm-sum-row">
+                    <span>Platform fees (incl. 7.5% VAT)</span>
+                    <strong>₦172,500.00</strong>
+                  </div>
+                  <div className="rf-tm-sum-row is-total">
+                    <span>WHT remittance credit</span>
+                    <span>₦172,500.00</span>
+                  </div>
+                </div>
+
+                <p className="rf-tm-hint" style={{ margin: 0 }}>
+                  Confirms statutory withholding tax credits on independent contractor payments under CITA/PITA and applicable double taxation agreements.
+                </p>
+              </div>
+            </div>
+
+            <footer className="rf-tm-foot">
+              <button type="button" onClick={onClose} className="rf-btn rf-btn-secondary rf-btn-md">
+                Close
+              </button>
+              <button type="button" onClick={handleDownloadTaxCertificate} className="rf-btn rf-btn-primary rf-btn-md">
+                <Download size={15} />
+                <span>Download certificate</span>
+              </button>
+            </footer>
+          </>
+        )}
       </div>
     </div>
   );
