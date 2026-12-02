@@ -76,9 +76,11 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const contractsPath = activeRole === 'SCOUT' ? '/introductions' : dashboardPath;
 
+  const homePath = activeRole === 'CLIENT' ? '/dashboard/client' : '/jobs';
+
   const navItems = [
     { id: 'search', label: 'Search', icon: Search, path: '/marketplace', match: ['/marketplace'] },
-    { id: 'home', label: 'Home', icon: Home, path: '/jobs', match: ['/jobs'] },
+    { id: 'home', label: 'Home', icon: Home, path: homePath, match: activeRole === 'CLIENT' ? ['/dashboard/client'] : ['/jobs'] },
     {
       id: 'messages',
       label: 'Messages',

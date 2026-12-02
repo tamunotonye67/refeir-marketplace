@@ -277,6 +277,30 @@ export const App: React.FC = () => {
         );
       case '/jobs':
       case '/job-board':
+        if (!currentUser) {
+          return (
+            <>
+              <div className="rf-auth-blurred-bg" aria-hidden="true">
+                <JobBoardPage onNavigate={navigate} />
+              </div>
+              <AuthGateWall pageName="Open Jobs" roleRequired="Talent" onNavigate={navigate} />
+            </>
+          );
+        }
+        if (
+          currentUser.active_role !== 'TALENT' &&
+          currentUser.active_role !== 'SCOUT' &&
+          currentUser.active_role !== 'ADMIN'
+        ) {
+          return (
+            <ProfileSwitchGate
+              targetRole="TALENT"
+              currentRole={currentUser.active_role}
+              onNavigate={navigate}
+              onSwitch={() => switchRole('TALENT')}
+            />
+          );
+        }
         return <JobBoardPage onNavigate={navigate} />;
       case '/dashboard':
         if (!currentUser) {
