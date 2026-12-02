@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
+  AlertCircle,
   ArrowUpRight,
   Building,
   CheckCircle2,
   ExternalLink,
+  Plus,
   RefreshCw,
-  ShieldCheck,
-  Wallet
+  ShieldCheck
 } from 'lucide-react';
 import { useNotification } from '../../context/NotificationContext';
 
@@ -68,13 +68,15 @@ interface BachsConnectCardProps {
   userEmail: string;
   displayName: string;
   countryCode?: string;
+  onStatusChange?: (status: { hasAccount: boolean; payoutsActive: boolean }) => void;
 }
 
 export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
   userId,
   userEmail,
   displayName,
-  countryCode = 'NG'
+  countryCode = 'NG',
+  onStatusChange
 }) => {
   const { showToast } = useNotification();
   const [account, setAccount] = useState<ConnectedAccount | null>(null);
@@ -106,18 +108,24 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
       );
       if (res.status === 404) {
         setAccount(null);
+        onStatusChange?.({ hasAccount: false, payoutsActive: false });
         setLoading(false);
         return;
       }
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.message || 'Unable to load Bachs Connect account.');
+        setErrorMsg(data.message || 'Bachs payouts are unavailable right now. Check that the API is reachable.');
+        onStatusChange?.({ hasAccount: false, payoutsActive: false });
         setLoading(false);
         return;
       }
 
       const acct = data.account as ConnectedAccount;
       setAccount(acct);
+      onStatusChange?.({
+        hasAccount: Boolean(acct),
+        payoutsActive: acct?.payouts_status === 'active'
+      });
       setTransfers((data.transfers || []) as TransferRecord[]);
       setPayouts((data.payouts || []) as PayoutRecord[]);
 
@@ -128,7 +136,11 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
         ]);
         if (balRes.ok) {
           const balData = await balRes.json();
-          const items = Array.isArray(balData.items) ? balData.items : Array.isArray(balData.balances) ? balData.balances : [];
+          const items = Array.isArray(balData.items)
+            ? balData.items
+            : Array.isArray(balData.balances)
+              ? balData.balances
+              : [];
           setBalances(items as BalanceEntry[]);
         }
         if (destRes.ok) {
@@ -140,7 +152,8 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
         }
       }
     } catch {
-      setErrorMsg('Network error loading Bachs Connect status.');
+      setErrorMsg('Bachs payouts are unavailable right now. Check that the API is reachable.');
+      onStatusChange?.({ hasAccount: false, payoutsActive: false });
     } finally {
       setLoading(false);
     }
@@ -170,11 +183,16 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
         setErrorMsg(data.message || 'Failed to create Bachs Connect sub-account.');
         showToast('Connect Setup Error', data.message || 'Could not create sub-account.', 'ERROR');
       } else {
-        setAccount(data.account as ConnectedAccount);
+        const acct = data.account as ConnectedAccount;
+        setAccount(acct);
+        onStatusChange?.({
+          hasAccount: Boolean(acct),
+          payoutsActive: acct?.payouts_status === 'active'
+        });
         showToast('Bachs Seller Account Ready', 'Sub-account created. Complete onboarding to activate payouts.', 'SUCCESS');
       }
     } catch {
-      setErrorMsg('Network error creating connected account.');
+      setErrorMsg('Bachs payouts are unavailable right now. Check that the API is reachable.');
     } finally {
       setActionBusy(false);
     }
@@ -287,108 +305,92 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
   const canPayout = account?.payouts_status === 'active' && usableDestinations.length > 0;
 
   return (
-    <div
-      className="rf-card"
-      style={{
-        padding: '1.5rem',
-        marginBottom: '2rem',
-        background: 'rgba(15, 23, 42, 0.72)',
-        border: '1px solid rgba(56, 189, 248, 0.28)',
-        borderRadius: 'var(--rf-radius-xl)',
-        minWidth: 0
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '10px',
-              background: 'rgba(56, 189, 248, 0.14)',
-              color: '#38BDF8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}
-          >
-            <Building size={20} />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--rf-cream)' }}>
-              Bachs Connect Seller Settlement & Payouts
-            </div>
-            <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)' }}>
-              Receive marketplace project splits at settlement and withdraw directly to your verified bank or wallet.
-            </div>
-          </div>
+    <section className="rf-wl-panel" aria-labelledby="wl-bachs-title">
+      <div className="rf-wl-panel-head">
+        <div>
+          <h2 id="wl-bachs-title" className="rf-wl-h2">
+            Bachs Seller Settlement
+          </h2>
+          <p className="rf-wl-panel-sub">
+            Receive automated project splits and withdraw directly via Bachs Connect.
+          </p>
         </div>
 
-        {account && (
+        {account ? (
           <button
             type="button"
             onClick={() => void loadAccountState(true)}
             disabled={loading || actionBusy}
-            className="rf-btn rf-btn-secondary rf-btn-sm"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+            className="rf-wl-btn rf-wl-btn-ghost rf-wl-btn-sm"
           >
             <RefreshCw size={14} />
-            <span>Refresh Status</span>
+            <span>Refresh</span>
           </button>
+        ) : (
+          <span className="rf-wl-pill">Connect</span>
         )}
       </div>
 
       {errorMsg && (
-        <div
-          style={{
-            padding: '0.75rem 1rem',
-            marginBottom: '1rem',
-            borderRadius: '8px',
-            background: 'rgba(239, 68, 68, 0.12)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
-            color: '#FCA5A5',
-            fontSize: '0.8125rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem'
-          }}
-        >
-          <AlertTriangle size={16} style={{ flexShrink: 0 }} />
-          <span>{errorMsg}</span>
+        <div className="rf-wl-notice" role="status">
+          <AlertCircle size={16} />
+          <div style={{ flex: 1 }}>
+            <div>{errorMsg}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadAccountState(true)}
+            disabled={loading}
+            className="rf-wl-btn rf-wl-btn-outline rf-wl-btn-sm"
+          >
+            <RefreshCw size={13} />
+            <span>Retry</span>
+          </button>
         </div>
       )}
 
       {loading ? (
-        <div style={{ fontSize: '0.875rem', color: 'var(--rf-slate-400)' }}>Loading Bachs Connect status...</div>
-      ) : !account ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', alignItems: 'flex-start' }}>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--rf-slate-300)' }}>
-            Activate a Bachs recipient sub-account to receive automated destination-charge splits when client payments settle.
+        <div className="rf-wl-empty">
+          <p className="rf-wl-empty-text" style={{ margin: 0 }}>
+            Checking Bachs Connect status...
+          </p>
+        </div>
+      ) : !account && !errorMsg ? (
+        <div className="rf-wl-empty">
+          <div className="rf-wl-empty-icon">
+            <Building size={20} />
+          </div>
+          <h3 className="rf-wl-empty-title">Activate your seller payout rail</h3>
+          <p className="rf-wl-empty-text">
+            Create a Bachs recipient sub-account to receive automated settlement splits when client payments clear.
           </p>
           <button
             type="button"
             onClick={() => void handleCreateAccount()}
             disabled={actionBusy}
-            className="rf-btn rf-btn-mint rf-btn-sm"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700 }}
+            className="rf-wl-btn rf-wl-btn-primary rf-wl-btn-sm"
           >
             <ShieldCheck size={15} />
-            <span>{actionBusy ? 'Creating Sub-Account...' : 'Activate Bachs Seller Account'}</span>
+            <span>{actionBusy ? 'Creating account...' : 'Activate Bachs Seller Account'}</span>
           </button>
         </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', minWidth: 0 }}>
-          {/* Capabilities & Onboarding Status */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-              <span className="rf-badge rf-badge-neutral" style={{ fontFamily: 'var(--rf-font-mono)' }}>
-                {account.account_id}
-              </span>
-              <span className={`rf-badge ${account.transfers_status === 'active' ? 'rf-badge-success' : 'rf-badge-warning'}`}>
+      ) : account ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
+              <span className="rf-wl-mono">{account.account_id}</span>
+              <span className={`rf-wl-pill ${account.transfers_status === 'active' ? 'is-success' : 'is-warn'}`}>
                 Transfers: {account.transfers_status}
               </span>
-              <span className={`rf-badge ${account.payouts_status === 'active' ? 'rf-badge-success' : 'rf-badge-warning'}`}>
+              <span className={`rf-wl-pill ${account.payouts_status === 'active' ? 'is-success' : 'is-warn'}`}>
                 Payouts: {account.payouts_status}
               </span>
             </div>
@@ -397,168 +399,180 @@ export const BachsConnectCard: React.FC<BachsConnectCardProps> = ({
               type="button"
               onClick={() => void handleLaunchOnboarding()}
               disabled={actionBusy}
-              className="rf-btn rf-btn-secondary rf-btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+              className="rf-wl-btn rf-wl-btn-outline rf-wl-btn-sm"
             >
               <ExternalLink size={14} />
-              <span>{account.payouts_status === 'active' ? 'Update Seller Details' : 'Complete Bachs Onboarding'}</span>
+              <span>{account.payouts_status === 'active' ? 'Update details' : 'Complete onboarding'}</span>
             </button>
           </div>
 
           {account.requirements_due.length > 0 && (
-            <div style={{ fontSize: '0.8125rem', color: '#FCD34D' }}>
-              Pending requirements: {account.requirements_due.join(', ')}
+            <div className="rf-wl-notice is-warn">
+              <AlertCircle size={16} />
+              <span>Pending requirements: {account.requirements_due.join(', ')}</span>
             </div>
           )}
 
-          {/* Balances */}
           {balances.length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
+            <div className="rf-wl-kv">
               {balances.map(b => (
-                <div
-                  key={b.currency}
-                  style={{
-                    padding: '0.75rem 1rem',
-                    borderRadius: '10px',
-                    background: 'rgba(255,255,255,0.03)',
-                    border: '1px solid rgba(255,255,255,0.08)'
-                  }}
-                >
-                  <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <Wallet size={13} />
-                    <span>{b.currency} Bachs Balance</span>
-                  </div>
-                  <div style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-cream)', marginTop: '0.25rem' }}>
+                <div key={b.currency} className="rf-wl-kv-item">
+                  <div className="rf-wl-kv-label">{b.currency} Available</div>
+                  <div className="rf-wl-kv-value">
                     {b.available_balance} {b.currency}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
-                    Pending settlement: {b.pending_balance} {b.currency}
+                  <div className="rf-wl-mono" style={{ marginTop: '0.2rem' }}>
+                    Pending: {b.pending_balance} {b.currency}
                   </div>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Destinations & Payout Request */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', minWidth: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
-                Payout Destinations ({destinations.length})
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '0.5rem'
+              }}
+            >
+              <span style={{ fontSize: '0.875rem', fontWeight: 700 }}>
+                Bachs Destinations ({destinations.length})
               </span>
               <button
                 type="button"
                 onClick={() => setShowDestForm(v => !v)}
-                className="rf-btn rf-btn-secondary rf-btn-sm"
+                className="rf-wl-btn rf-wl-btn-ghost rf-wl-btn-sm"
               >
-                {showDestForm ? 'Cancel' : '+ Add Bank Destination'}
+                <Plus size={14} />
+                <span>{showDestForm ? 'Cancel' : 'Add bank destination'}</span>
               </button>
             </div>
 
             {showDestForm && (
-              <form
-                onSubmit={handleAddDestination}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                  gap: '0.625rem',
-                  padding: '0.875rem',
-                  borderRadius: '10px',
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.08)'
-                }}
-              >
-                <input
-                  type="text"
-                  value={destCurrency}
-                  onChange={e => setDestCurrency(e.target.value.toUpperCase())}
-                  placeholder="Currency (e.g. NGN)"
-                  style={{ fontSize: '16px', padding: '0.5rem', borderRadius: '6px' }}
-                  required
-                />
-                <input
-                  type="text"
-                  value={bankCode}
-                  onChange={e => setBankCode(e.target.value)}
-                  placeholder="Bank Code (e.g. 058)"
-                  style={{ fontSize: '16px', padding: '0.5rem', borderRadius: '6px' }}
-                  required
-                />
-                <input
-                  type="text"
-                  value={accountNumber}
-                  onChange={e => setAccountNumber(e.target.value)}
-                  placeholder="Account Number"
-                  style={{ fontSize: '16px', padding: '0.5rem', borderRadius: '6px' }}
-                  required
-                />
-                <input
-                  type="text"
-                  value={accountName}
-                  onChange={e => setAccountName(e.target.value)}
-                  placeholder="Account Holder Name"
-                  style={{ fontSize: '16px', padding: '0.5rem', borderRadius: '6px' }}
-                  required
-                />
-                <button type="submit" disabled={actionBusy} className="rf-btn rf-btn-mint rf-btn-sm">
-                  {actionBusy ? 'Saving...' : 'Save Destination'}
-                </button>
+              <form onSubmit={handleAddDestination} className="rf-wl-form">
+                <div className="rf-wl-field">
+                  <label htmlFor="bachs-dest-currency">Currency</label>
+                  <input
+                    id="bachs-dest-currency"
+                    className="rf-wl-input"
+                    type="text"
+                    value={destCurrency}
+                    onChange={e => setDestCurrency(e.target.value.toUpperCase())}
+                    placeholder="NGN"
+                    required
+                  />
+                </div>
+                <div className="rf-wl-field">
+                  <label htmlFor="bachs-bank-code">Bank Code</label>
+                  <input
+                    id="bachs-bank-code"
+                    className="rf-wl-input"
+                    type="text"
+                    value={bankCode}
+                    onChange={e => setBankCode(e.target.value)}
+                    placeholder="058"
+                    required
+                  />
+                </div>
+                <div className="rf-wl-field">
+                  <label htmlFor="bachs-acct-number">Account Number</label>
+                  <input
+                    id="bachs-acct-number"
+                    className="rf-wl-input"
+                    type="text"
+                    value={accountNumber}
+                    onChange={e => setAccountNumber(e.target.value)}
+                    placeholder="0123456789"
+                    required
+                  />
+                </div>
+                <div className="rf-wl-field">
+                  <label htmlFor="bachs-acct-name">Account Holder</label>
+                  <input
+                    id="bachs-acct-name"
+                    className="rf-wl-input"
+                    type="text"
+                    value={accountName}
+                    onChange={e => setAccountName(e.target.value)}
+                    placeholder="Full name"
+                    required
+                  />
+                </div>
+                <div className="rf-wl-form-actions">
+                  <button type="submit" disabled={actionBusy} className="rf-wl-btn rf-wl-btn-primary rf-wl-btn-sm">
+                    {actionBusy ? 'Saving...' : 'Save destination'}
+                  </button>
+                </div>
               </form>
             )}
 
             {destinations.length > 0 && (
-              <form onSubmit={handleWithdraw} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem', alignItems: 'center' }}>
+              <form onSubmit={handleWithdraw} className="rf-wl-withdraw-row">
                 <select
+                  aria-label="Bachs payout destination"
+                  className="rf-wl-select"
                   value={selectedDestId}
                   onChange={e => setSelectedDestId(e.target.value)}
-                  style={{ fontSize: '16px', padding: '0.5rem', borderRadius: '6px', flex: '1 1 200px', minWidth: 0 }}
                 >
                   {destinations.map(d => (
                     <option key={d.id} value={d.id}>
-                      {d.bank_name || d.type} • {d.account_number || d.id} ({d.currency}) {d.is_usable ? '✓ Usable' : '• Pending Review'}
+                      {d.bank_name || d.type} • {d.account_number || d.id} ({d.currency}){' '}
+                      {d.is_usable ? '— Usable' : '— Pending review'}
                     </option>
                   ))}
                 </select>
                 <input
+                  aria-label="Payout amount"
+                  className="rf-wl-input"
                   type="number"
                   step="0.01"
                   min="1"
                   value={withdrawAmount}
                   onChange={e => setWithdrawAmount(e.target.value)}
                   placeholder="Amount"
-                  style={{ fontSize: '16px', padding: '0.5rem', borderRadius: '6px', width: '130px', maxWidth: '100%' }}
                 />
                 <button
                   type="submit"
                   disabled={actionBusy || !canPayout}
-                  className="rf-btn rf-btn-mint rf-btn-sm"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+                  className="rf-wl-btn rf-wl-btn-primary rf-wl-btn-sm"
                   title={!canPayout ? 'Requires active payouts capability and a usable destination' : 'Withdraw via Bachs'}
                 >
-                  <ArrowUpRight size={15} />
-                  <span>Withdraw via Bachs</span>
+                  <span>Withdraw</span>
+                  <ArrowUpRight size={14} />
                 </button>
               </form>
             )}
           </div>
 
-          {/* Recent Transfers & Payouts */}
           {(transfers.length > 0 || payouts.length > 0) && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
-              {transfers.slice(0, 3).map(t => (
-                <div key={t.transfer_id} style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <CheckCircle2 size={14} color="#10B981" />
-                  <span>Settlement {t.amount} {t.currency}</span>
+            <div className="rf-wl-kv" style={{ marginBottom: 0 }}>
+              {transfers.slice(0, 2).map(t => (
+                <div key={t.transfer_id} className="rf-wl-kv-item">
+                  <div className="rf-wl-kv-label" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                    <CheckCircle2 size={12} />
+                    <span>Settlement</span>
+                  </div>
+                  <div className="rf-wl-kv-value">
+                    {t.amount} {t.currency}
+                  </div>
                 </div>
               ))}
-              {payouts.slice(0, 3).map(p => (
-                <div key={p.reference} style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)' }}>
-                  Payout {p.amount} {p.currency} • <strong>{p.status}</strong>
+              {payouts.slice(0, 2).map(p => (
+                <div key={p.reference} className="rf-wl-kv-item">
+                  <div className="rf-wl-kv-label">Payout • {p.status}</div>
+                  <div className="rf-wl-kv-value">
+                    {p.amount} {p.currency}
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </div>
-      )}
-    </div>
+      ) : null}
+    </section>
   );
 };
