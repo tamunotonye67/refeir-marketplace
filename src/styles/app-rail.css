@@ -676,8 +676,61 @@
   color: var(--rf-cream);
 }
 
+.rf-rail-drawer-avatar.is-lg {
+  width: 44px;
+  height: 44px;
+}
+
+.rf-rail-drawer-avatar.is-lg img {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+/* ---------- Mobile Rounded-Top Account Sheet (< 768px) ---------- */
+.rf-rail-mobile-sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 992;
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-rail-mobile-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 18, 12, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.rf-rail-mobile-sheet-top {
+  position: relative;
+  z-index: 2;
+  height: 60px;
+  padding: 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.rf-rail-mobile-sheet {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--rf-bg-card);
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  padding: 0.9rem 0.95rem 1.75rem;
+  overflow-y: auto;
+  box-shadow: 0 -10px 32px rgba(8, 18, 12, 0.18);
+}
+
 /* ---------- Desktop Left Icon Rail (>= 768px) ---------- */
 @media (min-width: 768px) {
+  .rf-rail-mobile-sheet-wrap {
+    display: none;
+  }
   .rf-shell.rf-has-rail {
     background-color: #f5f6f7;
     padding-top: 10px;
