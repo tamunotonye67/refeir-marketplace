@@ -278,23 +278,23 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
   return (
     <div className="rf-mp">
       {/* Main Profile Card */}
-      <div className="rf-mp-card">
+      <div className="rf-prof-card">
         {/* Top Header */}
-        <header className="rf-mp-header">
-          <div className="rf-mp-identity">
-            <div className="rf-mp-avatar-wrap">
-              <div className="rf-mp-avatar">
+        <header className="rf-prof-header">
+          <div className="rf-prof-identity">
+            <div className="rf-prof-avatar-wrap">
+              <div className="rf-prof-avatar">
                 {currentUser?.avatar_url ? (
                   <img src={currentUser.avatar_url} alt={displayName} />
                 ) : (
                   <span>{initials}</span>
                 )}
               </div>
-              <span className="rf-mp-online-dot" title="Online" />
+              <span className="rf-prof-online-dot" title="Online" />
               {canEdit && (
                 <button
                   type="button"
-                  className="rf-mp-icon-circle rf-mp-avatar-edit"
+                  className="rf-prof-icon-circle rf-prof-avatar-edit"
                   onClick={() => onNavigate('/settings')}
                   aria-label="Edit profile photo"
                 >
@@ -304,11 +304,11 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <div className="rf-mp-name-row">
-                <h1 className="rf-mp-name">{displayName}</h1>
-                <BadgeCheck size={20} className="rf-mp-verified-icon" />
+              <div className="rf-prof-name-row">
+                <h1 className="rf-prof-name">{displayName}</h1>
+                <BadgeCheck size={20} className="rf-prof-verified-icon" />
               </div>
-              <div className="rf-mp-location">
+              <div className="rf-prof-location">
                 <MapPin size={15} />
                 <span>
                   {currentUser?.city ? `${currentUser.city}, ` : ''}
@@ -318,24 +318,24 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="rf-mp-header-actions">
-            <div className="rf-mp-header-btns">
+          <div className="rf-prof-header-actions">
+            <div className="rf-prof-header-btns">
               <button
                 type="button"
-                className="rf-mp-btn-outline"
+                className="rf-prof-btn-outline"
                 onClick={() => setPublicView(v => !v)}
               >
                 {publicView ? 'Exit public view' : 'See public view'}
               </button>
               <button
                 type="button"
-                className="rf-mp-btn-solid"
+                className="rf-prof-btn-solid"
                 onClick={() => onNavigate('/settings')}
               >
                 Profile settings
               </button>
             </div>
-            <button type="button" className="rf-mp-share-btn" onClick={copyProfileLink}>
+            <button type="button" className="rf-prof-share-btn" onClick={copyProfileLink}>
               <span>Share</span>
               <Share2 size={15} />
             </button>
@@ -343,39 +343,39 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
         </header>
 
         {/* Two-Column Body */}
-        <div className="rf-mp-body">
+        <div className="rf-prof-body">
           {/* Left Sidebar */}
-          <aside className="rf-mp-left">
-            <div className="rf-mp-stats">
+          <aside className="rf-prof-left">
+            <div className="rf-prof-stats">
               <div>
-                <div className="rf-mp-stat-val">{totalEarnings}</div>
-                <div className="rf-mp-stat-lbl">Total earnings</div>
+                <div className="rf-prof-stat-val">{totalEarnings}</div>
+                <div className="rf-prof-stat-lbl">Total earnings</div>
               </div>
               <div>
-                <div className="rf-mp-stat-val">{projectsList.length}</div>
-                <div className="rf-mp-stat-lbl">Total jobs</div>
+                <div className="rf-prof-stat-val">{projectsList.length}</div>
+                <div className="rf-prof-stat-lbl">Total jobs</div>
               </div>
               <div>
-                <div className="rf-mp-stat-val">148</div>
-                <div className="rf-mp-stat-lbl">Total hours</div>
+                <div className="rf-prof-stat-val">148</div>
+                <div className="rf-prof-stat-lbl">Total hours</div>
               </div>
             </div>
 
             {canEdit && (
               <>
-                <div className="rf-mp-promo-box">
-                  <h2 className="rf-mp-promo-title">Reach more clients</h2>
+                <div className="rf-prof-promo-box">
+                  <h2 className="rf-prof-promo-title">Reach more clients</h2>
                   <button
                     type="button"
-                    className="rf-mp-promo-row"
+                    className="rf-prof-promo-row"
                     onClick={() => toggleWorkPref('workNow')}
                   >
-                    <span className="rf-mp-promo-row-left">
+                    <span className="rf-prof-promo-row-left">
                       <Clock size={14} />
                       <span>Work Now</span>
                     </span>
-                    <span className="rf-mp-promo-row-right">
-                      <span className={`rf-mp-pill-status ${workNow ? 'is-on' : ''}`}>
+                    <span className="rf-prof-promo-row-right">
+                      <span className={`rf-prof-pill-status ${workNow ? 'is-on' : ''}`}>
                         {workNow ? 'On' : 'Off'}
                       </span>
                       <Pencil size={13} />
@@ -384,15 +384,15 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
 
                   <button
                     type="button"
-                    className="rf-mp-promo-row"
+                    className="rf-prof-promo-row"
                     onClick={() => toggleWorkPref('openForWork')}
                   >
-                    <span className="rf-mp-promo-row-left">
+                    <span className="rf-prof-promo-row-left">
                       <CheckCircle2 size={14} />
                       <span>Open for work</span>
                     </span>
-                    <span className="rf-mp-promo-row-right">
-                      <span className={`rf-mp-pill-status ${openForWork ? 'is-on' : ''}`}>
+                    <span className="rf-prof-promo-row-right">
+                      <span className={`rf-prof-pill-status ${openForWork ? 'is-on' : ''}`}>
                         {openForWork ? 'On' : 'Off'}
                       </span>
                       <Pencil size={13} />
@@ -401,15 +401,15 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
 
                   <button
                     type="button"
-                    className="rf-mp-promo-row"
+                    className="rf-prof-promo-row"
                     onClick={() => toggleWorkPref('boostProfile')}
                   >
-                    <span className="rf-mp-promo-row-left">
+                    <span className="rf-prof-promo-row-left">
                       <TrendingUp size={14} />
                       <span>Boost your profile</span>
                     </span>
-                    <span className="rf-mp-promo-row-right">
-                      <span className={`rf-mp-pill-status ${boostProfile ? 'is-on' : ''}`}>
+                    <span className="rf-prof-promo-row-right">
+                      <span className={`rf-prof-pill-status ${boostProfile ? 'is-on' : ''}`}>
                         {boostProfile ? 'On' : 'Off'}
                       </span>
                       <Pencil size={13} />
@@ -417,14 +417,14 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                   </button>
                 </div>
 
-                <div className="rf-mp-credits-box">
-                  <h2 className="rf-mp-promo-title">
+                <div className="rf-prof-credits-box">
+                  <h2 className="rf-prof-promo-title">
                     Refeir Credits: {currentUser?.is_pro ? 80 : 20}
                   </h2>
-                  <div className="rf-mp-credits-links">
+                  <div className="rf-prof-credits-links">
                     <button
                       type="button"
-                      className="rf-mp-link-green"
+                      className="rf-prof-link-green"
                       onClick={() => onNavigate('/wallet')}
                     >
                       View details
@@ -432,7 +432,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                     <span style={{ color: 'var(--rf-navy-border)' }}>|</span>
                     <button
                       type="button"
-                      className="rf-mp-link-green"
+                      className="rf-prof-link-green"
                       onClick={() => onNavigate('/pricing')}
                     >
                       Get Credits
@@ -442,13 +442,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               </>
             )}
 
-            <div className="rf-mp-side-sec">
-              <div className="rf-mp-side-sec-head">
-                <h3 className="rf-mp-side-sec-title">Hours per week</h3>
+            <div className="rf-prof-side-sec">
+              <div className="rf-prof-side-sec-head">
+                <h3 className="rf-prof-side-sec-title">Hours per week</h3>
                 {canEdit && (
                   <button
                     type="button"
-                    className="rf-mp-icon-circle"
+                    className="rf-prof-icon-circle"
                     onClick={() => {
                       setDraftHours(ext.hoursPerWeek);
                       setEditModal('HOURS');
@@ -459,45 +459,45 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                   </button>
                 )}
               </div>
-              <p className="rf-mp-side-sub">{ext.hoursPerWeek}</p>
+              <p className="rf-prof-side-sub">{ext.hoursPerWeek}</p>
               {ext.contractToHire && (
-                <p className="rf-mp-side-muted" style={{ margin: 0 }}>
+                <p className="rf-prof-side-muted" style={{ margin: 0 }}>
                   Open to contract to hire
                 </p>
               )}
             </div>
 
-            <div className="rf-mp-side-sec">
-              <div className="rf-mp-side-sec-head">
-                <h3 className="rf-mp-side-sec-title">Languages</h3>
+            <div className="rf-prof-side-sec">
+              <div className="rf-prof-side-sec-head">
+                <h3 className="rf-prof-side-sec-title">Languages</h3>
               </div>
               {ext.languages.map(lang => (
-                <p key={lang} className="rf-mp-side-sub">
+                <p key={lang} className="rf-prof-side-sub">
                   {lang}
                 </p>
               ))}
             </div>
 
-            <div className="rf-mp-side-sec">
-              <div className="rf-mp-side-sec-head">
-                <h3 className="rf-mp-side-sec-title">Verifications</h3>
+            <div className="rf-prof-side-sec">
+              <div className="rf-prof-side-sec-head">
+                <h3 className="rf-prof-side-sec-title">Verifications</h3>
               </div>
-              <p className="rf-mp-side-sub" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <p className="rf-prof-side-sub" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <span>ID: Verified</span>
-                <BadgeCheck size={15} className="rf-mp-verified-icon" />
+                <BadgeCheck size={15} className="rf-prof-verified-icon" />
               </p>
-              <p className="rf-mp-side-muted" style={{ margin: 0 }}>
+              <p className="rf-prof-side-muted" style={{ margin: 0 }}>
                 Refeir Trust Vault Protected
               </p>
             </div>
 
-            <div className="rf-mp-side-sec">
-              <div className="rf-mp-side-sec-head">
-                <h3 className="rf-mp-side-sec-title">Education</h3>
+            <div className="rf-prof-side-sec">
+              <div className="rf-prof-side-sec-head">
+                <h3 className="rf-prof-side-sec-title">Education</h3>
                 {canEdit && (
                   <button
                     type="button"
-                    className="rf-mp-icon-circle"
+                    className="rf-prof-icon-circle"
                     onClick={() => {
                       setDraftSchool('');
                       setDraftDegree('');
@@ -511,17 +511,17 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                 )}
               </div>
               {ext.education.map(ed => (
-                <div key={ed.id} className="rf-mp-edu-item">
+                <div key={ed.id} className="rf-prof-edu-item">
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{ed.school}</div>
-                    <div className="rf-mp-side-muted">{ed.degree}</div>
-                    <div className="rf-mp-side-muted">{ed.years}</div>
+                    <div className="rf-prof-side-muted">{ed.degree}</div>
+                    <div className="rf-prof-side-muted">{ed.years}</div>
                   </div>
                   {canEdit && (
-                    <div className="rf-mp-edu-actions">
+                    <div className="rf-prof-edu-actions">
                       <button
                         type="button"
-                        className="rf-mp-icon-circle"
+                        className="rf-prof-icon-circle"
                         onClick={() =>
                           saveExt({
                             ...ext,
@@ -540,17 +540,17 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
           </aside>
 
           {/* Right Main Column */}
-          <div className="rf-mp-right">
+          <div className="rf-prof-right">
             {/* Headline, Rate, Highlights, Bio */}
-            <section className="rf-mp-sec">
-              <div className="rf-mp-headline-row">
-                <h2 className="rf-mp-headline">{ext.headline}</h2>
-                <div className="rf-mp-rate-wrap">
-                  <span className="rf-mp-rate">{localizedRate}/hr</span>
+            <section className="rf-prof-sec">
+              <div className="rf-prof-headline-row">
+                <h2 className="rf-prof-headline">{ext.headline}</h2>
+                <div className="rf-prof-rate-wrap">
+                  <span className="rf-prof-rate">{localizedRate}/hr</span>
                   {canEdit && (
                     <button
                       type="button"
-                      className="rf-mp-icon-circle"
+                      className="rf-prof-icon-circle"
                       onClick={() => {
                         setDraftHeadline(ext.headline);
                         setDraftRate(String(ext.hourlyRateUsd));
@@ -563,7 +563,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                   )}
                   <button
                     type="button"
-                    className="rf-mp-icon-circle"
+                    className="rf-prof-icon-circle"
                     onClick={copyProfileLink}
                     aria-label="Copy profile link"
                   >
@@ -572,33 +572,33 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                 </div>
               </div>
 
-              <div className="rf-mp-highlights">
-                <span className="rf-mp-highlight-chip">
+              <div className="rf-prof-highlights">
+                <span className="rf-prof-highlight-chip">
                   <Briefcase size={15} color="#108a00" />
                   <span>10+ Years of experience</span>
                 </span>
-                <span className="rf-mp-highlight-chip">
+                <span className="rf-prof-highlight-chip">
                   <Award size={15} color="#0284c7" />
                   <span>Certified Refeir Specialist</span>
                 </span>
-                <span className="rf-mp-highlight-chip">
+                <span className="rf-prof-highlight-chip">
                   <Globe size={15} color="#108a00" />
                   <span>Worked internationally</span>
                 </span>
-                <span className="rf-mp-highlight-chip">
+                <span className="rf-prof-highlight-chip">
                   <Compass size={15} color="#0284c7" />
                   <span>Milestone-driven delivery</span>
                 </span>
               </div>
 
-              <p className="rf-mp-bio">
+              <p className="rf-prof-bio">
                 {bioExpanded || ext.bio.length <= 210 ? ext.bio : `${ext.bio.slice(0, 210)}...`}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 {ext.bio.length > 210 && (
                   <button
                     type="button"
-                    className="rf-mp-link-green"
+                    className="rf-prof-link-green"
                     onClick={() => setBioExpanded(v => !v)}
                   >
                     {bioExpanded ? 'less' : 'more'}
@@ -607,7 +607,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                 {canEdit && (
                   <button
                     type="button"
-                    className="rf-mp-link-green"
+                    className="rf-prof-link-green"
                     onClick={() => {
                       setDraftBio(ext.bio);
                       setEditModal('BIO');
@@ -620,23 +620,23 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </section>
 
             {/* Consultations */}
-            <section className="rf-mp-sec">
-              <div className="rf-mp-sec-head">
-                <h2 className="rf-mp-sec-title">Consultations</h2>
+            <section className="rf-prof-sec">
+              <div className="rf-prof-sec-head">
+                <h2 className="rf-prof-sec-title">Consultations</h2>
               </div>
-              <div className="rf-mp-consult-box">
-                <div className="rf-mp-consult-left">
-                  <div className="rf-mp-consult-icon">
+              <div className="rf-prof-consult-box">
+                <div className="rf-prof-consult-left">
+                  <div className="rf-prof-consult-icon">
                     <Video size={24} />
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '1rem' }}>
                       Video &amp; Audio
-                      <span className="rf-mp-active-badge">
+                      <span className="rf-prof-active-badge">
                         {ext.consultationsActive ? 'Active' : 'Paused'}
                       </span>
                     </div>
-                    <p className="rf-mp-side-muted" style={{ margin: '0.25rem 0 0' }}>
+                    <p className="rf-prof-side-muted" style={{ margin: '0.25rem 0 0' }}>
                       Clients can only see and book active consultations
                     </p>
                   </div>
@@ -644,7 +644,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                 {canEdit && (
                   <button
                     type="button"
-                    className="rf-mp-icon-circle"
+                    className="rf-prof-icon-circle"
                     onClick={() =>
                       saveExt({ ...ext, consultationsActive: !ext.consultationsActive })
                     }
@@ -657,27 +657,27 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </section>
 
             {/* Portfolio */}
-            <section className="rf-mp-sec">
-              <div className="rf-mp-sec-head">
-                <h2 className="rf-mp-sec-title">Portfolio</h2>
+            <section className="rf-prof-sec">
+              <div className="rf-prof-sec-head">
+                <h2 className="rf-prof-sec-title">Portfolio</h2>
               </div>
-              <div className="rf-mp-tabs">
+              <div className="rf-prof-tabs">
                 <button
                   type="button"
-                  className={`rf-mp-tab ${portfolioTab === 'PUBLISHED' ? 'is-active' : ''}`}
+                  className={`rf-prof-tab ${portfolioTab === 'PUBLISHED' ? 'is-active' : ''}`}
                   onClick={() => setPortfolioTab('PUBLISHED')}
                 >
                   Published
                 </button>
                 <button
                   type="button"
-                  className={`rf-mp-tab ${portfolioTab === 'DRAFTS' ? 'is-active' : ''}`}
+                  className={`rf-prof-tab ${portfolioTab === 'DRAFTS' ? 'is-active' : ''}`}
                   onClick={() => setPortfolioTab('DRAFTS')}
                 >
                   Drafts
                 </button>
               </div>
-              <div className="rf-mp-portfolio-grid">
+              <div className="rf-prof-portfolio-grid">
                 {(portfolioTab === 'PUBLISHED'
                   ? [
                       {
@@ -700,13 +700,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                       }
                     ]
                 ).map(item => (
-                  <div key={item.title} className="rf-mp-port-card">
-                    <div className="rf-mp-port-thumb">
+                  <div key={item.title} className="rf-prof-port-card">
+                    <div className="rf-prof-port-thumb">
                       <img src={item.img} alt={item.title} />
                     </div>
                     <button
                       type="button"
-                      className="rf-mp-port-title"
+                      className="rf-prof-port-title"
                       onClick={() => onNavigate('/marketplace')}
                     >
                       {item.title}
@@ -717,21 +717,21 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </section>
 
             {/* Work History */}
-            <section className="rf-mp-sec">
-              <div className="rf-mp-sec-head">
-                <h2 className="rf-mp-sec-title">Work history</h2>
+            <section className="rf-prof-sec">
+              <div className="rf-prof-sec-head">
+                <h2 className="rf-prof-sec-title">Work history</h2>
               </div>
-              <div className="rf-mp-tabs">
+              <div className="rf-prof-tabs">
                 <button
                   type="button"
-                  className={`rf-mp-tab ${workTab === 'IN_PROGRESS' ? 'is-active' : ''}`}
+                  className={`rf-prof-tab ${workTab === 'IN_PROGRESS' ? 'is-active' : ''}`}
                   onClick={() => setWorkTab('IN_PROGRESS')}
                 >
                   In progress ({activeWork.length})
                 </button>
                 <button
                   type="button"
-                  className={`rf-mp-tab ${workTab === 'COMPLETED' ? 'is-active' : ''}`}
+                  className={`rf-prof-tab ${workTab === 'COMPLETED' ? 'is-active' : ''}`}
                   onClick={() => setWorkTab('COMPLETED')}
                 >
                   Completed ({completedWork.length})
@@ -747,13 +747,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                 >
                   <button
                     type="button"
-                    className="rf-mp-port-title"
+                    className="rf-prof-port-title"
                     style={{ fontSize: '1rem' }}
                     onClick={() => onNavigate(`/projects/${proj.id}`)}
                   >
                     {proj.title}
                   </button>
-                  <div className="rf-mp-side-muted" style={{ marginTop: '0.25rem' }}>
+                  <div className="rf-prof-side-muted" style={{ marginTop: '0.25rem' }}>
                     {proj.client_name} • {proj.status.replace(/_/g, ' ')} •{' '}
                     {formatLocalizedMoney(proj.project_amount, currentUser?.country)}
                   </div>
@@ -762,13 +762,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </section>
 
             {/* Skills */}
-            <section className="rf-mp-sec">
-              <div className="rf-mp-sec-head">
-                <h2 className="rf-mp-sec-title">Skills</h2>
+            <section className="rf-prof-sec">
+              <div className="rf-prof-sec-head">
+                <h2 className="rf-prof-sec-title">Skills</h2>
                 {canEdit && (
                   <button
                     type="button"
-                    className="rf-mp-icon-circle"
+                    className="rf-prof-icon-circle"
                     onClick={() => {
                       setDraftSkills(ext.skills.join(', '));
                       setEditModal('SKILLS');
@@ -779,9 +779,9 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                   </button>
                 )}
               </div>
-              <div className="rf-mp-skills">
+              <div className="rf-prof-skills">
                 {ext.skills.map(sk => (
-                  <span key={sk} className="rf-mp-skill-chip">
+                  <span key={sk} className="rf-prof-skill-chip">
                     {sk}
                   </span>
                 ))}
@@ -789,36 +789,36 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </section>
 
             {/* Service Catalog */}
-            <section className="rf-mp-sec">
-              <div className="rf-mp-sec-head">
-                <h2 className="rf-mp-sec-title">Your service catalog</h2>
+            <section className="rf-prof-sec">
+              <div className="rf-prof-sec-head">
+                <h2 className="rf-prof-sec-title">Your service catalog</h2>
               </div>
-              <p className="rf-mp-side-sub">
+              <p className="rf-prof-side-sub">
                 Packaged services help you highlight your strengths and attract direct bookings on Refeir.
               </p>
               <div style={{ marginTop: '0.75rem' }}>
                 <button
                   type="button"
-                  className="rf-mp-btn-outline"
+                  className="rf-prof-btn-outline"
                   onClick={() => onNavigate('/my-services')}
                 >
                   Manage services
                 </button>
               </div>
               {myCatalogServices.map(srv => (
-                <div key={srv.id} className="rf-mp-catalog-item">
-                  <div className="rf-mp-catalog-left">
-                    <img src={srv.image_url} alt={srv.title} className="rf-mp-catalog-thumb" />
+                <div key={srv.id} className="rf-prof-catalog-item">
+                  <div className="rf-prof-catalog-left">
+                    <img src={srv.image_url} alt={srv.title} className="rf-prof-catalog-thumb" />
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>{srv.title}</div>
-                      <div className="rf-mp-side-muted" style={{ marginTop: '0.3rem' }}>
+                      <div className="rf-prof-side-muted" style={{ marginTop: '0.3rem' }}>
                         From {formatLocalizedMoney(srv.price, currentUser?.country)} •{' '}
                         {srv.delivery_days} days delivery
                       </div>
                       <div style={{ marginTop: '0.5rem' }}>
                         <button
                           type="button"
-                          className="rf-mp-btn-outline"
+                          className="rf-prof-btn-outline"
                           style={{ padding: '0.35rem 0.9rem', fontSize: '0.8rem' }}
                           onClick={() => onNavigate('/my-services')}
                         >
@@ -835,13 +835,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Certifications Full Card */}
-      <section className="rf-mp-full-card">
-        <div className="rf-mp-sec-head" style={{ marginBottom: 0 }}>
-          <h2 className="rf-mp-sec-title">Certifications</h2>
+      <section className="rf-prof-full-card">
+        <div className="rf-prof-sec-head" style={{ marginBottom: 0 }}>
+          <h2 className="rf-prof-sec-title">Certifications</h2>
           {canEdit && (
             <button
               type="button"
-              className="rf-mp-icon-circle"
+              className="rf-prof-icon-circle"
               onClick={() => {
                 setDraftTitle('');
                 setDraftOrg('');
@@ -858,20 +858,20 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
         {ext.certifications.map(cert => {
           const isOpen = expandedCertIds.includes(cert.id);
           return (
-            <div key={cert.id} className="rf-mp-full-row">
+            <div key={cert.id} className="rf-prof-full-row">
               <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                <div className="rf-mp-consult-icon" style={{ width: 48, height: 48 }}>
+                <div className="rf-prof-consult-icon" style={{ width: 48, height: 48 }}>
                   <FileText size={22} />
                 </div>
                 <div>
-                  <h3 className="rf-mp-full-row-title">{cert.title}</h3>
-                  <p className="rf-mp-full-row-sub">Provider: {cert.provider}</p>
-                  <p className="rf-mp-full-row-sub">{cert.dates}</p>
+                  <h3 className="rf-prof-full-row-title">{cert.title}</h3>
+                  <p className="rf-prof-full-row-sub">Provider: {cert.provider}</p>
+                  <p className="rf-prof-full-row-sub">{cert.dates}</p>
                   {cert.description && (
                     <div style={{ marginTop: '0.4rem' }}>
                       <button
                         type="button"
-                        className="rf-mp-link-green"
+                        className="rf-prof-link-green"
                         onClick={() =>
                           setExpandedCertIds(prev =>
                             prev.includes(cert.id) ? prev.filter(x => x !== cert.id) : [...prev, cert.id]
@@ -880,7 +880,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                       >
                         {isOpen ? 'Hide description' : 'Show description'}
                       </button>
-                      {isOpen && <p className="rf-mp-full-row-desc">{cert.description}</p>}
+                      {isOpen && <p className="rf-prof-full-row-desc">{cert.description}</p>}
                     </div>
                   )}
                 </div>
@@ -888,7 +888,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               {canEdit && (
                 <button
                   type="button"
-                  className="rf-mp-icon-circle"
+                  className="rf-prof-icon-circle"
                   onClick={() =>
                     saveExt({
                       ...ext,
@@ -906,13 +906,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Employment History Full Card */}
-      <section className="rf-mp-full-card">
-        <div className="rf-mp-sec-head" style={{ marginBottom: 0 }}>
-          <h2 className="rf-mp-sec-title">Employment history</h2>
+      <section className="rf-prof-full-card">
+        <div className="rf-prof-sec-head" style={{ marginBottom: 0 }}>
+          <h2 className="rf-prof-sec-title">Employment history</h2>
           {canEdit && (
             <button
               type="button"
-              className="rf-mp-icon-circle"
+              className="rf-prof-icon-circle"
               onClick={() => {
                 setDraftTitle('');
                 setDraftOrg('');
@@ -927,18 +927,18 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
           )}
         </div>
         {ext.employment.map(emp => (
-          <div key={emp.id} className="rf-mp-full-row">
+          <div key={emp.id} className="rf-prof-full-row">
             <div>
-              <h3 className="rf-mp-full-row-title">
+              <h3 className="rf-prof-full-row-title">
                 {emp.title} | {emp.company}
               </h3>
-              <p className="rf-mp-full-row-sub">{emp.dates}</p>
-              <p className="rf-mp-full-row-desc">{emp.description}</p>
+              <p className="rf-prof-full-row-sub">{emp.dates}</p>
+              <p className="rf-prof-full-row-desc">{emp.description}</p>
             </div>
             {canEdit && (
               <button
                 type="button"
-                className="rf-mp-icon-circle"
+                className="rf-prof-icon-circle"
                 onClick={() =>
                   saveExt({
                     ...ext,
@@ -955,13 +955,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Other Experiences Full Card */}
-      <section className="rf-mp-full-card">
-        <div className="rf-mp-sec-head" style={{ marginBottom: 0 }}>
-          <h2 className="rf-mp-sec-title">Other experiences</h2>
+      <section className="rf-prof-full-card">
+        <div className="rf-prof-sec-head" style={{ marginBottom: 0 }}>
+          <h2 className="rf-prof-sec-title">Other experiences</h2>
           {canEdit && (
             <button
               type="button"
-              className="rf-mp-icon-circle"
+              className="rf-prof-icon-circle"
               onClick={() => {
                 setDraftTitle('');
                 setDraftDesc('');
@@ -974,15 +974,15 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
           )}
         </div>
         {(showMoreOther ? ext.otherExperiences : ext.otherExperiences.slice(0, 2)).map(oth => (
-          <div key={oth.id} className="rf-mp-full-row">
+          <div key={oth.id} className="rf-prof-full-row">
             <div>
-              <h3 className="rf-mp-full-row-title">{oth.title}</h3>
-              <p className="rf-mp-full-row-desc">{oth.description}</p>
+              <h3 className="rf-prof-full-row-title">{oth.title}</h3>
+              <p className="rf-prof-full-row-desc">{oth.description}</p>
             </div>
             {canEdit && (
               <button
                 type="button"
-                className="rf-mp-icon-circle"
+                className="rf-prof-icon-circle"
                 onClick={() =>
                   saveExt({
                     ...ext,
@@ -1000,7 +1000,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
           <div style={{ marginTop: '0.5rem' }}>
             <button
               type="button"
-              className="rf-mp-link-green"
+              className="rf-prof-link-green"
               onClick={() => setShowMoreOther(v => !v)}
             >
               {showMoreOther ? 'Show less' : `Show more (${ext.otherExperiences.length - 2})`}
