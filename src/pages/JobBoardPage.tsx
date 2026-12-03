@@ -229,15 +229,16 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   };
   const [heroSlide, setHeroSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
-  const [showHeroBanner, setShowHeroBanner] = useState(true);
+  const [dismissedSlideIds, setDismissedSlideIds] = useState<string[]>([]);
+  const visibleHeroCount = Math.max(1, 3 - dismissedSlideIds.length);
 
   useEffect(() => {
-    if (heroPaused || !showHeroBanner) return;
+    if (heroPaused || visibleHeroCount <= 1) return;
     const timer = window.setInterval(() => {
-      setHeroSlide(prev => (prev + 1) % 3);
+      setHeroSlide(prev => (prev + 1) % visibleHeroCount);
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [heroPaused, showHeroBanner]);
+  }, [heroPaused, visibleHeroCount]);
 
   const [appliedFilters, setAppliedFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
   const [draftFilters, setDraftFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
@@ -639,7 +640,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       <div className="rf-jb-layout">
         <div className="rf-jb-main">
           {/* Hero Promo Slideshow */}
-          {showHeroBanner && (() => {
+          {(() => {
             const heroSlides = [
               {
                 id: 'boosted',
@@ -678,18 +679,25 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 action: () => onNavigate(activeRole === 'SCOUT' ? '/scout-links' : '/wallet')
               }
             ];
-            const slide = heroSlides[heroSlide];
+            const visibleSlides = heroSlides.filter(s => !dismissedSlideIds.includes(s.id));
+            const safeSlideIndex = Math.min(heroSlide, visibleSlides.length - 1);
+            const slide = visibleSlides[safeSlideIndex];
 
             return (
               <section className={`rf-jb-hero ${slide.theme}`} aria-label="Refeir highlights">
-                <button
-                  type="button"
-                  className="rf-jb-hero-close"
-                  onClick={() => setShowHeroBanner(false)}
-                  aria-label="Close highlights"
-                >
-                  <X size={16} />
-                </button>
+                {slide.id !== 'boosted' && (
+                  <button
+                    type="button"
+                    className="rf-jb-hero-close"
+                    onClick={() => {
+                      setDismissedSlideIds(prev => (prev.includes(slide.id) ? prev : [...prev, slide.id]));
+                      setHeroSlide(0);
+                    }}
+                    aria-label={`Dismiss ${slide.eyebrow}`}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
 
                 <div className="rf-jb-hero-inner">
                   <div className="rf-jb-hero-copy">
@@ -750,31 +758,33 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
-                <div className="rf-jb-hero-controls">
-                  <button
-                    type="button"
-                    className="rf-jb-hero-pause"
-                    onClick={() => setHeroPaused(p => !p)}
-                    aria-label={heroPaused ? 'Play slideshow' : 'Pause slideshow'}
-                  >
-                    {heroPaused ? <Play size={11} /> : <Pause size={11} />}
-                  </button>
-                  <div className="rf-jb-hero-segments" role="tablist" aria-label="Slide selector">
-                    {heroSlides.map((s, idx) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={heroSlide === idx}
-                        aria-label={`Slide ${idx + 1}: ${s.eyebrow}`}
-                        onClick={() => setHeroSlide(idx)}
-                        className={`rf-jb-hero-seg ${idx < heroSlide ? 'is-done' : ''} ${heroSlide === idx ? (heroPaused ? 'is-active is-paused' : 'is-active') : ''}`}
-                      >
-                        <span className="rf-jb-hero-seg-fill" />
-                      </button>
-                    ))}
+                {visibleSlides.length > 1 && (
+                  <div className="rf-jb-hero-controls">
+                    <button
+                      type="button"
+                      className="rf-jb-hero-pause"
+                      onClick={() => setHeroPaused(p => !p)}
+                      aria-label={heroPaused ? 'Play slideshow' : 'Pause slideshow'}
+                    >
+                      {heroPaused ? <Play size={11} /> : <Pause size={11} />}
+                    </button>
+                    <div className="rf-jb-hero-segments" role="tablist" aria-label="Slide selector">
+                      {visibleSlides.map((s, idx) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={safeSlideIndex === idx}
+                          aria-label={`Slide ${idx + 1}: ${s.eyebrow}`}
+                          onClick={() => setHeroSlide(idx)}
+                          className={`rf-jb-hero-seg ${idx < safeSlideIndex ? 'is-done' : ''} ${safeSlideIndex === idx ? (heroPaused ? 'is-active is-paused' : 'is-active') : ''}`}
+                        >
+                          <span className="rf-jb-hero-seg-fill" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </section>
             );
           })()}
