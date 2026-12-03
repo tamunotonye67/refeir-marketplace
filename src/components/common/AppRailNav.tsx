@@ -340,7 +340,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   };
 
   const switchableRoles = (['TALENT', 'AGENCY', 'SCOUT', 'CLIENT'] as UserRole[]).filter(
-    r => currentUser?.roles.includes(r) && r !== currentUser.active_role
+    r => r !== currentUser?.active_role && (currentUser?.roles.includes(r) || r === 'AGENCY')
   );
 
   return (

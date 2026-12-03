@@ -28,7 +28,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const saved = localStorage.getItem('refeir_auth_user');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved) as User;
+        if (parsed && Array.isArray(parsed.roles) && parsed.roles.length >= 2 && !parsed.roles.includes('AGENCY')) {
+          return {
+            ...parsed,
+            roles: [...parsed.roles, 'AGENCY'],
+            agency_onboarding_completed: true,
+          };
+        }
+        return parsed;
       } catch (e) {
         return null;
       }
