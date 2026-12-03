@@ -5,6 +5,7 @@ import {
   EyeOff,
   ArrowLeft,
   Briefcase,
+  Building2,
   Award,
   Compass,
   Check,
@@ -27,7 +28,7 @@ interface AuthModalProps {
   onNavigate?: (path: string) => void;
 }
 
-type SignupRole = 'CLIENT' | 'TALENT' | 'SCOUT';
+type SignupRole = 'CLIENT' | 'TALENT' | 'AGENCY' | 'SCOUT';
 
 const ROLE_OPTIONS: {
   role: SignupRole;
@@ -49,6 +50,13 @@ const ROLE_OPTIONS: {
     ctaLabel: 'Apply as Talent',
     formHeading: 'Sign up to find work you love',
     icon: Award,
+  },
+  {
+    role: 'AGENCY',
+    title: "I'm an agency, managing a team of talent",
+    ctaLabel: 'Register as Agency',
+    formHeading: 'Sign up to grow your agency',
+    icon: Building2,
   },
   {
     role: 'SCOUT',
@@ -396,7 +404,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {mode === 'SIGNUP' && signupStep === 'ROLE' && (
           <div className="rf-uw-body">
             <h2 id="rf-uw-auth-title" className="rf-uw-title">
-              Join as a client, talent, or scout
+              Join as a client, talent, agency, or scout
             </h2>
 
             <div className="rf-uw-role-grid" role="radiogroup" aria-label="Account type">

@@ -115,6 +115,87 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const homePath = activeRole === 'CLIENT' ? '/dashboard/client' : '/jobs';
 
+  const prospectsLabel =
+    activeRole === 'CLIENT' ? 'Jobs' : activeRole === 'SCOUT' ? 'Network' : 'Gigs';
+
+  const prospectsLinks: { label: string; path: string }[] =
+    activeRole === 'CLIENT'
+      ? [
+          { label: 'Post a job', path: '/dashboard/client' },
+          { label: 'All job posts', path: '/dashboard/client' },
+          { label: 'Discover talent & agencies', path: '/marketplace' },
+          { label: 'Refeir Desk concierge', path: '/scout-sourcing' }
+        ]
+      : activeRole === 'SCOUT'
+        ? [
+            { label: 'Scout pipeline', path: '/dashboard/scout' },
+            { label: 'Referral links', path: '/scout-links' },
+            { label: 'Saved briefs', path: '/jobs?tab=saved' },
+            { label: 'My talent roster', path: '/proposals' }
+          ]
+        : activeRole === 'AGENCY'
+          ? [
+              { label: 'Agency proposals', path: '/proposals' },
+              { label: 'Saved job posts', path: '/jobs?tab=saved' },
+              { label: 'Agency services', path: '/my-services' },
+              { label: 'Team & roster', path: '/account/profile' }
+            ]
+          : [
+              { label: 'Proposals and offers', path: '/proposals' },
+              { label: 'Saved job posts', path: '/jobs?tab=saved' },
+              { label: 'My services', path: '/my-services' }
+            ];
+
+  const dealsLinks: { label: string; path: string }[] =
+    activeRole === 'CLIENT'
+      ? [
+          { label: 'Active contracts', path: '/orders?tab=active' },
+          { label: 'All contracts', path: '/orders?tab=all' },
+          { label: 'Timesheets & milestones', path: '/orders?tab=diary' },
+          { label: 'Direct hires', path: '/orders?tab=direct' }
+        ]
+      : activeRole === 'SCOUT'
+        ? [
+            { label: 'Active placements', path: '/orders?tab=active' },
+            { label: 'All referrals', path: '/introductions' },
+            { label: 'Commission tracker', path: '/orders?tab=diary' },
+            { label: 'Direct introductions', path: '/orders?tab=direct' }
+          ]
+        : [
+            { label: 'Active orders', path: '/orders?tab=active' },
+            { label: 'All orders', path: '/orders?tab=all' },
+            { label: 'Work diary', path: '/orders?tab=diary' },
+            { label: 'Direct orders', path: '/orders?tab=direct' }
+          ];
+
+  const paymentsLinks: { label: string; path: string }[] =
+    activeRole === 'CLIENT'
+      ? [
+          { label: 'Billing overview', path: '/wallet?tab=overview' },
+          { label: 'Transactions', path: '/wallet?tab=transactions' },
+          { label: 'Fund escrow', path: '/wallet?tab=overview' },
+          { label: 'Invoices & receipts', path: '/wallet?tab=billing' },
+          { label: 'Spend reports', path: '/wallet?tab=reports' },
+          { label: 'Tax documents', path: '/wallet?tab=taxes' }
+        ]
+      : activeRole === 'SCOUT'
+        ? [
+            { label: 'Overview', path: '/wallet?tab=overview' },
+            { label: 'Transactions', path: '/wallet?tab=transactions' },
+            { label: 'Withdraw commissions', path: '/wallet?tab=withdraw' },
+            { label: 'Payouts & earnings', path: '/wallet?tab=billing' },
+            { label: 'Commission reports', path: '/wallet?tab=reports' },
+            { label: 'Taxes', path: '/wallet?tab=taxes' }
+          ]
+        : [
+            { label: 'Overview', path: '/wallet?tab=overview' },
+            { label: 'Transactions', path: '/wallet?tab=transactions' },
+            { label: 'Withdraw earnings', path: '/wallet?tab=withdraw' },
+            { label: 'Billings and earnings', path: '/wallet?tab=billing' },
+            { label: 'My reports', path: '/wallet?tab=reports' },
+            { label: 'Taxes', path: '/wallet?tab=taxes' }
+          ];
+
   const navItems = [
     { id: 'search', label: 'Search', icon: Search, path: '/marketplace', match: ['/marketplace'] },
     { id: 'home', label: 'Home', icon: Home, path: homePath, match: activeRole === 'CLIENT' ? ['/dashboard/client'] : ['/jobs'] },
@@ -128,10 +209,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     },
     {
       id: 'prospects',
-      label: 'Gigs',
+      label: prospectsLabel,
       icon: TrendingUp,
-      path: '/proposals',
-      match: ['/proposals', '/my-services', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
+      path: prospectsLinks[0].path,
+      match: ['/proposals', '/my-services', '/scout-links', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
     },
     {
       id: 'deals',
@@ -193,7 +274,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       ? 'Client'
       : activeRole === 'SCOUT'
         ? 'Scout'
-        : 'Talent';
+        : activeRole === 'AGENCY'
+          ? 'Agency'
+          : 'Talent';
 
   const planLabel = currentUser?.is_pro ? `${roleLabel} • Refeir Pro` : `${roleLabel} Basic`;
 
@@ -256,7 +339,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     });
   };
 
-  const switchableRoles = (['TALENT', 'SCOUT', 'CLIENT'] as UserRole[]).filter(
+  const switchableRoles = (['TALENT', 'AGENCY', 'SCOUT', 'CLIENT'] as UserRole[]).filter(
     r => currentUser?.roles.includes(r) && r !== currentUser.active_role
   );
 
@@ -643,19 +726,29 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     <div className="rf-rail-accounts-label">Switch accounts</div>
                     {switchableRoles.map(role => {
                       const badgeClass =
-                        role === 'CLIENT' ? 'is-client' : role === 'SCOUT' ? 'is-scout' : 'is-talent';
+                        role === 'CLIENT'
+                          ? 'is-client'
+                          : role === 'SCOUT'
+                            ? 'is-scout'
+                            : role === 'AGENCY'
+                              ? 'is-agency'
+                              : 'is-talent';
                       const title =
                         role === 'CLIENT'
                           ? `${displayName} (Client)`
                           : role === 'SCOUT'
                             ? `${displayName} (Scout)`
-                            : `${displayName} (Talent)`;
+                            : role === 'AGENCY'
+                              ? `${currentUser?.agency_name || displayName} (Agency)`
+                              : `${displayName} (Talent)`;
                       const sub =
                         role === 'CLIENT'
                           ? 'Client • Basic'
                           : role === 'SCOUT'
                             ? 'Scout • Verified'
-                            : 'Talent • Basic';
+                            : role === 'AGENCY'
+                              ? 'Agency • Team'
+                              : 'Talent • Basic';
                       return (
                         <button
                           key={role}
@@ -831,13 +924,13 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <div className="rf-rail-drawer-group is-spaced">
                   <button
                     type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(['/proposals', '/my-services']) ? 'is-active' : ''}`}
+                    className={`rf-rail-drawer-item ${isItemActive(['/proposals', '/my-services', '/scout-links']) ? 'is-active' : ''}`}
                     onClick={() => setMobileAccordion(v => (v === 'gigs' ? null : 'gigs'))}
                     aria-expanded={mobileAccordion === 'gigs'}
                   >
                     <span className="rf-rail-drawer-item-left">
                       <TrendingUp size={18} />
-                      <span>Gigs</span>
+                      <span>{prospectsLabel}</span>
                     </span>
                     <ChevronDown
                       size={17}
@@ -846,15 +939,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   </button>
                   {mobileAccordion === 'gigs' && (
                     <div className="rf-rail-drawer-sub">
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/proposals')}>
-                        Proposals and offers
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/jobs?tab=pinned')}>
-                        Saved job posts
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/my-services')}>
-                        My services
-                      </button>
+                      {prospectsLinks.map(link => (
+                        <button
+                          key={link.label}
+                          type="button"
+                          className="rf-rail-drawer-sub-item"
+                          onClick={() => go(link.path)}
+                        >
+                          {link.label}
+                        </button>
+                      ))}
                     </div>
                   )}
 
@@ -875,18 +969,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   </button>
                   {mobileAccordion === 'deals' && (
                     <div className="rf-rail-drawer-sub">
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=active')}>
-                        Active orders
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=all')}>
-                        All orders
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=diary')}>
-                        Work diary
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/orders?tab=direct')}>
-                        Direct orders
-                      </button>
+                      {dealsLinks.map(link => (
+                        <button
+                          key={link.label}
+                          type="button"
+                          className="rf-rail-drawer-sub-item"
+                          onClick={() => go(link.path)}
+                        >
+                          {link.label}
+                        </button>
+                      ))}
                     </div>
                   )}
 
@@ -907,24 +999,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   </button>
                   {mobileAccordion === 'payments' && (
                     <div className="rf-rail-drawer-sub">
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=overview')}>
-                        Overview
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=transactions')}>
-                        Transactions
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=withdraw')}>
-                        Withdraw earnings
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=billings')}>
-                        Billings and earnings
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=reports')}>
-                        My reports
-                      </button>
-                      <button type="button" className="rf-rail-drawer-sub-item" onClick={() => go('/wallet?tab=taxes')}>
-                        Taxes
-                      </button>
+                      {paymentsLinks.map(link => (
+                        <button
+                          key={link.label}
+                          type="button"
+                          className="rf-rail-drawer-sub-item"
+                          onClick={() => go(link.path)}
+                        >
+                          {link.label}
+                        </button>
+                      ))}
                     </div>
                   )}
 
@@ -1414,19 +1498,29 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <div className="rf-rail-accounts-label">Switch accounts</div>
                 {switchableRoles.map(role => {
                   const badgeClass =
-                    role === 'CLIENT' ? 'is-client' : role === 'SCOUT' ? 'is-scout' : 'is-talent';
+                    role === 'CLIENT'
+                      ? 'is-client'
+                      : role === 'SCOUT'
+                        ? 'is-scout'
+                        : role === 'AGENCY'
+                          ? 'is-agency'
+                          : 'is-talent';
                   const title =
                     role === 'CLIENT'
                       ? `${displayName} (Client)`
                       : role === 'SCOUT'
                         ? `${displayName} (Scout)`
-                        : `${displayName} (Talent)`;
+                        : role === 'AGENCY'
+                          ? `${currentUser?.agency_name || displayName} (Agency)`
+                          : `${displayName} (Talent)`;
                   const sub =
                     role === 'CLIENT'
                       ? 'Client • Basic'
                       : role === 'SCOUT'
                         ? 'Scout • Verified'
-                        : 'Talent • Basic';
+                        : role === 'AGENCY'
+                          ? 'Agency • Team'
+                          : 'Talent • Basic';
                   return (
                     <button
                       key={role}
@@ -1508,73 +1602,122 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         </div>
       )}
 
-      {/* Prospects Hover Popover */}
+      {/* Prospects / Jobs / Network Hover Popover */}
       {openMenu === 'prospects' && (
         <div
           className="rf-rail-popover is-prospects"
           role="dialog"
-          aria-label="Gigs menu"
+          aria-label={`${prospectsLabel} menu`}
           onMouseEnter={() => openOnHover('prospects')}
           onMouseLeave={() => scheduleClose('prospects')}
         >
           <div className="rf-rail-prospects-links">
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/proposals')}>
-              <span>Proposals and offers</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/jobs?tab=saved')}>
-              <span>Saved job posts</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/my-services')}>
-              <span>My services</span>
-            </button>
-          </div>
-
-          <div className="rf-rail-divider" />
-
-          <div className="rf-rail-prospects-section-title">Reach more clients</div>
-
-          <div className="rf-rail-prospects-toggles">
-            <button
-              type="button"
-              className="rf-rail-prospects-toggle"
-              onClick={toggleOpenForWork}
-            >
-              <div>
-                <div className="rf-rail-prospects-toggle-name">Open for work</div>
-                <div className="rf-rail-prospects-toggle-val">{openForWork ? 'On' : 'Off'}</div>
-              </div>
-              <Pencil size={15} className="rf-rail-prospects-edit" />
-            </button>
-
-            <button
-              type="button"
-              className="rf-rail-prospects-toggle"
-              onClick={toggleBoostProfile}
-            >
-              <div>
-                <div className="rf-rail-prospects-toggle-name">Boost your profile</div>
-                <div className="rf-rail-prospects-toggle-val">{boostProfile ? 'On' : 'Off'}</div>
-              </div>
-              <Pencil size={15} className="rf-rail-prospects-edit" />
-            </button>
-          </div>
-
-          <div className="rf-rail-prospects-credits">
-            <div className="rf-rail-prospects-credits-row">
-              <span>Refeir Credits</span>
-              <span className="rf-rail-prospects-credits-val">{currentUser?.is_pro ? 80 : 20}</span>
-            </div>
-            <p className="rf-rail-prospects-credits-note">
+            {prospectsLinks.map(link => (
               <button
+                key={link.label}
                 type="button"
-                className="rf-rail-prospects-credits-link"
-                onClick={() => go('/pricing')}
+                className="rf-rail-pop-item"
+                onClick={() => go(link.path)}
               >
-                Get Refeir Credits
-              </button>{' '}
-              to send proposals or promote yourself
-            </p>
+                <span>{link.label}</span>
+              </button>
+            ))}
           </div>
+
+          {(activeRole === 'TALENT' || activeRole === 'AGENCY' || !activeRole) && (
+            <>
+              <div className="rf-rail-divider" />
+              <div className="rf-rail-prospects-section-title">Reach more clients</div>
+              <div className="rf-rail-prospects-toggles">
+                <button
+                  type="button"
+                  className="rf-rail-prospects-toggle"
+                  onClick={toggleOpenForWork}
+                >
+                  <div>
+                    <div className="rf-rail-prospects-toggle-name">Open for work</div>
+                    <div className="rf-rail-prospects-toggle-val">{openForWork ? 'On' : 'Off'}</div>
+                  </div>
+                  <Pencil size={15} className="rf-rail-prospects-edit" />
+                </button>
+
+                <button
+                  type="button"
+                  className="rf-rail-prospects-toggle"
+                  onClick={toggleBoostProfile}
+                >
+                  <div>
+                    <div className="rf-rail-prospects-toggle-name">
+                      {activeRole === 'AGENCY' ? 'Boost agency profile' : 'Boost your profile'}
+                    </div>
+                    <div className="rf-rail-prospects-toggle-val">{boostProfile ? 'On' : 'Off'}</div>
+                  </div>
+                  <Pencil size={15} className="rf-rail-prospects-edit" />
+                </button>
+              </div>
+
+              <div className="rf-rail-prospects-credits">
+                <div className="rf-rail-prospects-credits-row">
+                  <span>Refeir Credits</span>
+                  <span className="rf-rail-prospects-credits-val">{currentUser?.is_pro ? 80 : 20}</span>
+                </div>
+                <p className="rf-rail-prospects-credits-note">
+                  <button
+                    type="button"
+                    className="rf-rail-prospects-credits-link"
+                    onClick={() => go('/pricing')}
+                  >
+                    Get Refeir Credits
+                  </button>{' '}
+                  to send proposals or promote yourself
+                </p>
+              </div>
+            </>
+          )}
+
+          {activeRole === 'SCOUT' && (
+            <>
+              <div className="rf-rail-divider" />
+              <div className="rf-rail-prospects-credits">
+                <div className="rf-rail-prospects-credits-row">
+                  <span>Scout Commission</span>
+                  <span className="rf-rail-prospects-credits-val">10%</span>
+                </div>
+                <p className="rf-rail-prospects-credits-note">
+                  <button
+                    type="button"
+                    className="rf-rail-prospects-credits-link"
+                    onClick={() => go('/scout-links')}
+                  >
+                    Share scout link
+                  </button>{' '}
+                  to earn lifetime referral fees
+                </p>
+              </div>
+            </>
+          )}
+
+          {activeRole === 'CLIENT' && (
+            <>
+              <div className="rf-rail-divider" />
+              <div className="rf-rail-prospects-credits">
+                <div className="rf-rail-prospects-credits-row">
+                  <span>Escrow Protection</span>
+                  <span className="rf-rail-prospects-credits-val">USD</span>
+                </div>
+                <p className="rf-rail-prospects-credits-note">
+                  <button
+                    type="button"
+                    className="rf-rail-prospects-credits-link"
+                    onClick={() => go('/wallet')}
+                  >
+                    Fund escrow
+                  </button>{' '}
+                  to hire vetted African talent safely
+                </p>
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -1588,18 +1731,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           onMouseLeave={() => scheduleClose('deals')}
         >
           <div className="rf-rail-prospects-links">
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=active')}>
-              <span>Active orders</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=all')}>
-              <span>All orders</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=diary')}>
-              <span>Work diary</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/orders?tab=direct')}>
-              <span>Direct orders</span>
-            </button>
+            {dealsLinks.map(link => (
+              <button
+                key={link.label}
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => go(link.path)}
+              >
+                <span>{link.label}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -1614,24 +1755,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           onMouseLeave={() => scheduleClose('payments')}
         >
           <div className="rf-rail-prospects-links">
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=overview')}>
-              <span>Overview</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=transactions')}>
-              <span>Transactions</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=withdraw')}>
-              <span>Withdraw earnings</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=billing')}>
-              <span>Billings and earnings</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=reports')}>
-              <span>My reports</span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet?tab=taxes')}>
-              <span>Taxes</span>
-            </button>
+            {paymentsLinks.map(link => (
+              <button
+                key={link.label}
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => go(link.path)}
+              >
+                <span>{link.label}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}

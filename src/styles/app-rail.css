@@ -469,6 +469,11 @@
   color: #b91c1c;
 }
 
+.rf-rail-account-badge.is-agency {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
 .rf-rail-pop-head {
   display: flex;
   align-items: center;

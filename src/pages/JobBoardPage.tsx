@@ -633,7 +633,9 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       ? 'Client • Trust Vault Escrow'
       : activeRole === 'SCOUT'
         ? 'Verified Refeir Scout'
-        : `${userSkills.slice(0, 2).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' | ') || 'Talent'}...`);
+        : activeRole === 'AGENCY'
+          ? 'Verified Refeir Agency'
+          : `${userSkills.slice(0, 2).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' | ') || 'Talent'}...`);
 
   return (
     <div className="rf-jb">

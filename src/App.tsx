@@ -293,6 +293,7 @@ export const App: React.FC = () => {
         }
         if (
           currentUser.active_role !== 'TALENT' &&
+          currentUser.active_role !== 'AGENCY' &&
           currentUser.active_role !== 'SCOUT' &&
           currentUser.active_role !== 'ADMIN'
         ) {
@@ -331,8 +332,8 @@ export const App: React.FC = () => {
             />
           );
         }
-        if (currentUser.active_role === 'TALENT') {
-          if (!currentUser.talent_onboarding_completed) {
+        if (currentUser.active_role === 'TALENT' || currentUser.active_role === 'AGENCY') {
+          if (currentUser.active_role === 'TALENT' && !currentUser.talent_onboarding_completed) {
             return <RoleOnboardingGate targetRole="TALENT" onNavigate={navigate} />;
           }
           return (
@@ -482,7 +483,11 @@ export const App: React.FC = () => {
           </>
         );
         }
-        if (currentUser.active_role !== 'TALENT' && currentUser.active_role !== 'ADMIN') {
+        if (
+          currentUser.active_role !== 'TALENT' &&
+          currentUser.active_role !== 'AGENCY' &&
+          currentUser.active_role !== 'ADMIN'
+        ) {
           return (
             <ProfileSwitchGate
               targetRole="TALENT"

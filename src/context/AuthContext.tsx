@@ -230,6 +230,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       created_at: new Date().toISOString(),
       scout_onboarding_completed: false,
       talent_onboarding_completed: false,
+      agency_onboarding_completed: false,
       client_onboarding_completed: false
     };
     setCurrentUser(newUser);
@@ -316,7 +317,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const profile = providerProfiles[provider];
-    const roles: UserRole[] = Array.from(new Set<UserRole>(['CLIENT', 'SCOUT', 'TALENT', preferredRole]));
+    const roles: UserRole[] = Array.from(new Set<UserRole>(['CLIENT', 'SCOUT', 'TALENT', 'AGENCY', preferredRole]));
     const newUser: User = {
       id: `user-${provider}-${Date.now()}`,
       email: profile.email,
@@ -334,6 +335,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       created_at: new Date().toISOString(),
       scout_onboarding_completed: true,
       talent_onboarding_completed: true,
+      agency_onboarding_completed: true,
       client_onboarding_completed: true,
     };
 

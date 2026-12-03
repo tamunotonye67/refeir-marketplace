@@ -206,9 +206,24 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
   const [draftDates, setDraftDates] = useState('');
   const [draftDesc, setDraftDesc] = useState('');
 
-  const displayName = currentUser
+  const activeRole = currentUser?.active_role;
+  const baseName = currentUser
     ? `${currentUser.first_name} ${currentUser.last_name?.charAt(0) || ''}.`.trim()
     : 'Refeir Member';
+  const displayName =
+    activeRole === 'AGENCY'
+      ? currentUser?.agency_name || baseName
+      : activeRole === 'CLIENT'
+        ? currentUser?.company_name || baseName
+        : baseName;
+  const roleBadgeLabel =
+    activeRole === 'CLIENT'
+      ? 'Verified Client'
+      : activeRole === 'SCOUT'
+        ? 'Verified Scout'
+        : activeRole === 'AGENCY'
+          ? 'Verified Agency'
+          : 'Verified Talent';
   const initials = currentUser
     ? `${currentUser.first_name?.charAt(0) || ''}${currentUser.last_name?.charAt(0) || ''}`.toUpperCase() || 'R'
     : 'R';
@@ -307,6 +322,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               <div className="rf-prof-name-row">
                 <h1 className="rf-prof-name">{displayName}</h1>
                 <BadgeCheck size={20} className="rf-prof-verified-icon" />
+                <span className="rf-prof-pill-status is-on">{roleBadgeLabel}</span>
               </div>
               <div className="rf-prof-location">
                 <MapPin size={15} />
@@ -347,18 +363,69 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
           {/* Left Sidebar */}
           <aside className="rf-prof-left">
             <div className="rf-prof-stats">
-              <div>
-                <div className="rf-prof-stat-val">{totalEarnings}</div>
-                <div className="rf-prof-stat-lbl">Total earnings</div>
-              </div>
-              <div>
-                <div className="rf-prof-stat-val">{projectsList.length}</div>
-                <div className="rf-prof-stat-lbl">Total jobs</div>
-              </div>
-              <div>
-                <div className="rf-prof-stat-val">148</div>
-                <div className="rf-prof-stat-lbl">Total hours</div>
-              </div>
+              {activeRole === 'CLIENT' ? (
+                <>
+                  <div>
+                    <div className="rf-prof-stat-val">
+                      {formatLocalizedMoney(createMoney(12400, 'USD'), currentUser?.country)}
+                    </div>
+                    <div className="rf-prof-stat-lbl">Total spent</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">{projectsList.length}</div>
+                    <div className="rf-prof-stat-lbl">Jobs posted</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">92%</div>
+                    <div className="rf-prof-stat-lbl">Hire rate</div>
+                  </div>
+                </>
+              ) : activeRole === 'SCOUT' ? (
+                <>
+                  <div>
+                    <div className="rf-prof-stat-val">{totalEarnings}</div>
+                    <div className="rf-prof-stat-lbl">Scout earnings</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">14</div>
+                    <div className="rf-prof-stat-lbl">Placements</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">10%</div>
+                    <div className="rf-prof-stat-lbl">Commission</div>
+                  </div>
+                </>
+              ) : activeRole === 'AGENCY' ? (
+                <>
+                  <div>
+                    <div className="rf-prof-stat-val">{totalEarnings}</div>
+                    <div className="rf-prof-stat-lbl">Agency earnings</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">{projectsList.length}</div>
+                    <div className="rf-prof-stat-lbl">Team contracts</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">8</div>
+                    <div className="rf-prof-stat-lbl">Specialists</div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <div className="rf-prof-stat-val">{totalEarnings}</div>
+                    <div className="rf-prof-stat-lbl">Total earnings</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">{projectsList.length}</div>
+                    <div className="rf-prof-stat-lbl">Total jobs</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">148</div>
+                    <div className="rf-prof-stat-lbl">Total hours</div>
+                  </div>
+                </>
+              )}
             </div>
 
             {canEdit && (

@@ -51,7 +51,7 @@ export interface Money {
 }
 
 // User & Roles
-export type UserRole = 'CLIENT' | 'TALENT' | 'SCOUT' | 'BUSINESS' | 'ADMIN';
+export type UserRole = 'CLIENT' | 'TALENT' | 'SCOUT' | 'AGENCY' | 'BUSINESS' | 'ADMIN';
 
 export type VerificationStatus = 
   | 'UNVERIFIED'
@@ -87,7 +87,7 @@ export interface User {
   created_at: string;
   // Refeir Pro Subscriptions
   is_pro?: boolean;
-  pro_tier?: 'SCOUT_PRO' | 'TALENT_PRO' | 'CLIENT_PRO';
+  pro_tier?: 'SCOUT_PRO' | 'TALENT_PRO' | 'CLIENT_PRO' | 'AGENCY_PRO';
   pro_subscribed_at?: string;
   pro_expires_at?: string;
   airfee_tokens_balance?: number;       // For Scouts: Auto-awarded Airfee tokens for 0% fee rate
@@ -103,6 +103,10 @@ export interface User {
   talent_starting_rate?: number;
   talent_rate_currency?: string;
   talent_availability?: string;
+  agency_onboarding_completed?: boolean;
+  agency_name?: string;
+  agency_team_size?: string;
+  agency_specialty?: string;
   client_onboarding_completed?: boolean;
   company_name?: string;
   company_industry?: string;
