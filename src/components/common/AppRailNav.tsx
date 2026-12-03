@@ -16,6 +16,7 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  Monitor,
   Moon,
   MoreHorizontal,
   Pencil,
@@ -44,7 +45,7 @@ interface AppRailNavProps {
 
 export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate }) => {
   const { currentUser, logout, switchRole } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, themePreference, setThemePreference } = useTheme();
   const {
     notifications,
     unreadCount,
@@ -59,6 +60,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'payments' | 'help' | null>(null);
   const [mobileAccountView, setMobileAccountView] = useState(false);
   const [mobileMoreView, setMobileMoreView] = useState(false);
+  const [showThemeOptions, setShowThemeOptions] = useState(false);
   const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_online_messages') !== '0';
@@ -549,13 +551,81 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     <span>Account health</span>
                   </span>
                 </button>
-                <button type="button" className="rf-rail-drawer-item" onClick={toggleTheme}>
+                <button
+                  type="button"
+                  className={`rf-rail-drawer-item ${showThemeOptions ? 'is-expanded' : ''}`}
+                  onClick={() => setShowThemeOptions(v => !v)}
+                  aria-expanded={showThemeOptions}
+                >
                   <span className="rf-rail-drawer-item-left">
-                    {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
-                    <span>Theme: {theme === 'dark' ? 'Dark' : 'Light'}</span>
+                    {themePreference === 'auto' ? (
+                      <Monitor size={18} />
+                    ) : theme === 'dark' ? (
+                      <Moon size={18} />
+                    ) : (
+                      <Sun size={18} />
+                    )}
+                    <span>
+                      Theme: {themePreference === 'auto' ? 'Auto' : theme === 'dark' ? 'Dark' : 'Light'}
+                    </span>
                   </span>
-                  <ChevronDown size={16} className="rf-rail-drawer-chevron" />
+                  <ChevronDown
+                    size={16}
+                    className={`rf-rail-drawer-chevron ${showThemeOptions ? 'is-open' : ''}`}
+                  />
                 </button>
+                {showThemeOptions && (
+                  <div className="rf-rail-theme-options">
+                    <button
+                      type="button"
+                      className={`rf-rail-theme-opt ${themePreference === 'auto' ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        setThemePreference('auto');
+                        setShowThemeOptions(false);
+                      }}
+                    >
+                      <Monitor size={17} className="rf-rail-theme-opt-icon" />
+                      <span className="rf-rail-theme-opt-copy">
+                        <span className="rf-rail-theme-opt-title">Auto</span>
+                        <span className="rf-rail-theme-opt-desc">
+                          Use the same theme as your device
+                        </span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`rf-rail-theme-opt ${themePreference === 'light' ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        setThemePreference('light');
+                        setShowThemeOptions(false);
+                      }}
+                    >
+                      <Sun size={17} className="rf-rail-theme-opt-icon" />
+                      <span className="rf-rail-theme-opt-copy">
+                        <span className="rf-rail-theme-opt-title">Light</span>
+                        <span className="rf-rail-theme-opt-desc">
+                          Light background with dark text
+                        </span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`rf-rail-theme-opt ${themePreference === 'dark' ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        setThemePreference('dark');
+                        setShowThemeOptions(false);
+                      }}
+                    >
+                      <Moon size={17} className="rf-rail-theme-opt-icon" />
+                      <span className="rf-rail-theme-opt-copy">
+                        <span className="rf-rail-theme-opt-title">Dark</span>
+                        <span className="rf-rail-theme-opt-desc">
+                          Dark background with light text
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   className="rf-rail-drawer-item"
@@ -1254,13 +1324,81 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <span>Account health</span>
               </span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={toggleTheme}>
+            <button
+              type="button"
+              className={`rf-rail-pop-item ${showThemeOptions ? 'is-expanded' : ''}`}
+              onClick={() => setShowThemeOptions(v => !v)}
+              aria-expanded={showThemeOptions}
+            >
               <span className="rf-rail-pop-item-left">
-                {theme === 'dark' ? <Moon size={16} /> : <Sun size={16} />}
-                <span>Theme: {theme === 'dark' ? 'Dark' : 'Light'}</span>
+                {themePreference === 'auto' ? (
+                  <Monitor size={16} />
+                ) : theme === 'dark' ? (
+                  <Moon size={16} />
+                ) : (
+                  <Sun size={16} />
+                )}
+                <span>
+                  Theme: {themePreference === 'auto' ? 'Auto' : theme === 'dark' ? 'Dark' : 'Light'}
+                </span>
               </span>
-              <ChevronDown size={15} />
+              <ChevronDown
+                size={15}
+                className={`rf-rail-drawer-chevron ${showThemeOptions ? 'is-open' : ''}`}
+              />
             </button>
+            {showThemeOptions && (
+              <div className="rf-rail-theme-options">
+                <button
+                  type="button"
+                  className={`rf-rail-theme-opt ${themePreference === 'auto' ? 'is-selected' : ''}`}
+                  onClick={() => {
+                    setThemePreference('auto');
+                    setShowThemeOptions(false);
+                  }}
+                >
+                  <Monitor size={16} className="rf-rail-theme-opt-icon" />
+                  <span className="rf-rail-theme-opt-copy">
+                    <span className="rf-rail-theme-opt-title">Auto</span>
+                    <span className="rf-rail-theme-opt-desc">
+                      Use the same theme as your device
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`rf-rail-theme-opt ${themePreference === 'light' ? 'is-selected' : ''}`}
+                  onClick={() => {
+                    setThemePreference('light');
+                    setShowThemeOptions(false);
+                  }}
+                >
+                  <Sun size={16} className="rf-rail-theme-opt-icon" />
+                  <span className="rf-rail-theme-opt-copy">
+                    <span className="rf-rail-theme-opt-title">Light</span>
+                    <span className="rf-rail-theme-opt-desc">
+                      Light background with dark text
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`rf-rail-theme-opt ${themePreference === 'dark' ? 'is-selected' : ''}`}
+                  onClick={() => {
+                    setThemePreference('dark');
+                    setShowThemeOptions(false);
+                  }}
+                >
+                  <Moon size={16} className="rf-rail-theme-opt-icon" />
+                  <span className="rf-rail-theme-opt-copy">
+                    <span className="rf-rail-theme-opt-title">Dark</span>
+                    <span className="rf-rail-theme-opt-desc">
+                      Dark background with light text
+                    </span>
+                  </span>
+                </button>
+              </div>
+            )}
             <button type="button" className="rf-rail-pop-item" onClick={() => go('/account-settings')}>
               <span className="rf-rail-pop-item-left">
                 <Settings size={16} />

@@ -809,9 +809,75 @@
   animation: rf-sheet-up 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.rf-rail-pop-item.is-expanded,
+.rf-rail-drawer-item.is-expanded {
+  background: var(--rf-bg-deep);
+}
+
+.rf-rail-theme-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.3rem 0.25rem 0.4rem 0.5rem;
+  animation: rf-sub-reveal 180ms ease-out both;
+}
+
+.rf-rail-theme-opt {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 0.5rem 0.625rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--rf-cream);
+  transition: background-color 140ms ease;
+}
+
+.rf-rail-theme-opt:hover,
+.rf-rail-theme-opt.is-selected {
+  background: var(--rf-bg-deep);
+}
+
+.rf-rail-theme-opt.is-selected .rf-rail-theme-opt-title {
+  color: var(--rf-green);
+  font-weight: 700;
+}
+
+.rf-rail-theme-opt-icon {
+  margin-top: 2px;
+  color: var(--rf-slate-300);
+  flex-shrink: 0;
+}
+
+.rf-rail-theme-opt-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.rf-rail-theme-opt-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  line-height: 1.25;
+}
+
+.rf-rail-theme-opt-desc {
+  font-size: 0.76rem;
+  color: var(--rf-slate-400);
+  line-height: 1.35;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rf-rail-popover,
   .rf-rail-submenu-anim,
+  .rf-rail-theme-options,
   .rf-rail-drawer-backdrop,
   .rf-rail-drawer,
   .rf-rail-drawer-sub,
