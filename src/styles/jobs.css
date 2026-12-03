@@ -1269,8 +1269,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 0.75rem;
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: 0.84375rem;
+  font-weight: 600;
   color: var(--rf-slate-400);
 }
 
