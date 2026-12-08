@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
 import { useAuth, SocialAuthProvider } from '../../context/AuthContext';
 import {
-  ShieldCheck,
-  Lock,
+  ArrowRight,
+  Briefcase,
   ChevronLeft,
+  Compass,
   Eye,
   EyeOff,
+  Laptop,
+  Lock,
   Mail,
-  User as UserIcon,
-  Phone,
-  CheckCircle2,
   MapPin,
+  Phone,
+  ShieldCheck,
   Star,
+  User as UserIcon,
+  CheckCircle2,
   X,
 } from 'lucide-react';
 import { GLOBAL_COUNTRIES } from '../../data/countries';
@@ -19,24 +23,19 @@ import { formatMoney } from '../../data/currencies';
 import { TalentProfile } from '../../types';
 import { RefeirLogo } from './RefeirLogo';
 import { SocialAuthButtons } from '../auth/SocialAuthButtons';
+import { TwoFactorChallenge } from '../auth/TwoFactorChallenge';
+import '../../styles/two-factor.css';
 
 interface AuthGateWallProps {
   pageName: string;
   roleRequired?: string;
   initialTab?: 'LOGIN' | 'SIGNUP';
-  initialRole?: 'SCOUT' | 'TALENT' | 'CLIENT';
+  initialRole?: 'SCOUT' | 'TALENT' | 'AGENCY' | 'CLIENT';
   talentToHire?: TalentProfile | null;
   onNavigate: (path: string) => void;
   onSuccess?: () => void;
   onClose?: () => void;
 }
-
-const LEFT_CHECKLIST = [
-  'Milestone escrow protection on every project',
-  '10% lifetime rewards for referring vetted talent',
-  'Identity-verified specialists across 54 countries',
-  'Multi-currency payouts in USD, NGN, KES & GHS',
-];
 
 function formatShortName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
@@ -59,6 +58,8 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
     talentToHire ? 'SIGNUP' : initialTab
   );
   const [showEmailForm, setShowEmailForm] = useState(false);
+  const [loginStep, setLoginStep] = useState<'EMAIL' | 'PASSWORD' | '2FA'>('EMAIL');
+  const [signupStep, setSignupStep] = useState<'ROLE' | 'FORM'>('ROLE');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -67,15 +68,14 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [dialCode, setDialCode] = useState('+234');
-  const [role, setRole] = useState<'SCOUT' | 'TALENT' | 'CLIENT'>(initialRole);
+  const [role, setRole] = useState<'SCOUT' | 'TALENT' | 'AGENCY' | 'CLIENT'>(initialRole);
   const [country, setCountry] = useState('Nigeria');
-  const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   const isStandaloneAuthPage =
     pageName === 'Refeir Account' || pageName === 'Client Registration';
 
-  const completeNavigation = (selectedRole: 'SCOUT' | 'TALENT' | 'CLIENT' = role) => {
+  const completeNavigation = () => {
     if (onSuccess) {
       onSuccess();
       return;
@@ -85,9 +85,7 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
       return;
     }
     if (isStandaloneAuthPage) {
-      if (selectedRole === 'TALENT') onNavigate('/dashboard/talent');
-      else if (selectedRole === 'SCOUT') onNavigate('/dashboard/scout');
-      else onNavigate('/dashboard/client');
+      onNavigate('/jobs');
     }
   };
 
@@ -105,16 +103,50 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
 
   const handleSocialSelect = async (provider: SocialAuthProvider) => {
     await loginWithSocial(provider, role);
-    completeNavigation(role);
+    completeNavigation();
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || submitting) return;
+    if (!email.trim() || submitting) return;
+    if (loginStep === 'EMAIL') {
+      let trusted = false;
+      try {
+        trusted = localStorage.getItem(`refeir_2fa_trusted_${email.trim().toLowerCase()}`) === '1';
+      } catch {}
+      setLoginStep('PASSWORD');
+      if (trusted) return;
+      return;
+    }
+    if (loginStep === 'PASSWORD') {
+      let trusted = false;
+      try {
+        trusted = localStorage.getItem(`refeir_2fa_trusted_${email.trim().toLowerCase()}`) === '1';
+      } catch {}
+      if (!trusted) {
+        setLoginStep('2FA');
+        return;
+      }
+    }
     setSubmitting(true);
     try {
-      await login(email, password || undefined);
-      completeNavigation(role);
+      await login(email.trim(), password || undefined);
+      completeNavigation();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleComplete2FA = async (rememberDevice: boolean) => {
+    setSubmitting(true);
+    try {
+      await login(email.trim(), password || undefined);
+      if (rememberDevice) {
+        try {
+          localStorage.setItem(`refeir_2fa_trusted_${email.trim().toLowerCase()}`, '1');
+        } catch {}
+      }
+      completeNavigation();
     } finally {
       setSubmitting(false);
     }
@@ -138,7 +170,7 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
         active_role: role,
         country,
       });
-      completeNavigation(role);
+      completeNavigation();
     } finally {
       setSubmitting(false);
     }
@@ -468,329 +500,427 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   }
 
   // ===========================================================================
-  // FULL-SCREEN 50/50 SPLIT SIGN IN & SIGN UP PAGE (Matching Reference Images)
+  // MINIMALIST CENTERED LOG IN & SIGN UP PAGES
   // ===========================================================================
+  const isRoleSelect = activeTab === 'SIGNUP' && signupStep === 'ROLE';
+
   return (
-    <section className="rf-sp-auth">
-      {/* LEFT PANEL — Dark Brand Canvas */}
-      <aside className="rf-sp-left">
-        <div className="rf-sp-glow" aria-hidden="true" />
-
-        <div className="rf-sp-left-top">
-          <div
-            onClick={() => onNavigate('/')}
-            style={{ cursor: 'pointer', display: 'inline-flex' }}
-          >
-            <RefeirLogo size="md" isLight={true} showTagline={false} />
-          </div>
-        </div>
-
-        <div className="rf-sp-left-center">
-          <h1 className="rf-sp-hero-title">
-            {activeTab === 'SIGNUP' ? (
-              <>
-                Hire &amp; earn with <span>real confidence</span>
-              </>
-            ) : (
-              <>
-                Welcome back to <span>Refeir</span>
-              </>
-            )}
-          </h1>
-
-          <p className="rf-sp-hero-sub">
-            {activeTab === 'SIGNUP'
-              ? 'Create your free account and join thousands of clients, talents, and scouts across Africa.'
-              : 'Pick up right where you left off — your projects, escrow wallet, and referrals are waiting.'}
-          </p>
-
-          <ul className="rf-sp-checklist">
-            {LEFT_CHECKLIST.map(item => (
-              <li key={item}>
-                <CheckCircle2 size={17} />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="rf-sp-left-bottom">
-          <div className="rf-sp-stats">
-            <div>
-              <strong>2,500+</strong>
-              <span>Talents</span>
-            </div>
-            <div>
-              <strong>54</strong>
-              <span>Countries</span>
-            </div>
-            <div>
-              <strong>4.9/5</strong>
-              <span>Rating</span>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* RIGHT PANEL — Clean White Form Canvas */}
-      <div className="rf-sp-right">
-        <div className="rf-sp-right-inner">
-          <button
-            type="button"
-            className="rf-sp-back"
-            onClick={() => onNavigate('/')}
-          >
-            Back to home
-          </button>
-
-          <div className="rf-sp-card">
-            <h2 className="rf-sp-card-title">
-              {activeTab === 'SIGNUP' ? 'Create your free account' : 'Log in to your account'}
-            </h2>
-            <p className="rf-sp-card-switch">
-              {activeTab === 'SIGNUP' ? (
-                <>
-                  Already registered?{' '}
-                  <button type="button" onClick={() => setActiveTab('LOGIN')}>
-                    Log in
-                  </button>
-                </>
-              ) : (
-                <>
-                  New here?{' '}
-                  <button type="button" onClick={() => setActiveTab('SIGNUP')}>
-                    Create an account
-                  </button>
-                </>
-              )}
-            </p>
-
-            <SocialAuthButtons
-              mode={activeTab}
-              onSelectProvider={handleSocialSelect}
-              dividerText="OR CONTINUE WITH EMAIL"
-            />
-
-            {activeTab === 'LOGIN' ? (
-              <form onSubmit={handleLoginSubmit} className="rf-sp-form">
-                <div className="rf-sp-field">
-                  <label htmlFor="rf-sp-login-email">EMAIL ADDRESS</label>
-                  <div className="rf-sp-input-box">
-                    <Mail size={16} className="rf-sp-icon" />
-                    <input
-                      id="rf-sp-login-email"
-                      type="email"
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      autoComplete="email"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="rf-sp-field">
-                  <label htmlFor="rf-sp-login-password">PASSWORD</label>
-                  <div className="rf-sp-input-box">
-                    <Lock size={16} className="rf-sp-icon" />
-                    <input
-                      id="rf-sp-login-password"
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      autoComplete="current-password"
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="rf-sp-eye"
-                      onClick={() => setShowPassword(p => !p)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="rf-sp-row-between">
-                  <label className="rf-sp-remember">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={e => setRememberMe(e.target.checked)}
-                    />
-                    <span>Remember me</span>
-                  </label>
-
-                  <button
-                    type="button"
-                    className="rf-sp-forgot"
-                    onClick={() =>
-                      alert('A password reset link has been dispatched to your email address.')
-                    }
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-
-                <button type="submit" disabled={submitting} className="rf-sp-submit">
-                  {submitting ? 'Logging in...' : 'Log In'}
-                </button>
-
-                <p className="rf-sp-privacy">
-                  Protected by our{' '}
-                  <button type="button" onClick={() => onNavigate('/privacy')}>
-                    Privacy Policy
-                  </button>
-                  .
-                </p>
-              </form>
-            ) : (
-              <form onSubmit={handleSignupSubmit} className="rf-sp-form">
-                <div className="rf-sp-role-bar" role="radiogroup" aria-label="Account role">
-                  {(['CLIENT', 'TALENT', 'SCOUT'] as const).map(r => (
-                    <button
-                      key={r}
-                      type="button"
-                      className={role === r ? 'is-active' : ''}
-                      onClick={() => setRole(r)}
-                      aria-pressed={role === r}
-                    >
-                      {r === 'CLIENT' ? 'Client' : r === 'TALENT' ? 'Talent' : 'Scout'}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="rf-sp-grid-2">
-                  <div className="rf-sp-field">
-                    <label htmlFor="rf-sp-first-name">FIRST NAME</label>
-                    <div className="rf-sp-input-box">
-                      <UserIcon size={16} className="rf-sp-icon" />
-                      <input
-                        id="rf-sp-first-name"
-                        type="text"
-                        placeholder="Jane"
-                        value={firstName}
-                        onChange={e => setFirstName(e.target.value)}
-                        autoComplete="given-name"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="rf-sp-field">
-                    <label htmlFor="rf-sp-last-name">LAST NAME</label>
-                    <div className="rf-sp-input-box">
-                      <UserIcon size={16} className="rf-sp-icon" />
-                      <input
-                        id="rf-sp-last-name"
-                        type="text"
-                        placeholder="Doe"
-                        value={lastName}
-                        onChange={e => setLastName(e.target.value)}
-                        autoComplete="family-name"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rf-sp-field">
-                  <label htmlFor="rf-sp-signup-email">EMAIL ADDRESS</label>
-                  <div className="rf-sp-input-box">
-                    <Mail size={16} className="rf-sp-icon" />
-                    <input
-                      id="rf-sp-signup-email"
-                      type="email"
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      autoComplete="email"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="rf-sp-field">
-                  <label htmlFor="rf-sp-phone">PHONE NUMBER</label>
-                  <div className="rf-sp-phone-grid">
-                    <select
-                      aria-label="Country dial code"
-                      className="rf-sp-dial"
-                      value={dialCode}
-                      onChange={e => {
-                        const code = e.target.value;
-                        setDialCode(code);
-                        const matched = GLOBAL_COUNTRIES.find(c => c.dialCode === code);
-                        if (matched) setCountry(matched.name);
-                      }}
-                    >
-                      {GLOBAL_COUNTRIES.map(c => (
-                        <option key={c.code} value={c.dialCode}>
-                          {c.code} {c.dialCode}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="rf-sp-input-box">
-                      <Phone size={16} className="rf-sp-icon" />
-                      <input
-                        id="rf-sp-phone"
-                        type="tel"
-                        placeholder="801 234 5678"
-                        value={phone}
-                        onChange={e => setPhone(e.target.value)}
-                        autoComplete="tel"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rf-sp-field">
-                  <label htmlFor="rf-sp-signup-password">PASSWORD</label>
-                  <div className="rf-sp-input-box">
-                    <Lock size={16} className="rf-sp-icon" />
-                    <input
-                      id="rf-sp-signup-password"
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      autoComplete="new-password"
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="rf-sp-eye"
-                      onClick={() => setShowPassword(p => !p)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                  <span className="rf-sp-hint">Must be at least 6 characters.</span>
-                </div>
-
-                <button type="submit" disabled={submitting} className="rf-sp-submit">
-                  {submitting ? 'Creating account...' : 'Create Account'}
-                </button>
-
-                <p className="rf-sp-privacy">
-                  Protected by our{' '}
-                  <button type="button" onClick={() => onNavigate('/privacy')}>
-                    Privacy Policy
-                  </button>
-                  .
-                </p>
-              </form>
-            )}
-          </div>
-
-          <div className="rf-sp-copyright">
-            Copyright &copy; {new Date().getFullYear()} <strong>Refeir Marketplace</strong>. All rights reserved.
-          </div>
+    <section className={`rf-min-auth ${isRoleSelect ? 'is-role-select' : ''}`}>
+      <div className="rf-min-auth-top">
+        <div
+          onClick={() => onNavigate('/')}
+          style={{ cursor: 'pointer', display: 'inline-flex' }}
+        >
+          <RefeirLogo variant="full" size="sm" />
         </div>
       </div>
+
+      <div className="rf-min-auth-center">
+        {activeTab === 'LOGIN' ? (
+          <div className="rf-min-card">
+            {loginStep === '2FA' ? (
+              <TwoFactorChallenge
+                email={email}
+                onComplete={handleComplete2FA}
+                onStartHelpForm={() => onNavigate('/help/two-step-reset')}
+                onClose={handleClose}
+              />
+            ) : (
+              <>
+                <h1 className="rf-min-title">Log in to Refeir</h1>
+
+                <form onSubmit={handleLoginSubmit}>
+                  {loginStep === 'EMAIL' ? (
+                    <>
+                      <div className="rf-min-input-wrap">
+                        <UserIcon size={17} className="rf-min-input-icon" aria-hidden="true" />
+                        <input
+                          type="email"
+                          className="rf-min-input"
+                          placeholder="Username or Email"
+                          value={email}
+                          onChange={e => setEmail(e.target.value)}
+                          autoComplete="email"
+                          required
+                        />
+                      </div>
+
+                      <button type="submit" className="rf-min-primary-btn">
+                        Continue
+                      </button>
+
+                      <div className="rf-min-divider">
+                        <span>or</span>
+                      </div>
+
+                      <div className="rf-min-oauth-stack">
+                        <button
+                          type="button"
+                          className="rf-min-oauth-btn"
+                          onClick={() => handleSocialSelect('google')}
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                          </svg>
+                          <span>Continue with Google</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="rf-min-oauth-btn"
+                          onClick={() => handleSocialSelect('linkedin')}
+                        >
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true">
+                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                          </svg>
+                          <span>Continue with LinkedIn</span>
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ textAlign: 'center', marginBottom: '1rem', fontSize: '0.88rem', color: '#64748b' }}>
+                        <span>{email}</span>{' '}
+                        <button
+                          type="button"
+                          onClick={() => setLoginStep('EMAIL')}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: '#108a00',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            textDecoration: 'underline'
+                          }}
+                        >
+                          Change
+                        </button>
+                      </div>
+
+                      <div className="rf-min-input-wrap">
+                        <Lock size={17} className="rf-min-input-icon" aria-hidden="true" />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          className="rf-min-input"
+                          placeholder="Password"
+                          value={password}
+                          onChange={e => setPassword(e.target.value)}
+                          autoComplete="current-password"
+                          autoFocus
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(p => !p)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          style={{
+                            position: 'absolute',
+                            right: '0.75rem',
+                            border: 0,
+                            background: 'transparent',
+                            color: '#64748b',
+                            cursor: 'pointer',
+                            display: 'grid',
+                            placeItems: 'center'
+                          }}
+                        >
+                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
+                      </div>
+
+                      <button type="submit" disabled={submitting} className="rf-min-primary-btn">
+                        {submitting ? 'Logging in...' : 'Log in'}
+                      </button>
+                    </>
+                  )}
+                </form>
+
+                <div className="rf-min-switch-box">
+                  <span>Don&apos;t have a Refeir account?</span>
+                  <button
+                    type="button"
+                    className="rf-min-outline-btn"
+                    onClick={() => {
+                      setActiveTab('SIGNUP');
+                      setSignupStep('ROLE');
+                    }}
+                  >
+                    Sign Up
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        ) : signupStep === 'ROLE' ? (
+          <div className="rf-min-role-wrap">
+            <h1 className="rf-min-title" style={{ marginBottom: '0.45rem' }}>
+              Welcome to Refeir
+            </h1>
+            <p className="rf-min-role-sub">Which describes you best?</p>
+
+            <div className="rf-min-role-grid">
+              <button
+                type="button"
+                className="rf-min-role-card"
+                onClick={() => {
+                  setRole('CLIENT');
+                  setSignupStep('FORM');
+                }}
+              >
+                <div className="rf-min-role-art" aria-hidden="true">
+                  <Briefcase size={38} strokeWidth={1.7} />
+                </div>
+                <span className="rf-min-role-title">
+                  <span>I&apos;m hiring</span>
+                  <ArrowRight size={16} />
+                </span>
+                <p className="rf-min-role-desc">Post jobs and hire vetted talent</p>
+              </button>
+
+              <button
+                type="button"
+                className="rf-min-role-card"
+                onClick={() => {
+                  setRole('TALENT');
+                  setSignupStep('FORM');
+                }}
+              >
+                <div className="rf-min-role-art" aria-hidden="true">
+                  <Laptop size={38} strokeWidth={1.7} />
+                </div>
+                <span className="rf-min-role-title">
+                  <span>I&apos;m talent or an agency</span>
+                  <ArrowRight size={16} />
+                </span>
+                <p className="rf-min-role-desc">Find jobs, pitch teams &amp; get paid</p>
+              </button>
+
+              <button
+                type="button"
+                className="rf-min-role-card"
+                onClick={() => {
+                  setRole('SCOUT');
+                  setSignupStep('FORM');
+                }}
+              >
+                <div className="rf-min-role-art" aria-hidden="true">
+                  <Compass size={38} strokeWidth={1.7} />
+                </div>
+                <span className="rf-min-role-title">
+                  <span>I&apos;m a scout</span>
+                  <ArrowRight size={16} />
+                </span>
+                <p className="rf-min-role-desc">Refer vetted talent &amp; earn 10%</p>
+              </button>
+            </div>
+
+            <div style={{ fontSize: '0.9rem', color: '#475569' }}>
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('LOGIN');
+                  setLoginStep('EMAIL');
+                }}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: '#108a00',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  textDecoration: 'underline'
+                }}
+              >
+                Log in
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="rf-min-card">
+            <button
+              type="button"
+              onClick={() => setSignupStep('ROLE')}
+              style={{
+                border: 0,
+                background: 'transparent',
+                color: '#475569',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+                cursor: 'pointer',
+                padding: 0,
+                marginBottom: '0.75rem'
+              }}
+            >
+              <ChevronLeft size={15} />
+              <span>Change account type</span>
+            </button>
+
+            <h1 className="rf-min-title" style={{ fontSize: '1.45rem', marginBottom: '1rem' }}>
+              {role === 'CLIENT'
+                ? 'Sign up to hire talent'
+                : role === 'SCOUT'
+                  ? 'Sign up to earn as a scout'
+                  : role === 'AGENCY'
+                    ? 'Register your agency'
+                    : 'Sign up to find work'}
+            </h1>
+
+            {(role === 'TALENT' || role === 'AGENCY') && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '1rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setRole('TALENT')}
+                  className={role === 'TALENT' ? 'rf-min-primary-btn' : 'rf-min-oauth-btn'}
+                  style={{ padding: '0.48rem 0.75rem', fontSize: '0.84rem' }}
+                >
+                  Individual Talent
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole('AGENCY')}
+                  className={role === 'AGENCY' ? 'rf-min-primary-btn' : 'rf-min-oauth-btn'}
+                  style={{ padding: '0.48rem 0.75rem', fontSize: '0.84rem' }}
+                >
+                  Agency
+                </button>
+              </div>
+            )}
+
+            <form onSubmit={handleSignupSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <div className="rf-min-input-wrap">
+                  <input
+                    type="text"
+                    className="rf-min-input no-icon"
+                    placeholder="First name"
+                    value={firstName}
+                    onChange={e => setFirstName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="rf-min-input-wrap">
+                  <input
+                    type="text"
+                    className="rf-min-input no-icon"
+                    placeholder="Last name"
+                    value={lastName}
+                    onChange={e => setLastName(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="rf-min-input-wrap">
+                <Mail size={16} className="rf-min-input-icon" aria-hidden="true" />
+                <input
+                  type="email"
+                  className="rf-min-input"
+                  placeholder="Work or personal email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="rf-min-input-wrap">
+                <select
+                  className="rf-min-input no-icon"
+                  value={country}
+                  onChange={e => setCountry(e.target.value)}
+                  aria-label="Country"
+                >
+                  {GLOBAL_COUNTRIES.map(c => (
+                    <option key={c.code} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="rf-min-input-wrap">
+                <Lock size={16} className="rf-min-input-icon" aria-hidden="true" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  className="rf-min-input"
+                  placeholder="Password (8 or more characters)"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(p => !p)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: '0.75rem',
+                    border: 0,
+                    background: 'transparent',
+                    color: '#64748b',
+                    cursor: 'pointer',
+                    display: 'grid',
+                    placeItems: 'center'
+                  }}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              <button type="submit" disabled={submitting} className="rf-min-primary-btn">
+                {submitting ? 'Creating account...' : 'Create my account'}
+              </button>
+            </form>
+
+            <div className="rf-min-switch-box" style={{ marginTop: '1.25rem' }}>
+              <span>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('LOGIN');
+                    setLoginStep('EMAIL');
+                  }}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    color: '#108a00',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    textDecoration: 'underline'
+                  }}
+                >
+                  Log in
+                </button>
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <footer className="rf-min-foot">
+        &copy; {new Date().getFullYear()} Refeir Marketplace &bull;{' '}
+        <button
+          type="button"
+          onClick={() => onNavigate('/privacy')}
+          style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
+        >
+          Privacy Policy
+        </button>{' '}
+        &bull;{' '}
+        <button
+          type="button"
+          onClick={() => onNavigate('/terms')}
+          style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
+        >
+          Terms of Service
+        </button>
+      </footer>
     </section>
   );
 };
