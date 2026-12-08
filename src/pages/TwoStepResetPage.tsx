@@ -15,18 +15,18 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
   initialEmail = ''
 }) => {
   const { showToast } = useNotification();
-  const [gettingStartedOpen, setGettingStartedOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'GETTING_STARTED' | 'WORK' | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!gettingStartedOpen) return;
+    if (!openMenu) return;
     const handleOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setGettingStartedOpen(false);
+        setOpenMenu(null);
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGettingStartedOpen(false);
+      if (e.key === 'Escape') setOpenMenu(null);
     };
     document.addEventListener('mousedown', handleOutside);
     window.addEventListener('keydown', handleEsc);
@@ -34,7 +34,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
       document.removeEventListener('mousedown', handleOutside);
       window.removeEventListener('keydown', handleEsc);
     };
-  }, [gettingStartedOpen]);
+  }, [openMenu]);
 
   const [email, setEmail] = useState(initialEmail);
   const [noEmailAccess, setNoEmailAccess] = useState(false);
@@ -93,20 +93,22 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
             </button>
             <span className="rf-tsr-hc-label">Help Center</span>
 
-            <nav className="rf-tsr-nav" aria-label="Help Center topics">
-              <div className="rf-tsr-nav-wrap" ref={dropdownRef}>
+            <nav className="rf-tsr-nav" ref={dropdownRef} aria-label="Help Center topics">
+              <div className="rf-tsr-nav-wrap">
                 <button
                   type="button"
-                  className={`rf-tsr-nav-btn ${gettingStartedOpen ? 'is-open' : ''}`}
-                  aria-expanded={gettingStartedOpen}
+                  className={`rf-tsr-nav-btn ${openMenu === 'GETTING_STARTED' ? 'is-open' : ''}`}
+                  aria-expanded={openMenu === 'GETTING_STARTED'}
                   aria-haspopup="menu"
-                  onClick={() => setGettingStartedOpen(v => !v)}
+                  onClick={() =>
+                    setOpenMenu(m => (m === 'GETTING_STARTED' ? null : 'GETTING_STARTED'))
+                  }
                 >
                   <span>Getting started</span>
                   <ChevronDown size={14} />
                 </button>
 
-                {gettingStartedOpen && (
+                {openMenu === 'GETTING_STARTED' && (
                   <div className="rf-tsr-dropdown" role="menu" aria-label="Getting started">
                     <div className="rf-tsr-dd-section">
                       <div className="rf-tsr-dd-heading">Talent &amp; Agency</div>
@@ -115,7 +117,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/why-refeir');
                         }}
                       >
@@ -126,7 +128,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/pricing');
                         }}
                       >
@@ -137,7 +139,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/account/profile');
                         }}
                       >
@@ -148,7 +150,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/pricing');
                         }}
                       >
@@ -163,7 +165,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/help');
                         }}
                       >
@@ -174,7 +176,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/account/profile');
                         }}
                       >
@@ -185,7 +187,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/agencies');
                         }}
                       >
@@ -196,7 +198,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/scout-sourcing');
                         }}
                       >
@@ -211,7 +213,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/scouts');
                         }}
                       >
@@ -222,7 +224,7 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                         role="menuitem"
                         className="rf-tsr-dd-item"
                         onClick={() => {
-                          setGettingStartedOpen(false);
+                          setOpenMenu(null);
                           onNavigate('/scout-links');
                         }}
                       >
@@ -233,9 +235,144 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                 )}
               </div>
 
-              <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/jobs')}>
-                Work
-              </button>
+              <div className="rf-tsr-nav-wrap">
+                <button
+                  type="button"
+                  className={`rf-tsr-nav-btn ${openMenu === 'WORK' ? 'is-open' : ''}`}
+                  aria-expanded={openMenu === 'WORK'}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenMenu(m => (m === 'WORK' ? null : 'WORK'))}
+                >
+                  <span>Work</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {openMenu === 'WORK' && (
+                  <div className="rf-tsr-dropdown" role="menu" aria-label="Work">
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Talent &amp; Agency</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/jobs');
+                        }}
+                      >
+                        Searching for Projects
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/proposals');
+                        }}
+                      >
+                        Send Proposals
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/pricing');
+                        }}
+                      >
+                        Boost your proposal
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/reviews');
+                        }}
+                      >
+                        Reputation &amp; Reviews
+                      </button>
+                    </div>
+
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Client</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/dashboard/client');
+                        }}
+                      >
+                        How to post a job
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/orders');
+                        }}
+                      >
+                        Reviewing proposals
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/orders?tab=active');
+                        }}
+                      >
+                        Managing Contracts
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/reviews');
+                        }}
+                      >
+                        Leave feedback for your talent
+                      </button>
+                    </div>
+
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Scout</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/jobs');
+                        }}
+                      >
+                        Referring Talent to Briefs
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/introductions');
+                        }}
+                      >
+                        Tracking Active Placements
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
               <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/wallet')}>
                 Payment
               </button>
