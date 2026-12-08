@@ -192,7 +192,11 @@ export const JobCard: React.FC<JobCardProps> = ({
                   className="rf-jc-apply-pill"
                   onClick={() => onSelect(job)}
                 >
-                  Apply now
+                  {activeRole === 'SCOUT'
+                    ? 'Refer talent'
+                    : activeRole === 'AGENCY'
+                      ? 'Pitch team'
+                      : 'Apply now'}
                 </button>
               </div>
             )}

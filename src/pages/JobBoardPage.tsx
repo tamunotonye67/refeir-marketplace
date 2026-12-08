@@ -25,6 +25,7 @@ import {
   ChevronRight,
   ChevronUp,
   Compass,
+  Copy,
   Plus,
   Search,
   Filter,
@@ -39,6 +40,7 @@ import {
   Star,
   Info,
   DollarSign,
+  Users,
   X,
   Zap,
   Pause,
@@ -101,7 +103,16 @@ function countActiveFilters(f: JobFilters): number {
 
 export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const { currentUser, login } = useAuth();
-  const { jobsList, talentList, projectsList, postJob, createProject, getClientScorecard } = useMarketplace();
+  const {
+    jobsList,
+    talentList,
+    projectsList,
+    referralsList,
+    postJob,
+    createProject,
+    getClientScorecard,
+    generateClientIntroLink
+  } = useMarketplace();
   const { showToast } = useNotification();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -151,6 +162,8 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   });
   const [showPostJobModal, setShowPostJobModal] = useState(false);
   const [selectedJobForProposal, setSelectedJobForProposal] = useState<Job | null>(null);
+  const [selectedJobForRefer, setSelectedJobForRefer] = useState<Job | null>(null);
+  const [referTalentSearch, setReferTalentSearch] = useState('');
   const [showFiltersModal, setShowFiltersModal] = useState(false);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
@@ -619,6 +632,28 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const isAgency = activeRole === 'AGENCY';
   const canPostJob = isClient || activeRole === 'ADMIN';
 
+  const scoutId = currentUser?.id || 'user-sarah';
+  const scoutFullName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : 'Sarah Adeyemi';
+  const myScoutReferrals = referralsList.filter(r => r.scout_id === scoutId);
+  const activeScoutReferralsCount = myScoutReferrals.filter(
+    r => r.status === 'ACTIVE' || r.status === 'HIRED' || r.status === 'FUNDED'
+  ).length;
+  const myClientProjectsCount = projectsList.filter(
+    p => p.client_id === userKey || p.client_id === 'user-client-kenya'
+  ).length;
+
+  const handleCopyScoutIntroLink = () => {
+    const intro = generateClientIntroLink(scoutId, scoutFullName);
+    try {
+      navigator.clipboard.writeText(intro.link);
+    } catch {}
+    showToast(
+      'Client Intro Link Copied!',
+      'Share with hiring managers to earn monthly Airfee Tokens & 10% referral commissions.',
+      'SUCCESS'
+    );
+  };
+
   const feedTabs: { id: FeedTab; label: string; count?: number }[] = isClient
     ? [
         { id: 'BEST_MATCHES', label: 'Best matches' },
@@ -626,12 +661,26 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         { id: 'PINNED', label: 'Saved talent', count: pinnedJobIds.length },
         { id: 'INVITES', label: 'Agencies' }
       ]
-    : [
-        { id: 'BEST_MATCHES', label: 'Best matches' },
-        { id: 'MOST_RECENT', label: 'Most recent' },
-        { id: 'PINNED', label: 'Pinned jobs', count: pinnedJobIds.length },
-        { id: 'INVITES', label: 'Invites', count: invitedJobIds.length }
-      ];
+    : isScout
+      ? [
+          { id: 'BEST_MATCHES', label: 'Best briefs to refer' },
+          { id: 'MOST_RECENT', label: 'Most recent' },
+          { id: 'PINNED', label: 'Pinned briefs', count: pinnedJobIds.length },
+          { id: 'INVITES', label: 'Client requests', count: invitedJobIds.length }
+        ]
+      : isAgency
+        ? [
+            { id: 'BEST_MATCHES', label: 'Best team briefs' },
+            { id: 'MOST_RECENT', label: 'Most recent' },
+            { id: 'PINNED', label: 'Pinned briefs', count: pinnedJobIds.length },
+            { id: 'INVITES', label: 'Agency invites', count: invitedJobIds.length }
+          ]
+        : [
+            { id: 'BEST_MATCHES', label: 'Best matches' },
+            { id: 'MOST_RECENT', label: 'Most recent' },
+            { id: 'PINNED', label: 'Pinned jobs', count: pinnedJobIds.length },
+            { id: 'INVITES', label: 'Invites', count: invitedJobIds.length }
+          ];
 
   const filteredTalent = useMemo(() => {
     if (!isClient) return [];
@@ -1243,7 +1292,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             <JobCard
               key={job.id}
               job={job}
-              onSelect={j => setSelectedJobForProposal(j)}
+              onSelect={j => (isScout ? setSelectedJobForRefer(j) : setSelectedJobForProposal(j))}
               isPinned={pinnedJobIds.includes(job.id)}
               onTogglePin={handleTogglePin}
               isInvited={invitedJobIds.includes(job.id)}
@@ -1411,6 +1460,9 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                     <span>Active contracts</span>
                   </span>
                   <span className="rf-jb-side-toggle-right">
+                    <span className={`rf-jb-side-pill ${myClientProjectsCount > 0 ? 'is-on' : ''}`}>
+                      {myClientProjectsCount}
+                    </span>
                     <ChevronRight size={14} />
                   </span>
                 </button>
@@ -1430,10 +1482,60 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 </button>
               </div>
             </div>
+          ) : isScout ? (
+            <div className="rf-jb-side-card" data-tour="sidebar-tools">
+              <h2 className="rf-jb-side-title">Scout quick actions</h2>
+              <div className="rf-jb-side-toggles">
+                <button
+                  type="button"
+                  onClick={handleCopyScoutIntroLink}
+                  className="rf-jb-side-toggle-row"
+                >
+                  <span className="rf-jb-side-toggle-label">
+                    <Copy size={14} />
+                    <span>Copy client intro link</span>
+                  </span>
+                  <span className="rf-jb-side-toggle-right">
+                    <ChevronRight size={14} />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/introductions')}
+                  className="rf-jb-side-toggle-row"
+                >
+                  <span className="rf-jb-side-toggle-label">
+                    <Users size={14} />
+                    <span>Introduce a client</span>
+                  </span>
+                  <span className="rf-jb-side-toggle-right">
+                    <ChevronRight size={14} />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/scout-links')}
+                  className="rf-jb-side-toggle-row"
+                >
+                  <span className="rf-jb-side-toggle-label">
+                    <TrendingUp size={14} />
+                    <span>Active referrals</span>
+                  </span>
+                  <span className="rf-jb-side-toggle-right">
+                    <span className={`rf-jb-side-pill ${activeScoutReferralsCount > 0 ? 'is-on' : ''}`}>
+                      {activeScoutReferralsCount}
+                    </span>
+                    <ChevronRight size={14} />
+                  </span>
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="rf-jb-side-card" data-tour="sidebar-tools">
               <h2 className="rf-jb-side-title">
-                {isScout ? 'Boost your placements' : 'Reach more clients'}
+                {isAgency ? 'Agency capacity' : 'Reach more clients'}
               </h2>
 
               <div className="rf-jb-side-toggles">
@@ -1442,16 +1544,14 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                   onClick={() =>
                     toggleAvailability(
                       'workNow',
-                      isScout ? 'Available to source' : isAgency ? 'Accepting retainers' : 'Work Now'
+                      isAgency ? 'Accepting retainers' : 'Work Now'
                     )
                   }
                   className="rf-jb-side-toggle-row"
                 >
                   <span className="rf-jb-side-toggle-label">
                     <Clock size={14} />
-                    <span>
-                      {isScout ? 'Available to source' : isAgency ? 'Accepting retainers' : 'Work Now'}
-                    </span>
+                    <span>{isAgency ? 'Accepting retainers' : 'Work Now'}</span>
                   </span>
                   <span className="rf-jb-side-toggle-right">
                     <span className={`rf-jb-side-pill ${availabilityToggles.workNow ? 'is-on' : ''}`}>
@@ -1466,16 +1566,14 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                   onClick={() =>
                     toggleAvailability(
                       'openForWork',
-                      isScout ? 'Accepting briefs' : isAgency ? 'Open for team briefs' : 'Open for work'
+                      isAgency ? 'Open for team briefs' : 'Open for work'
                     )
                   }
                   className="rf-jb-side-toggle-row"
                 >
                   <span className="rf-jb-side-toggle-label">
                     <CheckCircle2 size={14} />
-                    <span>
-                      {isScout ? 'Accepting briefs' : isAgency ? 'Open for team briefs' : 'Open for work'}
-                    </span>
+                    <span>{isAgency ? 'Open for team briefs' : 'Open for work'}</span>
                   </span>
                   <span className="rf-jb-side-toggle-right">
                     <span className={`rf-jb-side-pill ${availabilityToggles.openForWork ? 'is-on' : ''}`}>
@@ -1485,37 +1583,38 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                   </span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    toggleAvailability(
-                      'boostProfile',
-                      isScout
-                        ? 'Boost scout profile'
-                        : isAgency
-                          ? 'Boost agency profile'
-                          : 'Boost your profile'
-                    )
-                  }
-                  className="rf-jb-side-toggle-row"
-                >
-                  <span className="rf-jb-side-toggle-label">
-                    <TrendingUp size={14} />
-                    <span>
-                      {isScout
-                        ? 'Boost scout profile'
-                        : isAgency
-                          ? 'Boost agency profile'
-                          : 'Boost your profile'}
+                {isAgency ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/account/profile')}
+                    className="rf-jb-side-toggle-row"
+                  >
+                    <span className="rf-jb-side-toggle-label">
+                      <Users size={14} />
+                      <span>Manage team & roster</span>
                     </span>
-                  </span>
-                  <span className="rf-jb-side-toggle-right">
-                    <span className={`rf-jb-side-pill ${availabilityToggles.boostProfile ? 'is-on' : ''}`}>
-                      {availabilityToggles.boostProfile ? 'On' : 'Off'}
+                    <span className="rf-jb-side-toggle-right">
+                      <ChevronRight size={14} />
                     </span>
-                    <Pencil size={13} />
-                  </span>
-                </button>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => toggleAvailability('boostProfile', 'Boost your profile')}
+                    className="rf-jb-side-toggle-row"
+                  >
+                    <span className="rf-jb-side-toggle-label">
+                      <TrendingUp size={14} />
+                      <span>Boost your profile</span>
+                    </span>
+                    <span className="rf-jb-side-toggle-right">
+                      <span className={`rf-jb-side-pill ${availabilityToggles.boostProfile ? 'is-on' : ''}`}>
+                        {availabilityToggles.boostProfile ? 'On' : 'Off'}
+                      </span>
+                      <Pencil size={13} />
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -1537,11 +1636,11 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() =>
-                  onNavigate(isClient ? '/wallet' : isScout ? '/introductions' : '/wallet')
+                  onNavigate(isClient ? '/wallet' : isScout ? '/scout-links' : '/wallet')
                 }
                 className="rf-jb-side-link"
               >
-                {isClient ? 'Fund escrow' : isScout ? 'View pipeline' : 'View details'}
+                {isClient ? 'Fund escrow' : isScout ? 'View referrals' : 'View details'}
               </button>
               <span className="rf-jb-side-sep" aria-hidden="true">|</span>
               <button
@@ -1551,7 +1650,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                     isClient
                       ? '/dashboard/client'
                       : isScout
-                        ? '/scout-links'
+                        ? '/dashboard/scout'
                         : '/pricing'
                   )
                 }
@@ -1560,7 +1659,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 {isClient
                   ? 'Client Dashboard'
                   : isScout
-                    ? 'Share scout link'
+                    ? 'Scout Dashboard'
                     : currentUser?.is_pro
                       ? 'Manage Pro'
                       : 'Get Refeir Pro'}
@@ -2406,6 +2505,145 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 type="button"
                 className="rf-jb-profile-close-btn"
                 onClick={() => setShowCompleteProfileModal(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Scout Refer Talent to Brief Modal */}
+      {selectedJobForRefer && (
+        <div
+          className="rf-modal-backdrop"
+          onClick={() => {
+            setSelectedJobForRefer(null);
+            setReferTalentSearch('');
+          }}
+        >
+          <div
+            className="rf-modal-content"
+            onClick={e => e.stopPropagation()}
+            style={{ padding: '1.5rem', maxWidth: 'min(540px, calc(100vw - 1rem))' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1rem' }}>
+              <div style={{ minWidth: 0 }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#108a00', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  Scout Referral • 10% Commission
+                </span>
+                <h3 style={{ fontSize: '1.125rem', fontWeight: 700, margin: '0.25rem 0 0', color: isDark ? '#FFFFFF' : '#122B1A' }}>
+                  Refer talent to &ldquo;{selectedJobForRefer.title}&rdquo;
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedJobForRefer(null);
+                  setReferTalentSearch('');
+                }}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: isDark ? '#94A3B8' : '#64748B',
+                  cursor: 'pointer',
+                  padding: '0.25rem'
+                }}
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="rf-jb-search-wrap" style={{ marginBottom: '0.9rem' }}>
+              <Search size={16} className="rf-jb-search-icon" aria-hidden="true" />
+              <input
+                type="text"
+                className="rf-jb-search"
+                placeholder="Search vetted talent or skills..."
+                value={referTalentSearch}
+                onChange={e => setReferTalentSearch(e.target.value)}
+                aria-label="Search vetted talent to refer"
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', maxHeight: '300px', overflowY: 'auto', marginBottom: '1rem' }}>
+              {talentList
+                .filter(t => {
+                  const q = referTalentSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    t.full_name.toLowerCase().includes(q) ||
+                    t.headline.toLowerCase().includes(q) ||
+                    t.skills.some(s => s.toLowerCase().includes(q))
+                  );
+                })
+                .slice(0, 6)
+                .map(talent => (
+                  <div
+                    key={talent.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.75rem',
+                      padding: '0.7rem 0.8rem',
+                      borderRadius: '12px',
+                      border: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid #E2E8F0',
+                      background: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC'
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.9rem', color: isDark ? '#FFFFFF' : '#0F172A' }}>
+                        {talent.full_name}
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: isDark ? '#94A3B8' : '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {talent.headline}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="rf-btn rf-btn-primary rf-btn-sm"
+                      style={{ flexShrink: 0 }}
+                      onClick={() => {
+                        const code = `${scoutId.slice(-4)}-${talent.id.slice(-4)}-${selectedJobForRefer.id.slice(-4)}`.toUpperCase();
+                        const link = `${window.location.origin}/r/${code}`;
+                        try {
+                          navigator.clipboard.writeText(link);
+                        } catch {}
+                        showToast(
+                          'Referral Link Ready!',
+                          `Copied tracked referral link for ${talent.full_name} on "${selectedJobForRefer.title}".`,
+                          'SUCCESS'
+                        );
+                        setSelectedJobForRefer(null);
+                        setReferTalentSearch('');
+                      }}
+                    >
+                      Refer &amp; Copy Link
+                    </button>
+                  </div>
+                ))}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="rf-jb-side-link"
+                onClick={() => {
+                  setSelectedJobForRefer(null);
+                  onNavigate('/scout-links');
+                }}
+              >
+                Manage all scout links
+              </button>
+              <button
+                type="button"
+                className="rf-btn rf-btn-secondary rf-btn-sm"
+                onClick={() => {
+                  setSelectedJobForRefer(null);
+                  setReferTalentSearch('');
+                }}
               >
                 Close
               </button>
