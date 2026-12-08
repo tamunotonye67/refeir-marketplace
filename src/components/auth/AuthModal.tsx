@@ -19,6 +19,7 @@ import { UserRole } from '../../types';
 import { RefeirLogo } from '../common/RefeirLogo';
 import { GLOBAL_COUNTRIES } from '../../data/countries';
 import { SOCIAL_AUTH_PROVIDERS } from './SocialAuthButtons';
+import { TwoFactorChallenge } from './TwoFactorChallenge';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -84,6 +85,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [loginStep, setLoginStep] = useState<'CREDENTIALS' | '2FA'>('CREDENTIALS');
+  const [pendingLogin, setPendingLogin] = useState<{ email: string; password: string } | null>(null);
 
   // Signup fields
   const [firstName, setFirstName] = useState('');
@@ -104,6 +107,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     if (isOpen) {
       setMode(initialMode);
       setSignupStep('ROLE');
+      setLoginStep('CREDENTIALS');
+      setPendingLogin(null);
       setErrorMsg(null);
       setResetSent(false);
     }
@@ -127,6 +132,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const switchMode = (nextMode: 'LOGIN' | 'SIGNUP') => {
     setMode(nextMode);
     setSignupStep('ROLE');
+    setLoginStep('CREDENTIALS');
+    setPendingLogin(null);
     setErrorMsg(null);
     setResetSent(false);
   };
@@ -159,6 +166,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
+    let isTrustedDevice = false;
+    try {
+      isTrustedDevice = localStorage.getItem(`refeir_2fa_trusted_${email.toLowerCase()}`) === '1';
+    } catch {}
+
+    if (!isTrustedDevice) {
+      setPendingLogin({ email, password });
+      setLoginStep('2FA');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await login(email, password);
@@ -167,6 +185,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       onClose();
       onSuccess();
     } catch (err: any) {
+      setErrorMsg(err?.message || 'Invalid email or password. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleComplete2FA = async (rememberDevice: boolean) => {
+    if (!pendingLogin) return;
+    setIsSubmitting(true);
+    setErrorMsg(null);
+    try {
+      await login(pendingLogin.email, pendingLogin.password);
+      if (rememberDevice) {
+        try {
+          localStorage.setItem(`refeir_2fa_trusted_${pendingLogin.email.toLowerCase()}`, '1');
+        } catch {}
+      }
+      setLoginEmail('');
+      setLoginPassword('');
+      setPendingLogin(null);
+      setLoginStep('CREDENTIALS');
+      onClose();
+      onSuccess();
+    } catch (err: any) {
+      setLoginStep('CREDENTIALS');
       setErrorMsg(err?.message || 'Invalid email or password. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -304,7 +347,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* ================================================================
             VIEW 1: LOG IN
            ================================================================ */}
-        {mode === 'LOGIN' && (
+        {mode === 'LOGIN' && loginStep === '2FA' && pendingLogin && (
+          <TwoFactorChallenge
+            email={pendingLogin.email}
+            onComplete={handleComplete2FA}
+            onStartHelpForm={() => {
+              onClose();
+              onNavigate?.('/help/two-step-reset');
+            }}
+            onClose={onClose}
+          />
+        )}
+
+        {mode === 'LOGIN' && loginStep === 'CREDENTIALS' && (
           <div className="rf-uw-body">
             <h2 id="rf-uw-auth-title" className="rf-uw-title">
               Log in to Refeir

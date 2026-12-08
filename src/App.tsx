@@ -43,6 +43,7 @@ import { ContactPage } from './pages/ContactPage';
 import { AboutPage } from './pages/AboutPage';
 import { BlogPage } from './pages/BlogPage';
 import { HelpPage } from './pages/HelpPage';
+import { TwoStepResetPage } from './pages/TwoStepResetPage';
 import { PartnershipsPage } from './pages/PartnershipsPage';
 import { InvestorsPage } from './pages/InvestorsPage';
 import { SuccessStoriesPage } from './pages/SuccessStoriesPage';
@@ -746,6 +747,8 @@ export const App: React.FC = () => {
         return <BlogPage onNavigate={navigate} />;
       case '/help':
         return <HelpPage onNavigate={navigate} />;
+      case '/help/two-step-reset':
+        return <TwoStepResetPage onNavigate={navigate} />;
       case '/success-stories':
         return <SuccessStoriesPage onNavigate={navigate} />;
       case '/reviews':
@@ -854,7 +857,8 @@ export const App: React.FC = () => {
     basePath === '/partnerships' ||
     basePath === '/investors' ||
     basePath === '/affiliates' ||
-    basePath === '/scouts';
+    basePath === '/scouts' ||
+    basePath === '/help/two-step-reset';
 
   // Landing flow pages that showcase an ambient luminous hero gradient
   const isTransparentLandingPage =
