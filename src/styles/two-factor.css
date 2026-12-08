@@ -295,6 +295,12 @@
   flex-wrap: wrap;
 }
 
+.rf-tsr-nav-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .rf-tsr-nav-btn {
   border: 0;
   background: transparent;
@@ -304,14 +310,114 @@
   font-weight: 500;
   cursor: pointer;
   padding: 0.25rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
-.rf-tsr-nav-btn:hover {
+.rf-tsr-nav-btn:hover,
+.rf-tsr-nav-btn.is-open {
   color: #108a00;
 }
 
 [data-theme='dark'] .rf-tsr-nav-btn {
   color: #cbd5e1;
+}
+
+[data-theme='dark'] .rf-tsr-nav-btn:hover,
+[data-theme='dark'] .rf-tsr-nav-btn.is-open {
+  color: #34d399;
+}
+
+.rf-tsr-dropdown {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  left: -0.75rem;
+  width: min(310px, calc(100vw - 1.5rem));
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+  padding: 0.65rem 0;
+  z-index: 60;
+}
+
+.rf-tsr-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 26px;
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  border-left: 1px solid #e2e8f0;
+  transform: rotate(45deg);
+}
+
+[data-theme='dark'] .rf-tsr-dropdown {
+  background: #141c17;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme='dark'] .rf-tsr-dropdown::before {
+  background: #141c17;
+  border-top-color: rgba(255, 255, 255, 0.14);
+  border-left-color: rgba(255, 255, 255, 0.14);
+}
+
+.rf-tsr-dd-section {
+  padding: 0.35rem 0;
+}
+
+.rf-tsr-dd-section + .rf-tsr-dd-section {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 0.25rem;
+  padding-top: 0.55rem;
+}
+
+[data-theme='dark'] .rf-tsr-dd-section + .rf-tsr-dd-section {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.rf-tsr-dd-heading {
+  padding: 0.35rem 1.25rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+[data-theme='dark'] .rf-tsr-dd-heading {
+  color: #94a3b8;
+}
+
+.rf-tsr-dd-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0.52rem 1.25rem 0.52rem 1.75rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #0f172a;
+  cursor: pointer;
+  display: block;
+}
+
+.rf-tsr-dd-item:hover {
+  background: #f8fafc;
+  color: #108a00;
+}
+
+[data-theme='dark'] .rf-tsr-dd-item {
+  color: #f1f5f9;
+}
+
+[data-theme='dark'] .rf-tsr-dd-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #34d399;
 }
 
 .rf-tsr-top-right {

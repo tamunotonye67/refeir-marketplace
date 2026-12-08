@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Home, Search } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, ChevronDown, Home, Search } from 'lucide-react';
 import { RefeirLogo } from '../components/common/RefeirLogo';
 import { GLOBAL_COUNTRIES } from '../data/countries';
 import { useNotification } from '../context/NotificationContext';
@@ -15,6 +15,26 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
   initialEmail = ''
 }) => {
   const { showToast } = useNotification();
+  const [gettingStartedOpen, setGettingStartedOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!gettingStartedOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setGettingStartedOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setGettingStartedOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [gettingStartedOpen]);
 
   const [email, setEmail] = useState(initialEmail);
   const [noEmailAccess, setNoEmailAccess] = useState(false);
@@ -74,9 +94,145 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
             <span className="rf-tsr-hc-label">Help Center</span>
 
             <nav className="rf-tsr-nav" aria-label="Help Center topics">
-              <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/help')}>
-                Getting started
-              </button>
+              <div className="rf-tsr-nav-wrap" ref={dropdownRef}>
+                <button
+                  type="button"
+                  className={`rf-tsr-nav-btn ${gettingStartedOpen ? 'is-open' : ''}`}
+                  aria-expanded={gettingStartedOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setGettingStartedOpen(v => !v)}
+                >
+                  <span>Getting started</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {gettingStartedOpen && (
+                  <div className="rf-tsr-dropdown" role="menu" aria-label="Getting started">
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Talent &amp; Agency</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/why-refeir');
+                        }}
+                      >
+                        Intro to Refeir
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/pricing');
+                        }}
+                      >
+                        Understanding and Using Refeir Credits
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/account/profile');
+                        }}
+                      >
+                        Creating a Strong Profile
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/pricing');
+                        }}
+                      >
+                        Refeir Pro
+                      </button>
+                    </div>
+
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Client</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/help');
+                        }}
+                      >
+                        Getting started
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/account/profile');
+                        }}
+                      >
+                        Add or Switch Account Type
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/agencies');
+                        }}
+                      >
+                        Talent vs. Agency
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/scout-sourcing');
+                        }}
+                      >
+                        Refeir Desk Concierge
+                      </button>
+                    </div>
+
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Scout</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/scouts');
+                        }}
+                      >
+                        Intro to Scouting (10% Commission)
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setGettingStartedOpen(false);
+                          onNavigate('/scout-links');
+                        }}
+                      >
+                        Sharing Scout &amp; Client Intro Links
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/jobs')}>
                 Work
               </button>
