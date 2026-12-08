@@ -66,7 +66,6 @@ import { ScoutLinksPage } from './pages/ScoutLinksPage';
 import { SubCategoryLandingPage } from './pages/SubCategoryLandingPage';
 import { AuthGateWall } from './components/common/AuthGateWall';
 import { RoleOnboardingGate } from './components/common/RoleOnboardingGate';
-import { ProfileSwitchGate } from './components/common/ProfileSwitchGate';
 
 import { TalentProfile, Service, ScoutProfile } from './types';
 import { SEED_TALENT } from './data/seedTalent';
@@ -350,16 +349,6 @@ export const App: React.FC = () => {
           </>
         );
         }
-        if (currentUser.active_role !== 'SCOUT' && currentUser.active_role !== 'ADMIN') {
-          return (
-            <ProfileSwitchGate
-              targetRole="SCOUT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('SCOUT')}
-            />
-          );
-        }
         if (!currentUser.scout_onboarding_completed) {
           return <RoleOnboardingGate targetRole="SCOUT" onNavigate={navigate} />;
         }
@@ -376,16 +365,6 @@ export const App: React.FC = () => {
           </>
         );
         }
-        if (currentUser.active_role !== 'SCOUT' && currentUser.active_role !== 'ADMIN') {
-          return (
-            <ProfileSwitchGate
-              targetRole="SCOUT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('SCOUT')}
-            />
-          );
-        }
         return <LinkTelemetryPage onNavigate={navigate} />;
       case '/conversions':
       case '/conversion-rates':
@@ -400,16 +379,6 @@ export const App: React.FC = () => {
           </>
         );
         }
-        if (currentUser.active_role !== 'SCOUT' && currentUser.active_role !== 'ADMIN') {
-          return (
-            <ProfileSwitchGate
-              targetRole="SCOUT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('SCOUT')}
-            />
-          );
-        }
         return <ConversionRatesPage onNavigate={navigate} />;
       case '/introductions':
       case '/scout/introductions':
@@ -422,16 +391,6 @@ export const App: React.FC = () => {
             <AuthGateWall pageName="Introductions" roleRequired="Scout" onNavigate={navigate} />
           </>
         );
-        }
-        if (currentUser.active_role !== 'SCOUT' && currentUser.active_role !== 'ADMIN') {
-          return (
-            <ProfileSwitchGate
-              targetRole="SCOUT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('SCOUT')}
-            />
-          );
         }
         return <ActiveIntroductionsPage onNavigate={navigate} />;
       case '/scout-links':
@@ -447,16 +406,6 @@ export const App: React.FC = () => {
           </>
         );
         }
-        if (currentUser.active_role !== 'SCOUT' && currentUser.active_role !== 'ADMIN') {
-          return (
-            <ProfileSwitchGate
-              targetRole="SCOUT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('SCOUT')}
-            />
-          );
-        }
         return <ScoutLinksPage onNavigate={navigate} />;
       case '/dashboard/talent':
         if (!currentUser) {
@@ -468,20 +417,6 @@ export const App: React.FC = () => {
             <AuthGateWall pageName="Talent Dashboard" roleRequired="Talent" onNavigate={navigate} />
           </>
         );
-        }
-        if (
-          currentUser.active_role !== 'TALENT' &&
-          currentUser.active_role !== 'AGENCY' &&
-          currentUser.active_role !== 'ADMIN'
-        ) {
-          return (
-            <ProfileSwitchGate
-              targetRole="TALENT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('TALENT')}
-            />
-          );
         }
         if (!currentUser.talent_onboarding_completed) {
           return <RoleOnboardingGate targetRole="TALENT" onNavigate={navigate} />;
@@ -505,16 +440,6 @@ export const App: React.FC = () => {
             <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />
           </>
         );
-        }
-        if (currentUser.active_role !== 'CLIENT' && currentUser.active_role !== 'ADMIN') {
-          return (
-            <ProfileSwitchGate
-              targetRole="CLIENT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('CLIENT')}
-            />
-          );
         }
         if (!currentUser.client_onboarding_completed) {
           return <RoleOnboardingGate targetRole="CLIENT" onNavigate={navigate} />;
