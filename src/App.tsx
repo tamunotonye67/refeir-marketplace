@@ -783,6 +783,7 @@ export const App: React.FC = () => {
     basePath === '/investors' ||
     basePath === '/affiliates' ||
     basePath === '/scouts' ||
+    basePath === '/help' ||
     basePath === '/help/two-step-reset';
 
   // Landing flow pages that showcase an ambient luminous hero gradient
