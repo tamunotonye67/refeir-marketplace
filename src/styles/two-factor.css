@@ -294,8 +294,8 @@
 .rf-tsr-nav {
   display: flex;
   align-items: center;
-  gap: 1.15rem;
-  margin-left: 0.45rem;
+  gap: 1.5rem;
+  margin-left: 0.75rem;
 }
 
 .rf-tsr-nav-wrap {
@@ -307,15 +307,16 @@
 .rf-tsr-nav-btn {
   border: 0;
   background: transparent;
-  color: #334155;
+  color: #1e293b;
   font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   cursor: pointer;
   padding: 0.3rem 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.28rem;
   white-space: nowrap;
 }
 
