@@ -279,7 +279,7 @@
 .rf-tsr-hc-label {
   border-left: 1px solid #cbd5e1;
   padding-left: 0.85rem;
-  font-size: 1.04rem;
+  font-size: 1.12rem;
   font-weight: 500;
   color: #475569;
   white-space: nowrap;
@@ -294,7 +294,7 @@
 .rf-tsr-nav {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.45rem;
   margin-left: 0.75rem;
 }
 
@@ -309,7 +309,7 @@
   background: transparent;
   color: #1e293b;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.005em;
   cursor: pointer;
@@ -866,14 +866,11 @@
 .rf-hc-tabs {
   display: flex;
   align-items: center;
-  gap: 1.65rem;
+  gap: 1.85rem;
   border-bottom: 1px solid #e2e8f0;
   margin-top: 0.5rem;
   margin-bottom: 2.15rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  overflow: visible;
 }
 
 .rf-hc-tabs::-webkit-scrollbar {
@@ -888,9 +885,9 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  padding: 0.65rem 0.15rem;
+  padding: 0.7rem 0.15rem;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-weight: 500;
   color: #64748b;
   cursor: pointer;
