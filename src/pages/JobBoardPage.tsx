@@ -1207,7 +1207,12 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 aria-expanded={showFiltersModal}
                 aria-label="Filters"
               >
-                <SlidersHorizontal size={16} />
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="6.25" cy="6.5" r="2.5" stroke="currentColor" strokeWidth="1.9" />
+                  <path d="M11 6.5H16.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                  <path d="M3.5 13.5H9" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                  <circle cx="13.75" cy="13.5" r="2.5" stroke="currentColor" strokeWidth="1.9" />
+                </svg>
                 <span className="rf-jb-filter-label">Filters</span>
                 {activeFilterCount > 0 && (
                   <span className="rf-jb-filter-count">{activeFilterCount}</span>
