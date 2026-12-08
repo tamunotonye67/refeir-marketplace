@@ -346,7 +346,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   return (
     <>
       <div className="rf-rail-frame" aria-hidden="true" />
-      <aside className="rf-rail" ref={railRef} aria-label="Workspace navigation">
+      <aside className="rf-rail" ref={railRef} data-tour="rail-nav" aria-label="Workspace navigation">
       {/* Mobile Top Bar (< 768px) */}
       <div className="rf-rail-mobile-left">
         <button

@@ -713,6 +713,20 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const tourSteps: SpotlightStep[] = useMemo(
     () => [
       {
+        id: 'rail',
+        target: '[data-tour="rail-nav"]',
+        title: 'Your workspace navigation rail',
+        description: isClient
+          ? 'Jump between Home, Chats, Jobs, Deals, Payments, Refrica AI, and your account switcher from this left rail.'
+          : isScout
+            ? 'Navigate between Home, Chats, Network, Deals, Payments, Refrica AI, and your scout tools from this rail.'
+            : isAgency
+              ? 'Switch seamlessly between Home, Chats, Gigs, Deals, Payments, Refrica AI, and your agency profile.'
+              : 'Move effortlessly between Home, Chats, Gigs, Deals, Payments, Refrica AI, and your profile settings.',
+        icon: <Compass size={18} />,
+        placement: 'right'
+      },
+      {
         id: 'hero',
         target: '[data-tour="hero"]',
         title: isClient

@@ -75,7 +75,7 @@ export const SpotlightTour: React.FC<SpotlightTourProps> = ({
       top: Math.max(4, r.top - pad),
       left: Math.max(4, r.left - pad),
       width: Math.min(window.innerWidth - 8, r.width + pad * 2),
-      height: r.height + pad * 2
+      height: Math.min(window.innerHeight - 8, r.height + pad * 2)
     });
   }, [isOpen, currentStep]);
 
