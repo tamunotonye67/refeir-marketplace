@@ -291,21 +291,6 @@ export const App: React.FC = () => {
             </>
           );
         }
-        if (
-          currentUser.active_role !== 'TALENT' &&
-          currentUser.active_role !== 'AGENCY' &&
-          currentUser.active_role !== 'SCOUT' &&
-          currentUser.active_role !== 'ADMIN'
-        ) {
-          return (
-            <ProfileSwitchGate
-              targetRole="TALENT"
-              currentRole={currentUser.active_role}
-              onNavigate={navigate}
-              onSwitch={() => switchRole('TALENT')}
-            />
-          );
-        }
         return <JobBoardPage onNavigate={navigate} />;
       case '/dashboard':
         if (!currentUser) {

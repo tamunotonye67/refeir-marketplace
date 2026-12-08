@@ -3818,7 +3818,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
           setShowSignupModal(false);
         }}
         onSuccess={role => {
-          onNavigate(getRoleDashboardPath(role));
+          onNavigate(role === 'ADMIN' ? '/admin' : '/jobs');
         }}
         onNavigate={onNavigate}
       />
