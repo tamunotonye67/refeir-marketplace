@@ -870,7 +870,7 @@
 .rf-hc-tabs {
   display: flex;
   align-items: center;
-  gap: 1.85rem;
+  gap: 2.1rem;
   border-bottom: 1px solid #e2e8f0;
   margin-top: 0.5rem;
   margin-bottom: 2.15rem;
@@ -887,11 +887,11 @@
 
 .rf-hc-tab {
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3.5px solid transparent;
   background: transparent;
-  padding: 0.7rem 0.15rem;
+  padding: 0.72rem 0.15rem;
   font-family: inherit;
-  font-size: 1.04rem;
+  font-size: 1.15rem;
   font-weight: 500;
   color: #64748b;
   cursor: pointer;
