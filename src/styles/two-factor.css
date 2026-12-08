@@ -772,8 +772,8 @@
 }
 
 .rf-hc-hero-title {
-  margin: 0 0 0.45rem;
-  font-size: clamp(1.65rem, 1.3rem + 1.5vw, 2.35rem);
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.85rem, 1.45rem + 1.65vw, 2.65rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.18;
