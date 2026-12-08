@@ -945,7 +945,7 @@
 
 .rf-hc-card-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   font-weight: 600;
   color: #0f172a;
 }
@@ -956,8 +956,8 @@
 
 .rf-hc-card-desc {
   margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.45;
+  font-size: 0.94rem;
+  line-height: 1.5;
   color: #475569;
 }
 
