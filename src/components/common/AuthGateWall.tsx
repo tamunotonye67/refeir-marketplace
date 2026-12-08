@@ -503,9 +503,10 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   // MINIMALIST CENTERED LOG IN & SIGN UP PAGES
   // ===========================================================================
   const isRoleSelect = activeTab === 'SIGNUP' && signupStep === 'ROLE';
+  const isSignupForm = activeTab === 'SIGNUP' && signupStep === 'FORM';
 
   return (
-    <section className={`rf-min-auth ${isRoleSelect ? 'is-role-select' : ''}`}>
+    <section className={`rf-min-auth ${isRoleSelect || isSignupForm ? 'is-role-select' : ''}`}>
       <div className="rf-min-auth-top">
         <div
           onClick={() => onNavigate('/')}
@@ -513,6 +514,26 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
         >
           <RefeirLogo variant="full" size="sm" />
         </div>
+
+        {isSignupForm && (
+          <div className="rf-min-top-switch">
+            {role === 'CLIENT' ? (
+              <>
+                <span>Looking for work?</span>
+                <button type="button" onClick={() => setRole('TALENT')}>
+                  Apply as talent
+                </button>
+              </>
+            ) : (
+              <>
+                <span>Here to hire talent?</span>
+                <button type="button" onClick={() => setRole('CLIENT')}>
+                  Join as a Client
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="rf-min-auth-center">
@@ -739,40 +760,29 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
             </div>
           </div>
         ) : (
-          <div className="rf-min-card">
-            <button
-              type="button"
-              onClick={() => setSignupStep('ROLE')}
-              style={{
-                border: 0,
-                background: 'transparent',
-                color: '#475569',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                cursor: 'pointer',
-                padding: 0,
-                marginBottom: '0.75rem'
-              }}
-            >
-              <ChevronLeft size={15} />
-              <span>Change account type</span>
-            </button>
-
-            <h1 className="rf-min-title" style={{ fontSize: '1.45rem', marginBottom: '1rem' }}>
-              {role === 'CLIENT'
-                ? 'Sign up to hire talent'
-                : role === 'SCOUT'
-                  ? 'Sign up to earn as a scout'
-                  : role === 'AGENCY'
-                    ? 'Register your agency'
-                    : 'Sign up to find work'}
-            </h1>
+          <div className="rf-min-signup-wrap">
+            <div className="rf-min-signup-head">
+              <button
+                type="button"
+                className="rf-min-signup-back"
+                onClick={() => setSignupStep('ROLE')}
+                aria-label="Back to account type"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <h1 className="rf-min-title" style={{ margin: 0 }}>
+                {role === 'CLIENT'
+                  ? 'Sign up to hire talent'
+                  : role === 'SCOUT'
+                    ? 'Sign up to earn as a scout'
+                    : role === 'AGENCY'
+                      ? 'Register your agency'
+                      : 'Sign up to find work'}
+              </h1>
+            </div>
 
             {(role === 'TALENT' || role === 'AGENCY') && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', maxWidth: '320px', margin: '0 auto 1.15rem' }}>
                 <button
                   type="button"
                   onClick={() => setRole('TALENT')}
@@ -792,23 +802,56 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
               </div>
             )}
 
+            <div className="rf-min-oauth-row">
+              <button
+                type="button"
+                className="rf-min-oauth-btn"
+                onClick={() => handleSocialSelect('linkedin')}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
+                <span>Continue with LinkedIn</span>
+              </button>
+
+              <button
+                type="button"
+                className="rf-min-oauth-btn"
+                onClick={() => handleSocialSelect('google')}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                </svg>
+                <span>Continue with Google</span>
+              </button>
+            </div>
+
+            <div className="rf-min-divider">
+              <span>or</span>
+            </div>
+
             <form onSubmit={handleSignupSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
-                <div className="rf-min-input-wrap">
+              <div className="rf-min-grid-2">
+                <div className="rf-min-field">
+                  <label className="rf-min-label" htmlFor="rf-min-first">First name</label>
                   <input
+                    id="rf-min-first"
                     type="text"
                     className="rf-min-input no-icon"
-                    placeholder="First name"
                     value={firstName}
                     onChange={e => setFirstName(e.target.value)}
                     required
                   />
                 </div>
-                <div className="rf-min-input-wrap">
+                <div className="rf-min-field">
+                  <label className="rf-min-label" htmlFor="rf-min-last">Last name</label>
                   <input
+                    id="rf-min-last"
                     type="text"
                     className="rf-min-input no-icon"
-                    placeholder="Last name"
                     value={lastName}
                     onChange={e => setLastName(e.target.value)}
                     required
@@ -816,24 +859,60 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                 </div>
               </div>
 
-              <div className="rf-min-input-wrap">
-                <Mail size={16} className="rf-min-input-icon" aria-hidden="true" />
-                <input
-                  type="email"
-                  className="rf-min-input"
-                  placeholder="Work or personal email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  required
-                />
+              <div className="rf-min-grid-2">
+                <div className="rf-min-field">
+                  <label className="rf-min-label" htmlFor="rf-min-email">
+                    {role === 'CLIENT' ? 'Work email address' : 'Email'}
+                  </label>
+                  <input
+                    id="rf-min-email"
+                    type="email"
+                    className="rf-min-input no-icon"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="rf-min-field">
+                  <label className="rf-min-label" htmlFor="rf-min-pass">Password</label>
+                  <div className="rf-min-input-wrap" style={{ marginBottom: 0 }}>
+                    <input
+                      id="rf-min-pass"
+                      type={showPassword ? 'text' : 'password'}
+                      className="rf-min-input no-icon"
+                      placeholder="Password (8 or more characters)"
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(p => !p)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      style={{
+                        position: 'absolute',
+                        right: '0.75rem',
+                        border: 0,
+                        background: 'transparent',
+                        color: '#64748b',
+                        cursor: 'pointer',
+                        display: 'grid',
+                        placeItems: 'center'
+                      }}
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              <div className="rf-min-input-wrap">
+              <div className="rf-min-field">
+                <label className="rf-min-label" htmlFor="rf-min-country">Country</label>
                 <select
+                  id="rf-min-country"
                   className="rf-min-input no-icon"
                   value={country}
                   onChange={e => setCountry(e.target.value)}
-                  aria-label="Country"
                 >
                   {GLOBAL_COUNTRIES.map(c => (
                     <option key={c.code} value={c.name}>
@@ -843,62 +922,63 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                 </select>
               </div>
 
-              <div className="rf-min-input-wrap">
-                <Lock size={16} className="rf-min-input-icon" aria-hidden="true" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="rf-min-input"
-                  placeholder="Password (8 or more characters)"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(p => !p)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  style={{
-                    position: 'absolute',
-                    right: '0.75rem',
-                    border: 0,
-                    background: 'transparent',
-                    color: '#64748b',
-                    cursor: 'pointer',
-                    display: 'grid',
-                    placeItems: 'center'
-                  }}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              <label className="rf-min-check">
+                <input type="checkbox" defaultChecked />
+                <span>
+                  {role === 'CLIENT'
+                    ? 'Send me emails with tips on how to find talent that fits my needs.'
+                    : role === 'SCOUT'
+                      ? 'Send me emails with active briefs and scout commission opportunities.'
+                      : 'Send me helpful emails to find rewarding work and job leads.'}
+                </span>
+              </label>
+
+              <label className="rf-min-check">
+                <input type="checkbox" required />
+                <span>
+                  Yes, I understand and agree to the{' '}
+                  <button type="button" onClick={() => onNavigate('/terms')}>
+                    Refeir Terms of Service
+                  </button>
+                  , including the{' '}
+                  <button type="button" onClick={() => onNavigate('/terms')}>
+                    User Agreement
+                  </button>{' '}
+                  and{' '}
+                  <button type="button" onClick={() => onNavigate('/privacy')}>
+                    Privacy Policy
+                  </button>
+                  .
+                </span>
+              </label>
+
+              <div className="rf-min-create-wrap">
+                <button type="submit" disabled={submitting} className="rf-min-create-btn">
+                  {submitting ? 'Creating account...' : 'Create my account'}
                 </button>
+
+                <span style={{ fontSize: '0.88rem', color: '#475569' }}>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('LOGIN');
+                      setLoginStep('EMAIL');
+                    }}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: '#108a00',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      textDecoration: 'underline'
+                    }}
+                  >
+                    Log in
+                  </button>
+                </span>
               </div>
-
-              <button type="submit" disabled={submitting} className="rf-min-primary-btn">
-                {submitting ? 'Creating account...' : 'Create my account'}
-              </button>
             </form>
-
-            <div className="rf-min-switch-box" style={{ marginTop: '1.25rem' }}>
-              <span>
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('LOGIN');
-                    setLoginStep('EMAIL');
-                  }}
-                  style={{
-                    border: 0,
-                    background: 'transparent',
-                    color: '#108a00',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    textDecoration: 'underline'
-                  }}
-                >
-                  Log in
-                </button>
-              </span>
-            </div>
           </div>
         )}
       </div>

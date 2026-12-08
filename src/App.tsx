@@ -801,17 +801,21 @@ export const App: React.FC = () => {
   // Any non-excluded functional/product page uses the minimal 1-line utility footer
   const isCompactFooter = !isFullFooterPage;
 
+  // Help Center pages render their own HelpCenterHeader
+  const isHelpCenterPage = basePath === '/help' || basePath === '/help/two-step-reset';
+
   // Signed-in workspace & marketplace pages use the vertical icon-rail navigation
   const useRailNav =
     Boolean(currentUser) &&
     !isChromelessPage &&
     !isFullFooterPage &&
-    !isTransparentLandingPage;
+    !isTransparentLandingPage &&
+    !isHelpCenterPage;
 
   return (
     <div className={useRailNav ? 'rf-shell rf-has-rail' : 'rf-shell'}>
       {/* Global Navigation */}
-      {!isChromelessPage && (
+      {!isChromelessPage && !isHelpCenterPage && (
         useRailNav ? (
           <AppRailNav currentPath={currentPath} onNavigate={navigate} />
         ) : (
@@ -828,7 +832,7 @@ export const App: React.FC = () => {
         className="rf-shell-main"
         style={{
           flex: 1,
-          paddingTop: useRailNav || isChromelessPage || isTransparentLandingPage
+          paddingTop: useRailNav || isChromelessPage || isTransparentLandingPage || isHelpCenterPage
             ? undefined
             : 'var(--rf-header-height, 72px)',
           paddingBottom: 0,
