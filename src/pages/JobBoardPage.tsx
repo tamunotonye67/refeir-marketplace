@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { JobCard, JobReaction } from '../components/marketplace/JobCard';
 import { TalentCard } from '../components/marketplace/TalentCard';
 import { ClientReputationScorecard } from '../components/marketplace/ClientReputationScorecard';
+import { SpotlightTour, SpotlightStep } from '../components/common/SpotlightTour';
 import { CountryFlag } from '../components/common/CountryFlag';
 import {
   formatMoney,
@@ -23,6 +24,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Compass,
   Plus,
   Search,
   Filter,
@@ -33,6 +35,7 @@ import {
   Send,
   MessageSquare,
   Lock,
+  ShieldCheck,
   Star,
   Info,
   DollarSign,
@@ -677,6 +680,112 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           ? 'Verified Refeir Agency'
           : `${userSkills.slice(0, 2).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' | ') || 'Talent'}...`);
 
+  const tourRoleLabel = isClient
+    ? 'Client'
+    : isScout
+      ? 'Scout'
+      : isAgency
+        ? 'Agency'
+        : 'Talent';
+
+  const tourStorageKey = `refeir_jobs_tour_done_${userKey}_${activeRole || 'GUEST'}`;
+  const [showTour, setShowTour] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(tourStorageKey) !== '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      setShowTour(localStorage.getItem(tourStorageKey) !== '1');
+    } catch {}
+  }, [tourStorageKey]);
+
+  const finishTour = () => {
+    setShowTour(false);
+    try {
+      localStorage.setItem(tourStorageKey, '1');
+    } catch {}
+  };
+
+  const tourSteps: SpotlightStep[] = useMemo(
+    () => [
+      {
+        id: 'hero',
+        target: '[data-tour="hero"]',
+        title: isClient
+          ? 'Launch escrow-protected briefs'
+          : isScout
+            ? 'Your scout command deck'
+            : isAgency
+              ? 'Win multi-seat agency contracts'
+              : 'Stand out & get hired faster',
+        description: isClient
+          ? 'Post a contract, request a vetted shortlist via Refeir Desk, or review Trust Vault USD escrow protection right here.'
+          : isScout
+            ? 'Share your verified scout links, track brief demand, and earn guaranteed commissions on every successful placement.'
+            : isAgency
+              ? 'Highlight your agency roster, explore Refeir Pro insights, and pitch enterprise briefs with Trust Vault protection.'
+              : 'Discover Boosted Proposals, Refeir Pro bid insights, and 5% direct contract protection in your rotating highlights.',
+        icon: <Compass size={18} />,
+        placement: 'bottom'
+      },
+      {
+        id: 'search',
+        target: '[data-tour="search"]',
+        title: isClient ? 'Search & filter vetted specialists' : 'Smart search & feed views',
+        description: isClient
+          ? 'Filter by skill, country, or switch between Best matches, Top rated, Saved talent, and Agencies.'
+          : 'Search live briefs by stack or keyword, and switch between Best matches, Most recent, Pinned jobs, and Invites.',
+        icon: <Search size={18} />,
+        placement: 'bottom'
+      },
+      {
+        id: 'feed',
+        target: '[data-tour="feed"]',
+        title: isClient ? 'Review profiles & hire directly' : 'Curated opportunities feed',
+        description: isClient
+          ? 'Inspect verified credentials, ratings, and localized rates—then hire directly or refer talent in one click.'
+          : 'See client verification, proposal activity, and localized rates. Pin favorites or click Apply now to submit your proposal.',
+        icon: <Briefcase size={18} />,
+        placement: 'top'
+      },
+      {
+        id: 'sidebar-tools',
+        target: '[data-tour="sidebar-tools"]',
+        title: isClient ? 'Quick hiring & concierge tools' : 'Control your live availability',
+        description: isClient
+          ? 'Post a new job, jump into active contracts, or request a curated shortlist from Refeir Desk anytime.'
+          : isScout
+            ? 'Toggle your sourcing status and boost your scout profile so clients and talent can reach you first.'
+            : isAgency
+              ? 'Manage retainer availability, team brief status, and agency profile boosts with a single tap.'
+              : 'Toggle Work Now, Open for work, or Boost your profile to appear higher in client searches.',
+        icon: <TrendingUp size={18} />,
+        placement: 'left'
+      },
+      {
+        id: 'sidebar-credits',
+        target: '[data-tour="sidebar-credits"]',
+        title: isClient
+          ? 'Trust Vault escrow & billing'
+          : isScout
+            ? '10% lifetime scout commissions'
+            : 'Credits & Refeir Pro',
+        description: isClient
+          ? 'Fund milestones in USD escrow and open your full Client Dashboard whenever you need deeper analytics.'
+          : isScout
+            ? 'Monitor your referral pipeline and grab your shareable scout link to earn 10% on verified placements.'
+            : 'Track your Refeir Credits balance, inspect wallet details, or upgrade to Refeir Pro for priority access.',
+        icon: <ShieldCheck size={18} />,
+        placement: 'left'
+      }
+    ],
+    [isClient, isScout, isAgency]
+  );
+
   return (
     <div className="rf-jb">
       <div className="rf-jb-layout">
@@ -743,7 +852,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             const slide = visibleSlides[safeSlideIndex];
 
             return (
-              <section className={`rf-jb-hero ${slide.theme}`} aria-label="Refeir highlights">
+              <section className={`rf-jb-hero ${slide.theme}`} data-tour="hero" aria-label="Refeir highlights">
                 {slide.id !== 'boosted' && (
                   <button
                     type="button"
@@ -923,7 +1032,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           )}
 
           {/* Standalone Search */}
-          <div className="rf-jb-search-wrap">
+          <div className="rf-jb-search-wrap" data-tour="search">
             <Search size={17} className="rf-jb-search-icon" aria-hidden="true" />
             <input
               type="text"
@@ -1019,7 +1128,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       {/* Main Feed: Talent & Agencies for Clients, Jobs for Talent / Agency / Scout */}
       {isClient ? (
         filteredTalent.length > 0 ? (
-          <div className="rf-jb-list">
+          <div className="rf-jb-list" data-tour="feed">
             {filteredTalent.slice(0, visibleCount).map(talent => (
               <TalentCard
                 key={talent.id}
@@ -1064,7 +1173,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           </div>
         )
       ) : filteredJobs.length > 0 ? (
-        <div className="rf-jb-list">
+        <div className="rf-jb-list" data-tour="feed">
           {feedTab === 'INVITES' && showArchivedInvites && (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
               <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-slate-400)' }}>
@@ -1233,7 +1342,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
 
           {/* Card 2: Role-Specific Actions / Availability */}
           {isClient ? (
-            <div className="rf-jb-side-card">
+            <div className="rf-jb-side-card" data-tour="sidebar-tools">
               <h2 className="rf-jb-side-title">Hiring tools</h2>
               <div className="rf-jb-side-toggles">
                 <button
@@ -1280,7 +1389,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               </div>
             </div>
           ) : (
-            <div className="rf-jb-side-card">
+            <div className="rf-jb-side-card" data-tour="sidebar-tools">
               <h2 className="rf-jb-side-title">
                 {isScout ? 'Boost your placements' : 'Reach more clients'}
               </h2>
@@ -1370,7 +1479,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           )}
 
           {/* Card 3: Escrow / Commission / Credits Card */}
-          <div className="rf-jb-side-card">
+          <div className="rf-jb-side-card" data-tour="sidebar-credits">
             <div className="rf-jb-side-credits-head">
               <span className="rf-jb-side-title" style={{ margin: 0 }}>
                 {isClient
@@ -1416,6 +1525,15 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               </button>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowTour(true)}
+            className="rf-jb-tour-trigger"
+          >
+            <Compass size={15} />
+            <span>Take a quick tour</span>
+          </button>
         </aside>
       </div>
 
@@ -2253,6 +2371,14 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           </div>
         </div>
       )}
+
+      <SpotlightTour
+        steps={tourSteps}
+        isOpen={showTour}
+        onClose={finishTour}
+        onComplete={finishTour}
+        roleLabel={tourRoleLabel}
+      />
     </div>
   );
 };
