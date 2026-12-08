@@ -456,6 +456,14 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               aria-label="Search Help Center articles"
+              style={{
+                border: 'none',
+                borderWidth: 0,
+                outline: 'none',
+                boxShadow: 'none',
+                background: 'transparent',
+                appearance: 'none'
+              }}
             />
             <button type="submit" className="rf-hc-search-btn" aria-label="Search">
               <Search size={18} />

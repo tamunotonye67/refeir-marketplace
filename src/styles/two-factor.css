@@ -798,12 +798,16 @@
   flex: 1;
   min-width: 0;
   border: 0 !important;
+  border-style: none !important;
+  border-width: 0 !important;
   background: transparent !important;
   font-family: inherit;
   font-size: 0.95rem;
   color: #0f172a;
   outline: none !important;
   box-shadow: none !important;
+  appearance: none;
+  -webkit-appearance: none;
   padding: 0.35rem 0.5rem 0.35rem 0 !important;
 }
 
