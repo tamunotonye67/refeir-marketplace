@@ -582,42 +582,30 @@ export const App: React.FC = () => {
         }
 
         return (
-          <>
-            {!targetTalent && (
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <HomePage onSelectTalent={handleSelectTalent} onSelectService={handleSelectService} onNavigate={navigate} />
-              </div>
-            )}
-            <AuthGateWall
-              pageName={targetTalent ? `Hire ${targetTalent.full_name}` : "Client Registration"}
-              roleRequired={initialRole === 'CLIENT' ? 'Client' : initialRole === 'TALENT' ? 'Talent' : 'Scout'}
-              initialTab="SIGNUP"
-              initialRole={initialRole}
-              talentToHire={targetTalent}
-              onNavigate={navigate}
-              onSuccess={() => {
-                if (targetTalent) {
-                  navigate(`/talent/${targetTalent.id}`);
-                } else {
-                  navigate('/dashboard/client');
-                }
-              }}
-            />
-          </>
+          <AuthGateWall
+            pageName={targetTalent ? `Hire ${targetTalent.full_name}` : "Client Registration"}
+            roleRequired={initialRole === 'CLIENT' ? 'Client' : initialRole === 'TALENT' ? 'Talent' : 'Scout'}
+            initialTab="SIGNUP"
+            initialRole={initialRole}
+            talentToHire={targetTalent}
+            onNavigate={navigate}
+            onSuccess={() => {
+              if (targetTalent) {
+                navigate(`/talent/${targetTalent.id}`);
+              } else {
+                navigate('/jobs');
+              }
+            }}
+          />
         );
       }
       case '/login':
         return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <HomePage onSelectTalent={handleSelectTalent} onSelectService={handleSelectService} onNavigate={navigate} />
-            </div>
-            <AuthGateWall
-              pageName="Refeir Account"
-              initialTab="LOGIN"
-              onNavigate={navigate}
-            />
-          </>
+          <AuthGateWall
+            pageName="Refeir Account"
+            initialTab="LOGIN"
+            onNavigate={navigate}
+          />
         );
       case '/admin-login':
         if (currentUser && currentUser.roles.includes('ADMIN')) {
@@ -747,6 +735,9 @@ export const App: React.FC = () => {
 
   const isChromelessPage = 
     isTalentContactGate ||
+    basePath === '/login' ||
+    basePath === '/signup' ||
+    basePath === '/register' ||
     currentPath === '/admin' || 
     currentPath === '/admin-portal' || 
     currentPath === '/admin-login' || 
