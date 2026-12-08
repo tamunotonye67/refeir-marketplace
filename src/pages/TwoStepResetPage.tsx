@@ -15,7 +15,9 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
   initialEmail = ''
 }) => {
   const { showToast } = useNotification();
-  const [openMenu, setOpenMenu] = useState<'GETTING_STARTED' | 'WORK' | null>(null);
+  const [openMenu, setOpenMenu] = useState<
+    'GETTING_STARTED' | 'WORK' | 'PAYMENT' | 'SAFETY' | 'LEARNING' | 'SUPPORT' | null
+  >(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -373,18 +375,323 @@ export const TwoStepResetPage: React.FC<TwoStepResetPageProps> = ({
                   </div>
                 )}
               </div>
-              <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/wallet')}>
-                Payment
-              </button>
-              <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/trust-safety')}>
-                Account safety
-              </button>
-              <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/blog')}>
-                Learning &amp; growth
-              </button>
-              <button type="button" className="rf-tsr-nav-btn" onClick={() => onNavigate('/help')}>
-                Contact support
-              </button>
+              {/* Payment Dropdown */}
+              <div className="rf-tsr-nav-wrap">
+                <button
+                  type="button"
+                  className={`rf-tsr-nav-btn ${openMenu === 'PAYMENT' ? 'is-open' : ''}`}
+                  aria-expanded={openMenu === 'PAYMENT'}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenMenu(m => (m === 'PAYMENT' ? null : 'PAYMENT'))}
+                >
+                  <span>Payment</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {openMenu === 'PAYMENT' && (
+                  <div className="rf-tsr-dropdown" role="menu" aria-label="Payment">
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Talent &amp; Agency</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/wallet');
+                        }}
+                      >
+                        Manage how you get paid
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/wallet');
+                        }}
+                      >
+                        Multi-Currency Settlement
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/pay-protection');
+                        }}
+                      >
+                        Milestone &amp; Escrow Protection
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/pricing');
+                        }}
+                      >
+                        5% Direct Contract Fee
+                      </button>
+                    </div>
+
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Client</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/wallet');
+                        }}
+                      >
+                        Set up a billing method
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/pay-protection');
+                        }}
+                      >
+                        Trust Vault Milestone Funding
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/wallet');
+                        }}
+                      >
+                        Making payments
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/disputes');
+                        }}
+                      >
+                        How to request a refund
+                      </button>
+                    </div>
+
+                    <div className="rf-tsr-dd-section">
+                      <div className="rf-tsr-dd-heading">Scout</div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/scouts');
+                        }}
+                      >
+                        10% Referral Commissions
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="rf-tsr-dd-item"
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onNavigate('/dashboard/scout');
+                        }}
+                      >
+                        Airfee Tokens &amp; Payouts
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Account Safety Dropdown */}
+              <div className="rf-tsr-nav-wrap">
+                <button
+                  type="button"
+                  className={`rf-tsr-nav-btn ${openMenu === 'SAFETY' ? 'is-open' : ''}`}
+                  aria-expanded={openMenu === 'SAFETY'}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenMenu(m => (m === 'SAFETY' ? null : 'SAFETY'))}
+                >
+                  <span>Account safety</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {openMenu === 'SAFETY' && (
+                  <div className="rf-tsr-dropdown" role="menu" aria-label="Account safety">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/trust-safety');
+                      }}
+                    >
+                      Refeir Trust &amp; Safety
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/trust-safety');
+                      }}
+                    >
+                      Recognizing and Avoiding Scams
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/account/profile');
+                      }}
+                    >
+                      Maintaining a Secure Account
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/contact');
+                      }}
+                    >
+                      Reporting Suspicious Activity
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/disputes');
+                      }}
+                    >
+                      Refeir&apos;s Dispute Resolution Process
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Learning & Growth Dropdown */}
+              <div className="rf-tsr-nav-wrap">
+                <button
+                  type="button"
+                  className={`rf-tsr-nav-btn ${openMenu === 'LEARNING' ? 'is-open' : ''}`}
+                  aria-expanded={openMenu === 'LEARNING'}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenMenu(m => (m === 'LEARNING' ? null : 'LEARNING'))}
+                >
+                  <span>Learning &amp; growth</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {openMenu === 'LEARNING' && (
+                  <div className="rf-tsr-dropdown" role="menu" aria-label="Learning and growth">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/blog');
+                      }}
+                    >
+                      Talent &amp; Agency Best Practices
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/release-notes');
+                      }}
+                    >
+                      Release notes
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/success-stories');
+                      }}
+                    >
+                      Success Stories &amp; Guides
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Contact Support Dropdown */}
+              <div className="rf-tsr-nav-wrap">
+                <button
+                  type="button"
+                  className={`rf-tsr-nav-btn ${openMenu === 'SUPPORT' ? 'is-open' : ''}`}
+                  aria-expanded={openMenu === 'SUPPORT'}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenMenu(m => (m === 'SUPPORT' ? null : 'SUPPORT'))}
+                >
+                  <span>Contact support</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {openMenu === 'SUPPORT' && (
+                  <div className="rf-tsr-dropdown" role="menu" aria-label="Contact support">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/contact');
+                      }}
+                    >
+                      Contact Support
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/help');
+                      }}
+                    >
+                      Refeir Help Center
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-tsr-dd-item is-top"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onNavigate('/community');
+                      }}
+                    >
+                      Resource Center
+                    </button>
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
 

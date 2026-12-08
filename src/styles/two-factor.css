@@ -406,6 +406,10 @@
   display: block;
 }
 
+.rf-tsr-dd-item.is-top {
+  padding-left: 1.25rem;
+}
+
 .rf-tsr-dd-item:hover {
   background: #f8fafc;
   color: #108a00;
