@@ -236,12 +236,10 @@
 }
 
 .rf-tsr-topbar {
-  border-bottom: 1px solid #e2e8f0;
   background: #ffffff;
 }
 
 [data-theme='dark'] .rf-tsr-topbar {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
   background: #0e1511;
 }
 
