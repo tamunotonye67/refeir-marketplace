@@ -130,161 +130,210 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
   AGENCY: [
     {
       id: 'agency-start',
-      title: 'Agency Onboarding',
-      icon: <Building2 size={22} />,
-      description: 'Registering Your Agency, Team Seats & Retainer Positioning',
-      path: '/agencies'
+      title: 'Get Started',
+      icon: <Rocket size={22} />,
+      description: 'How It Works, Getting Started, 5% Fee & Protection',
+      path: '/why-refeir'
     },
     {
-      id: 'agency-profile',
-      title: 'Manage Team & Roster',
-      icon: <UserCheck size={22} />,
-      description: 'Agency Profile, Specialist Roster & Capacity Toggles',
+      id: 'build-agency',
+      title: 'Build Your Agency',
+      icon: <Building2 size={22} />,
+      description: 'Agency Settings, Edit Profile, Team Roster, Stats',
       path: '/account/profile'
     },
     {
-      id: 'team-briefs',
-      title: 'Win Team Briefs',
+      id: 'agency-find-project',
+      title: 'Find a Project',
       icon: <FileText size={22} />,
-      description: 'Pitch Team Proposals, Multi-Seat & Enterprise Contracts',
+      description: 'Search Briefs, Pitch Team Proposals, Accept Offers',
       path: '/jobs'
     },
     {
-      id: 'agency-contracts',
-      title: 'Managing Contracts',
+      id: 'agency-start-working',
+      title: 'Start Working',
       icon: <Briefcase size={22} />,
-      description: 'Active Deliverables, Client Messaging & Reviews',
+      description: 'Messages, Milestones, Contracts, Feedback',
       path: '/orders'
     },
     {
-      id: 'agency-payouts',
-      title: 'Agency Payouts',
+      id: 'agency-get-paid',
+      title: 'Get Paid',
       icon: <Wallet size={22} />,
-      description: 'Multi-Currency Settlement, Statements & Trust Vault',
+      description: 'NGN, GHS, KES & USD Payouts, Reports, Earnings',
       path: '/wallet'
     },
     {
+      id: 'agency-payment-issues',
+      title: 'Payment Issues',
+      icon: <CreditCard size={22} />,
+      description: 'Escrow Timing, Disputes, Refunds',
+      path: '/disputes'
+    },
+    {
+      id: 'agency-account',
+      title: 'Account',
+      icon: <KeyRound size={22} />,
+      description: 'Account Settings, 2FA Reset, Agency Verification',
+      path: '/help/two-step-reset'
+    },
+    {
       id: 'agency-pro',
-      title: 'Refeir Pro for Agencies',
+      title: 'Refeir Pro',
       icon: <Award size={22} />,
       description: 'Priority Enterprise Briefs & Proposal Insights',
       path: '/pricing'
     },
     {
-      id: 'agency-account',
-      title: 'Account & 2FA',
-      icon: <KeyRound size={22} />,
-      description: 'Two-Step Verification Reset & Security Settings',
-      path: '/help/two-step-reset'
-    },
-    {
       id: 'agency-safety',
       title: 'Trust & Safety',
       icon: <ShieldCheck size={22} />,
-      description: 'Escrow Protection, Dispute Mediation & Compliance',
+      description: 'Terms of Service, Escrow Security, Personal Data',
       path: '/trust-safety'
+    },
+    {
+      id: 'agency-catalog',
+      title: 'Service Catalog',
+      icon: <Layers size={22} />,
+      description: 'Pre-packaged agency services & retainers',
+      path: '/my-services'
+    },
+    {
+      id: 'agency-faqs',
+      title: 'FAQs',
+      icon: <HelpCircle size={22} />,
+      description: 'Common Questions, Quick Solutions',
+      path: '#faqs'
     }
   ],
   SCOUT: [
     {
       id: 'scout-intro',
-      title: 'Intro to Scouting',
+      title: 'Get Started',
       icon: <Compass size={22} />,
-      description: 'How 10% Lifetime Referral Commissions Work on Refeir',
+      description: 'How Scouting Works, 10% Lifetime Referral Commission',
       path: '/scouts'
+    },
+    {
+      id: 'scout-profile',
+      title: 'Build Your Scout Profile',
+      icon: <UserCheck size={22} />,
+      description: 'Scout Settings, Verification, Bio & Stats',
+      path: '/account/profile'
+    },
+    {
+      id: 'refer-talent',
+      title: 'Find Briefs to Refer',
+      icon: <FileText size={22} />,
+      description: 'Search Open Briefs & Match Vetted Specialists',
+      path: '/jobs'
     },
     {
       id: 'scout-links',
       title: 'Scout Links & QR',
       icon: <Layers size={22} />,
-      description: 'Generate, Share & Track Referral Links for Briefs',
+      description: 'Generate, Share & Track /r/ Referral Links',
       path: '/scout-links'
     },
     {
       id: 'client-intros',
       title: 'Client Introductions',
       icon: <Briefcase size={22} />,
-      description: 'Introduce Hiring Managers & Earn Monthly Airfee Tokens',
+      description: 'Introduce Hiring Managers & Earn Airfee Tokens',
       path: '/introductions'
     },
     {
-      id: 'refer-talent',
-      title: 'Refer Talent to Briefs',
-      icon: <FileText size={22} />,
-      description: 'Match Vetted Specialists to Open Client Projects',
-      path: '/jobs'
+      id: 'scout-get-paid',
+      title: 'Get Paid',
+      icon: <Wallet size={22} />,
+      description: '10% Commission Payouts in NGN, GHS, KES & USD',
+      path: '/wallet'
     },
     {
       id: 'telemetry',
       title: 'Link Analytics',
       icon: <Rocket size={22} />,
-      description: 'Track Clicks, Conversions & Placement Velocity',
+      description: 'Track Clicks, Conversions & Placement Telemetry',
       path: '/telemetry'
     },
     {
-      id: 'airfee',
-      title: 'Airfee & Payouts',
-      icon: <Ticket size={22} />,
-      description: 'Commission Payouts in NGN, GHS, KES & USD',
-      path: '/dashboard/scout'
+      id: 'scout-account',
+      title: 'Account',
+      icon: <KeyRound size={22} />,
+      description: 'Account Settings, 2FA Reset, Identity Verification',
+      path: '/help/two-step-reset'
     },
     {
-      id: 'scout-account',
-      title: 'Account & 2FA',
-      icon: <KeyRound size={22} />,
-      description: 'Two-Step Verification Reset & Account Security',
-      path: '/help/two-step-reset'
+      id: 'scout-safety',
+      title: 'Trust & Safety',
+      icon: <ShieldCheck size={22} />,
+      description: 'Transparent Disclosure, Terms & Compliance',
+      path: '/trust-safety'
+    },
+    {
+      id: 'scout-dashboard',
+      title: 'Scout Dashboard',
+      icon: <Ticket size={22} />,
+      description: 'Active Referrals, Airfee Hub & Pipeline',
+      path: '/dashboard/scout'
     },
     {
       id: 'scout-faqs',
       title: 'FAQs',
       icon: <HelpCircle size={22} />,
-      description: 'Commission Rules, Attribution & Disclosure',
+      description: 'Common Questions, Quick Solutions',
       path: '#faqs'
     }
   ],
   CLIENT: [
     {
       id: 'client-start',
-      title: 'Get Started Hiring',
+      title: 'Get Started',
       icon: <Rocket size={22} />,
-      description: 'How Refeir Works, Trust Vault Escrow & 5% Fee',
+      description: 'How It Works, Getting Started, Trust Vault Escrow',
       path: '/why-refeir'
-    },
-    {
-      id: 'post-job',
-      title: 'Post a Job',
-      icon: <FileText size={22} />,
-      description: 'Create Project Briefs, Budgets & Invite Specialists',
-      path: '/dashboard/client'
     },
     {
       id: 'discover-talent',
       title: 'Find Talent & Agencies',
       icon: <Search size={22} />,
-      description: 'Browse Vetted African Engineers, Designers & Studios',
+      description: 'Post a Job, Browse Vetted African Specialists',
       path: '/marketplace'
     },
     {
-      id: 'refeir-desk',
-      title: 'Refeir Desk Concierge',
-      icon: <Compass size={22} />,
-      description: 'Request Curated Shortlists Vetted by Refeir Scouts',
-      path: '/scout-sourcing'
+      id: 'make-hire',
+      title: 'Make a Hire',
+      icon: <UserCheck size={22} />,
+      description: 'Evaluate Proposals, Interview Specialists, Send an Offer',
+      path: '/dashboard/client'
     },
     {
       id: 'manage-contracts',
-      title: 'Managing Contracts',
+      title: 'Manage Your Project',
       icon: <Briefcase size={22} />,
-      description: 'Review Deliverables, Approve Milestones & Leave Feedback',
+      description: 'Contracts, Milestone Approvals, Feedback',
       path: '/orders'
     },
     {
-      id: 'billing-escrow',
-      title: 'Billing & Escrow',
+      id: 'pay-for-work',
+      title: 'Pay for Work',
       icon: <Wallet size={22} />,
-      description: 'Fund Milestones in USD, NGN, GHS or KES Safely',
+      description: 'Billing, Fund Escrow, Reports, Invoices, Disputes',
       path: '/wallet'
+    },
+    {
+      id: 'service-options',
+      title: 'Service Options',
+      icon: <Compass size={22} />,
+      description: 'Direct Hire, Refeir Pro, Refeir Desk Concierge',
+      path: '/scout-sourcing'
+    },
+    {
+      id: 'client-account',
+      title: 'Account',
+      icon: <KeyRound size={22} />,
+      description: 'Account Settings, 2FA Reset, Company Profile',
+      path: '/help/two-step-reset'
     },
     {
       id: 'refunds-disputes',
@@ -297,21 +346,21 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
       id: 'client-safety',
       title: 'Trust & Safety',
       icon: <Lock size={22} />,
-      description: 'Verified Talent, IP Protection & Safe Payments',
+      description: 'Terms of Service, Online Safety, Personal Data',
       path: '/trust-safety'
     },
     {
-      id: 'client-account',
-      title: 'Account & 2FA',
-      icon: <KeyRound size={22} />,
-      description: 'Company Settings, Two-Step Verification Reset & Team',
-      path: '/help/two-step-reset'
+      id: 'project-catalog',
+      title: 'Project Catalog',
+      icon: <Layers size={22} />,
+      description: 'Pre-packaged services & fixed-price briefs',
+      path: '/project-catalog'
     },
     {
       id: 'client-faqs',
       title: 'FAQs',
       icon: <HelpCircle size={22} />,
-      description: 'Common Questions & Quick Solutions',
+      description: 'Common Questions, Quick Solutions',
       path: '#faqs'
     }
   ]
