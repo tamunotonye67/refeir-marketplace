@@ -749,11 +749,21 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       {
         id: 'search',
         target: '[data-tour="search"]',
-        title: isClient ? 'Search & filter vetted specialists' : 'Smart search & feed views',
+        title: isClient ? 'Instant talent & agency search' : 'Instant brief search',
         description: isClient
-          ? 'Filter by skill, country, or switch between Best matches, Top rated, Saved talent, and Agencies.'
-          : 'Search live briefs by stack or keyword, and switch between Best matches, Most recent, Pinned jobs, and Invites.',
+          ? 'Search vetted specialists and agencies by skill, role, or country in real time.'
+          : 'Search active contracts and briefs by stack, skill, or keyword in real time.',
         icon: <Search size={18} />,
+        placement: 'bottom'
+      },
+      {
+        id: 'tabs-filters',
+        target: '[data-tour="tabs-filters"]',
+        title: 'Feed views & precision filters',
+        description: isClient
+          ? 'Switch between Best matches, Top rated, Saved talent, and Agencies—or open Filters to narrow down.'
+          : 'Switch between Best matches, Most recent, Pinned jobs, and Invites—or open Filters for rate, location, and client history.',
+        icon: <SlidersHorizontal size={18} />,
         placement: 'bottom'
       },
       {
@@ -765,6 +775,24 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           : 'See client verification, proposal activity, and localized rates. Pin favorites or click Apply now to submit your proposal.',
         icon: <Briefcase size={18} />,
         placement: 'top'
+      },
+      {
+        id: 'sidebar-profile',
+        target: '[data-tour="sidebar-profile"]',
+        title: isClient
+          ? 'Company profile & verification'
+          : isScout
+            ? 'Scout profile & active status'
+            : isAgency
+              ? 'Agency profile & visibility'
+              : 'Your profile & visibility',
+        description: isClient
+          ? 'Keep your company verification and profile complete so top talent and agencies respond faster.'
+          : isAgency
+            ? 'Check your agency visibility and profile completion to win higher-value team briefs.'
+            : 'Track your profile completion and visibility so clients and scouts can discover you effortlessly.',
+        icon: <CheckCircle2 size={18} />,
+        placement: 'left'
       },
       {
         id: 'sidebar-tools',
@@ -1077,7 +1105,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Feed Tabs + Filter Trigger */}
-          <div className="rf-jb-tabs-row">
+          <div className="rf-jb-tabs-row" data-tour="tabs-filters">
             <div className="rf-jb-chips" role="tablist" aria-label="Job feed views">
               {feedTabs.map(tab => (
                 <button
@@ -1291,7 +1319,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         {/* Desktop Right Sidebar */}
         <aside className="rf-jb-sidebar" aria-label="Profile and availability">
           {/* Card 1: Profile Card */}
-          <div className="rf-jb-side-card">
+          <div className="rf-jb-side-card" data-tour="sidebar-profile">
             <div
               className="rf-jb-side-profile"
               role="button"
