@@ -752,10 +752,14 @@
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  padding: 2.75rem 2.75rem;
+  padding: 2.85rem 2.75rem;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background:
-    radial-gradient(circle at 82% 30%, rgba(16, 185, 129, 0.32) 0%, rgba(13, 59, 43, 0.08) 45%, transparent 70%),
-    linear-gradient(125deg, #0d2319 0%, #13422b 58%, #0f2f21 100%);
+    linear-gradient(90deg, rgba(11, 28, 19, 0.94) 0%, rgba(13, 40, 27, 0.82) 44%, rgba(13, 40, 27, 0.22) 74%, rgba(13, 40, 27, 0.08) 100%),
+    url('/images/help-hero-support.jpg') right 26% / cover no-repeat;
   color: #ffffff;
   margin-bottom: 2.25rem;
 }
@@ -980,6 +984,10 @@
 @media (max-width: 640px) {
   .rf-hc-hero {
     padding: 1.75rem 1.15rem;
+    min-height: 240px;
+    background:
+      linear-gradient(180deg, rgba(11, 28, 19, 0.84) 0%, rgba(13, 40, 27, 0.78) 100%),
+      url('/images/help-hero-support.jpg') 65% center / cover no-repeat;
   }
 
   .rf-hc-grid {
