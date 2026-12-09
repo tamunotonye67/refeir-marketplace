@@ -800,7 +800,7 @@
 }
 
 .rf-hc-hero-title {
-  margin: 0 0 1.4rem;
+  margin: 0 0 0.75rem;
   font-size: clamp(1.85rem, 1.45rem + 1.65vw, 2.65rem);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -809,8 +809,9 @@
 
 .rf-hc-hero-sub {
   margin: 0 0 2.5rem;
-  font-size: 0.96rem;
-  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 @keyframes rfHcBorderRotate {
