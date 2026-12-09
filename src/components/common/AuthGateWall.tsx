@@ -3,6 +3,7 @@ import { useAuth, SocialAuthProvider } from '../../context/AuthContext';
 import {
   ArrowRight,
   Briefcase,
+  Building2,
   ChevronLeft,
   Compass,
   Eye,
@@ -713,10 +714,28 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                   <Laptop size={38} strokeWidth={1.7} />
                 </div>
                 <span className="rf-min-role-title">
-                  <span>I&apos;m talent or an agency</span>
+                  <span>I&apos;m a freelancer</span>
                   <ArrowRight size={16} />
                 </span>
-                <p className="rf-min-role-desc">Find jobs, pitch teams &amp; get paid</p>
+                <p className="rf-min-role-desc">Find jobs &amp; get paid directly</p>
+              </button>
+
+              <button
+                type="button"
+                className="rf-min-role-card"
+                onClick={() => {
+                  setRole('AGENCY');
+                  setSignupStep('FORM');
+                }}
+              >
+                <div className="rf-min-role-art" aria-hidden="true">
+                  <Building2 size={38} strokeWidth={1.7} />
+                </div>
+                <span className="rf-min-role-title">
+                  <span>I am an agency</span>
+                  <ArrowRight size={16} />
+                </span>
+                <p className="rf-min-role-desc">Pitch teams &amp; manage client projects</p>
               </button>
 
               <button

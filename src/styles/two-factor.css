@@ -1351,12 +1351,12 @@ input[type='text'].rf-hc-search-input:focus {
 
 .rf-min-role-wrap {
   width: 100%;
-  max-width: 780px;
+  max-width: 620px;
   text-align: center;
 }
 
 .rf-min-role-sub {
-  margin: 0 0 2rem;
+  margin: 0 0 1.75rem;
   font-size: 0.96rem;
   color: #475569;
 }
@@ -1367,8 +1367,8 @@ input[type='text'].rf-hc-search-input:focus {
 
 .rf-min-role-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.05rem;
   margin-bottom: 1.75rem;
 }
 
@@ -1381,6 +1381,7 @@ input[type='text'].rf-hc-search-input:focus {
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
@@ -1396,13 +1397,13 @@ input[type='text'].rf-hc-search-input:focus {
 }
 
 .rf-min-role-art {
-  height: 150px;
+  height: 124px;
   border-radius: 8px;
   background: linear-gradient(135deg, #d1fae5 0%, #ecfccb 100%);
   display: grid;
   place-items: center;
   color: #0f172a;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 
 [data-theme='dark'] .rf-min-role-art {
@@ -1412,7 +1413,7 @@ input[type='text'].rf-hc-search-input:focus {
 
 .rf-min-role-title {
   margin: 0 0 0.25rem;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: inherit;
   display: inline-flex;
@@ -1422,7 +1423,7 @@ input[type='text'].rf-hc-search-input:focus {
 }
 
 .rf-min-role-desc {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.4rem;
   font-size: 0.82rem;
   color: #64748b;
 }
@@ -1437,15 +1438,6 @@ input[type='text'].rf-hc-search-input:focus {
   color: #64748b;
 }
 
-@media (max-width: 760px) {
-  .rf-min-role-grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 360px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-}
-
 @media (max-width: 640px) {
   .rf-min-auth {
     padding: 1rem 0.75rem 1.25rem;
@@ -1457,6 +1449,65 @@ input[type='text'].rf-hc-search-input:focus {
 
   .rf-min-input {
     font-size: 1rem;
+  }
+
+  .rf-min-role-sub {
+    margin-bottom: 1.15rem;
+    font-size: 0.9rem;
+  }
+
+  .rf-min-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .rf-min-role-card {
+    padding: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .rf-min-role-art {
+    height: 74px;
+    border-radius: 7px;
+    margin-bottom: 0.5rem;
+  }
+
+  .rf-min-role-art svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .rf-min-role-title {
+    font-size: 0.84rem;
+    gap: 0.2rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .rf-min-role-title svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .rf-min-role-desc {
+    font-size: 0.72rem;
+    line-height: 1.3;
+    margin-bottom: 0.2rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .rf-min-role-grid {
+    gap: 0.5rem;
+  }
+
+  .rf-min-role-art {
+    height: 62px;
+  }
+
+  .rf-min-role-title {
+    font-size: 0.78rem;
   }
 }
 
