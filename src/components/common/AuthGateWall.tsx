@@ -732,7 +732,7 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                   <Building2 size={38} strokeWidth={1.7} />
                 </div>
                 <span className="rf-min-role-title">
-                  <span>I am an agency</span>
+                  <span>I&apos;m an agency</span>
                   <ArrowRight size={16} />
                 </span>
                 <p className="rf-min-role-desc">Pitch teams &amp; manage client projects</p>
