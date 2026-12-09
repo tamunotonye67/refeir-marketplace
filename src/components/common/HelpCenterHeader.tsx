@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import { RefeirLogo } from './RefeirLogo';
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/two-factor.css';
@@ -19,10 +19,15 @@ export const HelpCenterHeader: React.FC<HelpCenterHeaderProps> = ({
 }) => {
   const { currentUser } = useAuth();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
-  const [localSearch, setLocalSearch] = useState(searchQuery || '');
+  const [draftSearch, setDraftSearch] = useState(searchQuery || '');
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const activeSearch = searchQuery !== undefined ? searchQuery : localSearch;
+  useEffect(() => {
+    if (searchQuery !== undefined) {
+      setDraftSearch(searchQuery);
+    }
+  }, [searchQuery]);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -343,23 +348,42 @@ export const HelpCenterHeader: React.FC<HelpCenterHeaderProps> = ({
 
         <div className="rf-tsr-top-right">
           <div className="rf-tsr-search-wrap">
-            <Search size={15} className="rf-tsr-search-icon" aria-hidden="true" />
+            <Search size={17} className="rf-tsr-search-icon" aria-hidden="true" />
             <input
+              ref={searchInputRef}
               type="text"
               className="rf-tsr-search"
               placeholder="Search articles"
-              value={activeSearch}
-              onChange={e => {
-                if (onSearchChange) onSearchChange(e.target.value);
-                else setLocalSearch(e.target.value);
-              }}
+              value={draftSearch}
+              onChange={e => setDraftSearch(e.target.value)}
               onKeyDown={e => {
-                if (e.key === 'Enter' && activeSearch.trim() && !onSearchChange) {
-                  go('/help');
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (onSearchChange) {
+                    onSearchChange(draftSearch);
+                  } else if (draftSearch.trim()) {
+                    go('/help');
+                  }
                 }
               }}
               aria-label="Search help articles"
             />
+            {draftSearch.length > 0 && (
+              <button
+                type="button"
+                className="rf-tsr-search-clear"
+                onClick={() => {
+                  setDraftSearch('');
+                  if (onSearchChange && searchQuery) {
+                    onSearchChange('');
+                  }
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+              >
+                <X size={15} />
+              </button>
+            )}
           </div>
 
           <button
