@@ -1174,7 +1174,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             </div>
 
             <div className="rf-jb-filter-wrap">
-              {showFilterHint && (
+              {showFilterHint && !showTour && (
                 <div className="rf-jb-filter-hint" role="status" aria-label="Job Filters tip">
                   <div className="rf-jb-filter-hint-head">
                     <div className="rf-jb-filter-hint-title-row">
