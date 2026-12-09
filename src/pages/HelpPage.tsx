@@ -492,7 +492,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
 
           <div className="rf-hc-popular">
             <span>Popular:</span>
-            {['refeir credits', 'escrow', 'get paid', 'scout 10%', '2fa'].map(term => (
+            {['payment', 'refund', 'fees'].map(term => (
               <button
                 key={term}
                 type="button"
