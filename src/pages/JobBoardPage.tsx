@@ -656,28 +656,28 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
 
   const feedTabs: { id: FeedTab; label: string; count?: number }[] = isClient
     ? [
-        { id: 'BEST_MATCHES', label: 'Best matches' },
+        { id: 'BEST_MATCHES', label: 'For You' },
         { id: 'MOST_RECENT', label: 'Top rated' },
         { id: 'PINNED', label: 'Saved talent', count: pinnedJobIds.length },
         { id: 'INVITES', label: 'Agencies' }
       ]
     : isScout
       ? [
-          { id: 'BEST_MATCHES', label: 'Best briefs to refer' },
-          { id: 'MOST_RECENT', label: 'Most recent' },
+          { id: 'BEST_MATCHES', label: 'For You' },
+          { id: 'MOST_RECENT', label: 'Latest' },
           { id: 'PINNED', label: 'Pinned briefs', count: pinnedJobIds.length },
           { id: 'INVITES', label: 'Client requests', count: invitedJobIds.length }
         ]
       : isAgency
         ? [
-            { id: 'BEST_MATCHES', label: 'Best team briefs' },
-            { id: 'MOST_RECENT', label: 'Most recent' },
+            { id: 'BEST_MATCHES', label: 'For You' },
+            { id: 'MOST_RECENT', label: 'Latest' },
             { id: 'PINNED', label: 'Pinned briefs', count: pinnedJobIds.length },
             { id: 'INVITES', label: 'Agency invites', count: invitedJobIds.length }
           ]
         : [
-            { id: 'BEST_MATCHES', label: 'Best matches' },
-            { id: 'MOST_RECENT', label: 'Most recent' },
+            { id: 'BEST_MATCHES', label: 'For You' },
+            { id: 'MOST_RECENT', label: 'Latest' },
             { id: 'PINNED', label: 'Pinned jobs', count: pinnedJobIds.length },
             { id: 'INVITES', label: 'Invites', count: invitedJobIds.length }
           ];
@@ -810,8 +810,8 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
         target: '[data-tour="tabs-filters"]',
         title: 'Feed views & precision filters',
         description: isClient
-          ? 'Switch between Best matches, Top rated, Saved talent, and Agencies—or open Filters to narrow down.'
-          : 'Switch between Best matches, Most recent, Pinned jobs, and Invites—or open Filters for rate, location, and client history.',
+          ? 'Switch between For You, Top rated, Saved talent, and Agencies—or open Filters to narrow down.'
+          : 'Switch between For You, Latest, Pinned jobs, and Invites—or open Filters for rate, location, and client history.',
         icon: <SlidersHorizontal size={18} />,
         placement: 'bottom'
       },
@@ -1254,7 +1254,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             <p style={{ margin: '0 0 1rem', fontSize: '0.875rem', color: 'var(--rf-slate-400)' }}>
               {feedTab === 'PINNED'
                 ? 'Explore the marketplace to bookmark vetted specialists and agencies.'
-                : 'Try another skill, country, or switch to Best matches.'}
+                : 'Try another skill, country, or switch to For You.'}
             </p>
             <button
               type="button"
@@ -1264,7 +1264,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               }}
               className="rf-btn rf-btn-secondary rf-btn-sm"
             >
-              {feedTab === 'PINNED' ? 'Browse best matches' : 'Clear search'}
+              {feedTab === 'PINNED' ? 'Browse For You' : 'Clear search'}
             </button>
           </div>
         )
@@ -1335,7 +1335,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               ? 'Tap the bookmark icon on any job to save it here.'
               : feedTab === 'INVITES'
                 ? "Clients can invite you to apply when your profile matches what they're looking for."
-                : 'Try another keyword or switch to Best matches.'}
+                : 'Try another keyword or switch to For You.'}
           </p>
           {feedTab === 'INVITES' ? (
             <button
@@ -1363,7 +1363,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               }}
               className="rf-btn rf-btn-secondary rf-btn-sm"
             >
-              {feedTab === 'PINNED' ? 'Browse best matches' : 'Clear search'}
+              {feedTab === 'PINNED' ? 'Browse For You' : 'Clear search'}
             </button>
           )}
         </div>
@@ -2149,7 +2149,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               <div className="rf-jb-filter-note">
                 <Info size={16} />
                 <span>
-                  Filters will only apply to &ldquo;Best matches,&rdquo; &ldquo;Most recent,&rdquo; and &ldquo;Nigerian&rdquo; only searches.
+                  Filters will only apply to &ldquo;For You,&rdquo; &ldquo;Latest,&rdquo; and &ldquo;Nigerian&rdquo; only searches.
                 </span>
               </div>
 
