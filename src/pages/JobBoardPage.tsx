@@ -1293,7 +1293,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               </button>
             </div>
           )}
-          {filteredJobs.slice(0, visibleCount).map(job => (
+          {(feedTab === 'MOST_RECENT' ? filteredJobs.slice(0, visibleCount) : filteredJobs).map(job => (
             <JobCard
               key={job.id}
               job={job}
@@ -1307,7 +1307,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             />
           ))}
 
-          {visibleCount < filteredJobs.length && (
+          {feedTab === 'MOST_RECENT' && visibleCount < filteredJobs.length && (
             <div className="rf-jb-load-more-wrap">
               <button
                 type="button"
