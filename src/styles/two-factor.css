@@ -837,10 +837,11 @@
 .rf-hc-popular {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .rf-hc-pop-chip {
@@ -849,9 +850,9 @@
   background: #ffffff;
   color: #0f172a;
   font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 500;
-  padding: 0.28rem 0.72rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  padding: 0.36rem 0.88rem;
   cursor: pointer;
 }
 
