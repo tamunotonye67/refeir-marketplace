@@ -248,14 +248,7 @@ export const App: React.FC = () => {
     // 6. Project Workspace (/projects/:id)
     if (basePath.startsWith('/projects/')) {
       if (!currentUser) {
-        return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <MarketplacePage onNavigate={navigate} onSelectTalent={handleSelectTalent} onSelectService={handleSelectService} />
-            </div>
-            <AuthGateWall pageName="Project" onNavigate={navigate} />
-          </>
-        );
+        return <AuthGateWall pageName="Project" onNavigate={navigate} />;
       }
       const pId = basePath.replace('/projects/', '') || selectedProjectId || projectsList[0]?.id;
       return (
@@ -282,26 +275,12 @@ export const App: React.FC = () => {
       case '/jobs':
       case '/job-board':
         if (!currentUser) {
-          return (
-            <>
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <JobBoardPage onNavigate={navigate} />
-              </div>
-              <AuthGateWall pageName="Open Jobs" roleRequired="Talent" onNavigate={navigate} />
-            </>
-          );
+          return <AuthGateWall pageName="Open Jobs" roleRequired="Talent" onNavigate={navigate} />;
         }
         return <JobBoardPage onNavigate={navigate} />;
       case '/dashboard':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <ClientDashboard onNavigate={navigate} onOpenProject={() => {}} />
-            </div>
-            <AuthGateWall pageName="Dashboard" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Dashboard" onNavigate={navigate} />;
         }
         if (currentUser.active_role === 'CLIENT') {
           if (!currentUser.client_onboarding_completed) {
@@ -340,14 +319,7 @@ export const App: React.FC = () => {
         return <ScoutDashboard onNavigate={navigate} />;
       case '/dashboard/scout':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <ScoutDashboard onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="Scout Dashboard" roleRequired="Scout" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Scout Dashboard" roleRequired="Scout" onNavigate={navigate} />;
         }
         if (!currentUser.scout_onboarding_completed) {
           return <RoleOnboardingGate targetRole="SCOUT" onNavigate={navigate} />;
@@ -356,67 +328,32 @@ export const App: React.FC = () => {
       case '/telemetry':
       case '/scout/telemetry':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <LinkTelemetryPage onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="Link Analytics" roleRequired="Scout" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Link Analytics" roleRequired="Scout" onNavigate={navigate} />;
         }
         return <LinkTelemetryPage onNavigate={navigate} />;
       case '/conversions':
       case '/conversion-rates':
       case '/scout/conversions':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <ConversionRatesPage onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="Conversions" roleRequired="Scout" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Conversions" roleRequired="Scout" onNavigate={navigate} />;
         }
         return <ConversionRatesPage onNavigate={navigate} />;
       case '/introductions':
       case '/scout/introductions':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <ActiveIntroductionsPage onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="Introductions" roleRequired="Scout" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Introductions" roleRequired="Scout" onNavigate={navigate} />;
         }
         return <ActiveIntroductionsPage onNavigate={navigate} />;
       case '/scout-links':
       case '/scout/links':
       case '/qr':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <ScoutLinksPage onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="Referral Links" roleRequired="Scout" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Referral Links" roleRequired="Scout" onNavigate={navigate} />;
         }
         return <ScoutLinksPage onNavigate={navigate} />;
       case '/dashboard/talent':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <TalentDashboard onNavigate={navigate} onOpenProject={() => {}} />
-            </div>
-            <AuthGateWall pageName="Talent Dashboard" roleRequired="Talent" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Talent Dashboard" roleRequired="Talent" onNavigate={navigate} />;
         }
         if (!currentUser.talent_onboarding_completed) {
           return <RoleOnboardingGate targetRole="TALENT" onNavigate={navigate} />;
@@ -432,14 +369,7 @@ export const App: React.FC = () => {
         );
       case '/dashboard/client':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <ClientDashboard onNavigate={navigate} onOpenProject={() => {}} />
-            </div>
-            <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />;
         }
         if (!currentUser.client_onboarding_completed) {
           return <RoleOnboardingGate targetRole="CLIENT" onNavigate={navigate} />;
@@ -455,112 +385,49 @@ export const App: React.FC = () => {
         );
       case '/wallet':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <WalletPage onNavigate={navigate} currentPath={currentPath} />
-            </div>
-            <AuthGateWall pageName="Wallet" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Wallet" onNavigate={navigate} />;
         }
         return <WalletPage onNavigate={navigate} currentPath={currentPath} />;
       case '/proposals':
         if (!currentUser) {
-          return (
-            <>
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <ProposalsPage onNavigate={navigate} />
-              </div>
-              <AuthGateWall pageName="Proposals and offers" onNavigate={navigate} />
-            </>
-          );
+          return <AuthGateWall pageName="Proposals and offers" onNavigate={navigate} />;
         }
         return <ProposalsPage onNavigate={navigate} />;
       case '/my-services':
         if (!currentUser) {
-          return (
-            <>
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <MyServicesPage onNavigate={navigate} />
-              </div>
-              <AuthGateWall pageName="My services" onNavigate={navigate} />
-            </>
-          );
+          return <AuthGateWall pageName="My services" onNavigate={navigate} />;
         }
         return <MyServicesPage onNavigate={navigate} />;
       case '/orders':
         if (!currentUser) {
-          return (
-            <>
-              <div className="rf-auth-blurred-bg" aria-hidden="true">
-                <OrdersPage onNavigate={navigate} currentPath={currentPath} />
-              </div>
-              <AuthGateWall pageName="Deals and orders" onNavigate={navigate} />
-            </>
-          );
+          return <AuthGateWall pageName="Deals and orders" onNavigate={navigate} />;
         }
         return <OrdersPage onNavigate={navigate} currentPath={currentPath} />;
       case '/messages':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <MessagesPage />
-            </div>
-            <AuthGateWall pageName="Messages" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Messages" onNavigate={navigate} />;
         }
         return <MessagesPage initialThreadId={getQueryParam(currentPath, 'thread') || undefined} />;
       case '/disputes':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <DisputesPage onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="Disputes" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Disputes" onNavigate={navigate} />;
         }
         return <DisputesPage onNavigate={navigate} />;
       case '/verification':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <VerificationPage />
-            </div>
-            <AuthGateWall pageName="Verification" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Verification" onNavigate={navigate} />;
         }
         return <VerificationPage />;
       case '/profile':
       case '/account/profile':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <MyProfilePage onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="My Profile" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="My Profile" onNavigate={navigate} />;
         }
         return <MyProfilePage onNavigate={navigate} />;
       case '/settings':
       case '/account-settings':
         if (!currentUser) {
-          return (
-          <>
-            <div className="rf-auth-blurred-bg" aria-hidden="true">
-              <AccountSettingsPage onNavigate={navigate} />
-            </div>
-            <AuthGateWall pageName="Account Settings" onNavigate={navigate} />
-          </>
-        );
+          return <AuthGateWall pageName="Account Settings" onNavigate={navigate} />;
         }
         return <AccountSettingsPage onNavigate={navigate} />;
       case '/register':
@@ -726,6 +593,10 @@ export const App: React.FC = () => {
     }
   };
 
+  const currentPageElement = renderCurrentPage();
+  const isAuthGateRendered =
+    React.isValidElement(currentPageElement) && currentPageElement.type === AuthGateWall;
+
   // Pages that render full-screen without consumer header/footer chrome
   const isTalentContactGate =
     !currentUser &&
@@ -734,6 +605,7 @@ export const App: React.FC = () => {
       ((basePath === '/register' || basePath === '/signup') && Boolean(getQueryParam(currentPath, 'talentId'))));
 
   const isChromelessPage = 
+    isAuthGateRendered ||
     isTalentContactGate ||
     basePath === '/login' ||
     basePath === '/signup' ||
@@ -830,7 +702,7 @@ export const App: React.FC = () => {
           marginBottom: 0
         }}
       >
-        {renderCurrentPage()}
+        {currentPageElement}
       </main>
 
       {/* Global Footer (full marketing directory or slim 1-line utility bar) */}
