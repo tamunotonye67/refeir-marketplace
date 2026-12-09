@@ -500,7 +500,7 @@ main {
   }
 
   /* Standardized Mobile Fluid Type Scale */
-  h1:not(.rf-hero-title):not(.rf-pr-title):not(.rf-bz-title) {
+  h1:not(.rf-hero-title):not(.rf-pr-title):not(.rf-bz-title):not(.rf-min-title) {
     font-size: clamp(2.05rem, 7.2vw, 2.5rem) !important;
     line-height: 1.15 !important;
     letter-spacing: -0.02em;
@@ -556,7 +556,7 @@ main {
     word-wrap: break-word;
   }
 
-  h1:not(.rf-hero-title):not(.rf-pr-title):not(.rf-bz-title) {
+  h1:not(.rf-hero-title):not(.rf-pr-title):not(.rf-bz-title):not(.rf-min-title) {
     font-size: clamp(1.85rem, 7.2vw, 2.2rem) !important;
     line-height: 1.15 !important;
   }
