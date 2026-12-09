@@ -947,18 +947,19 @@
 .rf-hc-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.15rem;
+  gap: 1.35rem;
 }
 
 .rf-hc-card {
   text-align: left;
   border: 1px solid #d1d5db;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #ffffff;
-  padding: 1.35rem 1.25rem;
+  padding: 1.75rem 1.5rem;
+  min-height: 195px;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.65rem;
   cursor: pointer;
   transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
@@ -981,7 +982,12 @@
 
 .rf-hc-card-icon {
   color: #0f172a;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.rf-hc-card-icon svg {
+  width: 28px;
+  height: 28px;
 }
 
 [data-theme='dark'] .rf-hc-card-icon {
@@ -990,7 +996,7 @@
 
 .rf-hc-card-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.32rem;
   font-weight: 600;
   color: #0f172a;
 }
@@ -1001,8 +1007,8 @@
 
 .rf-hc-card-desc {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.5;
+  font-size: 1.02rem;
+  line-height: 1.55;
   color: #475569;
 }
 
@@ -1037,6 +1043,19 @@
 
   .rf-hc-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rf-hc-card {
+    padding: 1.35rem 1.2rem;
+    min-height: auto;
+  }
+
+  .rf-hc-card-title {
+    font-size: 1.18rem;
+  }
+
+  .rf-hc-card-desc {
+    font-size: 0.95rem;
   }
 
   .rf-hc-search-input {
