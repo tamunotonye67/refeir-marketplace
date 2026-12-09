@@ -437,7 +437,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
         {/* Hero Banner */}
         <section className="rf-hc-hero" aria-label="Refeir Help Center Search">
           <div className="rf-hc-hero-eyebrow">Help Center</div>
-          <h1 className="rf-hc-hero-title">Let’s sort it out quickly</h1>
+          <h1 className="rf-hc-hero-title">Let’s sort it out quickly.</h1>
           <p className="rf-hc-hero-sub">
             Search guides, policies, and answers on Refeir Help
           </p>
