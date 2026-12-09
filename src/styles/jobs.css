@@ -674,6 +674,21 @@
   flex-shrink: 0;
 }
 
+@keyframes rfJbFilterHintPop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .rf-jb-filter-hint {
   position: fixed;
   right: 1rem;
@@ -685,6 +700,8 @@
   background: #26282a;
   color: #ffffff;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  transform-origin: bottom right;
+  animation: rfJbFilterHintPop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rf-jb-filter-hint::after {

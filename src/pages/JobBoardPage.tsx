@@ -238,8 +238,10 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       return true;
     }
   });
+  const [filterHintReady, setFilterHintReady] = useState(false);
   const dismissFilterHint = () => {
     setShowFilterHint(false);
+    setFilterHintReady(false);
     try {
       localStorage.setItem(filterHintKey, String(Date.now()));
     } catch {}
@@ -759,6 +761,17 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     } catch {}
   };
 
+  useEffect(() => {
+    if (showTour || !showFilterHint) {
+      setFilterHintReady(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setFilterHintReady(true);
+    }, 2400);
+    return () => window.clearTimeout(timer);
+  }, [showTour, showFilterHint]);
+
   const tourSteps: SpotlightStep[] = useMemo(
     () => [
       {
@@ -1174,7 +1187,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             </div>
 
             <div className="rf-jb-filter-wrap">
-              {showFilterHint && !showTour && (
+              {showFilterHint && !showTour && filterHintReady && (
                 <div className="rf-jb-filter-hint" role="status" aria-label="Job Filters tip">
                   <div className="rf-jb-filter-hint-head">
                     <div className="rf-jb-filter-hint-title-row">
