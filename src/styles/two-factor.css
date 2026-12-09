@@ -968,9 +968,9 @@ input[type='text'].rf-hc-search-input:focus {
 
 .rf-hc-section-title {
   margin: 0 0 1.35rem;
-  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.65rem);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.35rem, 1.15rem + 1.05vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .rf-hc-tabs {
