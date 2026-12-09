@@ -1001,25 +1001,6 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
           </div>
         )}
       </div>
-
-      <footer className="rf-min-foot">
-        &copy; {new Date().getFullYear()} Refeir Marketplace &bull;{' '}
-        <button
-          type="button"
-          onClick={() => onNavigate('/privacy')}
-          style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
-        >
-          Privacy Policy
-        </button>{' '}
-        &bull;{' '}
-        <button
-          type="button"
-          onClick={() => onNavigate('/terms')}
-          style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
-        >
-          Terms of Service
-        </button>
-      </footer>
     </section>
   );
 };
