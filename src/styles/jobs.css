@@ -617,11 +617,11 @@
 
 .rf-jb-tabs-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
   border-bottom: 1px solid var(--rf-navy-border);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .rf-jb-filter-btn {
@@ -947,8 +947,8 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 16px;
-  margin-bottom: -16px;
+  padding-bottom: 0;
+  margin-bottom: -1px;
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -963,7 +963,6 @@
 .rf-jb-chip {
   border: 0;
   border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
   background: transparent;
   color: var(--rf-slate-400);
   font-family: inherit;
@@ -1918,7 +1917,7 @@
     gap: 1.25rem;
     overflow: visible;
     padding-bottom: 0;
-    margin-bottom: 0;
+    margin-bottom: -1px;
   }
 
   .rf-jc-skills {
