@@ -1351,7 +1351,7 @@ input[type='text'].rf-hc-search-input:focus {
 
 .rf-min-role-wrap {
   width: 100%;
-  max-width: 620px;
+  max-width: 980px;
   text-align: center;
 }
 
@@ -1367,7 +1367,7 @@ input[type='text'].rf-hc-search-input:focus {
 
 .rf-min-role-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.05rem;
   margin-bottom: 1.75rem;
 }
@@ -1397,7 +1397,7 @@ input[type='text'].rf-hc-search-input:focus {
 }
 
 .rf-min-role-art {
-  height: 124px;
+  height: 140px;
   border-radius: 8px;
   background: linear-gradient(135deg, #d1fae5 0%, #ecfccb 100%);
   display: grid;
@@ -1436,6 +1436,17 @@ input[type='text'].rf-hc-search-input:focus {
   text-align: center;
   font-size: 0.78rem;
   color: #64748b;
+}
+
+@media (max-width: 760px) {
+  .rf-min-role-wrap {
+    max-width: 520px;
+  }
+
+  .rf-min-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
 }
 
 @media (max-width: 640px) {
