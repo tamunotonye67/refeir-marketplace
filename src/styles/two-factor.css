@@ -872,7 +872,7 @@
   gap: 0.35rem;
   background: #ffffff;
   border-radius: 999px;
-  padding: 0.32rem 0.35rem 0.32rem 1.2rem;
+  padding: 0 0 0 1.25rem;
 }
 
 input.rf-hc-search-input,
@@ -891,7 +891,7 @@ input[type='text'].rf-hc-search-input {
   box-shadow: none !important;
   appearance: none;
   -webkit-appearance: none;
-  padding: 0.35rem 0.4rem 0.35rem 0 !important;
+  padding: 0.55rem 0.4rem 0.55rem 0 !important;
 }
 
 input.rf-hc-search-input:focus,
@@ -923,9 +923,9 @@ input[type='text'].rf-hc-search-input:focus {
 }
 
 .rf-hc-search-btn {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: 999px;
   background: #108a00;
