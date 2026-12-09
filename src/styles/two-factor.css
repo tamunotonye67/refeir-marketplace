@@ -967,7 +967,7 @@ input[type='text'].rf-hc-search-input:focus {
 }
 
 .rf-hc-section-title {
-  margin: 0 0 1.35rem;
+  margin: 0 0 0.85rem;
   font-size: clamp(1.35rem, 1.15rem + 1.05vw, 1.95rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -978,7 +978,7 @@ input[type='text'].rf-hc-search-input:focus {
   align-items: center;
   gap: 2.1rem;
   border-bottom: 1px solid #e2e8f0;
-  margin-top: 0.5rem;
+  margin-top: 0;
   margin-bottom: 2.15rem;
   overflow: visible;
 }
