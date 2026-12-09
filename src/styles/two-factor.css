@@ -1440,12 +1440,13 @@ input[type='text'].rf-hc-search-input:focus {
 
 @media (max-width: 760px) {
   .rf-min-role-wrap {
-    max-width: 520px;
+    max-width: 440px;
+    padding: 0 0.5rem;
   }
 
   .rf-min-role-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
+    gap: 0.9rem;
   }
 }
 
@@ -1462,37 +1463,46 @@ input[type='text'].rf-hc-search-input:focus {
     font-size: 1rem;
   }
 
+  .rf-min-role-wrap {
+    max-width: 390px;
+    padding: 0 0.35rem;
+  }
+
   .rf-min-role-sub {
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.25rem;
     font-size: 0.9rem;
   }
 
   .rf-min-role-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    margin-bottom: 1.25rem;
+    gap: 0.85rem;
+    margin-bottom: 1.35rem;
   }
 
   .rf-min-role-card {
-    padding: 0.5rem;
-    border-radius: 10px;
+    padding: 0.7rem 0.65rem 0.9rem;
+    border-radius: 11px;
+    min-height: 185px;
+    justify-content: flex-start;
   }
 
   .rf-min-role-art {
-    height: 74px;
-    border-radius: 7px;
-    margin-bottom: 0.5rem;
+    height: 92px;
+    border-radius: 8px;
+    margin-bottom: 0.7rem;
   }
 
   .rf-min-role-art svg {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
 
   .rf-min-role-title {
-    font-size: 0.84rem;
+    font-size: 0.88rem;
+    line-height: 1.25;
+    flex-wrap: wrap;
     gap: 0.2rem;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.35rem;
   }
 
   .rf-min-role-title svg {
@@ -1502,23 +1512,37 @@ input[type='text'].rf-hc-search-input:focus {
   }
 
   .rf-min-role-desc {
-    font-size: 0.72rem;
-    line-height: 1.3;
-    margin-bottom: 0.2rem;
+    font-size: 0.76rem;
+    line-height: 1.42;
+    margin-bottom: 0;
   }
 }
 
 @media (max-width: 360px) {
+  .rf-min-role-wrap {
+    padding: 0 0.15rem;
+  }
+
   .rf-min-role-grid {
-    gap: 0.5rem;
+    gap: 0.65rem;
+  }
+
+  .rf-min-role-card {
+    padding: 0.6rem 0.55rem 0.8rem;
+    min-height: 170px;
   }
 
   .rf-min-role-art {
-    height: 62px;
+    height: 78px;
   }
 
   .rf-min-role-title {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
+  }
+
+  .rf-min-role-desc {
+    font-size: 0.72rem;
+    line-height: 1.38;
   }
 }
 
