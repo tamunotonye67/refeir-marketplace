@@ -813,23 +813,75 @@
   color: rgba(255, 255, 255, 0.88);
 }
 
+@keyframes rfHcBorderRotate {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
 .rf-hc-search-pill {
+  position: relative;
+  width: 100%;
   max-width: 520px;
+  border-radius: 999px;
+  padding: 2.5px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  margin-bottom: 3rem;
+  overflow: hidden;
+}
+
+.rf-hc-search-pill::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 235deg,
+    rgba(16, 185, 129, 0.25) 265deg,
+    #10b981 295deg,
+    #22c55e 322deg,
+    #86efac 342deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.rf-hc-search-pill.is-active::before,
+.rf-hc-search-pill:focus-within::before {
+  opacity: 1;
+  animation: rfHcBorderRotate 2.8s linear infinite;
+}
+
+.rf-hc-search-pill-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
   display: flex;
   align-items: center;
+  gap: 0.35rem;
   background: #ffffff;
   border-radius: 999px;
   padding: 0.32rem 0.35rem 0.32rem 1.2rem;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
-  margin-bottom: 3rem;
 }
 
-.rf-hc-search-input {
+input.rf-hc-search-input,
+input[type='text'].rf-hc-search-input {
   flex: 1;
   min-width: 0;
-  border: 0 !important;
+  border: 0 none !important;
   border-style: none !important;
   border-width: 0 !important;
+  border-color: transparent !important;
   background: transparent !important;
   font-family: inherit;
   font-size: 0.95rem;
@@ -838,13 +890,35 @@
   box-shadow: none !important;
   appearance: none;
   -webkit-appearance: none;
-  padding: 0.35rem 0.5rem 0.35rem 0 !important;
+  padding: 0.35rem 0.4rem 0.35rem 0 !important;
 }
 
-.rf-hc-search-input:focus {
-  border: 0 !important;
+input.rf-hc-search-input:focus,
+input[type='text'].rf-hc-search-input:focus {
+  border: 0 none !important;
+  border-color: transparent !important;
   outline: none !important;
   box-shadow: none !important;
+}
+
+.rf-hc-search-clear {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.rf-hc-search-clear:hover {
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 .rf-hc-search-btn {

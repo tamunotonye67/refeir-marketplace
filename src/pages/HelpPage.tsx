@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   Briefcase,
@@ -17,7 +17,8 @@ import {
   ShieldCheck,
   Ticket,
   UserCheck,
-  Wallet
+  Wallet,
+  X
 } from 'lucide-react';
 import { HelpCenterHeader } from '../components/common/HelpCenterHeader';
 import '../styles/two-factor.css';
@@ -392,7 +393,14 @@ const QUICK_FAQS = [
 export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
   const [activeTab, setActiveTab] = useState<AccountTab>('TALENT');
   const [searchQuery, setSearchQuery] = useState('');
+  const [heroDraft, setHeroDraft] = useState('');
+  const [isHeroFocused, setIsHeroFocused] = useState(false);
   const [showFaqs, setShowFaqs] = useState(false);
+  const heroInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setHeroDraft(searchQuery);
+  }, [searchQuery]);
 
   const go = (path: string) => {
     if (path === '#faqs') {
@@ -443,31 +451,43 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
           </p>
 
           <form
-            className="rf-hc-search-pill"
+            className={`rf-hc-search-pill ${isHeroFocused || heroDraft.length > 0 ? 'is-active' : ''}`}
             onSubmit={e => {
               e.preventDefault();
+              setSearchQuery(heroDraft);
               setShowFaqs(true);
             }}
           >
-            <input
-              type="text"
-              className="rf-hc-search-input"
-              placeholder="Search Articles"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              aria-label="Search Help Center articles"
-              style={{
-                border: 'none',
-                borderWidth: 0,
-                outline: 'none',
-                boxShadow: 'none',
-                background: 'transparent',
-                appearance: 'none'
-              }}
-            />
-            <button type="submit" className="rf-hc-search-btn" aria-label="Search">
-              <Search size={18} />
-            </button>
+            <div className="rf-hc-search-pill-inner">
+              <input
+                ref={heroInputRef}
+                type="text"
+                className="rf-hc-search-input"
+                placeholder="Search Articles"
+                value={heroDraft}
+                onChange={e => setHeroDraft(e.target.value)}
+                onFocus={() => setIsHeroFocused(true)}
+                onBlur={() => setIsHeroFocused(false)}
+                aria-label="Search Help Center articles"
+              />
+              {heroDraft.length > 0 && (
+                <button
+                  type="button"
+                  className="rf-hc-search-clear"
+                  onClick={() => {
+                    setHeroDraft('');
+                    if (searchQuery) setSearchQuery('');
+                    heroInputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                >
+                  <X size={16} />
+                </button>
+              )}
+              <button type="submit" className="rf-hc-search-btn" aria-label="Search">
+                <Search size={18} />
+              </button>
+            </div>
           </form>
 
           <div className="rf-hc-popular">
