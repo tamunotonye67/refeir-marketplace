@@ -12,6 +12,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Star,
   Tag,
   X,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ interface ClientTalentsPageProps {
 }
 
 type TalentsSection =
+  | 'DISCOVER'
   | 'SAVED_TALENT'
   | 'SAVED_PROJECTS'
   | 'YOUR_HIRES'
@@ -33,6 +35,13 @@ const SECTION_META: Record<
   TalentsSection,
   { title: string; subtitle: string; emptyLine: string; ctaLabel: string; ctaPath: string }
 > = {
+  DISCOVER: {
+    title: 'Discover',
+    subtitle: 'Tailored talent matches to help you hire the right person faster',
+    emptyLine: '',
+    ctaLabel: 'Find Talent',
+    ctaPath: '/marketplace',
+  },
   SAVED_TALENT: {
     title: 'Saved talent',
     subtitle: "Look up people you've saved",
@@ -81,6 +90,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
   const getInitialSection = (): TalentsSection => {
     try {
       const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab === 'discover') return 'DISCOVER';
       if (tab === 'hired') return 'YOUR_HIRES';
       if (tab === 'company') return 'COMPANY_HIRES';
       if (tab === 'direct') return 'DIRECT_CONTRACTS';
@@ -102,6 +112,8 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
   const [removedProjectIds, setRemovedProjectIds] = useState<string[]>([]);
   const [projectPageSize, setProjectPageSize] = useState(25);
   const [expandedBioIds, setExpandedBioIds] = useState<string[]>([]);
+  const [expandedCategory, setExpandedCategory] = useState<string>('Accounting & Consulting');
+  const [savedDiscoverIds, setSavedDiscoverIds] = useState<string[]>([]);
 
   const savedProjects = useMemo(() => {
     const base =
@@ -181,16 +193,16 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
           <nav aria-label="Talents navigation" style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
             <button
               type="button"
-              onClick={() => onNavigate('/marketplace')}
+              onClick={() => selectSection('DISCOVER')}
               style={{
                 border: 0,
-                background: 'transparent',
+                background: !activeCustomList && activeSection === 'DISCOVER' ? 'var(--rf-bg-deep)' : 'transparent',
                 color: 'var(--rf-cream)',
                 padding: '0.55rem 0.75rem',
                 borderRadius: '10px',
                 fontFamily: 'inherit',
                 fontSize: '0.92rem',
-                fontWeight: 500,
+                fontWeight: !activeCustomList && activeSection === 'DISCOVER' ? 600 : 500,
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.65rem',
@@ -444,7 +456,719 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
             )}
           </div>
 
-          {!activeCustomList && activeSection === 'SAVED_PROJECTS' ? (
+          {!activeCustomList && activeSection === 'DISCOVER' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2.4rem' }}>
+              {/* 1. Talent skilled in Graphic Design */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <div>
+                    <h2 style={{ margin: '0 0 0.2rem', fontSize: '1.25rem', fontWeight: 600 }}>
+                      Talent skilled in Graphic Design
+                    </h2>
+                    <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                      Based on your{' '}
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/post-job')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          padding: 0,
+                          color: 'var(--rf-cream)',
+                          textDecoration: 'underline',
+                          cursor: 'pointer',
+                          font: 'inherit',
+                        }}
+                      >
+                        job post
+                      </button>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/marketplace')}
+                    style={{
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '999px',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      padding: '0.45rem 0.95rem',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Search size={14} />
+                    <span>See more like this</span>
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 215px), 1fr))',
+                    gap: '0.95rem',
+                  }}
+                >
+                  {(talentList.length >= 3
+                    ? talentList.slice(0, 3).map((t, i) => ({
+                        id: t.id,
+                        name: t.full_name,
+                        headline: t.headline,
+                        avatarUrl: t.avatar_url || '',
+                        rate: '$10.00/hr',
+                        earned: i === 0 ? '$20 earned' : i === 1 ? '$700+ earned' : '$30K+ earned',
+                        badge: i === 2 ? '100% Job Success' : '',
+                      }))
+                    : [
+                        { id: 'd-1', name: 'Dominick O.', headline: 'Copywriter | Academic Writer', avatarUrl: '', rate: '$10.00/hr', earned: '$20 earned', badge: '' },
+                        { id: 'd-2', name: 'Adnan K.', headline: 'Graphic Design Expert / Logo', avatarUrl: '', rate: '$10.00/hr', earned: '$700+ earned', badge: '' },
+                        { id: 'd-3', name: 'Ana N.', headline: 'eCommerce Assistant / Brand', avatarUrl: '', rate: '$10.00/hr', earned: '$30K+ earned', badge: '100% Job Success' },
+                      ]
+                  ).map(card => {
+                    const isSaved = savedDiscoverIds.includes(card.id);
+                    return (
+                      <div
+                        key={card.id}
+                        style={{
+                          background: 'var(--rf-bg-card)',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '14px',
+                          padding: '1rem',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.8rem',
+                          minWidth: 0,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+                          <div
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '50%',
+                              background: '#ecfdf5',
+                              color: '#108a00',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 700,
+                              fontSize: '0.9rem',
+                              overflow: 'hidden',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {card.avatarUrl ? (
+                              <img src={card.avatarUrl} alt={card.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            ) : (
+                              card.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate(`/talent/${card.id}`)}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                padding: 0,
+                                textAlign: 'left',
+                                fontFamily: 'inherit',
+                                fontSize: '0.9rem',
+                                fontWeight: 600,
+                                color: '#108a00',
+                                cursor: 'pointer',
+                                display: 'block',
+                                maxWidth: '100%',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {card.name}
+                            </button>
+                            <div
+                              style={{
+                                fontSize: '0.78rem',
+                                color: 'var(--rf-slate-400)',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {card.headline}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            aria-label="Save talent"
+                            onClick={() =>
+                              setSavedDiscoverIds(prev =>
+                                prev.includes(card.id) ? prev.filter(x => x !== card.id) : [...prev, card.id]
+                              )
+                            }
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              color: isSaved ? '#108a00' : 'var(--rf-cream)',
+                              cursor: 'pointer',
+                              padding: '0.15rem',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <Heart size={16} fill={isSaved ? 'currentColor' : 'none'} />
+                          </button>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+                          <span style={{ fontWeight: 600 }}>{card.rate}</span>
+                          <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>
+                        </div>
+                        {card.badge && (
+                          <div style={{ fontSize: '0.76rem', color: 'var(--rf-slate-300)', fontWeight: 500 }}>
+                            {card.badge}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2. Recently viewed */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>Recently viewed</h2>
+                  <button
+                    type="button"
+                    onClick={() => selectSection('RECENTLY_VIEWED')}
+                    style={{
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '999px',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      padding: '0.45rem 0.95rem',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Search size={14} />
+                    <span>See all recently viewed</span>
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 215px), 1fr))',
+                    gap: '0.95rem',
+                  }}
+                >
+                  {(talentList.length >= 2
+                    ? talentList.slice(0, 2).map((t, i) => ({
+                        id: `drv-${t.id}`,
+                        name: t.full_name,
+                        headline: t.headline,
+                        avatarUrl: t.avatar_url || '',
+                        rate: i === 0 ? '$15.00/hr' : '$10.00/hr',
+                        earned: i === 0 ? '$86 earned' : '',
+                      }))
+                    : [
+                        { id: 'drv-1', name: 'Tamunotonye T.', headline: 'Graphic Designer | Top Notch Branding', avatarUrl: '', rate: '$15.00/hr', earned: '$86 earned' },
+                        { id: 'drv-2', name: 'Joseph A.', headline: 'Graphic Designer & Video Editor', avatarUrl: '', rate: '$10.00/hr', earned: '' },
+                      ]
+                  ).map(card => (
+                    <div
+                      key={card.id}
+                      style={{
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '14px',
+                        padding: '1rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: '0.85rem',
+                        minHeight: '145px',
+                        minWidth: 0,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+                        <div
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '50%',
+                            background: '#ecfdf5',
+                            color: '#108a00',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: 700,
+                            overflow: 'hidden',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {card.avatarUrl ? (
+                            <img src={card.avatarUrl} alt={card.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          ) : (
+                            card.name.charAt(0).toUpperCase()
+                          )}
+                        </div>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#108a00' }}>{card.name}</div>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {card.headline}
+                          </div>
+                        </div>
+                        <Heart size={16} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+                        <span style={{ fontWeight: 600 }}>{card.rate}</span>
+                        {card.earned && <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>}
+                      </div>
+                    </div>
+                  ))}
+
+                  <div
+                    style={{
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '14px',
+                      overflow: 'hidden',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      minWidth: 0,
+                    }}
+                  >
+                    <div
+                      style={{
+                        height: '86px',
+                        background: 'var(--rf-bg-deep)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.78rem',
+                        color: 'var(--rf-slate-400)',
+                      }}
+                    >
+                      Consultation Preview
+                    </div>
+                    <div style={{ padding: '0.75rem 0.9rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => selectSection('RECENTLY_VIEWED')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          padding: 0,
+                          textAlign: 'left',
+                          fontFamily: 'inherit',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          color: 'var(--rf-cream)',
+                          textDecoration: 'underline',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Video &amp; Audio Consultation
+                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <Clock size={12} /> 3 day delivery
+                        </span>
+                        <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>From $10</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Talent to check out */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>Talent to check out</h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/marketplace')}
+                    style={{
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '999px',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      padding: '0.45rem 0.95rem',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Search size={14} />
+                    <span>See more like this</span>
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 215px), 1fr))',
+                    gap: '0.95rem',
+                  }}
+                >
+                  {[
+                    { id: 'tco-1', name: 'Injamul H.', headline: 'Motion Graphics Designer', rate: '$20.00/hr', earned: '$18 earned' },
+                    { id: 'tco-2', name: 'Sanusi S.', headline: 'Product / UIUX Designer', rate: '$25.00/hr', earned: '$100+ earned' },
+                    { id: 'tco-3', name: 'Mark M.', headline: 'Senior Project Designer', rate: '$75.00/hr', earned: '$5K+ earned' },
+                  ].map(card => (
+                    <div
+                      key={card.id}
+                      style={{
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '14px',
+                        padding: '1rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.8rem',
+                        minWidth: 0,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+                        <span
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '50%',
+                            background: '#ecfdf5',
+                            color: '#108a00',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: 700,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {card.name.charAt(0)}
+                        </span>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#108a00' }}>{card.name}</div>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {card.headline}
+                          </div>
+                        </div>
+                        <Heart size={16} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+                        <span style={{ fontWeight: 600 }}>{card.rate}</span>
+                        <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 4. Projects you may like */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>Projects you may like</h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/marketplace')}
+                    style={{
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '999px',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      padding: '0.45rem 0.95rem',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Search size={14} />
+                    <span>Find more projects</span>
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+                    gap: '0.95rem',
+                  }}
+                >
+                  {[
+                    {
+                      id: 'p-1',
+                      title: 'A custom and unique logo animation / motion graphics',
+                      delivery: '1 day delivery',
+                      price: 'From $75',
+                      talent: 'Arman K.',
+                      rating: '5.0 (187)',
+                      bg: 'linear-gradient(135deg, #0f172a, #1e3a8a)',
+                    },
+                    {
+                      id: 'p-2',
+                      title: 'Brand Identity designer for business | Branding designer',
+                      delivery: '60 day delivery',
+                      price: 'From $29',
+                      talent: 'Sergiy D.',
+                      rating: '5.0 (1600)',
+                      bg: 'linear-gradient(135deg, #334155, #64748b)',
+                    },
+                    {
+                      id: 'p-3',
+                      title: 'Creative 2D Animation Video | 2D Explainer Video',
+                      delivery: '4 day delivery',
+                      price: 'From $80',
+                      talent: 'Hamza S.',
+                      rating: '4.8 (743)',
+                      bg: 'linear-gradient(135deg, #065f46, #108a00)',
+                    },
+                  ].map(proj => (
+                    <div
+                      key={proj.id}
+                      style={{
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '14px',
+                        overflow: 'hidden',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        minWidth: 0,
+                      }}
+                    >
+                      <div
+                        style={{
+                          height: '110px',
+                          background: proj.bg,
+                          position: 'relative',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#ffffff',
+                          fontWeight: 700,
+                          fontSize: '0.85rem',
+                          padding: '0.75rem',
+                          textAlign: 'center',
+                        }}
+                      >
+                        <span>Refeir Featured Project</span>
+                        <button
+                          type="button"
+                          aria-label="Save project"
+                          onClick={() => selectSection('SAVED_PROJECTS')}
+                          style={{
+                            position: 'absolute',
+                            top: '0.5rem',
+                            right: '0.5rem',
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            border: 0,
+                            background: '#ffffff',
+                            color: '#0f172a',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Heart size={14} />
+                        </button>
+                      </div>
+
+                      <div style={{ padding: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.55rem', flex: 1 }}>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('/marketplace')}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            padding: 0,
+                            textAlign: 'left',
+                            fontFamily: 'inherit',
+                            fontSize: '0.85rem',
+                            fontWeight: 500,
+                            color: 'var(--rf-cream)',
+                            textDecoration: 'underline',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {proj.title}
+                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                            <Clock size={12} /> {proj.delivery}
+                          </span>
+                          <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>{proj.price}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', paddingTop: '0.25rem', borderTop: '1px solid var(--rf-navy-border)' }}>
+                          <span style={{ fontWeight: 600 }}>{proj.talent}</span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'var(--rf-slate-400)' }}>
+                            <Star size={12} fill="#eab308" color="#eab308" /> {proj.rating}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 5. Browse by category */}
+              <div>
+                <h2 style={{ margin: '0 0 1rem', fontSize: '1.25rem', fontWeight: 600 }}>
+                  Browse by category
+                </h2>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  {[
+                    {
+                      name: 'Accounting & Consulting',
+                      subs: [
+                        'Accounting',
+                        'Bookkeeping',
+                        'Business Analysis & Strategy',
+                        'Career Coaching',
+                        'Financial Analysis & Modeling',
+                        'Financial Management/CFO',
+                        'HR Administration',
+                        'Instructional Design',
+                        'Management Consulting',
+                        'Personal Coaching',
+                        'Recruiting & Talent Sourcing',
+                        'Tax Preparation',
+                        'Training & Development',
+                      ],
+                    },
+                    { name: 'Admin Support', subs: ['Data Entry', 'Virtual Assistance', 'Project Management'] },
+                    { name: 'AI Services', subs: ['AI Prompt Engineering', 'LLM Integration', 'Data Labeling'] },
+                    { name: 'Customer Service', subs: ['Community Management', 'Technical Support'] },
+                    { name: 'Data Science & Analytics', subs: ['Data Visualization', 'Machine Learning'] },
+                    { name: 'Design & Creative', subs: ['Graphic Design', 'UI/UX Design', 'Video Editing'] },
+                    { name: 'Engineering & Architecture', subs: ['CAD & 3D Modeling', 'Structural Design'] },
+                    { name: 'IT & Networking', subs: ['Cloud Infrastructure', 'Cybersecurity'] },
+                    { name: 'Legal', subs: ['Contract Law', 'Corporate Advisory'] },
+                    { name: 'Sales & Marketing', subs: ['Digital Marketing', 'SEO', 'Social Media'] },
+                    { name: 'Translation', subs: ['French', 'Swahili', 'Arabic', 'Portuguese'] },
+                    { name: 'Web, Mobile & Software Dev', subs: ['Full-Stack Web', 'Mobile Apps', 'QA Testing'] },
+                    { name: 'Writing', subs: ['Copywriting', 'Technical Writing', 'Content Strategy'] },
+                  ].map(cat => {
+                    const isOpen = expandedCategory === cat.name;
+                    return (
+                      <div key={cat.name}>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedCategory(prev => (prev === cat.name ? '' : cat.name))}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            padding: '0.15rem 0',
+                            fontFamily: 'inherit',
+                            fontSize: '0.96rem',
+                            fontWeight: 600,
+                            color: isOpen ? '#108a00' : 'var(--rf-cream)',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          {cat.name}
+                        </button>
+                        {isOpen && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.65rem', marginBottom: '0.35rem' }}>
+                            {cat.subs.map(sub => (
+                              <button
+                                key={sub}
+                                type="button"
+                                onClick={() => onNavigate(`/marketplace?q=${encodeURIComponent(sub)}`)}
+                                style={{
+                                  border: '1px solid var(--rf-navy-border)',
+                                  borderRadius: '8px',
+                                  background: 'var(--rf-bg-card)',
+                                  color: 'var(--rf-cream)',
+                                  padding: '0.38rem 0.72rem',
+                                  fontFamily: 'inherit',
+                                  fontSize: '0.8rem',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {sub}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/marketplace')}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      padding: '0.2rem 0',
+                      fontFamily: 'inherit',
+                      fontSize: '0.96rem',
+                      fontWeight: 600,
+                      color: 'var(--rf-cream)',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    See all specializations
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : !activeCustomList && activeSection === 'SAVED_PROJECTS' ? (
             <div>
               {/* Search in "Saved projects" */}
               <div
