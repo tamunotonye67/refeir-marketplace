@@ -116,9 +116,17 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
   const [expandedCategory, setExpandedCategory] = useState<string>('Accounting & Consulting');
   const [savedDiscoverIds, setSavedDiscoverIds] = useState<string[]>([]);
   const projectsCarouselRef = useRef<HTMLDivElement | null>(null);
+  const recentCarouselRef = useRef<HTMLDivElement | null>(null);
 
   const scrollProjectsCarousel = (direction: 'left' | 'right') => {
     const el = projectsCarouselRef.current;
+    if (!el) return;
+    const step = Math.max(260, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({ left: direction === 'right' ? step : -step, behavior: 'smooth' });
+  };
+
+  const scrollRecentCarousel = (direction: 'left' | 'right') => {
+    const el = recentCarouselRef.current;
     if (!el) return;
     const step = Math.max(260, Math.round(el.clientWidth * 0.72));
     el.scrollBy({ left: direction === 'right' ? step : -step, behavior: 'smooth' });
@@ -691,130 +699,547 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                   </button>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 215px), 1fr))',
-                    gap: '0.95rem',
-                  }}
-                >
-                  {(talentList.length >= 2
-                    ? talentList.slice(0, 2).map((t, i) => ({
-                        id: `drv-${t.id}`,
-                        name: t.full_name,
-                        headline: t.headline,
-                        avatarUrl: t.avatar_url || '',
-                        rate: i === 0 ? '$15.00/hr' : '$10.00/hr',
-                        earned: i === 0 ? '$86 earned' : '',
-                      }))
-                    : [
-                        { id: 'drv-1', name: 'Tamunotonye T.', headline: 'Graphic Designer | Top Notch Branding', avatarUrl: '', rate: '$15.00/hr', earned: '$86 earned' },
-                        { id: 'drv-2', name: 'Joseph A.', headline: 'Graphic Designer & Video Editor', avatarUrl: '', rate: '$10.00/hr', earned: '' },
-                      ]
-                  ).map(card => (
-                    <div
-                      key={card.id}
-                      style={{
-                        background: 'var(--rf-bg-card)',
-                        border: '1px solid var(--rf-navy-border)',
-                        borderRadius: '14px',
-                        padding: '1rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        gap: '0.85rem',
-                        minHeight: '145px',
-                        minWidth: 0,
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-                        <div
-                          style={{
-                            width: '40px',
-                            height: '40px',
-                            borderRadius: '50%',
-                            background: '#ecfdf5',
-                            color: '#108a00',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 700,
-                            overflow: 'hidden',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {card.avatarUrl ? (
-                            <img src={card.avatarUrl} alt={card.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          ) : (
-                            card.name.charAt(0).toUpperCase()
-                          )}
-                        </div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#108a00' }}>{card.name}</div>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {card.headline}
-                          </div>
-                        </div>
-                        <Heart size={16} />
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                        <span style={{ fontWeight: 600 }}>{card.rate}</span>
-                        {card.earned && <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>}
-                      </div>
-                    </div>
-                  ))}
-
-                  <div
+                <div style={{ position: 'relative' }}>
+                  <button
+                    type="button"
+                    aria-label="Scroll recently viewed left"
+                    onClick={() => scrollRecentCarousel('left')}
                     style={{
-                      background: 'var(--rf-bg-card)',
+                      position: 'absolute',
+                      left: '-0.45rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      zIndex: 3,
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
                       border: '1px solid var(--rf-navy-border)',
-                      borderRadius: '14px',
-                      overflow: 'hidden',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      minWidth: 0,
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
                     }}
                   >
-                    <div
-                      style={{
-                        height: '86px',
-                        background: 'var(--rf-bg-deep)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '0.78rem',
-                        color: 'var(--rf-slate-400)',
-                      }}
-                    >
-                      Consultation Preview
-                    </div>
-                    <div style={{ padding: '0.75rem 0.9rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                      <button
-                        type="button"
-                        onClick={() => selectSection('RECENTLY_VIEWED')}
-                        style={{
-                          border: 0,
-                          background: 'transparent',
-                          padding: 0,
-                          textAlign: 'left',
-                          fontFamily: 'inherit',
-                          fontSize: '0.85rem',
-                          fontWeight: 600,
-                          color: 'var(--rf-cream)',
-                          textDecoration: 'underline',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Video &amp; Audio Consultation
-                      </button>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <Clock size={12} /> 3 day delivery
-                        </span>
-                        <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>From $10</span>
-                      </div>
-                    </div>
+                    <ChevronLeft size={17} />
+                  </button>
+
+                  <div
+                    ref={recentCarouselRef}
+                    className="rf-hide-scrollbar"
+                    style={{
+                      display: 'flex',
+                      gap: '1rem',
+                      overflowX: 'auto',
+                      scrollSnapType: 'x mandatory',
+                      padding: '0.15rem 0.2rem 0.4rem',
+                      scrollbarWidth: 'none',
+                    }}
+                  >
+                    {(talentList.length >= 2
+                      ? talentList.slice(0, 2).map((t, i) => ({
+                          id: `drv-${t.id}`,
+                          name: t.full_name,
+                          headline: t.headline,
+                          avatarUrl: t.avatar_url || '',
+                          rate: i === 0 ? '$15.00/hr' : '$10.00/hr',
+                          earned: i === 0 ? '$86 earned' : '$1.4k earned',
+                          skills: i === 0 ? ['Brand Identity', 'UI/UX', 'Figma'] : ['Full Stack', 'React', 'Node.js'],
+                          rating: i === 0 ? '5.0' : '4.9',
+                          viewedLabel: i === 0 ? 'Viewed 2h ago' : 'Viewed yesterday',
+                        }))
+                      : [
+                          {
+                            id: 'drv-1',
+                            name: 'Amaka Nwosu',
+                            headline: 'Senior Product Designer & Design Systems',
+                            avatarUrl: '',
+                            rate: '$15.00/hr',
+                            earned: '$86 earned',
+                            skills: ['Brand Identity', 'UI/UX', 'Figma'],
+                            rating: '5.0',
+                            viewedLabel: 'Viewed 2h ago',
+                          },
+                          {
+                            id: 'drv-2',
+                            name: 'Kwame Mensah',
+                            headline: 'Senior Full Stack & Cloud Systems',
+                            avatarUrl: '',
+                            rate: '$10.00/hr',
+                            earned: '$1.4k earned',
+                            skills: ['Full Stack', 'React', 'Node.js'],
+                            rating: '4.9',
+                            viewedLabel: 'Viewed yesterday',
+                          },
+                        ]
+                    ).map(card => {
+                      const isSaved = savedDiscoverIds.includes(card.id);
+                      return (
+                        <div
+                          key={card.id}
+                          style={{
+                            flex: '0 0 min(275px, calc(100% - 1.5rem))',
+                            scrollSnapAlign: 'start',
+                            background: 'var(--rf-bg-card)',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '14px',
+                            padding: '1rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '0.85rem',
+                            minWidth: 0,
+                          }}
+                        >
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+                              <div style={{ position: 'relative', flexShrink: 0 }}>
+                                <div
+                                  style={{
+                                    width: '44px',
+                                    height: '44px',
+                                    borderRadius: '50%',
+                                    background: '#ecfdf5',
+                                    color: '#108a00',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontWeight: 700,
+                                    overflow: 'hidden',
+                                  }}
+                                >
+                                  {card.avatarUrl ? (
+                                    <img src={card.avatarUrl} alt={card.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                  ) : (
+                                    card.name.charAt(0).toUpperCase()
+                                  )}
+                                </div>
+                                <span
+                                  style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '10px',
+                                    height: '10px',
+                                    borderRadius: '50%',
+                                    background: '#10b981',
+                                    border: '2px solid var(--rf-bg-card)',
+                                  }}
+                                />
+                              </div>
+
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#108a00', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {card.name}
+                                </div>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {card.headline}
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                aria-label={isSaved ? 'Remove saved talent' : 'Save talent'}
+                                onClick={() =>
+                                  setSavedDiscoverIds(prev =>
+                                    prev.includes(card.id) ? prev.filter(id => id !== card.id) : [...prev, card.id]
+                                  )
+                                }
+                                style={{
+                                  border: 0,
+                                  background: 'transparent',
+                                  color: isSaved ? '#ef4444' : 'var(--rf-cream)',
+                                  padding: '0.15rem',
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                <Heart size={16} fill={isSaved ? '#ef4444' : 'none'} />
+                              </button>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                              <span style={{ fontWeight: 600, color: 'var(--rf-cream)' }}>{card.rate}</span>
+                              <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>
+                            </div>
+
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                              {card.skills.map(skill => (
+                                <span
+                                  key={skill}
+                                  style={{
+                                    fontSize: '0.72rem',
+                                    padding: '0.18rem 0.55rem',
+                                    borderRadius: '999px',
+                                    background: 'var(--rf-bg-deep)',
+                                    border: '1px solid var(--rf-navy-border)',
+                                    color: 'var(--rf-slate-300)',
+                                  }}
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              paddingTop: '0.6rem',
+                              borderTop: '1px solid var(--rf-navy-border)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              fontSize: '0.75rem',
+                              color: 'var(--rf-slate-400)',
+                            }}
+                          >
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                              <Star size={12} fill="#eab308" color="#eab308" />
+                              <strong style={{ color: 'var(--rf-cream)' }}>{card.rating}</strong>
+                            </span>
+                            <span>{card.viewedLabel}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {/* Video & Audio Consultation Card */}
+                    {(() => {
+                      const consultId = 'drv-consultation';
+                      const isSaved = savedDiscoverIds.includes(consultId);
+                      const hostTalent = talentList[0];
+                      const hostName = hostTalent?.full_name || 'Amaka Nwosu';
+                      const hostAvatar = hostTalent?.avatar_url || '';
+                      return (
+                        <div
+                          style={{
+                            flex: '0 0 min(275px, calc(100% - 1.5rem))',
+                            scrollSnapAlign: 'start',
+                            background: 'var(--rf-bg-card)',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '14px',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            minWidth: 0,
+                          }}
+                        >
+                          <div
+                            style={{
+                              height: '132px',
+                              position: 'relative',
+                              overflow: 'hidden',
+                              background: 'var(--rf-bg-deep)',
+                            }}
+                          >
+                            <img
+                              src="/images/consultation-preview.jpg"
+                              alt="Video & Audio Consultation"
+                              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                            />
+                            <div
+                              style={{
+                                position: 'absolute',
+                                inset: 0,
+                                background: 'linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0) 50%)',
+                                pointerEvents: 'none',
+                              }}
+                            />
+                            <span
+                              style={{
+                                position: 'absolute',
+                                left: '0.6rem',
+                                bottom: '0.55rem',
+                                background: 'rgba(15, 23, 42, 0.72)',
+                                backdropFilter: 'blur(6px)',
+                                color: '#ffffff',
+                                fontSize: '0.7rem',
+                                fontWeight: 600,
+                                padding: '0.2rem 0.55rem',
+                                borderRadius: '999px',
+                              }}
+                            >
+                              1:1 Consultation
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={isSaved ? 'Remove saved consultation' : 'Save consultation'}
+                              onClick={() =>
+                                setSavedDiscoverIds(prev =>
+                                  prev.includes(consultId) ? prev.filter(id => id !== consultId) : [...prev, consultId]
+                                )
+                              }
+                              style={{
+                                position: 'absolute',
+                                top: '0.55rem',
+                                right: '0.55rem',
+                                width: '30px',
+                                height: '30px',
+                                borderRadius: '50%',
+                                border: 0,
+                                background: '#ffffff',
+                                color: isSaved ? '#ef4444' : '#0f172a',
+                                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.16)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <Heart size={14} fill={isSaved ? '#ef4444' : 'none'} />
+                            </button>
+                          </div>
+
+                          <div style={{ padding: '0.75rem 0.9rem 0.65rem', display: 'flex', flexDirection: 'column', gap: '0.45rem', flex: 1 }}>
+                            <button
+                              type="button"
+                              onClick={() => selectSection('RECENTLY_VIEWED')}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                padding: 0,
+                                textAlign: 'left',
+                                fontFamily: 'inherit',
+                                fontSize: '0.86rem',
+                                fontWeight: 600,
+                                color: 'var(--rf-cream)',
+                                textDecoration: 'underline',
+                                textUnderlineOffset: '2px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Video &amp; Audio Consultation
+                            </button>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                                <Clock size={12} /> 3 day delivery
+                              </span>
+                              <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>From $10</span>
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              padding: '0.55rem 0.9rem',
+                              borderTop: '1px solid var(--rf-navy-border)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '0.5rem',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+                              <div style={{ position: 'relative', flexShrink: 0 }}>
+                                <div
+                                  style={{
+                                    width: '28px',
+                                    height: '28px',
+                                    borderRadius: '50%',
+                                    background: '#ecfdf5',
+                                    color: '#108a00',
+                                    fontSize: '0.72rem',
+                                    fontWeight: 700,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    overflow: 'hidden',
+                                  }}
+                                >
+                                  {hostAvatar ? (
+                                    <img src={hostAvatar} alt={hostName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                  ) : (
+                                    hostName.charAt(0).toUpperCase()
+                                  )}
+                                </div>
+                                <span
+                                  style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '8px',
+                                    height: '8px',
+                                    borderRadius: '50%',
+                                    background: '#10b981',
+                                    border: '1.5px solid var(--rf-bg-card)',
+                                  }}
+                                />
+                              </div>
+                              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--rf-cream)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {hostName}
+                              </span>
+                            </div>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.2rem',
+                                fontSize: '0.68rem',
+                                fontWeight: 600,
+                                color: '#2563eb',
+                                background: 'rgba(37, 99, 235, 0.1)',
+                                padding: '0.12rem 0.45rem',
+                                borderRadius: '999px',
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Award size={10} />
+                              Top Rated
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* 4th peeking card for carousel depth */}
+                    {(() => {
+                      const extraId = 'drv-extra';
+                      const isSaved = savedDiscoverIds.includes(extraId);
+                      return (
+                        <div
+                          style={{
+                            flex: '0 0 min(275px, calc(100% - 1.5rem))',
+                            scrollSnapAlign: 'start',
+                            background: 'var(--rf-bg-card)',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '14px',
+                            padding: '1rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '0.85rem',
+                            minWidth: 0,
+                          }}
+                        >
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+                              <div style={{ position: 'relative', flexShrink: 0 }}>
+                                <div
+                                  style={{
+                                    width: '44px',
+                                    height: '44px',
+                                    borderRadius: '50%',
+                                    background: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
+                                    color: '#ffffff',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  ZN
+                                </div>
+                                <span
+                                  style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '10px',
+                                    height: '10px',
+                                    borderRadius: '50%',
+                                    background: '#10b981',
+                                    border: '2px solid var(--rf-bg-card)',
+                                  }}
+                                />
+                              </div>
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#108a00', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  Zainab N.
+                                </div>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  Motion Designer &amp; Brand Strategist
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                aria-label={isSaved ? 'Remove saved talent' : 'Save talent'}
+                                onClick={() =>
+                                  setSavedDiscoverIds(prev =>
+                                    prev.includes(extraId) ? prev.filter(id => id !== extraId) : [...prev, extraId]
+                                  )
+                                }
+                                style={{
+                                  border: 0,
+                                  background: 'transparent',
+                                  color: isSaved ? '#ef4444' : 'var(--rf-cream)',
+                                  padding: '0.15rem',
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                <Heart size={16} fill={isSaved ? '#ef4444' : 'none'} />
+                              </button>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                              <span style={{ fontWeight: 600, color: 'var(--rf-cream)' }}>$24.00/hr</span>
+                              <span style={{ color: 'var(--rf-slate-400)' }}>$3.2k earned</span>
+                            </div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                              {['Motion', 'After Effects', 'Branding'].map(skill => (
+                                <span
+                                  key={skill}
+                                  style={{
+                                    fontSize: '0.72rem',
+                                    padding: '0.18rem 0.55rem',
+                                    borderRadius: '999px',
+                                    background: 'var(--rf-bg-deep)',
+                                    border: '1px solid var(--rf-navy-border)',
+                                    color: 'var(--rf-slate-300)',
+                                  }}
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              paddingTop: '0.6rem',
+                              borderTop: '1px solid var(--rf-navy-border)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              fontSize: '0.75rem',
+                              color: 'var(--rf-slate-400)',
+                            }}
+                          >
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                              <Star size={12} fill="#eab308" color="#eab308" />
+                              <strong style={{ color: 'var(--rf-cream)' }}>4.9</strong>
+                            </span>
+                            <span>Viewed 3 days ago</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
+
+                  <button
+                    type="button"
+                    aria-label="Scroll recently viewed right"
+                    onClick={() => scrollRecentCarousel('right')}
+                    style={{
+                      position: 'absolute',
+                      right: '-0.45rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      zIndex: 3,
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <ChevronRight size={17} />
+                  </button>
                 </div>
               </div>
 
