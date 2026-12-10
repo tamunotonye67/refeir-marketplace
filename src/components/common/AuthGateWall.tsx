@@ -72,6 +72,10 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   const [role, setRole] = useState<'SCOUT' | 'TALENT' | 'AGENCY' | 'CLIENT'>(initialRole);
   const [country, setCountry] = useState('Nigeria');
   const [submitting, setSubmitting] = useState(false);
+  const [pendingSocialLogin, setPendingSocialLogin] = useState<{
+    provider: SocialAuthProvider;
+    emailHint?: string;
+  } | null>(null);
 
   const isStandaloneAuthPage =
     pageName === 'Refeir Account' || pageName === 'Client Registration';
@@ -103,6 +107,27 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   };
 
   const handleSocialSelect = async (provider: SocialAuthProvider, emailHint?: string) => {
+    const fallbackEmail = provider === 'google' ? 'amara.okafor@gmail.com' : 'user@refeir.africa';
+    const resolvedEmail = (emailHint || email || fallbackEmail).trim();
+
+    if (activeTab === 'LOGIN') {
+      let trusted = false;
+      try {
+        trusted = localStorage.getItem(`refeir_2fa_trusted_${resolvedEmail.toLowerCase()}`) === '1';
+      } catch {}
+      if (!trusted) {
+        if (!email.trim()) {
+          setEmail(resolvedEmail);
+        }
+        setPendingSocialLogin({
+          provider,
+          emailHint: emailHint?.trim() || (email.trim() || undefined),
+        });
+        setLoginStep('2FA');
+        return;
+      }
+    }
+
     await loginWithSocial(provider, role, emailHint);
     completeNavigation();
   };
@@ -125,6 +150,7 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
         trusted = localStorage.getItem(`refeir_2fa_trusted_${email.trim().toLowerCase()}`) === '1';
       } catch {}
       if (!trusted) {
+        setPendingSocialLogin(null);
         setLoginStep('2FA');
         return;
       }
@@ -141,8 +167,13 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   const handleComplete2FA = async (rememberDevice: boolean) => {
     setSubmitting(true);
     try {
-      await login(email.trim(), password || undefined);
-      if (rememberDevice) {
+      if (pendingSocialLogin) {
+        await loginWithSocial(pendingSocialLogin.provider, role, pendingSocialLogin.emailHint);
+        setPendingSocialLogin(null);
+      } else {
+        await login(email.trim(), password || undefined);
+      }
+      if (rememberDevice && email.trim()) {
         try {
           localStorage.setItem(`refeir_2fa_trusted_${email.trim().toLowerCase()}`, '1');
         } catch {}
