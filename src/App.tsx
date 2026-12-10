@@ -467,6 +467,9 @@ export const App: React.FC = () => {
         );
       }
       case '/login':
+        if (currentUser) {
+          return <JobBoardPage onNavigate={navigate} />;
+        }
         return (
           <AuthGateWall
             pageName="Refeir Account"
@@ -583,6 +586,9 @@ export const App: React.FC = () => {
 
       case '/':
       default:
+        if (currentUser) {
+          return <JobBoardPage onNavigate={navigate} />;
+        }
         return (
           <HomePage
             onNavigate={navigate}
@@ -635,7 +641,7 @@ export const App: React.FC = () => {
 
   // Institutional & marketing landing pages that retain the full directory footer
   const isFullFooterPage =
-    basePath === '/' ||
+    (!currentUser && basePath === '/') ||
     basePath === '/subcategories' ||
     basePath.startsWith('/subcategories/') ||
     basePath === '/why-refeir' ||
