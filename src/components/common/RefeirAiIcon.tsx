@@ -83,6 +83,9 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
     ringFrontB: `rfAiRingFrontB-${uid}`,
     shadow: `rfAiShadow-${uid}`,
     leafShadow: `rfAiLeafShadow-${uid}`,
+    leafClip: `rfAiLeafClip-${uid}`,
+    leafGlint: `rfAiLeafGlint-${uid}`,
+    ringGlint: `rfAiRingGlint-${uid}`,
   };
 
   return (
@@ -127,6 +130,17 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
           <stop offset="100%" stopColor="#064e3b" />
         </linearGradient>
 
+        {/* Clipped diagonal glint sweep across the 3D leaf */}
+        <clipPath id={ids.leafClip}>
+          <path d="M45 43C58 42 69 50.5 75 73C62 74 51 65.5 45 43Z" />
+        </clipPath>
+        <linearGradient id={ids.leafGlint} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="45%" stopColor="#dcfce7" stopOpacity="0.7" />
+          <stop offset="55%" stopColor="#ffffff" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+
         {/* Back-half orbital gradients (muted/recessed behind the glass orb) */}
         <linearGradient id={ids.ringBackA} x1="9" y1="58" x2="111" y2="58" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#16a34a" stopOpacity="0.48" />
@@ -150,6 +164,13 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
           <stop offset="0%" stopColor="#0f172a" stopOpacity="0.82" />
           <stop offset="45%" stopColor="#22c55e" />
           <stop offset="100%" stopColor="#0f172a" stopOpacity="0.82" />
+        </linearGradient>
+
+        {/* Traveling luminous glint highlight along the closed orbital rings */}
+        <linearGradient id={ids.ringGlint} x1="9" y1="58" x2="111" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#bbf7d0" stopOpacity="0.85" />
+          <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#86efac" stopOpacity="0.85" />
         </linearGradient>
 
         {/* Soft floor contact shadow */}
@@ -209,6 +230,18 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
           d="M45 43C55 53 65 63 75 73C62 74 51 65.5 45 43Z"
           fill={`url(#${ids.leafBot})`}
         />
+        {/* Animated glint gradient sweep clipped to the leaf */}
+        <g clipPath={`url(#${ids.leafClip})`}>
+          <rect
+            className="rf-cjp-leaf-glint"
+            x="40"
+            y="38"
+            width="24"
+            height="44"
+            transform="rotate(-35 60 58)"
+            fill={`url(#${ids.leafGlint})`}
+          />
+        </g>
         <path
           d="M46.8 44C57.5 43.7 67 51 73 69.5"
           stroke="#bbf7d0"
@@ -233,6 +266,13 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
           strokeWidth="2.8"
           strokeLinecap="round"
         />
+        <path
+          className="rf-cjp-ring-glint"
+          d="M 9 58 A 51 18.5 0 0 0 111 58"
+          stroke={`url(#${ids.ringGlint})`}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
       </g>
       <g className="rf-cjp-emblem-ring-b">
         <g transform="rotate(56 60 58)">
@@ -240,6 +280,13 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
             d="M 12 58 A 48 17 0 0 0 108 58"
             stroke={`url(#${ids.ringFrontB})`}
             strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            className="rf-cjp-ring-glint"
+            d="M 12 58 A 48 17 0 0 0 108 58"
+            stroke={`url(#${ids.ringGlint})`}
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
         </g>
