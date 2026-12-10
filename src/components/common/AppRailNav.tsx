@@ -13,6 +13,7 @@ import {
   FileText,
   HelpCircle,
   Home,
+  Lightbulb,
   LogOut,
   Menu,
   MessageSquare,
@@ -56,6 +57,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   } = useNotification();
 
   const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | 'deals' | 'payments' | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [railSearchQuery, setRailSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'payments' | 'help' | null>(null);
   const [mobileAccountView, setMobileAccountView] = useState(false);
@@ -241,6 +245,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpenMenu(null);
+        setSearchOpen(false);
         setMobileDrawerOpen(false);
       }
     };
@@ -252,6 +257,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const t = window.setTimeout(() => searchInputRef.current?.focus(), 40);
+    return () => window.clearTimeout(t);
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!mobileDrawerOpen) return;
@@ -286,6 +297,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const go = (path: string) => {
     setOpenMenu(null);
+    setSearchOpen(false);
     setMobileDrawerOpen(false);
     setMobileAccountView(false);
     setMobileMoreView(false);
@@ -888,8 +900,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <div className="rf-rail-drawer-group">
                   <button
                     type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(['/marketplace']) ? 'is-active' : ''}`}
-                    onClick={() => go('/marketplace')}
+                    className={`rf-rail-drawer-item ${searchOpen || isItemActive(['/marketplace']) ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setMobileDrawerOpen(false);
+                      setOpenMenu(null);
+                      setSearchOpen(true);
+                    }}
                   >
                     <span className="rf-rail-drawer-item-left">
                       <Search size={18} />
@@ -1113,7 +1129,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           <nav className="rf-rail-nav" aria-label="Primary">
             {navItems.map(item => {
               const Icon = item.icon;
-              const active = isItemActive(item.match);
+              const active = item.id === 'search' ? searchOpen || isItemActive(item.match) : isItemActive(item.match);
               const hoverMenu =
                 item.id === 'prospects'
                   ? 'prospects'
@@ -1126,7 +1142,14 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => go(item.path)}
+                  onClick={() => {
+                    if (item.id === 'search') {
+                      setOpenMenu(null);
+                      setSearchOpen(v => !v);
+                    } else {
+                      go(item.path);
+                    }
+                  }}
                   onMouseEnter={hoverMenu ? () => openOnHover(hoverMenu) : undefined}
                   onMouseLeave={hoverMenu ? () => scheduleClose(hoverMenu) : undefined}
                   className={`rf-rail-item ${active || (hoverMenu && openMenu === hoverMenu) ? 'is-active' : ''}`}
@@ -1807,6 +1830,97 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         </div>
       )}
       </aside>
+
+      {searchOpen && (
+        <div
+          className="rf-rail-search-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeRole === 'CLIENT' ? 'Search for freelancers' : 'Search for jobs'}
+          onClick={e => {
+            if (e.target === e.currentTarget) setSearchOpen(false);
+          }}
+        >
+          <div className="rf-rail-search-card">
+            <form
+              className="rf-rail-search-input-row"
+              onSubmit={e => {
+                e.preventDefault();
+                const q = railSearchQuery.trim();
+                setSearchOpen(false);
+                go(q ? `/marketplace?q=${encodeURIComponent(q)}` : '/marketplace');
+              }}
+            >
+              <input
+                ref={searchInputRef}
+                type="text"
+                className="rf-rail-search-input"
+                placeholder={activeRole === 'CLIENT' ? 'Search for freelancers' : 'Search for jobs'}
+                value={railSearchQuery}
+                onChange={e => setRailSearchQuery(e.target.value)}
+                aria-label={activeRole === 'CLIENT' ? 'Search for freelancers' : 'Search for jobs'}
+              />
+              {railSearchQuery.length > 0 && (
+                <button
+                  type="button"
+                  className="rf-rail-search-clear"
+                  onClick={() => {
+                    setRailSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </form>
+
+            <div>
+              <div className="rf-rail-search-section-label">
+                <Lightbulb size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Try searching for</span>
+              </div>
+              <div className="rf-rail-search-list">
+                {(activeRole === 'CLIENT'
+                  ? [
+                      'graphic designer',
+                      'virtual assistant',
+                      'graphic designer in lagos',
+                      'video editor',
+                      'logo design'
+                    ]
+                  : [
+                      'ui/ux designer',
+                      'virtual assistant',
+                      'product designer in lagos',
+                      'video editor',
+                      'logo design'
+                    ]
+                )
+                  .filter(term =>
+                    !railSearchQuery.trim()
+                      ? true
+                      : term.toLowerCase().includes(railSearchQuery.trim().toLowerCase())
+                  )
+                  .map(term => (
+                    <button
+                      key={term}
+                      type="button"
+                      className="rf-rail-search-item"
+                      onClick={() => {
+                        setRailSearchQuery(term);
+                        setSearchOpen(false);
+                        go(`/marketplace?q=${encodeURIComponent(term)}`);
+                      }}
+                    >
+                      {term}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
