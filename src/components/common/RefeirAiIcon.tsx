@@ -32,40 +32,41 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
         className={className}
         aria-hidden="true"
       >
-        {/* Closed, interlaced 2D binding orbital rings */}
-        <ellipse
+        {/* Back orbital arc behind the sphere */}
+        <g transform="rotate(-30 12 12)">
+          <path
+            d="M 1.4 12 A 10.6 5.4 0 0 1 22.6 12"
+            stroke="currentColor"
+            strokeOpacity="0.42"
+            strokeWidth={Math.max(1.4, strokeWidth - 0.15)}
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Clean sphere outline */}
+        <circle
           cx="12"
           cy="12"
-          rx="10"
-          ry="4.8"
-          transform="rotate(-28 12 12)"
+          r="7.2"
           stroke="currentColor"
           strokeWidth={strokeWidth}
         />
-        <ellipse
-          cx="12"
-          cy="12"
-          rx="10"
-          ry="4.8"
-          transform="rotate(34 12 12)"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-        />
-        {/* Signature Refeir diagonal leaf */}
+
+        {/* Bold, unmistakable Refeir diagonal leaf centered inside */}
         <path
-          d="M7.2 7.2C11.4 6.8 14.9 9.7 16.8 16.8C12.6 17.2 9.1 14.3 7.2 7.2Z"
+          d="M8.9 8.9C12.1 8.5 14.7 10.8 15.1 15.1C11.9 15.5 9.3 13.2 8.9 8.9Z"
           fill="currentColor"
-          fillOpacity="0.18"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          strokeLinejoin="round"
         />
-        <path
-          d="M9 9L14.8 14.8"
-          stroke="currentColor"
-          strokeWidth={Math.max(1.4, strokeWidth - 0.25)}
-          strokeLinecap="round"
-        />
+
+        {/* Front orbital arc wrapping the sphere */}
+        <g transform="rotate(-30 12 12)">
+          <path
+            d="M 1.4 12 A 10.6 5.4 0 0 0 22.6 12"
+            stroke="currentColor"
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+          />
+        </g>
       </svg>
     );
   }
