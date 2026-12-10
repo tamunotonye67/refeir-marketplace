@@ -183,12 +183,106 @@
 }
 
 .rf-cjp-emblem {
-  margin-bottom: 1.25rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.35rem;
   color: #0f172a;
 }
 
 [data-theme='dark'] .rf-cjp-emblem {
   color: #f8fafc;
+}
+
+.rf-cjp-emblem-aura {
+  transform-origin: 42px 42px;
+  animation: rf-cjp-aura-breathe 4.4s ease-in-out infinite;
+}
+
+.rf-cjp-emblem-ring-a {
+  transform-origin: 42px 42px;
+  animation: rf-cjp-ring-spin-cw 14s linear infinite;
+}
+
+.rf-cjp-emblem-ring-b {
+  transform-origin: 42px 42px;
+  animation: rf-cjp-ring-spin-ccw 10s linear infinite;
+}
+
+.rf-cjp-emblem-leaf {
+  transform-origin: 42px 42px;
+  animation: rf-cjp-leaf-float 4.4s ease-in-out infinite;
+}
+
+.rf-cjp-emblem-vein {
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  animation: rf-cjp-vein-flow 3.2s ease-in-out infinite;
+}
+
+@keyframes rf-cjp-aura-breathe {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.48;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes rf-cjp-ring-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rf-cjp-ring-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rf-cjp-leaf-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.03);
+  }
+}
+
+@keyframes rf-cjp-vein-flow {
+  0% {
+    stroke-dashoffset: 34;
+    opacity: 0.35;
+  }
+  45%, 70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -34;
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-cjp-emblem-aura,
+  .rf-cjp-emblem-ring-a,
+  .rf-cjp-emblem-ring-b,
+  .rf-cjp-emblem-leaf,
+  .rf-cjp-emblem-vein {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 .rf-cjp-welcome-title {

@@ -473,44 +473,78 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
 
           <div className="rf-cjp-welcome-body">
             <div className="rf-cjp-emblem" aria-hidden="true">
-              <svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Outer interwoven binding threads */}
-                <path
-                  d="M38 8C53 8 64 19 64 34C64 49 51 64 36 66C24 67.5 14 58 14 46C14 33 25 22 39 20"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M38 68C23 68 12 57 12 42C12 27 25 12 40 10C52 8.5 62 18 62 30C62 43 51 54 37 56"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeOpacity="0.82"
-                />
-                {/* Cross-binding knot loop */}
-                <path
-                  d="M17 26C24 14 42 12 55 21C65 28 67 44 59 54"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeOpacity="0.45"
-                />
-                {/* Signature Refeir diagonal leaf bound at the center */}
-                <path
-                  d="M25 25C37 24.5 47 33 51 51C39 51.5 29 43 25 25Z"
-                  fill="#108a00"
-                  fillOpacity="0.16"
-                  stroke="#108a00"
-                  strokeWidth="2.8"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M27.5 27.5C34 33 41 40 48.5 48.5"
-                  stroke="#108a00"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
+              <svg width="84" height="84" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="rfAiAuraGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#16a34a" stopOpacity="0.24" />
+                    <stop offset="68%" stopColor="#108a00" stopOpacity="0.08" />
+                    <stop offset="100%" stopColor="#108a00" stopOpacity="0" />
+                  </radialGradient>
+                  <linearGradient id="rfAiRingGradA" x1="10" y1="10" x2="74" y2="74" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#108a00" />
+                    <stop offset="55%" stopColor="#22c55e" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.12" />
+                  </linearGradient>
+                  <linearGradient id="rfAiRingGradB" x1="74" y1="14" x2="12" y2="70" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.72" />
+                    <stop offset="50%" stopColor="#108a00" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.1" />
+                  </linearGradient>
+                  <linearGradient id="rfAiLeafGrad" x1="25" y1="25" x2="59" y2="59" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#16a34a" />
+                    <stop offset="100%" stopColor="#0d7a00" />
+                  </linearGradient>
+                </defs>
+
+                {/* Breathing emerald aura */}
+                <circle className="rf-cjp-emblem-aura" cx="42" cy="42" r="36" fill="url(#rfAiAuraGrad)" />
+
+                {/* Subtle outer track */}
+                <circle cx="42" cy="42" r="33" stroke="currentColor" strokeOpacity="0.09" strokeWidth="1.25" />
+
+                {/* Counter-rotating kinetic binding threads */}
+                <g className="rf-cjp-emblem-ring-a">
+                  <ellipse
+                    cx="42"
+                    cy="42"
+                    rx="33"
+                    ry="20"
+                    transform="rotate(-24 42 42)"
+                    stroke="url(#rfAiRingGradA)"
+                    strokeWidth="2.4"
+                    strokeDasharray="112 52"
+                    strokeLinecap="round"
+                  />
+                </g>
+
+                <g className="rf-cjp-emblem-ring-b">
+                  <ellipse
+                    cx="42"
+                    cy="42"
+                    rx="31"
+                    ry="19"
+                    transform="rotate(36 42 42)"
+                    stroke="url(#rfAiRingGradB)"
+                    strokeWidth="2.2"
+                    strokeDasharray="96 58"
+                    strokeLinecap="round"
+                  />
+                </g>
+
+                {/* Signature Refeir diagonal leaf core */}
+                <g className="rf-cjp-emblem-leaf">
+                  <path
+                    d="M25.5 25.5C39.5 24.5 51.5 34 58.5 58.5C44.5 59.5 32.5 50 25.5 25.5Z"
+                    fill="url(#rfAiLeafGrad)"
+                  />
+                  <path
+                    className="rf-cjp-emblem-vein"
+                    d="M30.5 30.5C38 37 45 44 53.5 53.5"
+                    stroke="#ffffff"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </g>
               </svg>
             </div>
 
