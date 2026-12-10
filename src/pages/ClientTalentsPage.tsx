@@ -5,12 +5,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Compass,
+  FileSignature,
+  Globe,
   Heart,
   History,
   MoreHorizontal,
   Plus,
-  RotateCcw,
   Search,
   Star,
   Tag,
@@ -210,7 +210,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                 textAlign: 'left',
               }}
             >
-              <Compass size={16} strokeWidth={1.8} />
+              <Globe size={16} strokeWidth={1.8} />
               <span>Discover</span>
             </button>
 
@@ -218,7 +218,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
               [
                 { id: 'YOUR_HIRES', label: 'Your hires', icon: Briefcase },
                 { id: 'COMPANY_HIRES', label: 'Company hires', icon: Building2 },
-                { id: 'DIRECT_CONTRACTS', label: 'Direct contracts', icon: RotateCcw },
+                { id: 'DIRECT_CONTRACTS', label: 'Direct contracts', icon: FileSignature },
                 { id: 'RECENTLY_VIEWED', label: 'Recently viewed', icon: History },
               ] as const
             ).map(item => {
