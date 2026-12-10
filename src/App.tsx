@@ -79,7 +79,9 @@ export const App: React.FC = () => {
   const { talentList, servicesList, projectsList, createProjectFromService } = useMarketplace();
   const { currentUser, login, switchRole } = useAuth();
 
-  const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || '/');
+  const [currentPath, setCurrentPath] = useState<string>(
+    () => `${window.location.pathname || '/'}${window.location.search || ''}`
+  );
   const [newMainMenu, setNewMainMenu] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_new_main_menu') !== '0';
@@ -96,7 +98,7 @@ export const App: React.FC = () => {
   // Sync with browser history and New main menu preference
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      setCurrentPath(`${window.location.pathname || '/'}${window.location.search || ''}`);
     };
     const handleMenuSync = () => {
       try {

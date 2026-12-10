@@ -168,44 +168,67 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const { talentList } = useMarketplace();
   const { showToast } = useNotification();
 
-  const [mode, setMode] = useState<FlowMode>('WELCOME');
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
-  const [aiPrompt, setAiPrompt] = useState('');
+  const savedDraft = useMemo(() => {
+    try {
+      const raw = sessionStorage.getItem('refeir_cjp_flow_state');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const [mode, setMode] = useState<FlowMode>(() => savedDraft?.mode || 'WELCOME');
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(() => savedDraft?.step || 1);
+  const [aiPrompt, setAiPrompt] = useState(() => savedDraft?.aiPrompt || '');
 
   // Step 1: Title
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(() => savedDraft?.title || '');
 
   // Step 2: Skills
   const [skillQuery, setSkillQuery] = useState('');
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>(
+    () => savedDraft?.selectedSkills || []
+  );
 
   // Step 3: Scope progressive disclosure
-  const [scopeSize, setScopeSize] = useState<ScopeSize | null>(null);
+  const [scopeSize, setScopeSize] = useState<ScopeSize | null>(() => savedDraft?.scopeSize ?? null);
   const [editingSize, setEditingSize] = useState(false);
 
-  const [duration, setDuration] = useState<ScopeDuration | null>(null);
+  const [duration, setDuration] = useState<ScopeDuration | null>(() => savedDraft?.duration ?? null);
   const [editingDuration, setEditingDuration] = useState(false);
 
-  const [experienceLevel, setExperienceLevel] = useState<ScopeExperience | null>(null);
+  const [experienceLevel, setExperienceLevel] = useState<ScopeExperience | null>(
+    () => savedDraft?.experienceLevel ?? null
+  );
   const [editingExperience, setEditingExperience] = useState(false);
 
-  const [contractToHire, setContractToHire] = useState<boolean | null>(null);
+  const [contractToHire, setContractToHire] = useState<boolean | null>(
+    () => savedDraft?.contractToHire ?? null
+  );
   const [editingContract, setEditingContract] = useState(false);
 
   // Step 4: Budget
-  const [budgetType, setBudgetType] = useState<'HOURLY' | 'FIXED'>('HOURLY');
-  const [hourlyMin, setHourlyMin] = useState('10.00');
-  const [hourlyMax, setHourlyMax] = useState('25.00');
-  const [fixedBudget, setFixedBudget] = useState('500.00');
-  const [skipBudget, setSkipBudget] = useState(false);
+  const [budgetType, setBudgetType] = useState<'HOURLY' | 'FIXED'>(
+    () => savedDraft?.budgetType || 'HOURLY'
+  );
+  const [hourlyMin, setHourlyMin] = useState(() => savedDraft?.hourlyMin || '10.00');
+  const [hourlyMax, setHourlyMax] = useState(() => savedDraft?.hourlyMax || '25.00');
+  const [fixedBudget, setFixedBudget] = useState(() => savedDraft?.fixedBudget || '500.00');
+  const [skipBudget, setSkipBudget] = useState<boolean>(() => Boolean(savedDraft?.skipBudget));
 
   // Step 5: Scout Referrals
-  const [allowScoutReferrals, setAllowScoutReferrals] = useState<boolean | null>(true);
-  const [scoutBountyTier, setScoutBountyTier] = useState<'STANDARD' | 'PRIORITY'>('STANDARD');
-  const [scoutMaxIntros, setScoutMaxIntros] = useState<'5' | '10' | 'UNLIMITED'>('5');
+  const [allowScoutReferrals, setAllowScoutReferrals] = useState<boolean | null>(
+    () => (savedDraft?.allowScoutReferrals !== undefined ? savedDraft.allowScoutReferrals : true)
+  );
+  const [scoutBountyTier, setScoutBountyTier] = useState<'STANDARD' | 'PRIORITY'>(
+    () => savedDraft?.scoutBountyTier || 'STANDARD'
+  );
+  const [scoutMaxIntros, setScoutMaxIntros] = useState<'5' | '10' | 'UNLIMITED'>(
+    () => savedDraft?.scoutMaxIntros || '5'
+  );
 
   // Step 6: Description & Attachment
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(() => savedDraft?.description || '');
   const [showDescExamples, setShowDescExamples] = useState(false);
   const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -228,27 +251,106 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const [cardCvv, setCardCvv] = useState('');
 
   // Invite Talent & Post-Skip Directory State
-  const [invitedTalentIds, setInvitedTalentIds] = useState<string[]>([]);
+  const [invitedTalentIds, setInvitedTalentIds] = useState<string[]>(
+    () => savedDraft?.invitedTalentIds || []
+  );
   const [dirTab, setDirTab] = useState<'SEARCH' | 'INVITED' | 'HIRES' | 'SAVED'>('SEARCH');
   const [dirSearch, setDirSearch] = useState('');
   const [openForWorkOnly, setOpenForWorkOnly] = useState(false);
   const [canStartNowOnly, setCanStartNowOnly] = useState(false);
   const [filterRateActive, setFilterRateActive] = useState(true);
   const [filterCatActive, setFilterCatActive] = useState(true);
-  const [savedTalentIds, setSavedTalentIds] = useState<string[]>([]);
+  const [savedTalentIds, setSavedTalentIds] = useState<string[]>(
+    () => savedDraft?.savedTalentIds || []
+  );
   const [dirPage, setDirPage] = useState(1);
 
   // View Job Post / Review Proposals State
-  const [propTab, setPropTab] = useState<'ALL' | 'SHORTLISTED' | 'MESSAGED' | 'ARCHIVED'>('ALL');
+  const [propTab, setPropTab] = useState<'ALL' | 'SHORTLISTED' | 'MESSAGED' | 'ARCHIVED'>(
+    () => savedDraft?.propTab || 'ALL'
+  );
   const [propSearch, setPropSearch] = useState('');
   const [propSort, setPropSort] = useState<'BEST_MATCH' | 'NEWEST' | 'LOWEST_RATE'>('BEST_MATCH');
-  const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
-  const [archivedIds, setArchivedIds] = useState<string[]>([]);
-  const [messagedIds, setMessagedIds] = useState<string[]>([]);
-  const [hiredIds, setHiredIds] = useState<string[]>([]);
+  const [shortlistedIds, setShortlistedIds] = useState<string[]>(
+    () => savedDraft?.shortlistedIds || []
+  );
+  const [archivedIds, setArchivedIds] = useState<string[]>(
+    () => savedDraft?.archivedIds || []
+  );
+  const [messagedIds, setMessagedIds] = useState<string[]>(
+    () => savedDraft?.messagedIds || []
+  );
+  const [hiredIds, setHiredIds] = useState<string[]>(
+    () => savedDraft?.hiredIds || []
+  );
   const [showHowToHireModal, setShowHowToHireModal] = useState(true);
   const [showNarrowDownTip, setShowNarrowDownTip] = useState(false);
-  const [hireSubTab, setHireSubTab] = useState<'OFFERS' | 'HIRED'>('HIRED');
+  const [hireSubTab, setHireSubTab] = useState<'OFFERS' | 'HIRED'>(
+    () => savedDraft?.hireSubTab || 'HIRED'
+  );
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        'refeir_cjp_flow_state',
+        JSON.stringify({
+          mode,
+          step,
+          aiPrompt,
+          title,
+          selectedSkills,
+          scopeSize,
+          duration,
+          experienceLevel,
+          contractToHire,
+          budgetType,
+          hourlyMin,
+          hourlyMax,
+          fixedBudget,
+          skipBudget,
+          allowScoutReferrals,
+          scoutBountyTier,
+          scoutMaxIntros,
+          description,
+          invitedTalentIds,
+          savedTalentIds,
+          propTab,
+          shortlistedIds,
+          archivedIds,
+          messagedIds,
+          hiredIds,
+          hireSubTab,
+        })
+      );
+    } catch {}
+  }, [
+    mode,
+    step,
+    aiPrompt,
+    title,
+    selectedSkills,
+    scopeSize,
+    duration,
+    experienceLevel,
+    contractToHire,
+    budgetType,
+    hourlyMin,
+    hourlyMax,
+    fixedBudget,
+    skipBudget,
+    allowScoutReferrals,
+    scoutBountyTier,
+    scoutMaxIntros,
+    description,
+    invitedTalentIds,
+    savedTalentIds,
+    propTab,
+    shortlistedIds,
+    archivedIds,
+    messagedIds,
+    hiredIds,
+    hireSubTab,
+  ]);
 
   const firstName = currentUser?.first_name?.trim() || 'there';
   const isPhoneVerified =
