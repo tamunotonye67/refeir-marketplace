@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Aperture,
   ArrowLeft,
   ArrowRight,
   Bell,
@@ -36,6 +35,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { useTheme } from '../../context/ThemeContext';
 import { UserRole } from '../../types';
+import { RefeirAiIcon } from './RefeirAiIcon';
 import { RefeirLogo } from './RefeirLogo';
 import '../../styles/app-rail.css';
 
@@ -230,7 +230,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     {
       id: 'ai',
       label: 'Refrica',
-      icon: Aperture,
+      icon: RefeirAiIcon,
       path: '/ai-wizards',
       match: ['/ai-wizards', '/ai-studios', '/ai-agents']
     }
@@ -1036,7 +1036,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     onClick={() => go('/ai-wizards')}
                   >
                     <span className="rf-rail-drawer-item-left">
-                      <Aperture size={18} />
+                      <RefeirAiIcon size={18} />
                       <span>Refrica</span>
                     </span>
                   </button>

@@ -196,22 +196,22 @@
 }
 
 .rf-cjp-emblem-aura {
-  transform-origin: 42px 42px;
+  transform-origin: 48px 46px;
   animation: rf-cjp-aura-breathe 4.4s ease-in-out infinite;
 }
 
 .rf-cjp-emblem-ring-a {
-  transform-origin: 42px 42px;
+  transform-origin: 48px 46px;
   animation: rf-cjp-ring-spin-cw 14s linear infinite;
 }
 
 .rf-cjp-emblem-ring-b {
-  transform-origin: 42px 42px;
+  transform-origin: 48px 46px;
   animation: rf-cjp-ring-spin-ccw 10s linear infinite;
 }
 
 .rf-cjp-emblem-leaf {
-  transform-origin: 42px 42px;
+  transform-origin: 48px 46px;
   animation: rf-cjp-leaf-float 4.4s ease-in-out infinite;
 }
 

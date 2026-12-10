@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
+import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
 import '../styles/messages.css';
 import {
-  Aperture,
   ArrowLeft,
   Ban,
   Briefcase,
@@ -809,7 +809,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
               onClick={() => toggleAccordion('recaps')}
             >
               <span className="rf-msg-acc-trigger-left">
-                <Aperture size={15} />
+                <RefeirAiIcon size={16} />
                 <span>Meeting recaps</span>
               </span>
               {openAccordion === 'recaps' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
