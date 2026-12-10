@@ -1588,3 +1588,187 @@
     height: 160px;
   }
 }
+
+/* View Job Post / Review Proposals Workspace */
+.rf-cjp-ws-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+}
+
+.rf-cjp-feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1.5px solid #a3e635;
+  background: #ecfccb;
+  color: #0f172a;
+  border-radius: 12px;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rf-cjp-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  margin-bottom: 1.5rem;
+}
+
+[data-theme='dark'] .rf-cjp-pipeline {
+  background: #121a15;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.rf-cjp-pipe-step {
+  border: 0;
+  border-right: 1px solid #e2e8f0;
+  background: transparent;
+  padding: 0.85rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.rf-cjp-pipe-step:last-child {
+  border-right: 0;
+}
+
+.rf-cjp-pipe-step.is-active {
+  background: #108a00;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .rf-cjp-pipe-step {
+  color: #cbd5e1;
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+.rf-cjp-recruiter-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1.15rem;
+  background: #ffffff;
+}
+
+[data-theme='dark'] .rf-cjp-recruiter-banner {
+  background: #121a15;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.rf-cjp-prop-table {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: visible;
+}
+
+[data-theme='dark'] .rf-cjp-prop-table {
+  background: #121a15;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.rf-cjp-prop-head {
+  display: grid;
+  grid-template-columns: 1.55fr 0.8fr 1.1fr 1.45fr;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.rf-cjp-prop-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.55fr 0.8fr 1.1fr 1.45fr;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  align-items: start;
+}
+
+.rf-cjp-prop-row:last-child {
+  border-bottom: 0;
+}
+
+[data-theme='dark'] .rf-cjp-prop-head,
+[data-theme='dark'] .rf-cjp-prop-row {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.rf-cjp-icon-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.rf-cjp-icon-circle.is-active {
+  border-color: #108a00;
+  background: #ecfdf5;
+  color: #108a00;
+}
+
+.rf-cjp-tip-popover {
+  position: absolute;
+  left: 1.25rem;
+  bottom: calc(100% - 14px);
+  z-index: 40;
+  width: min(260px, calc(100vw - 2rem));
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme='dark'] .rf-cjp-tip-popover {
+  background: #141c17;
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 960px) {
+  .rf-cjp-pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rf-cjp-prop-head {
+    display: none;
+  }
+
+  .rf-cjp-prop-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+}

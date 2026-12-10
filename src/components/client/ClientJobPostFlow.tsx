@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Clock,
   Heart,
+  HelpCircle,
   Info,
   Layers,
   Paperclip,
@@ -17,6 +18,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Tag,
+  ThumbsDown,
+  ThumbsUp,
   X,
   Zap
 } from 'lucide-react';
@@ -50,7 +53,8 @@ type FlowMode =
   | 'LIVE_SPLASH'
   | 'BILLING'
   | 'INVITE_TALENT'
-  | 'FIND_TALENT';
+  | 'FIND_TALENT'
+  | 'VIEW_JOB_POST';
 type ScopeSize = 'Large' | 'Medium' | 'Small';
 type ScopeDuration = 'More than 6 months' | '3 to 6 months' | '1 to 3 months';
 type ScopeExperience = 'Entry' | 'Intermediate' | 'Expert';
@@ -226,6 +230,17 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const [filterCatActive, setFilterCatActive] = useState(true);
   const [savedTalentIds, setSavedTalentIds] = useState<string[]>([]);
   const [dirPage, setDirPage] = useState(1);
+
+  // View Job Post / Review Proposals State
+  const [propTab, setPropTab] = useState<'ALL' | 'SHORTLISTED' | 'MESSAGED' | 'ARCHIVED'>('ALL');
+  const [propSearch, setPropSearch] = useState('');
+  const [propSort, setPropSort] = useState<'BEST_MATCH' | 'NEWEST' | 'LOWEST_RATE'>('BEST_MATCH');
+  const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
+  const [archivedIds, setArchivedIds] = useState<string[]>([]);
+  const [messagedIds, setMessagedIds] = useState<string[]>([]);
+  const [hiredIds, setHiredIds] = useState<string[]>([]);
+  const [showHowToHireModal, setShowHowToHireModal] = useState(true);
+  const [showNarrowDownTip, setShowNarrowDownTip] = useState(false);
 
   const firstName = currentUser?.first_name?.trim() || 'there';
   const isPhoneVerified =
@@ -826,6 +841,478 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     );
   }
 
+  if (mode === 'VIEW_JOB_POST') {
+    const proposals = talentList.slice(0, 4);
+    const pq = propSearch.trim().toLowerCase();
+    const visibleProposals = proposals
+      .filter(p => {
+        if (propTab === 'SHORTLISTED') return shortlistedIds.includes(p.id);
+        if (propTab === 'MESSAGED') return messagedIds.includes(p.id);
+        if (propTab === 'ARCHIVED') return archivedIds.includes(p.id);
+        return !archivedIds.includes(p.id);
+      })
+      .filter(p => {
+        if (!pq) return true;
+        return `${p.full_name} ${p.headline} ${p.country_name} ${p.skills.join(' ')}`.toLowerCase().includes(pq);
+      });
+
+    const toggleShortlist = (id: string) => {
+      setArchivedIds(prev => prev.filter(x => x !== id));
+      setShortlistedIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+    };
+
+    const toggleArchive = (id: string) => {
+      setShortlistedIds(prev => prev.filter(x => x !== id));
+      setArchivedIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+    };
+
+    return (
+      <div className="rf-cjp-page">
+        <div className="rf-cjp-wizard-wrap" style={{ paddingTop: '1.5rem' }}>
+          <div className="rf-cjp-ws-head">
+            <div>
+              <h1 style={{ margin: '0 0 0.25rem', fontSize: 'clamp(1.45rem, 1.2rem + 0.9vw, 1.9rem)', fontWeight: 600 }}>
+                {title.trim() || 'I need a designer'}
+              </h1>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: '#475569' }}>
+                <span style={{ color: '#108a00', fontWeight: 600 }}>30 invites</span> left
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="rf-cjp-feature-pill"
+              onClick={() => showToast('Featured job boost selected — reach top verified talent first.', 'info')}
+            >
+              <Award size={18} />
+              <span>Attract top freelancers. Feature this job post.</span>
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          {/* 4-Step Pipeline */}
+          <div className="rf-cjp-pipeline" role="tablist" aria-label="Hiring pipeline">
+            <button
+              type="button"
+              className="rf-cjp-pipe-step"
+              onClick={() => setMode('REVIEW')}
+            >
+              <span>VIEW JOB POST</span>
+            </button>
+            <button
+              type="button"
+              className="rf-cjp-pipe-step"
+              onClick={() => setMode('FIND_TALENT')}
+            >
+              <span>INVITE FREELANCERS</span>
+            </button>
+            <button
+              type="button"
+              className="rf-cjp-pipe-step is-active"
+              aria-selected="true"
+            >
+              <span>REVIEW PROPOSALS ({proposals.length})</span>
+              <span style={{ fontSize: '0.72rem', fontWeight: 500, opacity: 0.92 }}>
+                Shortlisted ({shortlistedIds.length})
+              </span>
+            </button>
+            <button
+              type="button"
+              className="rf-cjp-pipe-step"
+              onClick={() => onNavigate('/orders')}
+            >
+              <span>HIRE ({hiredIds.length})</span>
+            </button>
+          </div>
+
+          {/* Subtabs */}
+          <div className="rf-cjp-dir-tabs" role="tablist" aria-label="Proposal tabs">
+            <button
+              type="button"
+              className={`rf-cjp-dir-tab ${propTab === 'ALL' ? 'is-active' : ''}`}
+              onClick={() => setPropTab('ALL')}
+            >
+              All proposals ({proposals.length})
+            </button>
+            <button
+              type="button"
+              className={`rf-cjp-dir-tab ${propTab === 'SHORTLISTED' ? 'is-active' : ''}`}
+              onClick={() => setPropTab('SHORTLISTED')}
+            >
+              Shortlisted{shortlistedIds.length ? ` (${shortlistedIds.length})` : ''}
+            </button>
+            <button
+              type="button"
+              className={`rf-cjp-dir-tab ${propTab === 'MESSAGED' ? 'is-active' : ''}`}
+              onClick={() => setPropTab('MESSAGED')}
+            >
+              Messaged{messagedIds.length ? ` (${messagedIds.length})` : ''}
+            </button>
+            <button
+              type="button"
+              className={`rf-cjp-dir-tab ${propTab === 'ARCHIVED' ? 'is-active' : ''}`}
+              onClick={() => setPropTab('ARCHIVED')}
+            >
+              Archived{archivedIds.length ? ` (${archivedIds.length})` : ''}
+            </button>
+          </div>
+
+          {/* Refeir AI Recruiter Banner */}
+          <div className="rf-cjp-recruiter-banner">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+              <svg width="26" height="26" viewBox="0 0 76 76" fill="none" style={{ flexShrink: 0 }} aria-hidden="true">
+                <ellipse cx="38" cy="38" rx="30" ry="15" stroke="currentColor" strokeWidth="4" />
+                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(45 38 38)" stroke="currentColor" strokeWidth="4" />
+                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(90 38 38)" stroke="currentColor" strokeWidth="4" />
+                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(135 38 38)" stroke="currentColor" strokeWidth="4" />
+              </svg>
+              <div style={{ minWidth: 0 }}>
+                <p style={{ margin: '0 0 0.1rem', fontSize: '0.9rem', fontWeight: 600 }}>
+                  Refeir Recruiter is reviewing proposals for you.
+                </p>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b' }}>
+                  Refeir AI automatically adds proposals that best match your job post to the Shortlisted tab.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowHowToHireModal(true)}
+              style={{ border: 0, background: 'transparent', color: '#475569', cursor: 'pointer', flexShrink: 0 }}
+              aria-label="How to hire"
+            >
+              <HelpCircle size={20} />
+            </button>
+          </div>
+
+          {/* Search & Sort Toolbar */}
+          <div className="rf-cjp-dir-toolbar">
+            <div className="rf-cjp-dir-search">
+              <Search size={16} className="rf-cjp-input-icon" aria-hidden="true" />
+              <input
+                type="text"
+                className="rf-cjp-input has-icon"
+                style={{ borderRadius: '999px', paddingTop: '0.52rem', paddingBottom: '0.52rem' }}
+                placeholder="Search"
+                value={propSearch}
+                onChange={e => setPropSearch(e.target.value)}
+                aria-label="Search proposals"
+              />
+            </div>
+
+            <button
+              type="button"
+              className="rf-cjp-manual-link"
+              style={{ minWidth: 0, marginTop: 0, padding: '0.25rem 0.5rem' }}
+              onClick={() => setMode('FIND_TALENT')}
+            >
+              Advanced search
+            </button>
+
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginLeft: 'auto' }}>
+              <span style={{ fontSize: '0.86rem', color: '#475569' }}>Sort:</span>
+              <select
+                className="rf-cjp-input"
+                style={{ width: 'auto', padding: '0.45rem 0.85rem', borderRadius: '10px', fontSize: '0.86rem' }}
+                value={propSort}
+                onChange={e => setPropSort(e.target.value as 'BEST_MATCH' | 'NEWEST' | 'LOWEST_RATE')}
+                aria-label="Sort proposals"
+              >
+                <option value="BEST_MATCH">Best match</option>
+                <option value="NEWEST">Newest</option>
+                <option value="LOWEST_RATE">Lowest rate</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              className="rf-cjp-back-btn"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1rem', fontSize: '0.86rem' }}
+              onClick={() => setMode('FIND_TALENT')}
+            >
+              <SlidersHorizontal size={15} />
+              <span>Filters</span>
+            </button>
+          </div>
+
+          {/* Proposals Table */}
+          <div className="rf-cjp-prop-table">
+            <div className="rf-cjp-prop-head">
+              <span />
+              <span>Stats</span>
+              <span>Qualifications</span>
+              <span>Details</span>
+            </div>
+
+            {visibleProposals.length === 0 ? (
+              <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: '#64748b' }}>
+                No proposals in this tab yet.
+              </div>
+            ) : (
+              visibleProposals.map((talent, idx) => {
+                const isShortlisted = shortlistedIds.includes(talent.id);
+                const isArchived = archivedIds.includes(talent.id);
+                const isHired = hiredIds.includes(talent.id);
+                const rateUsd = Math.max(10, Math.round((talent.starting_price?.amount_minor || 4500000) / 150000));
+                const jss = Math.min(100, Math.max(75, Math.round((talent.rating || 4.5) * 19)));
+                return (
+                  <div key={talent.id} className="rf-cjp-prop-row">
+                    {idx === 0 && showNarrowDownTip && (
+                      <div className="rf-cjp-tip-popover" role="status">
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                          <span style={{ background: '#0f172a', color: '#ffffff', fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.45rem', borderRadius: '4px' }}>
+                            TIP
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowNarrowDownTip(false)}
+                            style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', color: '#475569' }}
+                            aria-label="Dismiss tip"
+                          >
+                            <X size={16} />
+                          </button>
+                        </div>
+                        <p style={{ margin: '0 0 0.4rem', fontSize: '0.96rem', fontWeight: 600 }}>
+                          Quickly narrow down
+                        </p>
+                        <p style={{ margin: '0 0 0.9rem', fontSize: '0.82rem', lineHeight: 1.45, color: '#475569' }}>
+                          Here you can shortlist the most promising freelancers. They&apos;ll move to &ldquo;Shortlisted,&rdquo; so you can compare, message, and make offers.
+                        </p>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                          <button
+                            type="button"
+                            className="rf-cjp-next-btn"
+                            style={{ padding: '0.42rem 1rem', fontSize: '0.84rem' }}
+                            onClick={() => setShowNarrowDownTip(false)}
+                          >
+                            Got it!
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Col 1: Freelancer */}
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', marginBottom: '0.85rem' }}>
+                        <div style={{ textAlign: 'center' }}>
+                          <div className="rf-cjp-talent-avatar-wrap" style={{ width: 52, height: 52 }}>
+                            <img
+                              src={talent.avatar_url}
+                              alt={talent.full_name}
+                              className="rf-cjp-talent-avatar"
+                              style={{ width: 52, height: 52 }}
+                            />
+                            <span className="rf-cjp-talent-status is-online" aria-hidden="true" />
+                          </div>
+                          {idx === 0 && (
+                            <span style={{ display: 'inline-block', marginTop: '0.25rem', background: '#1e293b', color: '#ffffff', fontSize: '0.66rem', fontWeight: 700, padding: '0.12rem 0.4rem', borderRadius: '4px' }}>
+                              NEW
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                            <p style={{ margin: 0, fontSize: '0.96rem', fontWeight: 600 }}>{talent.full_name}</p>
+                            {idx === 1 && (
+                              <span style={{ background: '#dbeafe', color: '#1d4ed8', fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.45rem', borderRadius: '4px' }}>
+                                Best match
+                              </span>
+                            )}
+                          </div>
+                          <p style={{ margin: '0.1rem 0', fontSize: '0.82rem', color: '#64748b' }}>
+                            {talent.country_name}
+                          </p>
+                          <p style={{ margin: 0, fontSize: '0.85rem', color: '#334155' }}>
+                            {talent.headline}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className={`rf-cjp-icon-circle ${isShortlisted ? 'is-active' : ''}`}
+                          onClick={() => toggleShortlist(talent.id)}
+                          aria-label="Shortlist freelancer"
+                        >
+                          <ThumbsUp size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className={`rf-cjp-icon-circle ${isArchived ? 'is-active' : ''}`}
+                          onClick={() => toggleArchive(talent.id)}
+                          aria-label="Archive proposal"
+                        >
+                          <ThumbsDown size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="rf-cjp-invite-btn"
+                          style={{ padding: '0.4rem 0.9rem', fontSize: '0.84rem' }}
+                          onClick={() => {
+                            if (!messagedIds.includes(talent.id)) {
+                              setMessagedIds(prev => [...prev, talent.id]);
+                            }
+                            onNavigate('/messages');
+                          }}
+                        >
+                          Message
+                        </button>
+                        <button
+                          type="button"
+                          className="rf-cjp-next-btn"
+                          style={{ padding: '0.44rem 1.05rem', fontSize: '0.84rem' }}
+                          onClick={() => {
+                            if (!isHired) {
+                              setHiredIds(prev => [...prev, talent.id]);
+                            }
+                            showToast(`Offer sent to ${talent.full_name}!`, 'success');
+                          }}
+                        >
+                          {isHired ? 'Hired' : 'Hire'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Col 2: Stats */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.84rem', color: '#334155' }}>
+                      {idx === 0 ? (
+                        <>
+                          <span><strong>0</strong> completed jobs</span>
+                          <span><strong>0</strong> total hours</span>
+                          <span><strong>$0</strong> earned</span>
+                        </>
+                      ) : (
+                        <>
+                          <span><strong>{jss}%</strong> Job Success</span>
+                          <span><strong>{talent.completed_projects || 5}</strong> completed jobs</span>
+                          <span><strong>${Math.max(1, talent.completed_projects || 4)}K+</strong> earned</span>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Col 3: Qualifications */}
+                    <div>
+                      <p style={{ margin: '0 0 0.5rem', fontSize: '0.84rem', color: '#334155' }}>
+                        <strong>{talent.skills.length} skills</strong> on their profile
+                      </p>
+                      <div className="rf-cjp-talent-skills">
+                        {talent.skills.slice(0, 4).map(skill => (
+                          <span key={skill} className="rf-cjp-talent-tag">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Col 4: Details */}
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.45rem' }}>
+                        <span style={{ fontSize: '0.96rem', fontWeight: 600 }}>${rateUsd}.00/hr</span>
+                        {idx === 0 && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.78rem', color: '#475569' }}>
+                            <Zap size={12} /> Boosted
+                          </span>
+                        )}
+                      </div>
+                      <p style={{ margin: '0 0 0.3rem', fontSize: '0.83rem', lineHeight: 1.48, color: '#334155' }}>
+                        Cover letter &mdash; Hi! I&apos;m a specialist with experience delivering {inferredCategory.toLowerCase()} projects like yours. I&apos;d love to help create a clean, high-converting result.
+                      </p>
+                      <button
+                        type="button"
+                        className="rf-cjp-manual-link"
+                        style={{ minWidth: 0, marginTop: 0, padding: 0, fontSize: '0.82rem' }}
+                        onClick={() => onNavigate(`/talent/${talent.id}`)}
+                      >
+                        View more
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* How to Hire Modal */}
+        {showHowToHireModal && (
+          <div className="rf-cjp-modal-backdrop" role="dialog" aria-modal="true" aria-label="How to Hire">
+            <div className="rf-cjp-modal" style={{ textAlign: 'left', maxWidth: '580px' }}>
+              <button
+                type="button"
+                className="rf-cjp-modal-close"
+                onClick={() => {
+                  setShowHowToHireModal(false);
+                  setShowNarrowDownTip(true);
+                }}
+                aria-label="Close How to Hire"
+              >
+                <X size={18} />
+              </button>
+
+              <h2 className="rf-cjp-modal-title" style={{ marginBottom: '1.25rem' }}>How to Hire</h2>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '1.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                  <div style={{ width: 44, height: 44, borderRadius: '10px', background: '#ecfdf5', color: '#108a00', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                    <Briefcase size={20} />
+                  </div>
+                  <div>
+                    <p style={{ margin: '0 0 0.25rem', fontWeight: 600, fontSize: '0.94rem' }}>Invite</p>
+                    <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.48, color: '#475569' }}>
+                      We&apos;ve shortlisted qualified talent based on your job post. Look for{' '}
+                      <span style={{ background: '#1d4ed8', color: '#ffffff', padding: '0.08rem 0.4rem', borderRadius: '4px', fontSize: '0.74rem', fontWeight: 600 }}>
+                        best match
+                      </span>{' '}
+                      and invite freelancers to submit proposals.
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                  <div style={{ width: 44, height: 44, borderRadius: '10px', background: '#ecfdf5', color: '#108a00', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                    <Check size={20} />
+                  </div>
+                  <div>
+                    <p style={{ margin: '0 0 0.25rem', fontWeight: 600, fontSize: '0.94rem' }}>Interview</p>
+                    <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.48, color: '#475569' }}>
+                      Chat with freelancers or initiate a video/voice call through the Messages tool to find the right fit for your job.
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                  <div style={{ width: 44, height: 44, borderRadius: '10px', background: '#ecfdf5', color: '#108a00', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                    <ShieldCheck size={20} />
+                  </div>
+                  <div>
+                    <p style={{ margin: '0 0 0.25rem', fontWeight: 600, fontSize: '0.94rem' }}>Hire</p>
+                    <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.48, color: '#475569' }}>
+                      Set contract terms and send an offer to the freelancer. Once it&apos;s accepted, they&apos;re ready to start working!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="rf-cjp-next-btn"
+                  onClick={() => {
+                    setShowHowToHireModal(false);
+                    setShowNarrowDownTip(true);
+                  }}
+                >
+                  Got it!
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (mode === 'FIND_TALENT') {
     const q = dirSearch.trim().toLowerCase();
     const filteredDirTalent = talentList.filter(t => {
@@ -848,26 +1335,36 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     return (
       <div className="rf-cjp-page">
         <div className="rf-cjp-wizard-wrap" style={{ paddingTop: '1.5rem' }}>
-          <div className="rf-cjp-dir-tabs" role="tablist" aria-label="Talent directory views">
-            {(
-              [
-                { id: 'SEARCH', label: 'Search' },
-                { id: 'INVITED', label: `Invited Freelancers${invitedTalentIds.length ? ` (${invitedTalentIds.length})` : ''}` },
-                { id: 'HIRES', label: 'My Hires' },
-                { id: 'SAVED', label: `Saved${savedTalentIds.length ? ` (${savedTalentIds.length})` : ''}` }
-              ] as const
-            ).map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={dirTab === tab.id}
-                className={`rf-cjp-dir-tab ${dirTab === tab.id ? 'is-active' : ''}`}
-                onClick={() => setDirTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="rf-cjp-ws-head" style={{ marginBottom: '0.75rem' }}>
+            <div className="rf-cjp-dir-tabs" style={{ marginBottom: 0, flex: 1 }} role="tablist" aria-label="Talent directory views">
+              {(
+                [
+                  { id: 'SEARCH', label: 'Search' },
+                  { id: 'INVITED', label: `Invited Freelancers${invitedTalentIds.length ? ` (${invitedTalentIds.length})` : ''}` },
+                  { id: 'HIRES', label: 'My Hires' },
+                  { id: 'SAVED', label: `Saved${savedTalentIds.length ? ` (${savedTalentIds.length})` : ''}` }
+                ] as const
+              ).map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={dirTab === tab.id}
+                  className={`rf-cjp-dir-tab ${dirTab === tab.id ? 'is-active' : ''}`}
+                  onClick={() => setDirTab(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="rf-cjp-invite-btn"
+              style={{ padding: '0.42rem 1rem', fontSize: '0.84rem' }}
+              onClick={() => setMode('VIEW_JOB_POST')}
+            >
+              View job post
+            </button>
           </div>
 
           <div className="rf-cjp-dir-toolbar">
