@@ -122,6 +122,47 @@
   color: #f8fafc;
 }
 
+.rf-2fa-field-label {
+  display: block;
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+[data-theme='dark'] .rf-2fa-field-label {
+  color: #e2e8f0;
+}
+
+.rf-2fa-resend-row {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: #334155;
+}
+
+[data-theme='dark'] .rf-2fa-resend-row {
+  color: #cbd5e1;
+}
+
+.rf-2fa-resend-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #108a00;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rf-2fa-resend-btn:hover {
+  text-decoration: underline;
+}
+
+[data-theme='dark'] .rf-2fa-resend-btn {
+  color: #34d399;
+}
+
 .rf-2fa-check {
   display: inline-flex;
   align-items: center;

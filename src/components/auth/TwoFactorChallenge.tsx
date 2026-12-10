@@ -35,6 +35,7 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
   const [pushSent, setPushSent] = useState(false);
   const [smsSent, setSmsSent] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [resentFeedback, setResentFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const maskedEmail = useMemo(() => maskEmailAddress(email), [email]);
@@ -45,6 +46,7 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
     setPushSent(false);
     setSmsSent(false);
     setEmailSent(false);
+    setResentFeedback(null);
     setError(null);
   };
 
@@ -186,15 +188,41 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
       {method === 'APP_PUSH' && (
         <div>
           <h2 className="rf-2fa-title">Verify a Refeir app notification to continue</h2>
-          <ol className="rf-2fa-steps">
-            <li>Send the notification.</li>
-            <li>Open it on your mobile device and follow its instructions.</li>
-          </ol>
+          {!pushSent ? (
+            <ol className="rf-2fa-steps">
+              <li>Send the notification.</li>
+              <li>Open it on your mobile device and follow its instructions.</li>
+            </ol>
+          ) : (
+            <>
+              <p className="rf-2fa-copy" style={{ marginBottom: '0.45rem' }}>
+                Didn&apos;t receive it?
+              </p>
+              <p className="rf-2fa-copy">
+                Open the Refeir app and tap Yes to confirm it&apos;s you.
+              </p>
 
-          {pushSent && (
-            <div className="rf-2fa-notice">
-              Push notification sent to your trusted Refeir mobile device. Approve the prompt or tap below once confirmed.
-            </div>
+              {resentFeedback && <div className="rf-2fa-notice">{resentFeedback}</div>}
+
+              <label className="rf-2fa-check" style={{ display: 'flex' }}>
+                <input
+                  type="checkbox"
+                  checked={rememberDevice}
+                  onChange={e => setRememberDevice(e.target.checked)}
+                />
+                <span>Remember this device</span>
+              </label>
+
+              <div style={{ marginBottom: '1rem' }}>
+                <button
+                  type="button"
+                  className="rf-2fa-resend-btn"
+                  onClick={() => onComplete(rememberDevice)}
+                >
+                  I&apos;ve tapped Yes &mdash; continue
+                </button>
+              </div>
+            </>
           )}
 
           <div className="rf-2fa-actions">
@@ -209,7 +237,10 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
               <button
                 type="button"
                 className="rf-2fa-primary-btn"
-                onClick={() => setPushSent(true)}
+                onClick={() => {
+                  setPushSent(true);
+                  setResentFeedback(null);
+                }}
               >
                 Send
               </button>
@@ -217,9 +248,9 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
               <button
                 type="button"
                 className="rf-2fa-primary-btn"
-                onClick={() => onComplete(rememberDevice)}
+                onClick={() => setResentFeedback('Notification resent to your Refeir app.')}
               >
-                Confirm &amp; Continue
+                Resend
               </button>
             )}
           </div>
@@ -230,27 +261,53 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
       {method === 'SMS_CODE' && (
         <form onSubmit={handleVerifyCode}>
           <h2 className="rf-2fa-title">Verify a code via SMS text to continue</h2>
-          <p className="rf-2fa-copy">
-            Send a text message to (•••) ••• 3736 with a one-time code.
-          </p>
-
-          {error && <div className="rf-2fa-error">{error}</div>}
-
-          {smsSent && (
+          {!smsSent ? (
+            <p className="rf-2fa-copy">
+              Send a text message to (•••) ••• 3736 with a one-time code.
+            </p>
+          ) : (
             <>
-              <div className="rf-2fa-notice">
-                A 6-digit verification code was sent to (•••) ••• 3736.
-              </div>
+              <p className="rf-2fa-copy">
+                Open the text message sent to (•••) ••• 3736.
+              </p>
+
+              {error && <div className="rf-2fa-error">{error}</div>}
+              {resentFeedback && <div className="rf-2fa-notice">{resentFeedback}</div>}
+
+              <label className="rf-2fa-field-label" htmlFor="rf-2fa-sms-input">
+                What verification code did you receive?
+              </label>
               <input
+                id="rf-2fa-sms-input"
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 className="rf-2fa-input"
-                placeholder="Enter SMS verification code"
+                placeholder="Enter verification code"
                 value={code}
                 onChange={e => setCode(e.target.value)}
-                aria-label="Enter SMS verification code"
+                aria-label="Enter verification code"
               />
+
+              <p className="rf-2fa-resend-row">
+                Didn&apos;t receive your code?{' '}
+                <button
+                  type="button"
+                  className="rf-2fa-resend-btn"
+                  onClick={() => setResentFeedback('A new SMS code was sent to (•••) ••• 3736.')}
+                >
+                  Resend
+                </button>
+              </p>
+
+              <label className="rf-2fa-check">
+                <input
+                  type="checkbox"
+                  checked={rememberDevice}
+                  onChange={e => setRememberDevice(e.target.checked)}
+                />
+                <span>Remember this device</span>
+              </label>
             </>
           )}
 
@@ -266,7 +323,10 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
               <button
                 type="button"
                 className="rf-2fa-primary-btn"
-                onClick={() => setSmsSent(true)}
+                onClick={() => {
+                  setSmsSent(true);
+                  setResentFeedback(null);
+                }}
               >
                 Send
               </button>
@@ -283,32 +343,55 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
       {method === 'EMAIL_CODE' && (
         <form onSubmit={handleVerifyCode}>
           <h2 className="rf-2fa-title">Confirm that it&apos;s you</h2>
-          <p className="rf-2fa-lead">Get a text message verification code by email</p>
-          <p className="rf-2fa-copy">
-            Select <strong>Send</strong> to receive a verification code to{' '}
-            <span>{maskedEmail}</span>.
-          </p>
-          <p className="rf-2fa-copy">
-            The email containing the code should arrive within minutes.
-          </p>
-
-          {error && <div className="rf-2fa-error">{error}</div>}
-
-          {emailSent && (
+          {!emailSent ? (
             <>
-              <div className="rf-2fa-notice">
-                Verification code dispatched to {maskedEmail}.
-              </div>
+              <p className="rf-2fa-lead">Get a text message verification code by email</p>
+              <p className="rf-2fa-copy">
+                Select <strong>Send</strong> to receive a verification code to{' '}
+                <span>{maskedEmail}</span>.
+              </p>
+              <p className="rf-2fa-copy">
+                The email containing the code should arrive within minutes.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="rf-2fa-copy">
+                We&apos;ve sent an email to <strong>{maskedEmail}</strong> with a six digit code. Enter the code in the code box below and press <strong>Next</strong>.
+              </p>
+
+              {error && <div className="rf-2fa-error">{error}</div>}
+              {resentFeedback && <div className="rf-2fa-notice">{resentFeedback}</div>}
+
               <input
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 className="rf-2fa-input"
-                placeholder="Enter email verification code"
+                placeholder="Enter authentication code"
                 value={code}
                 onChange={e => setCode(e.target.value)}
-                aria-label="Enter email verification code"
+                aria-label="Enter authentication code"
               />
+
+              <div className="rf-2fa-resend-row">
+                <button
+                  type="button"
+                  className="rf-2fa-resend-btn"
+                  onClick={() => setResentFeedback(`Verification code resent to ${maskedEmail}.`)}
+                >
+                  Resend
+                </button>
+              </div>
+
+              <label className="rf-2fa-check">
+                <input
+                  type="checkbox"
+                  checked={rememberDevice}
+                  onChange={e => setRememberDevice(e.target.checked)}
+                />
+                <span>Remember this device</span>
+              </label>
             </>
           )}
 
@@ -324,13 +407,16 @@ export const TwoFactorChallenge: React.FC<TwoFactorChallengeProps> = ({
               <button
                 type="button"
                 className="rf-2fa-primary-btn"
-                onClick={() => setEmailSent(true)}
+                onClick={() => {
+                  setEmailSent(true);
+                  setResentFeedback(null);
+                }}
               >
                 Send
               </button>
             ) : (
               <button type="submit" className="rf-2fa-primary-btn">
-                Verify
+                Next
               </button>
             )}
           </div>
