@@ -2742,9 +2742,6 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                               borderColor: scoutBountyTier === 'STANDARD' ? '#108a00' : undefined,
                               background: scoutBountyTier === 'STANDARD' ? '#108a00' : undefined,
                               color: scoutBountyTier === 'STANDARD' ? '#ffffff' : undefined,
-                              fontWeight: scoutBountyTier === 'STANDARD' ? 700 : 600,
-                              fontSize: '0.88rem',
-                              padding: '0.52rem 1rem',
                             }}
                             onClick={() => setScoutBountyTier('STANDARD')}
                           >
@@ -2757,9 +2754,6 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                               borderColor: scoutBountyTier === 'PRIORITY' ? '#108a00' : undefined,
                               background: scoutBountyTier === 'PRIORITY' ? '#108a00' : undefined,
                               color: scoutBountyTier === 'PRIORITY' ? '#ffffff' : undefined,
-                              fontWeight: scoutBountyTier === 'PRIORITY' ? 700 : 600,
-                              fontSize: '0.88rem',
-                              padding: '0.52rem 1rem',
                             }}
                             onClick={() => setScoutBountyTier('PRIORITY')}
                           >
@@ -2788,9 +2782,6 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                                 borderColor: scoutMaxIntros === opt.id ? '#108a00' : undefined,
                                 background: scoutMaxIntros === opt.id ? '#108a00' : undefined,
                                 color: scoutMaxIntros === opt.id ? '#ffffff' : undefined,
-                                fontWeight: scoutMaxIntros === opt.id ? 700 : 600,
-                                fontSize: '0.88rem',
-                                padding: '0.52rem 1rem',
                               }}
                               onClick={() => setScoutMaxIntros(opt.id)}
                             >
