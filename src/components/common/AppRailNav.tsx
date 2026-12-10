@@ -13,6 +13,7 @@ import {
   HelpCircle,
   Home,
   Lightbulb,
+  Lock,
   LogOut,
   Menu,
   MessageSquare,
@@ -57,7 +58,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     showToast
   } = useNotification();
 
-  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'prospects' | 'deals' | 'payments' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [railSearchQuery, setRailSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -306,7 +307,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     onNavigate(path);
   };
 
-  const openOnHover = (menu: 'account' | 'notifications' | 'prospects' | 'deals' | 'payments') => {
+  const openOnHover = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments') => {
     if (hoverCloseTimer.current) {
       window.clearTimeout(hoverCloseTimer.current);
       hoverCloseTimer.current = null;
@@ -314,7 +315,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     setOpenMenu(menu);
   };
 
-  const scheduleClose = (menu: 'account' | 'notifications' | 'prospects' | 'deals' | 'payments') => {
+  const scheduleClose = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments') => {
     if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     hoverCloseTimer.current = window.setTimeout(() => {
       setOpenMenu(prev => (prev === menu ? null : prev));
@@ -1185,8 +1186,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
           <button
             type="button"
-            className="rf-rail-icon-btn"
-            onClick={() => go('/help')}
+            className={`rf-rail-icon-btn ${openMenu === 'help' ? 'is-active' : ''}`}
+            onClick={() => setOpenMenu(v => (v === 'help' ? null : 'help'))}
+            onMouseEnter={() => openOnHover('help')}
+            onMouseLeave={() => scheduleClose('help')}
             aria-label="Help center"
             title="Help"
           >
@@ -1873,6 +1876,54 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               }}
             >
               See All Notifications
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Help Popover */}
+      {openMenu === 'help' && (
+        <div
+          className="rf-rail-popover is-bottom is-help"
+          role="dialog"
+          aria-label="Help menu"
+          onMouseEnter={() => openOnHover('help')}
+          onMouseLeave={() => scheduleClose('help')}
+        >
+          <div className="rf-rail-pop-list">
+            <button
+              type="button"
+              className="rf-rail-pop-item"
+              onClick={() => go('/help')}
+            >
+              <span>Help center</span>
+            </button>
+
+            <button
+              type="button"
+              className="rf-rail-pop-item"
+              onClick={() => go(currentUser?.is_pro ? '/help' : '/membership')}
+            >
+              <span>Premium support</span>
+              {!currentUser?.is_pro && (
+                <Lock size={15} strokeWidth={1.75} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="rf-rail-pop-item"
+              onClick={() => go('/help')}
+            >
+              <span>My support requests</span>
+            </button>
+
+            <button
+              type="button"
+              className="rf-rail-pop-item"
+              onClick={() => go('/ai-wizards')}
+            >
+              <span>What&apos;s new</span>
             </button>
           </div>
         </div>
