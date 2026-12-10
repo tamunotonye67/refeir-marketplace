@@ -960,14 +960,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   {mobileAccordion === 'gigs' && (
                     <div className="rf-rail-drawer-sub">
                       {prospectsLinks.map(link => (
-                        <button
-                          key={link.label}
-                          type="button"
-                          className="rf-rail-drawer-sub-item"
-                          onClick={() => go(link.path)}
-                        >
-                          {link.label}
-                        </button>
+                        <React.Fragment key={link.label}>
+                          <button
+                            type="button"
+                            className="rf-rail-drawer-sub-item"
+                            onClick={() => go(link.path)}
+                          >
+                            {link.label}
+                          </button>
+                          {link.label === 'Post a job' && <div className="rf-rail-drawer-divider" />}
+                        </React.Fragment>
                       ))}
                     </div>
                   )}
@@ -1645,14 +1647,16 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         >
           <div className="rf-rail-prospects-links">
             {prospectsLinks.map(link => (
-              <button
-                key={link.label}
-                type="button"
-                className="rf-rail-pop-item"
-                onClick={() => go(link.path)}
-              >
-                <span>{link.label}</span>
-              </button>
+              <React.Fragment key={link.label}>
+                <button
+                  type="button"
+                  className="rf-rail-pop-item"
+                  onClick={() => go(link.path)}
+                >
+                  <span>{link.label}</span>
+                </button>
+                {link.label === 'Post a job' && <div className="rf-rail-divider" />}
+              </React.Fragment>
             ))}
           </div>
 
