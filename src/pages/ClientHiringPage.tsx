@@ -294,7 +294,7 @@ export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }
               <div
                 style={{
                   position: 'relative',
-                  flex: '1 1 280px',
+                  flex: '1 1 min(100%, 280px)',
                   maxWidth: '460px',
                   minWidth: 0,
                 }}
@@ -434,7 +434,7 @@ export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }
                     }}
                   >
                     {/* Title & Meta */}
-                    <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+                    <div style={{ flex: '1 1 min(100%, 240px)', minWidth: 0 }}>
                       <button
                         type="button"
                         onClick={() => onNavigate('/post-job')}
@@ -466,10 +466,12 @@ export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(3, minmax(72px, 1fr))',
-                        gap: '1rem',
-                        flex: '1 1 240px',
+                        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                        gap: '0.75rem',
+                        flex: '1 1 min(100%, 240px)',
+                        width: '100%',
                         maxWidth: '360px',
+                        minWidth: 0,
                       }}
                     >
                       <div>
@@ -714,14 +716,14 @@ export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: '0.9rem',
-                  flex: '1 1 320px',
+                  flex: '1 1 min(100%, 320px)',
                   minWidth: 0,
                 }}
               >
                 <div
                   style={{
                     position: 'relative',
-                    flex: '1 1 260px',
+                    flex: '1 1 min(100%, 260px)',
                     maxWidth: '420px',
                     minWidth: 0,
                   }}

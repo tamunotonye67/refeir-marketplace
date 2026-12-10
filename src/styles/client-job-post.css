@@ -1008,6 +1008,15 @@
     padding: 1.25rem 1rem 2.25rem;
   }
 
+  .rf-cjp-welcome-title {
+    font-size: clamp(1.5rem, 1.3rem + 1.2vw, 1.9rem);
+  }
+
+  .rf-cjp-ai-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
   .rf-cjp-wizard-wrap {
     padding: 0 1rem 5.5rem;
   }
@@ -1032,7 +1041,26 @@
   }
 
   .rf-cjp-footer-inner {
-    padding: 0.85rem 1rem;
+    padding: 0.75rem 1rem;
+    gap: 0.65rem;
+  }
+
+  .rf-cjp-back-btn,
+  .rf-cjp-next-btn {
+    padding: 0.58rem 1.15rem;
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .rf-cjp-welcome-bg,
+  .rf-cjp-wizard-wrap {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .rf-cjp-footer-inner {
+    padding: 0.7rem 0.75rem;
   }
 }
 

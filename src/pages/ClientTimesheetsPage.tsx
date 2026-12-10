@@ -66,7 +66,7 @@ export const ClientTimesheetsPage: React.FC<ClientTimesheetsPageProps> = () => {
             }}
           >
             {/* Date range input + presets */}
-            <div style={{ position: 'relative', flex: '0 1 280px', minWidth: 'min(100%, 240px)' }}>
+            <div style={{ position: 'relative', flex: '1 1 min(100%, 260px)', maxWidth: '300px', minWidth: 0 }}>
               <input
                 id="rf-ts-date-range"
                 type="text"

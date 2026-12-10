@@ -60,7 +60,7 @@ export const ClientWorkDiariesPage: React.FC<ClientWorkDiariesPageProps> = () =>
           }}
         >
           {/* Left: Previous Day Arrow + Date Picker */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '0 1 auto', minWidth: 0, maxWidth: '100%' }}>
             <button
               type="button"
               aria-label="Previous day"
@@ -79,12 +79,13 @@ export const ClientWorkDiariesPage: React.FC<ClientWorkDiariesPageProps> = () =>
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
+                flexShrink: 0,
               }}
             >
               <ChevronLeft size={17} />
             </button>
 
-            <div style={{ position: 'relative', minWidth: '175px' }}>
+            <div style={{ position: 'relative', flex: '1 1 min(100%, 175px)', maxWidth: '210px', minWidth: 0 }}>
               <input
                 type="text"
                 readOnly
@@ -128,6 +129,7 @@ export const ClientWorkDiariesPage: React.FC<ClientWorkDiariesPageProps> = () =>
                     top: 'calc(100% + 6px)',
                     left: 0,
                     minWidth: '185px',
+                    maxWidth: 'calc(100vw - 2rem)',
                     background: 'var(--rf-bg-card)',
                     border: '1px solid var(--rf-navy-border)',
                     borderRadius: '12px',
@@ -173,7 +175,10 @@ export const ClientWorkDiariesPage: React.FC<ClientWorkDiariesPageProps> = () =>
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: '0.75rem',
+              flex: '1 1 min(100%, 320px)',
+              justifyContent: 'flex-end',
               maxWidth: '100%',
+              minWidth: 0,
             }}
           >
             {/* All talents */}
