@@ -121,10 +121,11 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   const prospectsLinks: { label: string; path: string }[] =
     activeRole === 'CLIENT'
       ? [
-          { label: 'Post a job', path: '/dashboard/client' },
-          { label: 'All job posts', path: '/dashboard/client' },
-          { label: 'Discover talent & agencies', path: '/marketplace' },
-          { label: 'Refeir Desk concierge', path: '/scout-sourcing' }
+          { label: 'Post a job', path: '/post-job' },
+          { label: 'Hiring', path: '/dashboard/client' },
+          { label: 'Contracts', path: '/orders?tab=active' },
+          { label: 'Timesheets', path: '/orders?tab=diary' },
+          { label: 'Work diaries', path: '/orders?tab=diary' }
         ]
       : activeRole === 'SCOUT'
         ? [
@@ -212,7 +213,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       label: prospectsLabel,
       icon: TrendingUp,
       path: prospectsLinks[0].path,
-      match: ['/proposals', '/my-services', '/scout-links', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
+      match: ['/post-job', '/proposals', '/my-services', '/scout-links', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
     },
     {
       id: 'deals',
@@ -758,6 +759,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                             switchRole(role);
                             setMobileDrawerOpen(false);
                             setMobileAccountView(false);
+                            onNavigate(role === 'CLIENT' ? '/post-job' : '/jobs');
                           }}
                         >
                           <span className={`rf-rail-account-badge ${badgeClass}`}>
@@ -1529,6 +1531,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                       onClick={() => {
                         switchRole(role);
                         setOpenMenu(null);
+                        onNavigate(role === 'CLIENT' ? '/post-job' : '/jobs');
                       }}
                     >
                       <span className={`rf-rail-account-badge ${badgeClass}`}>

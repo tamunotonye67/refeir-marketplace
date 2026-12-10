@@ -5,6 +5,7 @@ import { Header } from './components/common/Header';
 import { AppRailNav } from './components/common/AppRailNav';
 import { Footer } from './components/common/Footer';
 import { ToastContainer } from './components/common/Toast';
+import { ClientJobPostFlow } from './components/client/ClientJobPostFlow';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -367,12 +368,17 @@ export const App: React.FC = () => {
             }}
           />
         );
+      case '/post-job':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Post a Job" roleRequired="Client" onNavigate={navigate} />;
+        }
+        return <ClientJobPostFlow onNavigate={navigate} />;
       case '/dashboard/client':
         if (!currentUser) {
           return <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />;
         }
         if (!currentUser.client_onboarding_completed) {
-          return <RoleOnboardingGate targetRole="CLIENT" onNavigate={navigate} />;
+          return <ClientJobPostFlow onNavigate={navigate} />;
         }
         return (
           <ClientDashboard
@@ -627,6 +633,7 @@ export const App: React.FC = () => {
   const isFooterExcluded =
     isChromelessPage ||
     basePath === '/messages' ||
+    basePath === '/post-job' ||
     basePath.startsWith('/projects/') ||
     basePath.startsWith('/dashboard') ||
     basePath === '/wallet' ||
