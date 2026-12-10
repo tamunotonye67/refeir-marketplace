@@ -1627,7 +1627,6 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                       {
                         id: 'p-1',
                         title: 'Brand Identity designer for business | Branding designer | Graphic...',
-                        category: 'Brand Identity',
                         delivery: '60 day delivery',
                         price: 'From $29',
                         talent: 'Sergiy D.',
@@ -1636,14 +1635,12 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                         rating: '5.0',
                         reviews: '(1600)',
                         badge: 'Top Rated Plus',
-                        badgeColor: '#db2777',
-                        badgeBg: 'rgba(219, 39, 119, 0.1)',
+                        badgeIconBg: '#f472b6',
                         image: '/images/project-brand-identity.jpg',
                       },
                       {
                         id: 'p-2',
                         title: 'Remarkable 2D animation video | Motion Graphics Explainer',
-                        category: '2D Animation',
                         delivery: '2 day delivery',
                         price: 'From $100',
                         talent: 'Serfraz Q.',
@@ -1651,15 +1648,13 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                         avatarBg: 'linear-gradient(135deg, #065f46, #10b981)',
                         rating: '4.9',
                         reviews: '(387)',
-                        badge: 'Top Rated',
-                        badgeColor: '#2563eb',
-                        badgeBg: 'rgba(37, 99, 235, 0.1)',
+                        badge: '',
+                        badgeIconBg: '',
                         image: '/images/project-2d-animation.jpg',
                       },
                       {
                         id: 'p-3',
                         title: 'Logo, Logo Design, Logo Designer, Logo Design & Branding Expert',
-                        category: 'Logo Design',
                         delivery: '1 day delivery',
                         price: 'From $25',
                         talent: 'Laraib F.',
@@ -1668,14 +1663,12 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                         rating: '4.6',
                         reviews: '(742)',
                         badge: 'Top Rated',
-                        badgeColor: '#2563eb',
-                        badgeBg: 'rgba(37, 99, 235, 0.1)',
+                        badgeIconBg: '#2563eb',
                         image: '/images/project-logo-mockup.jpg',
                       },
                       {
                         id: 'p-4',
                         title: 'Custom 3D Logo Animation & Brand Motion Graphics',
-                        category: '3D Motion',
                         delivery: '3 day delivery',
                         price: 'From $75',
                         talent: 'Arman K.',
@@ -1684,8 +1677,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                         rating: '5.0',
                         reviews: '(187)',
                         badge: 'Top Rated Plus',
-                        badgeColor: '#db2777',
-                        badgeBg: 'rgba(219, 39, 119, 0.1)',
+                        badgeIconBg: '#f472b6',
                         image: '/images/project-motion-design.jpg',
                       },
                     ].map(proj => {
@@ -1694,7 +1686,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                         <div
                           key={proj.id}
                           style={{
-                            flex: '0 0 min(275px, calc(100% - 1.5rem))',
+                            flex: '0 0 min(260px, calc(100% - 1.5rem))',
                             scrollSnapAlign: 'start',
                             background: 'var(--rf-bg-card)',
                             border: '1px solid var(--rf-navy-border)',
@@ -1707,7 +1699,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                         >
                           <div
                             style={{
-                              height: '154px',
+                              height: '182px',
                               position: 'relative',
                               overflow: 'hidden',
                               background: 'var(--rf-bg-deep)',
@@ -1723,30 +1715,6 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                                 display: 'block',
                               }}
                             />
-                            <div
-                              style={{
-                                position: 'absolute',
-                                inset: 0,
-                                background: 'linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0) 48%)',
-                                pointerEvents: 'none',
-                              }}
-                            />
-                            <span
-                              style={{
-                                position: 'absolute',
-                                left: '0.6rem',
-                                bottom: '0.6rem',
-                                background: 'rgba(15, 23, 42, 0.72)',
-                                backdropFilter: 'blur(6px)',
-                                color: '#ffffff',
-                                fontSize: '0.7rem',
-                                fontWeight: 600,
-                                padding: '0.2rem 0.55rem',
-                                borderRadius: '999px',
-                              }}
-                            >
-                              {proj.category}
-                            </span>
                             <button
                               type="button"
                               aria-label={isSaved ? 'Remove saved project' : 'Save project'}
@@ -1757,26 +1725,26 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                               }
                               style={{
                                 position: 'absolute',
-                                top: '0.55rem',
-                                right: '0.55rem',
-                                width: '30px',
-                                height: '30px',
+                                top: '0.6rem',
+                                right: '0.6rem',
+                                width: '32px',
+                                height: '32px',
                                 borderRadius: '50%',
                                 border: 0,
                                 background: '#ffffff',
                                 color: isSaved ? '#ef4444' : '#0f172a',
-                                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.16)',
+                                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.14)',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 cursor: 'pointer',
                               }}
                             >
-                              <Heart size={14} fill={isSaved ? '#ef4444' : 'none'} />
+                              <Heart size={15} fill={isSaved ? '#ef4444' : 'none'} />
                             </button>
                           </div>
 
-                          <div style={{ padding: '0.85rem 0.9rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.55rem', flex: 1 }}>
+                          <div style={{ padding: '0.85rem 0.9rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.6rem', flex: 1 }}>
                             <button
                               type="button"
                               onClick={() => onNavigate('/marketplace')}
@@ -1801,9 +1769,9 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                             >
                               {proj.title}
                             </button>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>
                               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                                <Clock size={13} /> {proj.delivery}
+                                <Clock size={14} /> {proj.delivery}
                               </span>
                               <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>{proj.price}</span>
                             </div>
@@ -1811,22 +1779,22 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
 
                           <div
                             style={{
-                              padding: '0.65rem 0.9rem',
+                              padding: '0.7rem 0.9rem',
                               borderTop: '1px solid var(--rf-navy-border)',
                               display: 'flex',
                               alignItems: 'center',
-                              gap: '0.6rem',
+                              gap: '0.65rem',
                             }}
                           >
                             <div style={{ position: 'relative', flexShrink: 0 }}>
                               <div
                                 style={{
-                                  width: '34px',
-                                  height: '34px',
+                                  width: '40px',
+                                  height: '40px',
                                   borderRadius: '50%',
                                   background: proj.avatarBg,
                                   color: '#ffffff',
-                                  fontSize: '0.74rem',
+                                  fontSize: '0.78rem',
                                   fontWeight: 700,
                                   display: 'flex',
                                   alignItems: 'center',
@@ -1838,46 +1806,48 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                               <span
                                 style={{
                                   position: 'absolute',
-                                  top: 0,
-                                  left: 0,
+                                  top: '1px',
+                                  left: '1px',
                                   width: '9px',
                                   height: '9px',
                                   borderRadius: '50%',
-                                  background: '#10b981',
+                                  background: '#94a3b8',
                                   border: '2px solid var(--rf-bg-card)',
                                 }}
                               />
                             </div>
 
-                            <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', fontSize: '0.8rem' }}>
-                                <span style={{ fontWeight: 600, color: 'var(--rf-cream)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', fontSize: '0.82rem' }}>
+                                <span style={{ fontWeight: 500, color: 'var(--rf-cream)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {proj.talent}
                                 </span>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', color: 'var(--rf-slate-400)', flexShrink: 0 }}>
-                                  <Star size={12} fill="#eab308" color="#eab308" />
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.22rem', color: 'var(--rf-slate-400)', flexShrink: 0 }}>
+                                  <Star size={14} fill="#eab308" color="#eab308" />
                                   <strong style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>{proj.rating}</strong>
                                   <span>{proj.reviews}</span>
                                 </span>
                               </div>
-                              <div>
-                                <span
-                                  style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '0.25rem',
-                                    fontSize: '0.7rem',
-                                    fontWeight: 600,
-                                    color: proj.badgeColor,
-                                    background: proj.badgeBg,
-                                    padding: '0.12rem 0.45rem',
-                                    borderRadius: '999px',
-                                  }}
-                                >
-                                  <Award size={11} />
-                                  {proj.badge}
-                                </span>
-                              </div>
+                              {proj.badge && (
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.76rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+                                  <span
+                                    style={{
+                                      width: '17px',
+                                      height: '17px',
+                                      borderRadius: '5px',
+                                      background: proj.badgeIconBg,
+                                      color: '#ffffff',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    <Award size={11} />
+                                  </span>
+                                  <span>{proj.badge}</span>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
