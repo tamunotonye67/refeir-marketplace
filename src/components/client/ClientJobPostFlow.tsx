@@ -854,6 +854,15 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
       .filter(p => {
         if (!pq) return true;
         return `${p.full_name} ${p.headline} ${p.country_name} ${p.skills.join(' ')}`.toLowerCase().includes(pq);
+      })
+      .sort((a, b) => {
+        if (propSort === 'LOWEST_RATE') {
+          return (a.starting_price?.amount_minor || 0) - (b.starting_price?.amount_minor || 0);
+        }
+        if (propSort === 'NEWEST') {
+          return b.id.localeCompare(a.id);
+        }
+        return (b.rating || 0) - (a.rating || 0);
       });
 
     const toggleShortlist = (id: string) => {
@@ -1357,14 +1366,24 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              className="rf-cjp-invite-btn"
-              style={{ padding: '0.42rem 1rem', fontSize: '0.84rem' }}
-              onClick={() => setMode('VIEW_JOB_POST')}
-            >
-              View job post
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="rf-cjp-invite-btn"
+                style={{ padding: '0.42rem 1rem', fontSize: '0.84rem' }}
+                onClick={() => setMode('VIEW_JOB_POST')}
+              >
+                View job post
+              </button>
+              <button
+                type="button"
+                className="rf-cjp-next-btn"
+                style={{ padding: '0.44rem 1.05rem', fontSize: '0.84rem' }}
+                onClick={() => setMode('VIEW_JOB_POST')}
+              >
+                Review Proposals
+              </button>
+            </div>
           </div>
 
           <div className="rf-cjp-dir-toolbar">
