@@ -899,13 +899,21 @@
   color: #64748b;
 }
 
-/* Sticky Bottom Bar */
+/* Fixed Bottom Bar */
 .rf-cjp-footer-bar {
-  position: sticky;
+  position: fixed;
   bottom: 0;
-  z-index: 20;
+  left: 0;
+  right: 0;
+  z-index: 40;
   background: #ffffff;
   border-top: 3px solid #e2e8f0;
+}
+
+@media (min-width: 768px) {
+  .rf-cjp-footer-bar {
+    left: 84px;
+  }
 }
 
 [data-theme='dark'] .rf-cjp-footer-bar {
