@@ -1518,4 +1518,23 @@
   }
 }
 
+/* ---------- Client Talents Page Layout ---------- */
+.rf-talents-layout {
+  max-width: 1160px;
+  margin: 0 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .rf-talents-layout {
+    grid-template-columns: 225px minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+
 

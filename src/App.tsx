@@ -26,6 +26,7 @@ import { MyServicesPage } from './pages/MyServicesPage';
 import { ClientHiringPage } from './pages/ClientHiringPage';
 import { ClientTimesheetsPage } from './pages/ClientTimesheetsPage';
 import { ClientWorkDiariesPage } from './pages/ClientWorkDiariesPage';
+import { ClientTalentsPage } from './pages/ClientTalentsPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { DisputesPage } from './pages/DisputesPage';
@@ -411,6 +412,11 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Work Diaries" roleRequired="Client" onNavigate={navigate} />;
         }
         return <ClientWorkDiariesPage onNavigate={navigate} />;
+      case '/talents':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Talents" roleRequired="Client" onNavigate={navigate} />;
+        }
+        return <ClientTalentsPage onNavigate={navigate} />;
       case '/dashboard/client':
         if (!currentUser) {
           return <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />;

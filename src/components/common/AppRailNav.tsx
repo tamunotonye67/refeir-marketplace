@@ -157,10 +157,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   const dealsLinks: { label: string; path: string }[] =
     activeRole === 'CLIENT'
       ? [
-          { label: 'Hired freelancers', path: '/hiring?tab=contracts' },
-          { label: 'Saved freelancers', path: '/marketplace?tab=saved' },
-          { label: 'Search for freelancers', path: '/marketplace' },
-          { label: 'Direct contracts', path: '/orders?tab=direct' }
+          { label: 'Hired talents', path: '/talents?tab=hired' },
+          { label: 'Saved talents', path: '/talents' },
+          { label: 'Search for talents', path: '/marketplace' },
+          { label: 'Direct contracts', path: '/talents?tab=direct' }
         ]
       : activeRole === 'SCOUT'
         ? [
@@ -224,12 +224,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     },
     {
       id: 'deals',
-      label: activeRole === 'CLIENT' ? 'Freelancers' : 'Deals',
+      label: activeRole === 'CLIENT' ? 'Talents' : 'Deals',
       icon: activeRole === 'CLIENT' ? Users : Briefcase,
-      path: activeRole === 'CLIENT' ? '/marketplace' : contractsPath,
+      path: activeRole === 'CLIENT' ? '/talents' : contractsPath,
       match:
         activeRole === 'CLIENT'
-          ? ['/marketplace', '/talent', '/orders']
+          ? ['/talents', '/marketplace', '/talent', '/orders']
           : ['/orders', '/introductions', '/projects']
     },
     { id: 'payments', label: 'Payments', icon: DollarSign, path: '/wallet', match: ['/wallet'] },
@@ -985,13 +985,13 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
                   <button
                     type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(activeRole === 'CLIENT' ? ['/marketplace', '/talent', '/orders'] : ['/orders', '/introductions', '/projects']) ? 'is-active' : ''}`}
+                    className={`rf-rail-drawer-item ${isItemActive(activeRole === 'CLIENT' ? ['/talents', '/marketplace', '/talent', '/orders'] : ['/orders', '/introductions', '/projects']) ? 'is-active' : ''}`}
                     onClick={() => setMobileAccordion(v => (v === 'deals' ? null : 'deals'))}
                     aria-expanded={mobileAccordion === 'deals'}
                   >
                     <span className="rf-rail-drawer-item-left">
                       {activeRole === 'CLIENT' ? <Users size={18} /> : <Briefcase size={18} />}
-                      <span>{activeRole === 'CLIENT' ? 'Freelancers' : 'Deals'}</span>
+                      <span>{activeRole === 'CLIENT' ? 'Talents' : 'Deals'}</span>
                     </span>
                     <ChevronDown
                       size={17}
@@ -1774,7 +1774,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <div
           className="rf-rail-popover is-deals"
           role="dialog"
-          aria-label={activeRole === 'CLIENT' ? 'Freelancers menu' : 'Deals menu'}
+          aria-label={activeRole === 'CLIENT' ? 'Talents menu' : 'Deals menu'}
           onMouseEnter={() => openOnHover('deals')}
           onMouseLeave={() => scheduleClose('deals')}
         >
