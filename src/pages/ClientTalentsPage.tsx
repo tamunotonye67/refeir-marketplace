@@ -1,15 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Briefcase,
   Building2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
   Compass,
   Heart,
   History,
+  MoreHorizontal,
   Plus,
   RotateCcw,
   Search,
   Tag,
+  X,
 } from 'lucide-react';
+import { useMarketplace } from '../context/MarketplaceContext';
 
 interface ClientTalentsPageProps {
   onNavigate: (path: string) => void;
@@ -36,7 +42,7 @@ const SECTION_META: Record<
   },
   SAVED_PROJECTS: {
     title: 'Saved projects',
-    subtitle: 'Bookmark service packages and fixed-price projects',
+    subtitle: 'Ready-to-buy projects to help you get work done fast',
     emptyLine: "You haven't saved any projects yet. Explore ready-to-buy services from vetted African specialists.",
     ctaLabel: 'Browse Services',
     ctaPath: '/marketplace',
@@ -86,11 +92,45 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
     }
   };
 
+  const { servicesList } = useMarketplace();
   const [activeSection, setActiveSection] = useState<TalentsSection>(getInitialSection);
   const [customLists, setCustomLists] = useState<string[]>([]);
   const [activeCustomList, setActiveCustomList] = useState<string | null>(null);
   const [creatingList, setCreatingList] = useState(false);
   const [newListName, setNewListName] = useState('');
+  const [savedProjectSearch, setSavedProjectSearch] = useState('');
+  const [removedProjectIds, setRemovedProjectIds] = useState<string[]>([]);
+  const [projectPageSize, setProjectPageSize] = useState(25);
+
+  const savedProjects = useMemo(() => {
+    const base =
+      servicesList.length > 0
+        ? servicesList.slice(0, 1).map(s => ({
+            id: s.id,
+            title: s.title,
+            priceLabel: 'From $53.00',
+            deliveryLabel: `${s.delivery_days || 4} day delivery`,
+            talentName: s.talent_name || 'Tamunotonye T.',
+            avatarUrl: s.talent_avatar || '',
+            thumbUrl: '',
+          }))
+        : [
+            {
+              id: 'saved-proj-1',
+              title: 'You will get a fantastic book cover design that catches the eyes of your audience.',
+              priceLabel: 'From $53.00',
+              deliveryLabel: '4 day delivery',
+              talentName: 'Tamunotonye T.',
+              avatarUrl: '',
+              thumbUrl: '',
+            },
+          ];
+
+    const q = savedProjectSearch.trim().toLowerCase();
+    return base
+      .filter(p => !removedProjectIds.includes(p.id))
+      .filter(p => (!q ? true : `${p.title} ${p.talentName}`.toLowerCase().includes(q)));
+  }, [servicesList, savedProjectSearch, removedProjectIds]);
 
   useEffect(() => {
     const sync = () => setActiveSection(getInitialSection());
@@ -403,7 +443,346 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
             )}
           </div>
 
-          {/* 3-Card Empty State Showcase */}
+          {!activeCustomList && activeSection === 'SAVED_PROJECTS' ? (
+            <div>
+              {/* Search in "Saved projects" */}
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  maxWidth: '340px',
+                  marginBottom: '1.25rem',
+                }}
+              >
+                <Search
+                  size={16}
+                  style={{
+                    position: 'absolute',
+                    left: '0.9rem',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--rf-slate-400)',
+                    pointerEvents: 'none',
+                  }}
+                />
+                <input
+                  type="text"
+                  value={savedProjectSearch}
+                  onChange={e => setSavedProjectSearch(e.target.value)}
+                  placeholder='Search in "Saved projects"'
+                  aria-label='Search in "Saved projects"'
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '0.56rem 2.2rem 0.56rem 2.4rem',
+                    borderRadius: '999px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-card)',
+                    color: 'var(--rf-cream)',
+                    fontFamily: 'inherit',
+                    fontSize: '16px',
+                    outline: 'none',
+                  }}
+                />
+                {savedProjectSearch.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label="Clear saved projects search"
+                    onClick={() => setSavedProjectSearch('')}
+                    style={{
+                      position: 'absolute',
+                      right: '0.7rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                    }}
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              {/* Project List */}
+              <div style={{ borderTop: '1px solid var(--rf-navy-border)' }}>
+                {savedProjects.length === 0 ? (
+                  <div
+                    style={{
+                      padding: '2.5rem 1rem',
+                      textAlign: 'center',
+                      color: 'var(--rf-slate-400)',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                    }}
+                  >
+                    No saved projects match your search.
+                  </div>
+                ) : (
+                  savedProjects.map(proj => (
+                    <div
+                      key={proj.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '1rem',
+                        padding: '1.25rem 0',
+                        borderBottom: '1px solid var(--rf-navy-border)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '1rem',
+                          flex: '1 1 min(100%, 300px)',
+                          minWidth: 0,
+                        }}
+                      >
+                        {proj.thumbUrl ? (
+                          <img
+                            src={proj.thumbUrl}
+                            alt={proj.title}
+                            style={{
+                              width: '124px',
+                              height: '88px',
+                              borderRadius: '10px',
+                              objectFit: 'cover',
+                              flexShrink: 0,
+                            }}
+                          />
+                        ) : (
+                          <div
+                            style={{
+                              width: '124px',
+                              height: '88px',
+                              borderRadius: '10px',
+                              background: 'linear-gradient(135deg, #0f2e1e, #108a00)',
+                              color: '#ffffff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 700,
+                              fontSize: '0.82rem',
+                              padding: '0.5rem',
+                              textAlign: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            Refeir Project
+                          </div>
+                        )}
+
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('/marketplace')}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              padding: 0,
+                              textAlign: 'left',
+                              fontFamily: 'inherit',
+                              fontSize: '0.96rem',
+                              fontWeight: 500,
+                              color: 'var(--rf-cream)',
+                              cursor: 'pointer',
+                              marginBottom: '0.45rem',
+                              display: 'block',
+                            }}
+                          >
+                            {proj.title}
+                          </button>
+
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              flexWrap: 'wrap',
+                              gap: '0.9rem',
+                              fontSize: '0.84rem',
+                              color: 'var(--rf-slate-400)',
+                              marginBottom: '0.65rem',
+                            }}
+                          >
+                            <span style={{ color: 'var(--rf-cream)', fontWeight: 500 }}>
+                              {proj.priceLabel}
+                            </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <Clock size={14} />
+                              <span>{proj.deliveryLabel}</span>
+                            </span>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                            <div
+                              style={{
+                                width: '28px',
+                                height: '28px',
+                                borderRadius: '50%',
+                                background: '#ecfdf5',
+                                color: '#108a00',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontWeight: 700,
+                                fontSize: '0.75rem',
+                                overflow: 'hidden',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {proj.avatarUrl ? (
+                                <img
+                                  src={proj.avatarUrl}
+                                  alt={proj.talentName}
+                                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                />
+                              ) : (
+                                proj.talentName.charAt(0).toUpperCase()
+                              )}
+                            </div>
+                            <span style={{ fontSize: '0.85rem', color: 'var(--rf-cream)' }}>
+                              {proj.talentName}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          aria-label="Remove from saved projects"
+                          onClick={() => setRemovedProjectIds(prev => [...prev, proj.id])}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: 'var(--rf-cream)',
+                            cursor: 'pointer',
+                            padding: '0.25rem',
+                            display: 'inline-flex',
+                          }}
+                        >
+                          <Heart size={18} fill="currentColor" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Project options"
+                          onClick={() => onNavigate('/marketplace')}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: '#108a00',
+                            cursor: 'pointer',
+                            padding: '0.25rem',
+                            display: 'inline-flex',
+                          }}
+                        >
+                          <MoreHorizontal size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* View & Pagination Footer */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.85rem',
+                  paddingTop: '1.15rem',
+                }}
+              >
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+                  <span style={{ fontSize: '0.88rem', color: 'var(--rf-cream)' }}>View</span>
+                  <select
+                    value={projectPageSize}
+                    onChange={e => setProjectPageSize(Number(e.target.value))}
+                    aria-label="Projects per page"
+                    style={{
+                      padding: '0.45rem 0.85rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      fontFamily: 'inherit',
+                      fontSize: '0.86rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <option value={10}>10 at a time</option>
+                    <option value={25}>25 at a time</option>
+                    <option value={50}>50 at a time</option>
+                  </select>
+                </div>
+
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <button
+                    type="button"
+                    aria-label="Previous page"
+                    disabled
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: 0.5,
+                    }}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <span
+                    style={{
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      background: 'var(--rf-bg-deep)',
+                      color: 'var(--rf-cream)',
+                      fontWeight: 600,
+                      fontSize: '0.86rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    1
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next page"
+                    disabled
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: 0.5,
+                    }}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* 3-Card Empty State Showcase */}
           <div
             style={{
               display: 'grid',
@@ -498,6 +877,8 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
               <span>{meta.ctaLabel}</span>
             </button>
           </div>
+            </>
+          )}
         </section>
       </div>
     </div>
