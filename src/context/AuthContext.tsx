@@ -13,7 +13,8 @@ interface AuthContextType {
   authError: string | null;
   switchRole: (role: UserRole) => void;
   login: (email: string, password?: string) => Promise<void> | void;
-  loginWithSocial: (provider: SocialAuthProvider, preferredRole?: UserRole) => Promise<void>;
+  loginWithSocial: (provider: SocialAuthProvider, preferredRole?: UserRole, emailHint?: string) => Promise<void>;
+  checkEmailAuthProvider: (email: string) => Promise<'google' | 'password' | null>;
   logout: () => Promise<void> | void;
   signup: (userData: Partial<User> & { password?: string }) => Promise<void> | void;
   updateProfile: (updatedData: Partial<User>) => Promise<void> | void;
@@ -22,6 +23,32 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const AUTH_PROVIDER_REGISTRY_KEY = 'refeir_auth_providers_by_email';
+
+const getProviderRegistry = (): Record<string, 'google' | 'password'> => {
+  try {
+    const raw = localStorage.getItem(AUTH_PROVIDER_REGISTRY_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, 'google' | 'password'>) : {};
+    return {
+      'amara.okafor@gmail.com': 'google',
+      ...parsed
+    };
+  } catch {
+    return { 'amara.okafor@gmail.com': 'google' };
+  }
+};
+
+const recordEmailProvider = (email: string | undefined, provider: 'google' | 'password') => {
+  if (!email) return;
+  const key = email.trim().toLowerCase();
+  if (!key) return;
+  try {
+    const current = getProviderRegistry();
+    current[key] = provider;
+    localStorage.setItem(AUTH_PROVIDER_REGISTRY_KEY, JSON.stringify(current));
+  } catch {}
+};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
@@ -241,6 +268,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       agency_onboarding_completed: false,
       client_onboarding_completed: false
     };
+    try {
+      localStorage.setItem('refeir_auth_user', JSON.stringify(newUser));
+    } catch {}
+    recordEmailProvider(newUser.email, 'password');
     setCurrentUser(newUser);
   };
 
@@ -293,7 +324,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  const loginWithSocial = async (provider: SocialAuthProvider, preferredRole: UserRole = 'CLIENT') => {
+  const checkEmailAuthProvider = async (email: string): Promise<'google' | 'password' | null> => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized) return null;
+    const localProvider = getProviderRegistry()[normalized];
+    if (localProvider) return localProvider;
+
+    if (isSupabaseConfigured) {
+      try {
+        const { data } = await supabase
+          .from('profiles')
+          .select('auth_provider')
+          .ilike('email', normalized)
+          .maybeSingle();
+        const remoteProvider = (data as { auth_provider?: string } | null)?.auth_provider?.toLowerCase();
+        if (remoteProvider === 'google') {
+          recordEmailProvider(normalized, 'google');
+          return 'google';
+        }
+        if (remoteProvider === 'password' || remoteProvider === 'email') {
+          recordEmailProvider(normalized, 'password');
+          return 'password';
+        }
+      } catch {
+        // profiles.auth_provider column may not exist in all environments
+      }
+    }
+    return null;
+  };
+
+  const loginWithSocial = async (
+    provider: SocialAuthProvider,
+    preferredRole: UserRole = 'CLIENT',
+    emailHint?: string
+  ) => {
     setAuthError(null);
 
     if (isSupabaseConfigured) {
@@ -325,12 +389,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     const profile = providerProfiles[provider];
+    const resolvedEmail = emailHint?.trim() || profile.email;
+    const emailLocal = resolvedEmail.split('@')[0];
+    const nameParts = emailHint ? emailLocal.split(/[._-]/).filter(Boolean) : [];
+    const firstName = nameParts[0]
+      ? nameParts[0].charAt(0).toUpperCase() + nameParts[0].slice(1)
+      : profile.first;
+    const lastName = nameParts[1]
+      ? nameParts[1].charAt(0).toUpperCase() + nameParts[1].slice(1)
+      : (emailHint ? '' : profile.last);
     const roles: UserRole[] = Array.from(new Set<UserRole>(['CLIENT', 'SCOUT', 'TALENT', 'AGENCY', preferredRole]));
     const newUser: User = {
       id: `user-${provider}-${Date.now()}`,
-      email: profile.email,
-      first_name: profile.first,
-      last_name: profile.last,
+      email: resolvedEmail,
+      first_name: firstName,
+      last_name: lastName,
       phone: '+234 800 000 0000',
       country: 'Nigeria',
       city: 'Lagos',
@@ -350,6 +423,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       localStorage.setItem('refeir_auth_user', JSON.stringify(newUser));
     } catch {}
+    if (provider === 'google') {
+      recordEmailProvider(resolvedEmail, 'google');
+    }
     setCurrentUser(newUser);
   };
 
@@ -363,6 +439,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         switchRole,
         login,
         loginWithSocial,
+        checkEmailAuthProvider,
         logout,
         signup,
         updateProfile,

@@ -1357,6 +1357,59 @@ input[type='text'].rf-hc-search-input:focus {
   background: rgba(16, 138, 0, 0.06);
 }
 
+.rf-min-google-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.75rem 0 0.5rem;
+}
+
+.rf-min-google-email {
+  margin: 0 0 1.25rem;
+  font-size: 0.94rem;
+  color: #334155;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+[data-theme='dark'] .rf-min-google-email {
+  color: #cbd5e1;
+}
+
+.rf-min-google-pill {
+  border-radius: 999px;
+  max-width: 310px;
+  width: 100%;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.7rem 1.25rem;
+}
+
+.rf-min-google-or {
+  width: 100%;
+  margin: 1.75rem 0 1.35rem;
+}
+
+.rf-min-diff-way-btn {
+  border: 0;
+  background: transparent;
+  color: #108a00;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.rf-min-diff-way-btn:hover {
+  text-decoration: underline;
+}
+
+[data-theme='dark'] .rf-min-diff-way-btn {
+  color: #34d399;
+}
+
 .rf-min-role-wrap {
   width: 100%;
   max-width: 980px;
