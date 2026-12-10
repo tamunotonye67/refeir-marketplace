@@ -117,6 +117,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
   const [savedDiscoverIds, setSavedDiscoverIds] = useState<string[]>([]);
   const projectsCarouselRef = useRef<HTMLDivElement | null>(null);
   const recentCarouselRef = useRef<HTMLDivElement | null>(null);
+  const checkoutCarouselRef = useRef<HTMLDivElement | null>(null);
 
   const scrollProjectsCarousel = (direction: 'left' | 'right') => {
     const el = projectsCarouselRef.current;
@@ -127,6 +128,13 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
 
   const scrollRecentCarousel = (direction: 'left' | 'right') => {
     const el = recentCarouselRef.current;
+    if (!el) return;
+    const step = Math.max(260, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({ left: direction === 'right' ? step : -step, behavior: 'smooth' });
+  };
+
+  const scrollCheckoutCarousel = (direction: 'left' | 'right') => {
+    const el = checkoutCarouselRef.current;
     if (!el) return;
     const step = Math.max(260, Math.round(el.clientWidth * 0.72));
     el.scrollBy({ left: direction === 'right' ? step : -step, behavior: 'smooth' });
@@ -1278,62 +1286,260 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                   </button>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 215px), 1fr))',
-                    gap: '0.95rem',
-                  }}
-                >
-                  {[
-                    { id: 'tco-1', name: 'Injamul H.', headline: 'Motion Graphics Designer', rate: '$20.00/hr', earned: '$18 earned' },
-                    { id: 'tco-2', name: 'Sanusi S.', headline: 'Product / UIUX Designer', rate: '$25.00/hr', earned: '$100+ earned' },
-                    { id: 'tco-3', name: 'Mark M.', headline: 'Senior Project Designer', rate: '$75.00/hr', earned: '$5K+ earned' },
-                  ].map(card => (
-                    <div
-                      key={card.id}
-                      style={{
-                        background: 'var(--rf-bg-card)',
-                        border: '1px solid var(--rf-navy-border)',
-                        borderRadius: '14px',
-                        padding: '1rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.8rem',
-                        minWidth: 0,
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-                        <span
+                <div style={{ position: 'relative' }}>
+                  <button
+                    type="button"
+                    aria-label="Scroll talent to check out left"
+                    onClick={() => scrollCheckoutCarousel('left')}
+                    style={{
+                      position: 'absolute',
+                      left: '-0.45rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      zIndex: 3,
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <ChevronLeft size={17} />
+                  </button>
+
+                  <div
+                    ref={checkoutCarouselRef}
+                    className="rf-hide-scrollbar"
+                    style={{
+                      display: 'flex',
+                      gap: '1rem',
+                      overflowX: 'auto',
+                      scrollSnapType: 'x mandatory',
+                      padding: '0.15rem 0.2rem 0.4rem',
+                      scrollbarWidth: 'none',
+                    }}
+                  >
+                    {[
+                      {
+                        id: 'tco-1',
+                        name: 'Murat G.',
+                        initials: 'MG',
+                        avatarBg: 'linear-gradient(135deg, #10b981, #eab308)',
+                        headline: 'Senior Brand & Motion Designer',
+                        rate: '$45.00/hr',
+                        earned: '$2K+ earned',
+                        jobSuccess: '100% Job Success',
+                        rating: '5.0',
+                        skills: ['Brand Identity', 'Motion', '2D/3D'],
+                      },
+                      {
+                        id: 'tco-2',
+                        name: 'Mark M.',
+                        initials: 'MM',
+                        avatarBg: 'linear-gradient(135deg, #1e293b, #475569)',
+                        headline: 'Senior Project Designer | Art Direction',
+                        rate: '$75.00/hr',
+                        earned: '$5K+ earned',
+                        jobSuccess: '99% Job Success',
+                        rating: '5.0',
+                        skills: ['Design Systems', 'Figma', 'Product'],
+                      },
+                      {
+                        id: 'tco-3',
+                        name: 'Yura M.',
+                        initials: 'YM',
+                        avatarBg: 'linear-gradient(135deg, #065f46, #10b981)',
+                        headline: 'Motion Designer | Game Animation',
+                        rate: '$30.00/hr',
+                        earned: '$850+ earned',
+                        jobSuccess: '98% Job Success',
+                        rating: '4.9',
+                        skills: ['After Effects', 'Lottie', 'Explainers'],
+                      },
+                      {
+                        id: 'tco-4',
+                        name: 'Sanusi S.',
+                        initials: 'SS',
+                        avatarBg: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
+                        headline: 'Product / UIUX Designer',
+                        rate: '$25.00/hr',
+                        earned: '$100+ earned',
+                        jobSuccess: 'Top Rated',
+                        rating: '4.9',
+                        skills: ['UI/UX', 'Prototyping', 'Mobile'],
+                      },
+                    ].map(card => {
+                      const isSaved = savedDiscoverIds.includes(card.id);
+                      return (
+                        <div
+                          key={card.id}
                           style={{
-                            width: '38px',
-                            height: '38px',
-                            borderRadius: '50%',
-                            background: '#ecfdf5',
-                            color: '#108a00',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 700,
-                            flexShrink: 0,
+                            flex: '0 0 min(275px, calc(100% - 1.5rem))',
+                            scrollSnapAlign: 'start',
+                            background: 'var(--rf-bg-card)',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '14px',
+                            padding: '1rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '0.8rem',
+                            minWidth: 0,
                           }}
                         >
-                          {card.name.charAt(0)}
-                        </span>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#108a00' }}>{card.name}</div>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {card.headline}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+                              <div style={{ position: 'relative', flexShrink: 0 }}>
+                                <div
+                                  style={{
+                                    width: '44px',
+                                    height: '44px',
+                                    borderRadius: '50%',
+                                    background: card.avatarBg,
+                                    color: '#ffffff',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontWeight: 700,
+                                    fontSize: '0.84rem',
+                                  }}
+                                >
+                                  {card.initials}
+                                </div>
+                                <span
+                                  style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '10px',
+                                    height: '10px',
+                                    borderRadius: '50%',
+                                    background: '#10b981',
+                                    border: '2px solid var(--rf-bg-card)',
+                                  }}
+                                />
+                              </div>
+
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#108a00', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {card.name}
+                                </div>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {card.headline}
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                aria-label={isSaved ? 'Remove saved talent' : 'Save talent'}
+                                onClick={() =>
+                                  setSavedDiscoverIds(prev =>
+                                    prev.includes(card.id) ? prev.filter(id => id !== card.id) : [...prev, card.id]
+                                  )
+                                }
+                                style={{
+                                  border: 0,
+                                  background: 'transparent',
+                                  color: isSaved ? '#ef4444' : 'var(--rf-cream)',
+                                  padding: '0.15rem',
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                <Heart size={16} fill={isSaved ? '#ef4444' : 'none'} />
+                              </button>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                              <span style={{ fontWeight: 600, color: 'var(--rf-cream)' }}>{card.rate}</span>
+                              <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>
+                            </div>
+
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                              {card.skills.map(skill => (
+                                <span
+                                  key={skill}
+                                  style={{
+                                    fontSize: '0.72rem',
+                                    padding: '0.18rem 0.55rem',
+                                    borderRadius: '999px',
+                                    background: 'var(--rf-bg-deep)',
+                                    border: '1px solid var(--rf-navy-border)',
+                                    color: 'var(--rf-slate-300)',
+                                  }}
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              paddingTop: '0.6rem',
+                              borderTop: '1px solid var(--rf-navy-border)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              fontSize: '0.76rem',
+                            }}
+                          >
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.25rem',
+                                fontWeight: 600,
+                                color: '#2563eb',
+                                background: 'rgba(37, 99, 235, 0.1)',
+                                padding: '0.14rem 0.5rem',
+                                borderRadius: '999px',
+                              }}
+                            >
+                              <Award size={11} />
+                              {card.jobSuccess}
+                            </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'var(--rf-slate-400)' }}>
+                              <Star size={12} fill="#eab308" color="#eab308" />
+                              <strong style={{ color: 'var(--rf-cream)' }}>{card.rating}</strong>
+                            </span>
                           </div>
                         </div>
-                        <Heart size={16} />
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                        <span style={{ fontWeight: 600 }}>{card.rate}</span>
-                        <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>
-                      </div>
-                    </div>
-                  ))}
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Scroll talent to check out right"
+                    onClick={() => scrollCheckoutCarousel('right')}
+                    style={{
+                      position: 'absolute',
+                      right: '-0.45rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      zIndex: 3,
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <ChevronRight size={17} />
+                  </button>
                 </div>
               </div>
 
