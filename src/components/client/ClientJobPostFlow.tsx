@@ -474,7 +474,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
 
           <div className="rf-cjp-welcome-body">
             <div className="rf-cjp-emblem" aria-hidden="true">
-              <RefeirAiIcon variant="3d" size={96} />
+              <RefeirAiIcon variant="3d" size={118} />
             </div>
 
             <h1 className="rf-cjp-welcome-title">
