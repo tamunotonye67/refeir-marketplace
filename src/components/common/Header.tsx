@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { useI18n } from '../../context/I18nContext';
 import { RefeirLogo } from './RefeirLogo';
+import { RefeirAiIcon } from './RefeirAiIcon';
 import { AuthModal } from '../auth/AuthModal';
 import {
   ChevronDown,
@@ -790,8 +791,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           onMouseEnter={() => handleMouseEnter('journey')}
                           onMouseLeave={handleMouseLeave}
                         >
-                          {renderNavFlyoutItem(<FolderKanban size={15} />, 'Orders', 'Active milestones & deliverables', () => handleLinkClick('/dashboard/talent'))}
-                          {renderNavFlyoutItem(<Layers size={15} />, 'Gigs', 'Manage published service packages', () => handleLinkClick('/dashboard/talent'))}
+                          {renderNavFlyoutItem(<FolderKanban size={15} />, 'Orders', 'Active milestones & deliverables', () => handleLinkClick('/orders'))}
+                          {renderNavFlyoutItem(<Layers size={15} />, 'Gigs', 'Manage published service packages', () => handleLinkClick('/my-services'))}
                           {renderNavFlyoutItem(<User size={15} />, 'Profile', 'Public portfolio & skills bio', () => handleLinkClick('/profile'))}
                           {renderNavFlyoutItem(<Wallet size={15} />, 'Earnings', 'Escrow payouts & multi-currency wallet', () => handleLinkClick('/wallet'))}
                         </div>
@@ -998,9 +999,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           onMouseEnter={() => handleMouseEnter('projects')}
                           onMouseLeave={handleMouseLeave}
                         >
-                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Active Engagements', 'Live milestone protected contracts', () => handleLinkClick('/dashboard/client'))}
-                          {renderNavFlyoutItem(<FileText size={15} />, 'Job Postings', 'Post & manage hiring requirements', () => handleLinkClick('/jobs'))}
-                          {renderNavFlyoutItem(<Building2 size={15} />, 'Organization Profile', 'Company verification & billing', () => handleLinkClick('/profile'))}
+                          {renderNavFlyoutItem(<FileText size={15} />, 'Post a Job', 'Launch 6-step job brief or Refrica AI', () => handleLinkClick('/post-job'))}
+                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Hiring & Job Posts', 'Manage active posts, proposals & hires', () => handleLinkClick('/dashboard/client'))}
+                          {renderNavFlyoutItem(<FolderKanban size={15} />, 'Contracts & Deals', 'Live milestone protected contracts', () => handleLinkClick('/orders'))}
                           {renderNavFlyoutItem(<Wallet size={15} />, 'Escrow & Invoices', 'Trust Vault & tax-compliant receipts', () => handleLinkClick('/wallet'))}
                         </div>
                       )}
@@ -1028,11 +1029,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           onMouseEnter={() => handleMouseEnter('talent-pipeline')}
                           onMouseLeave={handleMouseLeave}
                         >
-                          {renderNavFlyoutItem(<UserCheck size={15} />, 'Hired Talent', 'Active working professionals', () => handleLinkClick('/dashboard/client'))}
-                          {renderNavFlyoutItem(<Star size={15} />, 'Saved Shortlists', 'Curated talent bookmarks in 54 nations', () => handleLinkClick('/marketplace'))}
-                          {renderNavFlyoutItem(<MessageSquare size={15} />, 'Contacts', 'Real-time scoping & negotiation chat', () => handleLinkClick('/messages'))}
-                          {renderNavFlyoutHeading('Client Plus', true)}
-                          {renderNavFlyoutItem(<Headphones size={15} color="#F4B942" />, 'Refeir Desk Concierge', 'Direct VIP matching in <24 hours', () => handleLinkClick('/dashboard/client'), 'Pro', true)}
+                          {renderNavFlyoutItem(<UserCheck size={15} />, 'Find Freelancers', 'Search vetted talent & agencies', () => handleLinkClick('/marketplace'))}
+                          {renderNavFlyoutItem(<Star size={15} />, 'Saved Shortlists', 'Curated talent bookmarks in 54 nations', () => handleLinkClick('/marketplace?tab=saved'))}
+                          {renderNavFlyoutItem(<MessageSquare size={15} />, 'Contacts & Chats', 'Real-time scoping & negotiation chat', () => handleLinkClick('/messages'))}
+                          {renderNavFlyoutHeading('Refrica Intelligence', true)}
+                          {renderNavFlyoutItem(<RefeirAiIcon size={15} />, 'Refrica AI', 'Guided hiring assistant & smart matching', () => handleLinkClick('/ai-wizards'), 'AI', true)}
                         </div>
                       )}
                     </div>
@@ -2829,8 +2830,64 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       )}
                     </div>
 
+                    {/* New main menu toggle (switches to AppRailNav) */}
+                    <div
+                      style={{
+                        borderTop: `1px solid ${borderDivider}`,
+                        paddingTop: '0.5rem',
+                        marginTop: '0.25rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        paddingLeft: '0.5rem',
+                        paddingRight: '0.5rem',
+                        paddingBottom: '0.35rem',
+                      }}
+                    >
+                      <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: textCream }}>
+                        New main menu
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={false}
+                        aria-label="Switch to new main menu"
+                        onClick={() => {
+                          try {
+                            localStorage.setItem('refeir_new_main_menu', '1');
+                            window.dispatchEvent(new Event('refeir-menu-sync'));
+                          } catch {}
+                          setShowUserMenu(false);
+                        }}
+                        style={{
+                          width: '38px',
+                          height: '22px',
+                          borderRadius: '999px',
+                          border: 0,
+                          padding: '2px',
+                          background: isDark ? 'rgba(255,255,255,0.2)' : '#cbd5e1',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'flex-start',
+                          transition: 'background-color 150ms ease',
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: '18px',
+                            height: '18px',
+                            borderRadius: '50%',
+                            background: '#ffffff',
+                            boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                          }}
+                        />
+                      </button>
+                    </div>
+
                     {/* Logout Button */}
-                    <div style={{ borderTop: `1px solid ${borderDivider}`, paddingTop: '0.5rem', marginTop: '0.25rem' }}>
+                    <div style={{ borderTop: `1px solid ${borderDivider}`, paddingTop: '0.5rem', marginTop: '0.15rem' }}>
                       <button
                         onClick={() => {
                           logout();

@@ -805,6 +805,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                         const next = !prev;
                         try {
                           localStorage.setItem('refeir_new_main_menu', next ? '1' : '0');
+                          window.dispatchEvent(new Event('refeir-menu-sync'));
                         } catch {}
                         return next;
                       });
@@ -1595,6 +1596,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   const next = !prev;
                   try {
                     localStorage.setItem('refeir_new_main_menu', next ? '1' : '0');
+                    window.dispatchEvent(new Event('refeir-menu-sync'));
                   } catch {}
                   return next;
                 });

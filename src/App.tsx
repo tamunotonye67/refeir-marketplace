@@ -77,19 +77,37 @@ export const App: React.FC = () => {
   const { currentUser, login, switchRole } = useAuth();
 
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || '/');
+  const [newMainMenu, setNewMainMenu] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_new_main_menu') !== '0';
+    } catch {
+      return true;
+    }
+  });
 
   // Selected entities for deep view
   const [selectedTalent, setSelectedTalent] = useState<TalentProfile | null>(null);
   const [selectedScout, setSelectedScout] = useState<ScoutProfile | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
-  // Sync with browser history
+  // Sync with browser history and New main menu preference
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(window.location.pathname);
     };
+    const handleMenuSync = () => {
+      try {
+        setNewMainMenu(localStorage.getItem('refeir_new_main_menu') !== '0');
+      } catch {}
+    };
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('refeir-menu-sync', handleMenuSync);
+    window.addEventListener('storage', handleMenuSync);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('refeir-menu-sync', handleMenuSync);
+      window.removeEventListener('storage', handleMenuSync);
+    };
   }, []);
 
   const navigate = (path: string) => {
@@ -680,8 +698,9 @@ export const App: React.FC = () => {
   // Help Center pages render their own HelpCenterHeader
   const isHelpCenterPage = basePath === '/help' || basePath === '/help/two-step-reset';
 
-  // Signed-in workspace & marketplace pages use the vertical icon-rail navigation
+  // Signed-in workspace & marketplace pages use the vertical icon-rail navigation when New main menu is enabled
   const useRailNav =
+    newMainMenu &&
     Boolean(currentUser) &&
     !isChromelessPage &&
     !isFullFooterPage &&
