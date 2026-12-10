@@ -13,8 +13,11 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  ShieldCheck,
   Star,
   Tag,
+  TrendingUp,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -2787,58 +2790,119 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 205px), 1fr))',
               gap: '1.1rem',
               marginBottom: '2rem',
             }}
           >
             {(!activeCustomList && activeSection === 'COMPANY_HIRES'
               ? [
-                  'An idea machine',
-                  'A pleasure to work with',
-                  'Your 5-star favorite',
+                  {
+                    caption: 'An idea machine',
+                    tag: 'Product & Strategy',
+                    icon: TrendingUp,
+                    accent: '#10b981',
+                    bg: 'rgba(16, 185, 129, 0.12)',
+                  },
+                  {
+                    caption: 'A pleasure to work with',
+                    tag: 'Verified Collaborator',
+                    icon: UserCheck,
+                    accent: '#3b82f6',
+                    bg: 'rgba(59, 130, 246, 0.12)',
+                  },
+                  {
+                    caption: 'Your 5-star favorite',
+                    tag: 'Top Rated Talent',
+                    icon: Award,
+                    accent: '#f59e0b',
+                    bg: 'rgba(245, 158, 11, 0.12)',
+                  },
                 ]
               : [
-                  'Your next superstar',
-                  'Someone to bring your vision to life',
-                  'A strategic thinker',
+                  {
+                    caption: 'Your next superstar',
+                    tag: 'Vetted Specialist',
+                    icon: Award,
+                    accent: '#10b981',
+                    bg: 'rgba(16, 185, 129, 0.12)',
+                  },
+                  {
+                    caption: 'Someone to bring your vision to life',
+                    tag: 'Creative & Engineering',
+                    icon: TrendingUp,
+                    accent: '#3b82f6',
+                    bg: 'rgba(59, 130, 246, 0.12)',
+                  },
+                  {
+                    caption: 'A strategic thinker',
+                    tag: 'Escrow Protected',
+                    icon: ShieldCheck,
+                    accent: '#8b5cf6',
+                    bg: 'rgba(139, 92, 246, 0.12)',
+                  },
                 ]
-            ).map(caption => (
-              <div
-                key={caption}
-                style={{
-                  background: '#e2e8f0',
-                  borderRadius: '12px',
-                  padding: '2.5rem 1.25rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textAlign: 'center',
-                  minHeight: '210px',
-                }}
-              >
-                <svg
-                  width="64"
-                  height="64"
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                  style={{ marginBottom: '1rem' }}
+            ).map(item => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.caption}
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.65rem 1.25rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    gap: '0.85rem',
+                    minHeight: '210px',
+                    boxShadow: '0 4px 18px rgba(15, 23, 42, 0.04)',
+                  }}
                 >
-                  <circle cx="32" cy="32" r="28" fill="#CBD5E1" />
-                  <path
-                    d="M14 54C16.5 43.5 23.5 39 32 39C40.5 39 47.5 43.5 50 54"
-                    fill="#108A00"
-                  />
-                  <circle cx="32" cy="24" r="10.5" fill="#9A3412" />
-                </svg>
-                <span style={{ fontSize: '0.88rem', color: '#475569', fontWeight: 500 }}>
-                  {caption}
-                </span>
-              </div>
-            ))}
+                  <div
+                    style={{
+                      width: '56px',
+                      height: '56px',
+                      borderRadius: '16px',
+                      background: item.bg,
+                      border: `1px solid ${item.accent}33`,
+                      color: item.accent,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Icon size={26} strokeWidth={1.9} />
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.94rem', color: 'var(--rf-cream)', fontWeight: 600, lineHeight: 1.35 }}>
+                      {item.caption}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.73rem',
+                        fontWeight: 600,
+                        color: item.accent,
+                        background: item.bg,
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      {item.tag}
+                    </span>
+                  </div>
+
+                  <div style={{ width: '78%', display: 'flex', flexDirection: 'column', gap: '0.35rem', marginTop: '0.15rem' }}>
+                    <div style={{ height: '6px', borderRadius: '999px', background: 'var(--rf-bg-deep)', width: '100%' }} />
+                    <div style={{ height: '6px', borderRadius: '999px', background: 'var(--rf-bg-deep)', width: '68%', margin: '0 auto' }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <div style={{ textAlign: 'center', padding: '0 0.5rem' }}>
