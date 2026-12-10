@@ -50,10 +50,10 @@ const SECTION_META: Record<
   },
   COMPANY_HIRES: {
     title: 'Company hires',
-    subtitle: 'Talent hired across your organization',
-    emptyLine: 'No company-wide hires yet. Invite teammates or start a new contract.',
-    ctaLabel: 'Find Talent',
-    ctaPath: '/marketplace',
+    subtitle: "Explore your company's hires",
+    emptyLine: 'No one at your company has hired anyone yet. Add teammates to help you hire faster.',
+    ctaLabel: 'Add Teammates to Company',
+    ctaPath: '/settings',
   },
   DIRECT_CONTRACTS: {
     title: 'Direct contracts',
@@ -356,19 +356,52 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
 
         {/* Main Content Area */}
         <section style={{ minWidth: 0, maxWidth: '100%' }}>
-          <h1
+          <div
             style={{
-              margin: '0 0 0.3rem',
-              fontSize: 'clamp(1.45rem, 1.2rem + 0.9vw, 1.85rem)',
-              fontWeight: 600,
-              letterSpacing: '-0.02em',
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              marginBottom: '1.5rem',
             }}
           >
-            {meta.title}
-          </h1>
-          <p style={{ margin: '0 0 1.5rem', fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
-            {meta.subtitle}
-          </p>
+            <div>
+              <h1
+                style={{
+                  margin: '0 0 0.3rem',
+                  fontSize: 'clamp(1.45rem, 1.2rem + 0.9vw, 1.85rem)',
+                  fontWeight: 600,
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                {meta.title}
+              </h1>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+                {meta.subtitle}
+              </p>
+            </div>
+
+            {!activeCustomList && activeSection === 'COMPANY_HIRES' && (
+              <button
+                type="button"
+                disabled
+                style={{
+                  border: 0,
+                  borderRadius: '999px',
+                  background: '#e2e8f0',
+                  color: '#94a3b8',
+                  fontFamily: 'inherit',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                  padding: '0.52rem 1.2rem',
+                  cursor: 'not-allowed',
+                }}
+              >
+                Share list
+              </button>
+            )}
+          </div>
 
           {/* 3-Card Empty State Showcase */}
           <div
@@ -379,11 +412,18 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
               marginBottom: '2rem',
             }}
           >
-            {[
-              'Your next superstar',
-              'Someone to bring your vision to life',
-              'A strategic thinker',
-            ].map(caption => (
+            {(!activeCustomList && activeSection === 'COMPANY_HIRES'
+              ? [
+                  'An idea machine',
+                  'A pleasure to work with',
+                  'Your 5-star favorite',
+                ]
+              : [
+                  'Your next superstar',
+                  'Someone to bring your vision to life',
+                  'A strategic thinker',
+                ]
+            ).map(caption => (
               <div
                 key={caption}
                 style={{
@@ -450,7 +490,11 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                 cursor: 'pointer',
               }}
             >
-              <Search size={16} />
+              {!activeCustomList && activeSection === 'COMPANY_HIRES' ? (
+                <Plus size={16} />
+              ) : (
+                <Search size={16} />
+              )}
               <span>{meta.ctaLabel}</span>
             </button>
           </div>
