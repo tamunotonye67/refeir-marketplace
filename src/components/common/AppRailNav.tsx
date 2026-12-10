@@ -52,6 +52,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     unreadCount,
     markAsRead,
     markAllAsRead,
+    dismissNotification,
     unreadMessagesCount,
     showToast
   } = useNotification();
@@ -305,7 +306,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     onNavigate(path);
   };
 
-  const openOnHover = (menu: 'account' | 'prospects' | 'deals' | 'payments') => {
+  const openOnHover = (menu: 'account' | 'notifications' | 'prospects' | 'deals' | 'payments') => {
     if (hoverCloseTimer.current) {
       window.clearTimeout(hoverCloseTimer.current);
       hoverCloseTimer.current = null;
@@ -313,7 +314,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     setOpenMenu(menu);
   };
 
-  const scheduleClose = (menu: 'account' | 'prospects' | 'deals' | 'payments') => {
+  const scheduleClose = (menu: 'account' | 'notifications' | 'prospects' | 'deals' | 'payments') => {
     if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     hoverCloseTimer.current = window.setTimeout(() => {
       setOpenMenu(prev => (prev === menu ? null : prev));
@@ -1171,8 +1172,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <div className="rf-rail-bottom">
           <button
             type="button"
-            className="rf-rail-icon-btn"
+            className={`rf-rail-icon-btn ${openMenu === 'notifications' ? 'is-active' : ''}`}
             onClick={() => setOpenMenu(v => (v === 'notifications' ? null : 'notifications'))}
+            onMouseEnter={() => openOnHover('notifications')}
+            onMouseLeave={() => scheduleClose('notifications')}
             aria-label="Notifications"
             title="Notifications"
           >
@@ -1797,36 +1800,81 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
       {/* Notifications Popover */}
       {openMenu === 'notifications' && (
-        <div className="rf-rail-popover is-bottom" role="dialog" aria-label="Notifications">
-          <div className="rf-rail-pop-head">
-            <span className="rf-rail-pop-name">Notifications</span>
-            {unreadCount > 0 && (
-              <button type="button" className="rf-jb-side-link" onClick={markAllAsRead}>
-                Mark all read
-              </button>
+        <div
+          className="rf-rail-popover is-bottom is-notif"
+          role="dialog"
+          aria-label="Notifications"
+          onMouseEnter={() => openOnHover('notifications')}
+          onMouseLeave={() => scheduleClose('notifications')}
+        >
+          <div className="rf-rail-notif-list">
+            {notifications.length === 0 ? (
+              <div className="rf-rail-pop-sub" style={{ padding: '1.25rem 1rem', textAlign: 'center' }}>
+                You are all caught up.
+              </div>
+            ) : (
+              notifications.map(n => {
+                const isBrandIcon =
+                  n.category === 'JOBS' || n.category === 'ESCROW' || n.category === 'REFERRALS';
+                return (
+                  <div
+                    key={n.id}
+                    className="rf-rail-notif-item"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      markAsRead(n.id);
+                      if (n.link) go(n.link);
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        markAsRead(n.id);
+                        if (n.link) go(n.link);
+                      }
+                    }}
+                  >
+                    <span
+                      className={`rf-rail-notif-icon ${isBrandIcon ? 'is-brand' : ''}`}
+                      aria-hidden="true"
+                    >
+                      {isBrandIcon ? 'Re' : <User size={18} strokeWidth={1.6} />}
+                    </span>
+
+                    <div className="rf-rail-notif-content">
+                      <span className="rf-rail-notif-body">{n.message}</span>
+                      <span className="rf-rail-notif-time">{n.timestamp}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="rf-rail-notif-dismiss"
+                      aria-label="Dismiss notification"
+                      onClick={e => {
+                        e.stopPropagation();
+                        dismissNotification(n.id);
+                      }}
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                );
+              })
             )}
           </div>
 
-          {notifications.length === 0 ? (
-            <div className="rf-rail-pop-sub" style={{ padding: '0.5rem 0' }}>
-              You are all caught up.
-            </div>
-          ) : (
-            notifications.slice(0, 6).map(n => (
-              <button
-                key={n.id}
-                type="button"
-                className={`rf-rail-notif-item ${!n.read ? 'is-unread' : ''}`}
-                onClick={() => {
-                  markAsRead(n.id);
-                  if (n.link) go(n.link);
-                }}
-              >
-                <span className="rf-rail-notif-title">{n.title}</span>
-                <span className="rf-rail-notif-body">{n.message}</span>
-              </button>
-            ))
-          )}
+          <div className="rf-rail-notif-footer">
+            <button
+              type="button"
+              className="rf-rail-notif-all-btn"
+              onClick={() => {
+                markAllAsRead();
+                go('/settings');
+              }}
+            >
+              See All Notifications
+            </button>
+          </div>
         </div>
       )}
       </aside>

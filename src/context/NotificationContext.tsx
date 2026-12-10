@@ -36,6 +36,7 @@ interface NotificationContextType {
   addAppNotification: (notif: Omit<AppNotification, 'id' | 'timestamp' | 'read'>) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
+  dismissNotification: (id: string) => void;
   clearAllNotifications: () => void;
   activeToast: { title: string; message: string; type: NotificationType } | null;
   clearToast: () => void;
@@ -210,6 +211,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
+  const dismissNotification = (id: string) => {
+    setNotifications(prev => prev.filter(n => n.id !== id));
+  };
+
   const clearAllNotifications = () => {
     setNotifications([]);
   };
@@ -239,6 +244,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         addAppNotification,
         markAsRead,
         markAllAsRead,
+        dismissNotification,
         clearAllNotifications,
         activeToast,
         clearToast,

@@ -483,36 +483,147 @@
   border-bottom: 1px solid var(--rf-navy-border);
 }
 
+.rf-rail-icon-btn.is-active {
+  background: var(--rf-bg-deep);
+  color: var(--rf-cream);
+}
+
+.rf-rail-popover.is-notif {
+  width: min(360px, calc(100vw - 1.5rem));
+  max-height: min(440px, calc(100vh - 84px));
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.rf-rail-notif-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .rf-rail-notif-item {
+  position: relative;
+  width: 100%;
   border: 0;
+  border-bottom: 1px solid var(--rf-navy-border);
   background: transparent;
-  border-radius: 10px;
-  padding: 0.55rem 0.6rem;
+  padding: 0.9rem 1rem;
   text-align: left;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+  transition: background-color 120ms ease;
+}
+
+.rf-rail-notif-item:last-child {
+  border-bottom: 0;
 }
 
 .rf-rail-notif-item:hover {
   background: var(--rf-bg-deep);
 }
 
-.rf-rail-notif-item.is-unread {
-  background: var(--rf-mint-light);
+.rf-rail-notif-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--rf-slate-400);
 }
 
-.rf-rail-notif-title {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--rf-cream);
+.rf-rail-notif-icon.is-brand {
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+[data-theme="dark"] .rf-rail-notif-icon.is-brand {
+  background: #108a00;
+}
+
+.rf-rail-notif-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .rf-rail-notif-body {
-  font-size: 0.75rem;
-  color: var(--rf-slate-300);
-  line-height: 1.4;
+  font-size: 0.875rem;
+  color: var(--rf-cream);
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.rf-rail-notif-time {
+  font-size: 0.8rem;
+  color: var(--rf-slate-400);
+}
+
+.rf-rail-notif-dismiss {
+  border: 0;
+  background: transparent;
+  color: var(--rf-slate-400);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.rf-rail-notif-item:hover .rf-rail-notif-dismiss,
+.rf-rail-notif-dismiss:focus-visible {
+  opacity: 1;
+}
+
+.rf-rail-notif-dismiss:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--rf-cream);
+}
+
+@media (hover: none) {
+  .rf-rail-notif-dismiss {
+    opacity: 0.75;
+  }
+}
+
+.rf-rail-notif-footer {
+  border-top: 1px solid var(--rf-navy-border);
+  background: var(--rf-bg-card);
+  padding: 0.85rem 1.1rem;
+  flex-shrink: 0;
+}
+
+.rf-rail-notif-all-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  cursor: pointer;
+}
+
+.rf-rail-notif-all-btn:hover {
+  color: #108a00;
 }
 
 /* ---------- Mobile Full-Height Left Drawer ---------- */
