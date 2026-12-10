@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Award,
   Briefcase,
   Building2,
   ChevronLeft,
@@ -114,6 +115,14 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
   const [expandedBioIds, setExpandedBioIds] = useState<string[]>([]);
   const [expandedCategory, setExpandedCategory] = useState<string>('Accounting & Consulting');
   const [savedDiscoverIds, setSavedDiscoverIds] = useState<string[]>([]);
+  const projectsCarouselRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollProjectsCarousel = (direction: 'left' | 'right') => {
+    const el = projectsCarouselRef.current;
+    if (!el) return;
+    const step = Math.max(260, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({ left: direction === 'right' ? step : -step, behavior: 'smooth' });
+  };
 
   const savedProjects = useMemo(() => {
     const base =
@@ -938,128 +947,332 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                   </button>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
-                    gap: '0.95rem',
-                  }}
-                >
-                  {[
-                    {
-                      id: 'p-1',
-                      title: 'A custom and unique logo animation / motion graphics',
-                      delivery: '1 day delivery',
-                      price: 'From $75',
-                      talent: 'Arman K.',
-                      rating: '5.0 (187)',
-                      bg: 'linear-gradient(135deg, #0f172a, #1e3a8a)',
-                    },
-                    {
-                      id: 'p-2',
-                      title: 'Brand Identity designer for business | Branding designer',
-                      delivery: '60 day delivery',
-                      price: 'From $29',
-                      talent: 'Sergiy D.',
-                      rating: '5.0 (1600)',
-                      bg: 'linear-gradient(135deg, #334155, #64748b)',
-                    },
-                    {
-                      id: 'p-3',
-                      title: 'Creative 2D Animation Video | 2D Explainer Video',
-                      delivery: '4 day delivery',
-                      price: 'From $80',
-                      talent: 'Hamza S.',
-                      rating: '4.8 (743)',
-                      bg: 'linear-gradient(135deg, #065f46, #108a00)',
-                    },
-                  ].map(proj => (
-                    <div
-                      key={proj.id}
-                      style={{
-                        background: 'var(--rf-bg-card)',
-                        border: '1px solid var(--rf-navy-border)',
-                        borderRadius: '14px',
-                        overflow: 'hidden',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        minWidth: 0,
-                      }}
-                    >
-                      <div
-                        style={{
-                          height: '110px',
-                          background: proj.bg,
-                          position: 'relative',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#ffffff',
-                          fontWeight: 700,
-                          fontSize: '0.85rem',
-                          padding: '0.75rem',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <span>Refeir Featured Project</span>
-                        <button
-                          type="button"
-                          aria-label="Save project"
-                          onClick={() => selectSection('SAVED_PROJECTS')}
-                          style={{
-                            position: 'absolute',
-                            top: '0.5rem',
-                            right: '0.5rem',
-                            width: '28px',
-                            height: '28px',
-                            borderRadius: '50%',
-                            border: 0,
-                            background: '#ffffff',
-                            color: '#0f172a',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <Heart size={14} />
-                        </button>
-                      </div>
+                <div style={{ position: 'relative' }}>
+                  <button
+                    type="button"
+                    aria-label="Scroll projects left"
+                    onClick={() => scrollProjectsCarousel('left')}
+                    style={{
+                      position: 'absolute',
+                      left: '-0.45rem',
+                      top: '38%',
+                      transform: 'translateY(-50%)',
+                      zIndex: 3,
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <ChevronLeft size={17} />
+                  </button>
 
-                      <div style={{ padding: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.55rem', flex: 1 }}>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('/marketplace')}
+                  <div
+                    ref={projectsCarouselRef}
+                    className="rf-hide-scrollbar"
+                    style={{
+                      display: 'flex',
+                      gap: '1rem',
+                      overflowX: 'auto',
+                      scrollSnapType: 'x mandatory',
+                      padding: '0.15rem 0.2rem 0.4rem',
+                      scrollbarWidth: 'none',
+                    }}
+                  >
+                    {[
+                      {
+                        id: 'p-1',
+                        title: 'Brand Identity designer for business | Branding designer | Graphic...',
+                        category: 'Brand Identity',
+                        delivery: '60 day delivery',
+                        price: 'From $29',
+                        talent: 'Sergiy D.',
+                        initials: 'SD',
+                        avatarBg: 'linear-gradient(135deg, #0f172a, #334155)',
+                        rating: '5.0',
+                        reviews: '(1600)',
+                        badge: 'Top Rated Plus',
+                        badgeColor: '#db2777',
+                        badgeBg: 'rgba(219, 39, 119, 0.1)',
+                        image: '/images/project-brand-identity.jpg',
+                      },
+                      {
+                        id: 'p-2',
+                        title: 'Remarkable 2D animation video | Motion Graphics Explainer',
+                        category: '2D Animation',
+                        delivery: '2 day delivery',
+                        price: 'From $100',
+                        talent: 'Serfraz Q.',
+                        initials: 'SQ',
+                        avatarBg: 'linear-gradient(135deg, #065f46, #10b981)',
+                        rating: '4.9',
+                        reviews: '(387)',
+                        badge: 'Top Rated',
+                        badgeColor: '#2563eb',
+                        badgeBg: 'rgba(37, 99, 235, 0.1)',
+                        image: '/images/project-2d-animation.jpg',
+                      },
+                      {
+                        id: 'p-3',
+                        title: 'Logo, Logo Design, Logo Designer, Logo Design & Branding Expert',
+                        category: 'Logo Design',
+                        delivery: '1 day delivery',
+                        price: 'From $25',
+                        talent: 'Laraib F.',
+                        initials: 'LF',
+                        avatarBg: 'linear-gradient(135deg, #b45309, #f59e0b)',
+                        rating: '4.6',
+                        reviews: '(742)',
+                        badge: 'Top Rated',
+                        badgeColor: '#2563eb',
+                        badgeBg: 'rgba(37, 99, 235, 0.1)',
+                        image: '/images/project-logo-mockup.jpg',
+                      },
+                      {
+                        id: 'p-4',
+                        title: 'Custom 3D Logo Animation & Brand Motion Graphics',
+                        category: '3D Motion',
+                        delivery: '3 day delivery',
+                        price: 'From $75',
+                        talent: 'Arman K.',
+                        initials: 'AK',
+                        avatarBg: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
+                        rating: '5.0',
+                        reviews: '(187)',
+                        badge: 'Top Rated Plus',
+                        badgeColor: '#db2777',
+                        badgeBg: 'rgba(219, 39, 119, 0.1)',
+                        image: '/images/project-motion-design.jpg',
+                      },
+                    ].map(proj => {
+                      const isSaved = savedDiscoverIds.includes(proj.id);
+                      return (
+                        <div
+                          key={proj.id}
                           style={{
-                            border: 0,
-                            background: 'transparent',
-                            padding: 0,
-                            textAlign: 'left',
-                            fontFamily: 'inherit',
-                            fontSize: '0.85rem',
-                            fontWeight: 500,
-                            color: 'var(--rf-cream)',
-                            textDecoration: 'underline',
-                            cursor: 'pointer',
+                            flex: '0 0 min(275px, calc(100% - 1.5rem))',
+                            scrollSnapAlign: 'start',
+                            background: 'var(--rf-bg-card)',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '14px',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            minWidth: 0,
                           }}
                         >
-                          {proj.title}
-                        </button>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                            <Clock size={12} /> {proj.delivery}
-                          </span>
-                          <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>{proj.price}</span>
+                          <div
+                            style={{
+                              height: '154px',
+                              position: 'relative',
+                              overflow: 'hidden',
+                              background: 'var(--rf-bg-deep)',
+                            }}
+                          >
+                            <img
+                              src={proj.image}
+                              alt={proj.title}
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                display: 'block',
+                              }}
+                            />
+                            <div
+                              style={{
+                                position: 'absolute',
+                                inset: 0,
+                                background: 'linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0) 48%)',
+                                pointerEvents: 'none',
+                              }}
+                            />
+                            <span
+                              style={{
+                                position: 'absolute',
+                                left: '0.6rem',
+                                bottom: '0.6rem',
+                                background: 'rgba(15, 23, 42, 0.72)',
+                                backdropFilter: 'blur(6px)',
+                                color: '#ffffff',
+                                fontSize: '0.7rem',
+                                fontWeight: 600,
+                                padding: '0.2rem 0.55rem',
+                                borderRadius: '999px',
+                              }}
+                            >
+                              {proj.category}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={isSaved ? 'Remove saved project' : 'Save project'}
+                              onClick={() =>
+                                setSavedDiscoverIds(prev =>
+                                  prev.includes(proj.id) ? prev.filter(id => id !== proj.id) : [...prev, proj.id]
+                                )
+                              }
+                              style={{
+                                position: 'absolute',
+                                top: '0.55rem',
+                                right: '0.55rem',
+                                width: '30px',
+                                height: '30px',
+                                borderRadius: '50%',
+                                border: 0,
+                                background: '#ffffff',
+                                color: isSaved ? '#ef4444' : '#0f172a',
+                                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.16)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <Heart size={14} fill={isSaved ? '#ef4444' : 'none'} />
+                            </button>
+                          </div>
+
+                          <div style={{ padding: '0.85rem 0.9rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.55rem', flex: 1 }}>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate('/marketplace')}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                padding: 0,
+                                textAlign: 'left',
+                                fontFamily: 'inherit',
+                                fontSize: '0.86rem',
+                                fontWeight: 500,
+                                lineHeight: 1.38,
+                                color: 'var(--rf-cream)',
+                                textDecoration: 'underline',
+                                textUnderlineOffset: '2px',
+                                cursor: 'pointer',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {proj.title}
+                            </button>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                                <Clock size={13} /> {proj.delivery}
+                              </span>
+                              <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>{proj.price}</span>
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              padding: '0.65rem 0.9rem',
+                              borderTop: '1px solid var(--rf-navy-border)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.6rem',
+                            }}
+                          >
+                            <div style={{ position: 'relative', flexShrink: 0 }}>
+                              <div
+                                style={{
+                                  width: '34px',
+                                  height: '34px',
+                                  borderRadius: '50%',
+                                  background: proj.avatarBg,
+                                  color: '#ffffff',
+                                  fontSize: '0.74rem',
+                                  fontWeight: 700,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                {proj.initials}
+                              </div>
+                              <span
+                                style={{
+                                  position: 'absolute',
+                                  top: 0,
+                                  left: 0,
+                                  width: '9px',
+                                  height: '9px',
+                                  borderRadius: '50%',
+                                  background: '#10b981',
+                                  border: '2px solid var(--rf-bg-card)',
+                                }}
+                              />
+                            </div>
+
+                            <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', fontSize: '0.8rem' }}>
+                                <span style={{ fontWeight: 600, color: 'var(--rf-cream)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {proj.talent}
+                                </span>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', color: 'var(--rf-slate-400)', flexShrink: 0 }}>
+                                  <Star size={12} fill="#eab308" color="#eab308" />
+                                  <strong style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>{proj.rating}</strong>
+                                  <span>{proj.reviews}</span>
+                                </span>
+                              </div>
+                              <div>
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.25rem',
+                                    fontSize: '0.7rem',
+                                    fontWeight: 600,
+                                    color: proj.badgeColor,
+                                    background: proj.badgeBg,
+                                    padding: '0.12rem 0.45rem',
+                                    borderRadius: '999px',
+                                  }}
+                                >
+                                  <Award size={11} />
+                                  {proj.badge}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', paddingTop: '0.25rem', borderTop: '1px solid var(--rf-navy-border)' }}>
-                          <span style={{ fontWeight: 600 }}>{proj.talent}</span>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'var(--rf-slate-400)' }}>
-                            <Star size={12} fill="#eab308" color="#eab308" /> {proj.rating}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Scroll projects right"
+                    onClick={() => scrollProjectsCarousel('right')}
+                    style={{
+                      position: 'absolute',
+                      right: '-0.45rem',
+                      top: '38%',
+                      transform: 'translateY(-50%)',
+                      zIndex: 3,
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <ChevronRight size={17} />
+                  </button>
                 </div>
               </div>
 
