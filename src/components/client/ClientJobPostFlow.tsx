@@ -1,6 +1,21 @@
-import React, { useMemo, useState } from 'react';
-import { Check, Clock, Info, Pencil, Plus, Search, Tag, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Briefcase,
+  Check,
+  Clock,
+  Info,
+  Layers,
+  Paperclip,
+  Pencil,
+  Plus,
+  Search,
+  ShieldCheck,
+  Tag,
+  X
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useMarketplace } from '../../context/MarketplaceContext';
 import { useNotification } from '../../context/NotificationContext';
 import '../../styles/client-job-post.css';
 
@@ -21,7 +36,14 @@ interface ClientJobPostFlowProps {
   }) => void;
 }
 
-type FlowMode = 'WELCOME' | 'AI_ASSIST' | 'WIZARD' | 'REVIEW';
+type FlowMode =
+  | 'WELCOME'
+  | 'AI_ASSIST'
+  | 'WIZARD'
+  | 'REVIEW'
+  | 'LIVE_SPLASH'
+  | 'BILLING'
+  | 'INVITE_TALENT';
 type ScopeSize = 'Large' | 'Medium' | 'Small';
 type ScopeDuration = 'More than 6 months' | '3 to 6 months' | '1 to 3 months';
 type ScopeExperience = 'Entry' | 'Intermediate' | 'Expert';
@@ -129,7 +151,8 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   onNavigate,
   onJobPublished
 }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, updateProfile } = useAuth();
+  const { talentList } = useMarketplace();
   const { showToast } = useNotification();
 
   const [mode, setMode] = useState<FlowMode>('WELCOME');
@@ -163,12 +186,58 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const [fixedBudget, setFixedBudget] = useState('500.00');
   const [skipBudget, setSkipBudget] = useState(false);
 
-  // Step 5: Description
+  // Step 5: Description & Attachment
   const [description, setDescription] = useState('');
   const [showDescExamples, setShowDescExamples] = useState(false);
+  const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Post-Review Modals
+  const [showAfterPostModal, setShowAfterPostModal] = useState(false);
+  const [phoneModalStep, setPhoneModalStep] = useState<'NONE' | 'NUMBER' | 'OTP'>('NONE');
+  const [phoneDialCode, setPhoneDialCode] = useState('+234');
+  const [phoneNumber, setPhoneNumber] = useState('9090733736');
+  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [phoneVerifiedLocal, setPhoneVerifiedLocal] = useState(
+    currentUser?.verification_status === 'IDENTITY_VERIFIED'
+  );
+  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+
+  // Billing Method State
+  const [billingMethodSelected, setBillingMethodSelected] = useState(false);
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+
+  // Invite Talent State
+  const [invitedTalentIds, setInvitedTalentIds] = useState<string[]>([]);
 
   const firstName = currentUser?.first_name?.trim() || 'there';
-  const isPhoneVerified = currentUser?.verification_status === 'IDENTITY_VERIFIED';
+  const isPhoneVerified =
+    phoneVerifiedLocal || currentUser?.verification_status === 'IDENTITY_VERIFIED';
+
+  // Auto-advance from Congratulations splash to Choose a billing method
+  useEffect(() => {
+    if (mode !== 'LIVE_SPLASH') return;
+    const timer = window.setTimeout(() => {
+      setMode('BILLING');
+    }, 2200);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
+
+  const inferredCategory = useMemo(() => {
+    const text = `${title} ${selectedSkills.join(' ')}`.toLowerCase();
+    if (text.includes('design') || text.includes('illustrator') || text.includes('photoshop') || text.includes('logo')) {
+      return 'Graphic Design';
+    }
+    if (text.includes('react') || text.includes('node') || text.includes('wordpress') || text.includes('web')) {
+      return 'Web & Software Development';
+    }
+    if (text.includes('ad') || text.includes('marketing') || text.includes('seo')) {
+      return 'Digital Marketing';
+    }
+    return 'General Services';
+  }, [title, selectedSkills]);
 
   const popularSkills = useMemo(() => {
     const q = skillQuery.trim().toLowerCase();
@@ -209,7 +278,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
       const fixed = Number(fixedBudget);
       return !Number.isNaN(fixed) && fixed > 0;
     }
-    return description.trim().length >= 10;
+    return description.trim().length > 0;
   }, [
     step,
     title,
@@ -228,9 +297,15 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
 
   const handleAiGenerate = (e: React.FormEvent) => {
     e.preventDefault();
-    const promptText = aiPrompt.trim() || 'Graphic designer needed to design ad creative for multiple campaigns';
+    const promptText =
+      aiPrompt.trim() || 'Graphic designer needed to design ad creative for multiple campaigns';
     setTitle(promptText.length > 80 ? `${promptText.slice(0, 77)}...` : promptText);
-    setSelectedSkills(['Graphic Design', 'Adobe Photoshop', 'Adobe Illustrator', 'Brand Identity & Guidelines']);
+    setSelectedSkills([
+      'Graphic Design',
+      'Adobe Photoshop',
+      'Adobe Illustrator',
+      'Brand Identity & Guidelines'
+    ]);
     setScopeSize('Medium');
     setDuration('3 to 6 months');
     setExperienceLevel('Intermediate');
@@ -264,7 +339,43 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     }
   };
 
-  const handlePublish = () => {
+  const triggerPublishJob = () => {
+    if (!isPhoneVerified) {
+      setPhoneModalStep('NUMBER');
+      return;
+    }
+    setMode('LIVE_SPLASH');
+  };
+
+  const handleOtpChange = (index: number, val: string) => {
+    const digit = val.replace(/\D/g, '').slice(-1);
+    const next = [...otpDigits];
+    next[index] = digit;
+    setOtpDigits(next);
+    if (digit && index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleVerifyOtp = () => {
+    if (otpDigits.join('').length < 6) {
+      showToast('Please enter the 6-digit verification code.', 'error');
+      return;
+    }
+    setPhoneVerifiedLocal(true);
+    setPhoneModalStep('NONE');
+    setShowAfterPostModal(false);
+    setMode('LIVE_SPLASH');
+  };
+
+  const handleFinishFlow = () => {
+    updateProfile({ client_onboarding_completed: true });
     if (onJobPublished) {
       onJobPublished({
         title: title.trim(),
@@ -280,9 +391,20 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
         description: description.trim()
       });
     } else {
-      showToast('Your job post has been published!', 'success');
+      showToast(
+        invitedTalentIds.length > 0
+          ? `Job live! Invited ${invitedTalentIds.length} talent to interview.`
+          : 'Your job post is live on Refeir!',
+        'success'
+      );
       onNavigate('/dashboard/client');
     }
+  };
+
+  const toggleInviteTalent = (id: string) => {
+    setInvitedTalentIds(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    );
   };
 
   const renderStepper = (activeStage: 2 | 3) => (
@@ -325,7 +447,6 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
           {renderStepper(2)}
 
           <div className="rf-cjp-welcome-body">
-            {/* Geometric Orbital Rings Emblem */}
             <div className="rf-cjp-emblem" aria-hidden="true">
               <svg width="76" height="76" viewBox="0 0 76 76" fill="none">
                 <ellipse cx="38" cy="38" rx="30" ry="15" stroke="currentColor" strokeWidth="3.2" />
@@ -413,6 +534,290 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     );
   }
 
+  if (mode === 'LIVE_SPLASH') {
+    return (
+      <div className="rf-cjp-page">
+        <div style={{ padding: '1.5rem 1.5rem 0' }}>{renderStepper(3)}</div>
+        <div
+          className="rf-cjp-live-splash"
+          onClick={() => setMode('BILLING')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') setMode('BILLING');
+          }}
+        >
+          <svg width="118" height="96" viewBox="0 0 118 96" fill="none" aria-hidden="true">
+            <rect x="12" y="18" width="94" height="66" rx="6" fill="#0B3B2B" stroke="#94A3B8" strokeWidth="3" />
+            <rect x="40" y="25" width="38" height="46" rx="2" fill="#ECFDF5" />
+            <text x="59" y="37" textAnchor="middle" fill="#108A00" fontSize="6.5" fontWeight="700" fontFamily="sans-serif">
+              JOB POST
+            </text>
+            <line x1="46" y1="43" x2="72" y2="43" stroke="#108A00" strokeWidth="2" strokeLinecap="round" />
+            <line x1="46" y1="49" x2="72" y2="49" stroke="#108A00" strokeWidth="2" strokeLinecap="round" />
+            <line x1="46" y1="55" x2="72" y2="55" stroke="#108A00" strokeWidth="2" strokeLinecap="round" />
+            <line x1="46" y1="61" x2="65" y2="61" stroke="#108A00" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="32" cy="18" r="10" fill="#EC4899" />
+            <circle cx="38" cy="24" r="6" fill="#DB2777" />
+            <path d="M40 26L48 33" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+          <h1 className="rf-cjp-live-title">Congratulations! Your job post is now live.</h1>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === 'BILLING') {
+    const canContinueBilling =
+      billingMethodSelected &&
+      cardNumber.replace(/\s/g, '').length >= 12 &&
+      cardExpiry.trim().length >= 4 &&
+      cardCvv.trim().length >= 3;
+
+    return (
+      <div className="rf-cjp-page">
+        <div style={{ padding: '1.5rem 1.5rem 0' }}>{renderStepper(3)}</div>
+        <div className="rf-cjp-wizard-wrap">
+          <div className="rf-cjp-grid">
+            <div>
+              <h1 className="rf-cjp-step-title">Choose a billing method to start hiring the best</h1>
+              <p className="rf-cjp-step-copy">
+                Adding a billing method has increased client hiring speed by up to 3X faster. There&apos;s no cost until you hire.
+              </p>
+
+              <div className="rf-cjp-info-box">
+                <ShieldCheck size={20} style={{ flexShrink: 0, color: '#1d4ed8', marginTop: '2px' }} />
+                <span>
+                  More than 57,694 new clients have added a billing method since Feb 1, 2024.
+                </span>
+              </div>
+
+              <div className="rf-cjp-skip-row">
+                <button
+                  type="button"
+                  className="rf-cjp-manual-link"
+                  style={{ minWidth: 0, marginTop: 0 }}
+                  onClick={() => setMode('INVITE_TALENT')}
+                >
+                  Skip
+                </button>
+                <button
+                  type="button"
+                  className="rf-cjp-next-btn"
+                  disabled={!canContinueBilling}
+                  onClick={() => {
+                    showToast('Billing method saved securely.', 'success');
+                    setMode('INVITE_TALENT');
+                  }}
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h2 style={{ margin: '0 0 1.25rem', fontSize: '1.35rem', fontWeight: 600 }}>
+                Add a billing method
+              </h2>
+
+              <div
+                style={{
+                  borderBottom: '1px solid #e2e8f0',
+                  paddingBottom: '1rem',
+                  marginBottom: '1rem'
+                }}
+              >
+                <div
+                  role="radio"
+                  aria-checked={billingMethodSelected}
+                  tabIndex={0}
+                  className={`rf-cjp-radio-row ${billingMethodSelected ? 'is-checked' : ''}`}
+                  style={{ alignItems: 'center' }}
+                  onClick={() => setBillingMethodSelected(true)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setBillingMethodSelected(true);
+                    }
+                  }}
+                >
+                  <span className="rf-cjp-radio-circle" style={{ marginTop: 0 }}>
+                    {billingMethodSelected && <span className="rf-cjp-radio-dot" />}
+                  </span>
+                  <span style={{ fontWeight: 600, fontSize: '0.96rem' }}>Debit or credit card</span>
+                  <span className="rf-cjp-card-badges">
+                    <span className="rf-cjp-card-badge" style={{ color: '#1d4ed8' }}>VISA</span>
+                    <span className="rf-cjp-card-badge" style={{ color: '#ea580c' }}>MC</span>
+                    <span className="rf-cjp-card-badge" style={{ color: '#0284c7' }}>AMEX</span>
+                    <span className="rf-cjp-card-badge" style={{ color: '#f97316' }}>DISC</span>
+                  </span>
+                </div>
+
+                {billingMethodSelected && (
+                  <div style={{ marginTop: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                    <div>
+                      <label className="rf-cjp-field-label" htmlFor="rf-cjp-card-num">
+                        Card number
+                      </label>
+                      <input
+                        id="rf-cjp-card-num"
+                        type="text"
+                        className="rf-cjp-input"
+                        placeholder="4242 4242 4242 4242"
+                        value={cardNumber}
+                        onChange={e => setCardNumber(e.target.value)}
+                      />
+                    </div>
+                    <div className="rf-cjp-rate-grid">
+                      <div>
+                        <label className="rf-cjp-field-label" htmlFor="rf-cjp-card-exp">
+                          Expiration date
+                        </label>
+                        <input
+                          id="rf-cjp-card-exp"
+                          type="text"
+                          className="rf-cjp-input"
+                          placeholder="MM/YY"
+                          value={cardExpiry}
+                          onChange={e => setCardExpiry(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="rf-cjp-field-label" htmlFor="rf-cjp-card-cvv">
+                          Security code
+                        </label>
+                        <input
+                          id="rf-cjp-card-cvv"
+                          type="text"
+                          className="rf-cjp-input"
+                          placeholder="CVV"
+                          value={cardCvv}
+                          onChange={e => setCardCvv(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === 'INVITE_TALENT') {
+    return (
+      <div className="rf-cjp-page">
+        <div style={{ padding: '1.5rem 1.5rem 0' }}>{renderStepper(3)}</div>
+        <div className="rf-cjp-wizard-wrap">
+          <div className="rf-cjp-invite-layout">
+            <div className="rf-cjp-invite-sticky">
+              <h1 className="rf-cjp-step-title">Invite talent to interview</h1>
+              <p className="rf-cjp-step-copy">
+                Talent will send proposals to your job, but you can also invite anyone who looks like a good fit to discuss the work you need.
+              </p>
+
+              <div className="rf-cjp-skip-row" style={{ justifyContent: 'flex-start', marginTop: '1.75rem' }}>
+                <button
+                  type="button"
+                  className="rf-cjp-manual-link"
+                  style={{ minWidth: 0, marginTop: 0, paddingLeft: 0 }}
+                  onClick={handleFinishFlow}
+                >
+                  Skip
+                </button>
+                <button
+                  type="button"
+                  className="rf-cjp-next-btn"
+                  disabled={invitedTalentIds.length === 0}
+                  onClick={handleFinishFlow}
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.35rem', fontWeight: 600 }}>
+                Talent with relevant skills
+              </h2>
+
+              <div className="rf-cjp-talent-list">
+                {talentList.slice(0, 6).map(talent => {
+                  const isInvited = invitedTalentIds.includes(talent.id);
+                  const rateUsd = Math.max(8, Math.round((talent.starting_price?.amount_minor || 4500000) / 150000));
+                  const matchingCount = Math.max(
+                    selectedSkills.length || 4,
+                    talent.skills.length
+                  );
+                  return (
+                    <div key={talent.id} className="rf-cjp-talent-item">
+                      <div className="rf-cjp-talent-top">
+                        <div className="rf-cjp-talent-left">
+                          <div className="rf-cjp-talent-avatar-wrap">
+                            <img
+                              src={talent.avatar_url}
+                              alt={talent.full_name}
+                              className="rf-cjp-talent-avatar"
+                            />
+                            <span
+                              className={`rf-cjp-talent-status ${talent.availability === 'Available Now' ? 'is-online' : ''}`}
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <p style={{ margin: '0 0 0.15rem', fontSize: '1.02rem', fontWeight: 600 }}>
+                              {talent.full_name}
+                            </p>
+                            <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem', color: '#475569' }}>
+                              {talent.headline}
+                            </p>
+                            <p style={{ margin: 0, fontSize: '0.88rem', fontWeight: 600 }}>
+                              ${rateUsd}.00 /hr
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          className={`rf-cjp-invite-btn ${isInvited ? 'is-invited' : ''}`}
+                          onClick={() => toggleInviteTalent(talent.id)}
+                        >
+                          {isInvited ? 'Invited' : 'Invite'}
+                        </button>
+                      </div>
+
+                      <div className="rf-cjp-talent-meta">
+                        <Briefcase size={15} style={{ flexShrink: 0, color: '#475569' }} />
+                        <span>
+                          Completed {talent.completed_projects || 6} {inferredCategory} jobs on Refeir
+                        </span>
+                      </div>
+
+                      <div className="rf-cjp-talent-meta">
+                        <Layers size={15} style={{ flexShrink: 0, color: '#475569' }} />
+                        <span>Has {matchingCount} relevant skills to your job</span>
+                      </div>
+
+                      <div className="rf-cjp-talent-skills">
+                        {talent.skills.slice(0, 5).map(skill => (
+                          <span key={skill} className="rf-cjp-talent-tag">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const nextLabel =
     step === 1
       ? 'Next: Skills'
@@ -424,7 +829,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
             ? 'Next: Description'
             : 'Review Job Post';
 
-  const progressWidth = mode === 'REVIEW' ? '100%' : `${(step / 5) * 100}%`;
+  const progressWidth = `${(step / 5) * 100}%`;
   const parsedMin = Number(hourlyMin) || 0;
   const parsedMax = Number(hourlyMax) || 0;
 
@@ -441,7 +846,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
               <button
                 type="button"
                 className="rf-cjp-verify-link"
-                onClick={() => onNavigate('/verification')}
+                onClick={() => setPhoneModalStep('NUMBER')}
               >
                 verify your phone number
               </button>
@@ -455,45 +860,135 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
 
       <div className="rf-cjp-wizard-wrap">
         {mode === 'REVIEW' ? (
-          <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-            <div className="rf-cjp-step-meta">
-              <span>Job post review</span>
+          <div>
+            <div className="rf-cjp-review-head">
+              <h1 className="rf-cjp-review-heading">Job details</h1>
+              <button
+                type="button"
+                className="rf-cjp-next-btn"
+                onClick={() => setShowAfterPostModal(true)}
+              >
+                Post this job
+              </button>
             </div>
-            <h1 className="rf-cjp-step-title">{title}</h1>
-            <p className="rf-cjp-step-copy" style={{ whiteSpace: 'pre-line' }}>
-              {description}
-            </p>
-            <div className="rf-cjp-chip-wrap" style={{ margin: '1rem 0 1.5rem' }}>
-              {selectedSkills.map(s => (
-                <span key={s} className="rf-cjp-skill-chip is-selected">
-                  {s}
-                </span>
-              ))}
-            </div>
-            <div
-              style={{
-                border: '1px solid #e2e8f0',
-                borderRadius: '12px',
-                padding: '1rem 1.25rem',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                gap: '0.85rem',
-                fontSize: '0.88rem'
-              }}
-            >
-              <div>
-                <strong>Scope:</strong> {scopeSize} &bull; {duration}
+
+            <div className="rf-cjp-review-card">
+              <div className="rf-cjp-review-row">
+                <div style={{ minWidth: 0 }}>
+                  <h2 className="rf-cjp-review-row-label" style={{ fontSize: '1.25rem', marginBottom: 0 }}>
+                    {title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="rf-cjp-edit-btn"
+                  onClick={() => {
+                    setStep(1);
+                    setMode('WIZARD');
+                  }}
+                  aria-label="Edit title"
+                >
+                  <Pencil size={15} />
+                </button>
               </div>
-              <div>
-                <strong>Experience:</strong> {experienceLevel} level
+
+              <div className="rf-cjp-review-row">
+                <div style={{ minWidth: 0 }}>
+                  <h3 className="rf-cjp-review-row-label">Description</h3>
+                  <p className="rf-cjp-review-row-val">{description}</p>
+                </div>
+                <button
+                  type="button"
+                  className="rf-cjp-edit-btn"
+                  onClick={() => {
+                    setStep(5);
+                    setMode('WIZARD');
+                  }}
+                  aria-label="Edit description"
+                >
+                  <Pencil size={15} />
+                </button>
               </div>
-              <div>
-                <strong>Budget:</strong>{' '}
-                {skipBudget
-                  ? 'To be discussed'
-                  : budgetType === 'HOURLY'
-                    ? `$${hourlyMin} – $${hourlyMax}/hr`
-                    : `$${fixedBudget} fixed`}
+
+              <div className="rf-cjp-review-row">
+                <div style={{ minWidth: 0 }}>
+                  <h3 className="rf-cjp-review-row-label">Category</h3>
+                  <p className="rf-cjp-review-row-val">{inferredCategory}</p>
+                </div>
+                <button
+                  type="button"
+                  className="rf-cjp-edit-btn"
+                  onClick={() => {
+                    setStep(1);
+                    setMode('WIZARD');
+                  }}
+                  aria-label="Edit category"
+                >
+                  <Pencil size={15} />
+                </button>
+              </div>
+
+              <div className="rf-cjp-review-row">
+                <div style={{ minWidth: 0 }}>
+                  <h3 className="rf-cjp-review-row-label">Skills</h3>
+                  <p className="rf-cjp-review-row-val">{selectedSkills.join(', ')}</p>
+                </div>
+                <button
+                  type="button"
+                  className="rf-cjp-edit-btn"
+                  onClick={() => {
+                    setStep(2);
+                    setMode('WIZARD');
+                  }}
+                  aria-label="Edit skills"
+                >
+                  <Pencil size={15} />
+                </button>
+              </div>
+
+              <div className="rf-cjp-review-row">
+                <div style={{ minWidth: 0 }}>
+                  <h3 className="rf-cjp-review-row-label">Scope</h3>
+                  <p className="rf-cjp-review-row-val">
+                    {scopeSize}, {duration}, {experienceLevel} level,{' '}
+                    {contractToHire ? 'Contract-to-hire opportunity' : 'Standard project contract'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="rf-cjp-edit-btn"
+                  onClick={() => {
+                    setStep(3);
+                    setMode('WIZARD');
+                  }}
+                  aria-label="Edit scope"
+                >
+                  <Pencil size={15} />
+                </button>
+              </div>
+
+              <div className="rf-cjp-review-row">
+                <div style={{ minWidth: 0 }}>
+                  <h3 className="rf-cjp-review-row-label">Budget</h3>
+                  <p className="rf-cjp-review-row-val">
+                    {skipBudget
+                      ? 'To be discussed'
+                      : budgetType === 'HOURLY'
+                        ? `$${hourlyMin} – $${hourlyMax}/hr`
+                        : `$${fixedBudget} fixed price`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="rf-cjp-edit-btn"
+                  onClick={() => {
+                    setStep(4);
+                    setMode('WIZARD');
+                  }}
+                  aria-label="Edit budget"
+                >
+                  <Pencil size={15} />
+                </button>
               </div>
             </div>
           </div>
@@ -1068,7 +1563,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                   </label>
                   <textarea
                     id="rf-cjp-desc"
-                    className="rf-cjp-textarea"
+                    className={`rf-cjp-textarea ${description.trim().length > 0 && description.trim().length < 50 ? 'is-warn' : ''}`}
                     maxLength={50000}
                     placeholder="Already have a description? Paste it here!"
                     value={description}
@@ -1077,6 +1572,15 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                   <div className="rf-cjp-char-count">
                     {(50000 - description.length).toLocaleString()} characters left
                   </div>
+
+                  {description.trim().length > 0 && description.trim().length < 50 && (
+                    <div className="rf-cjp-short-warn">
+                      <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                      <span>
+                        Your description looks a little short. Add details like your project milestones and a bit about your team.
+                      </span>
+                    </div>
+                  )}
 
                   <div style={{ marginTop: '1.35rem' }}>
                     <p style={{ margin: '0 0 0.35rem', fontWeight: 600, fontSize: '0.9rem' }}>
@@ -1113,6 +1617,43 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                       </div>
                     )}
                   </div>
+
+                  <div className="rf-cjp-attach-wrap">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      style={{ display: 'none' }}
+                      onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (file) setAttachedFileName(file.name);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="rf-cjp-attach-btn"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <Paperclip size={16} />
+                      <span>Attach file</span>
+                    </button>
+                    <p className="rf-cjp-helper-note" style={{ marginBottom: 0 }}>
+                      Max file size: 100MB
+                    </p>
+
+                    {attachedFileName && (
+                      <div className="rf-cjp-attached-pill">
+                        <span>{attachedFileName}</span>
+                        <button
+                          type="button"
+                          onClick={() => setAttachedFileName(null)}
+                          style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                          aria-label="Remove attachment"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -1120,19 +1661,15 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
         )}
       </div>
 
-      {/* Sticky Footer Bar */}
-      <div className="rf-cjp-footer-bar">
-        <div className="rf-cjp-progress-fill" style={{ width: progressWidth }} />
-        <div className="rf-cjp-footer-inner">
-          <button type="button" className="rf-cjp-back-btn" onClick={handleBack}>
-            Back
-          </button>
-
-          {mode === 'REVIEW' ? (
-            <button type="button" className="rf-cjp-next-btn" onClick={handlePublish}>
-              Post this job
+      {/* Sticky Footer Bar (Steps 1-5) */}
+      {mode === 'WIZARD' && (
+        <div className="rf-cjp-footer-bar">
+          <div className="rf-cjp-progress-fill" style={{ width: progressWidth }} />
+          <div className="rf-cjp-footer-inner">
+            <button type="button" className="rf-cjp-back-btn" onClick={handleBack}>
+              Back
             </button>
-          ) : (
+
             <button
               type="button"
               className="rf-cjp-next-btn"
@@ -1141,9 +1678,194 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
             >
               {nextLabel}
             </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Modal 1: What happens after you post your job? */}
+      {showAfterPostModal && (
+        <div className="rf-cjp-modal-backdrop" role="dialog" aria-modal="true" aria-label="What happens after you post your job">
+          <div className="rf-cjp-modal">
+            <button
+              type="button"
+              className="rf-cjp-modal-close"
+              onClick={() => setShowAfterPostModal(false)}
+              aria-label="Close modal"
+            >
+              <X size={18} />
+            </button>
+
+            <div style={{ marginBottom: '1.1rem' }} aria-hidden="true">
+              <svg width="78" height="78" viewBox="0 0 78 78" fill="none" style={{ margin: '0 auto' }}>
+                <rect x="16" y="12" width="42" height="54" rx="6" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2.5" />
+                <rect x="28" y="8" width="18" height="8" rx="3" fill="#94A3B8" />
+                <circle cx="25" cy="27" r="3" fill="#108A00" />
+                <line x1="32" y1="27" x2="50" y2="27" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="25" cy="39" r="3" fill="#108A00" />
+                <line x1="32" y1="39" x2="50" y2="39" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="25" cy="51" r="3" fill="#108A00" />
+                <line x1="32" y1="51" x2="46" y2="51" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="56" cy="52" r="14" fill="#108A00" />
+                <path d="M50 52.5L54 56.5L62.5 48" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+
+            <h2 className="rf-cjp-modal-title">What happens after you post your job?</h2>
+            <p className="rf-cjp-modal-sub">
+              You&apos;ll receive proposals and you can invite talent to your job. No charges until you hire.
+            </p>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="rf-cjp-manual-link"
+                style={{ minWidth: 0, marginTop: 0, color: 'inherit' }}
+                onClick={() => setShowAfterPostModal(false)}
+              >
+                Edit job post
+              </button>
+              <button
+                type="button"
+                className="rf-cjp-next-btn"
+                onClick={() => {
+                  setShowAfterPostModal(false);
+                  triggerPublishJob();
+                }}
+              >
+                Post your job
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 2 & 3: Phone Verification (Number -> 6-digit OTP) */}
+      {phoneModalStep !== 'NONE' && (
+        <div className="rf-cjp-modal-backdrop" role="dialog" aria-modal="true" aria-label="Phone number verification">
+          <div className="rf-cjp-modal">
+            <button
+              type="button"
+              className="rf-cjp-modal-close"
+              onClick={() => setPhoneModalStep('NONE')}
+              aria-label="Close verification modal"
+            >
+              <X size={18} />
+            </button>
+
+            {phoneModalStep === 'NUMBER' ? (
+              <>
+                <h2 className="rf-cjp-modal-title">Please verify your phone number</h2>
+                <p className="rf-cjp-modal-sub" style={{ marginBottom: '1.1rem' }}>
+                  We&apos;ll text you a code to verify your number.
+                </p>
+
+                <div className="rf-cjp-phone-box">
+                  <select
+                    className="rf-cjp-phone-code"
+                    value={phoneDialCode}
+                    onChange={e => setPhoneDialCode(e.target.value)}
+                    aria-label="Country code"
+                  >
+                    <option value="+234">NG +234</option>
+                    <option value="+233">GH +233</option>
+                    <option value="+254">KE +254</option>
+                    <option value="+27">ZA +27</option>
+                    <option value="+1">US +1</option>
+                    <option value="+44">UK +44</option>
+                  </select>
+                  <input
+                    type="tel"
+                    className="rf-cjp-phone-input"
+                    value={phoneNumber}
+                    onChange={e => setPhoneNumber(e.target.value)}
+                    placeholder="Phone number"
+                    aria-label="Phone number"
+                  />
+                  {phoneNumber && (
+                    <button
+                      type="button"
+                      onClick={() => setPhoneNumber('')}
+                      style={{ border: 0, background: 'transparent', padding: '0 0.65rem', color: '#64748b', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                      aria-label="Clear phone number"
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </div>
+
+                <p className="rf-cjp-helper-note" style={{ maxWidth: '380px', margin: '0 auto 1.35rem', lineHeight: 1.45 }}>
+                  Messaging rates may apply. We&apos;ll use this number for verification purposes only &mdash; we won&apos;t share it or use it for marketing.
+                </p>
+
+                <button
+                  type="button"
+                  className="rf-cjp-next-btn"
+                  disabled={phoneNumber.trim().length < 6}
+                  onClick={() => {
+                    setOtpDigits(['', '', '', '', '', '']);
+                    setPhoneModalStep('OTP');
+                  }}
+                >
+                  Send code
+                </button>
+              </>
+            ) : (
+              <>
+                <h2 className="rf-cjp-modal-title">Enter your code</h2>
+                <p className="rf-cjp-modal-sub" style={{ marginBottom: '1.25rem' }}>
+                  We sent a message to {phoneDialCode} {phoneNumber}{' '}
+                  <button
+                    type="button"
+                    className="rf-cjp-verify-link"
+                    onClick={() => setPhoneModalStep('NUMBER')}
+                  >
+                    Change phone number
+                  </button>
+                </p>
+
+                <div className="rf-cjp-otp-row">
+                  {otpDigits.map((digit, i) => (
+                    <input
+                      key={i}
+                      ref={el => {
+                        otpRefs.current[i] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      className="rf-cjp-otp-box"
+                      placeholder="-"
+                      value={digit}
+                      onChange={e => handleOtpChange(i, e.target.value)}
+                      onKeyDown={e => handleOtpKeyDown(i, e)}
+                      aria-label={`Verification digit ${i + 1}`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="rf-cjp-next-btn"
+                  onClick={handleVerifyOtp}
+                >
+                  Verify phone number
+                </button>
+
+                <div style={{ marginTop: '0.85rem' }}>
+                  <button
+                    type="button"
+                    className="rf-cjp-verify-link"
+                    style={{ fontSize: '0.88rem', fontWeight: 500 }}
+                    onClick={() => showToast(`Verification code resent to ${phoneDialCode} ${phoneNumber}.`, 'info')}
+                  >
+                    Resend code
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

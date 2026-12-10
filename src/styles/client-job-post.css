@@ -895,3 +895,492 @@
     padding: 0.85rem 1rem;
   }
 }
+
+/* Attach File & Short Description Warning */
+.rf-cjp-short-warn {
+  margin: 0.65rem 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #b45309;
+}
+
+.rf-cjp-textarea.is-warn {
+  border-color: #eab308;
+}
+
+.rf-cjp-attach-wrap {
+  margin-top: 1.25rem;
+}
+
+.rf-cjp-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.52rem 1.15rem;
+  cursor: pointer;
+}
+
+.rf-cjp-attach-btn:hover {
+  border-color: #108a00;
+  background: #f0fdf4;
+}
+
+[data-theme='dark'] .rf-cjp-attach-btn {
+  background: #141c17;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+.rf-cjp-attached-pill {
+  margin-top: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+[data-theme='dark'] .rf-cjp-attached-pill {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+/* Job Details Review Screen */
+.rf-cjp-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.rf-cjp-review-heading {
+  margin: 0;
+  font-size: clamp(1.55rem, 1.3rem + 0.9vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.rf-cjp-review-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .rf-cjp-review-card {
+  background: #121a15;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.rf-cjp-review-row {
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.rf-cjp-review-row:last-child {
+  border-bottom: 0;
+}
+
+[data-theme='dark'] .rf-cjp-review-row {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.rf-cjp-review-row-label {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.rf-cjp-review-row-val {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #334155;
+  white-space: pre-line;
+}
+
+[data-theme='dark'] .rf-cjp-review-row-val {
+  color: #cbd5e1;
+}
+
+/* Modals (What happens after post / Phone Verify / 6-digit OTP) */
+.rf-cjp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.rf-cjp-modal {
+  position: relative;
+  width: min(560px, calc(100vw - 1rem));
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 18px;
+  padding: 2.25rem 2rem 2rem;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+[data-theme='dark'] .rf-cjp-modal {
+  background: #121a15;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rf-cjp-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #475569;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.rf-cjp-modal-close:hover {
+  background: #f1f5f9;
+}
+
+[data-theme='dark'] .rf-cjp-modal-close {
+  color: #cbd5e1;
+}
+
+.rf-cjp-modal-title {
+  margin: 0 0 0.65rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.rf-cjp-modal-sub {
+  margin: 0 0 1.4rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+[data-theme='dark'] .rf-cjp-modal-sub {
+  color: #94a3b8;
+}
+
+.rf-cjp-phone-box {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  max-width: 360px;
+  margin: 0 auto 0.9rem;
+  background: #ffffff;
+}
+
+[data-theme='dark'] .rf-cjp-phone-box {
+  background: #0b110e;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.rf-cjp-phone-code {
+  border: 0;
+  border-right: 1px solid #e2e8f0;
+  background: transparent;
+  padding: 0.68rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rf-cjp-phone-input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0.68rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.96rem;
+  color: inherit;
+}
+
+.rf-cjp-otp-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+  max-width: 380px;
+  margin: 0 auto 1.5rem;
+}
+
+.rf-cjp-otp-box {
+  height: 54px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  text-align: center;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+}
+
+.rf-cjp-otp-box:focus {
+  border-color: #108a00;
+  box-shadow: 0 0 0 3px rgba(16, 138, 0, 0.14);
+}
+
+[data-theme='dark'] .rf-cjp-otp-box {
+  background: #0b110e;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+/* Congratulations Live Splash */
+.rf-cjp-live-splash {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.rf-cjp-live-title {
+  margin: 1.25rem 0 0.75rem;
+  font-size: clamp(1.55rem, 1.25rem + 1.2vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Billing Method Step */
+.rf-cjp-info-box {
+  margin: 1.25rem 0 1.75rem;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #0f172a;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .rf-cjp-info-box {
+  background: rgba(59, 130, 246, 0.14);
+  color: #e2e8f0;
+}
+
+.rf-cjp-skip-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.rf-cjp-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.rf-cjp-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #ffffff;
+  color: #1e293b;
+}
+
+/* Invite Talent Step */
+.rf-cjp-invite-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.35fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.rf-cjp-invite-sticky {
+  position: sticky;
+  top: 2rem;
+}
+
+.rf-cjp-talent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-cjp-talent-item {
+  padding: 1.35rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+[data-theme='dark'] .rf-cjp-talent-item {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.rf-cjp-talent-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rf-cjp-talent-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.rf-cjp-talent-avatar-wrap {
+  position: relative;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+}
+
+.rf-cjp-talent-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.rf-cjp-talent-status {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #64748b;
+  border: 2px solid #ffffff;
+}
+
+.rf-cjp-talent-status.is-online {
+  background: #10b981;
+}
+
+.rf-cjp-invite-btn {
+  flex-shrink: 0;
+  border: 1.5px solid #108a00;
+  border-radius: 999px;
+  background: transparent;
+  color: #108a00;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.45rem 1.35rem;
+  cursor: pointer;
+}
+
+.rf-cjp-invite-btn:hover {
+  background: rgba(16, 138, 0, 0.08);
+}
+
+.rf-cjp-invite-btn.is-invited {
+  background: #108a00;
+  color: #ffffff;
+}
+
+.rf-cjp-talent-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+[data-theme='dark'] .rf-cjp-talent-meta {
+  color: #cbd5e1;
+}
+
+.rf-cjp-talent-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.rf-cjp-talent-tag {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .rf-cjp-talent-tag {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+@media (max-width: 900px) {
+  .rf-cjp-invite-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .rf-cjp-invite-sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-cjp-modal {
+    padding: 1.75rem 1.15rem 1.5rem;
+  }
+
+  .rf-cjp-otp-row {
+    gap: 0.4rem;
+  }
+
+  .rf-cjp-otp-box {
+    height: 46px;
+    font-size: 1.1rem;
+  }
+}
