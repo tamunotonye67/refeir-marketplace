@@ -1868,19 +1868,19 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 );
               })
             )}
-          </div>
 
-          <div className="rf-rail-notif-footer">
-            <button
-              type="button"
-              className="rf-rail-notif-all-btn"
-              onClick={() => {
-                markAllAsRead();
-                go('/settings');
-              }}
-            >
-              See All Notifications
-            </button>
+            <div className="rf-rail-notif-footer">
+              <button
+                type="button"
+                className="rf-rail-notif-all-btn"
+                onClick={() => {
+                  markAllAsRead();
+                  go('/settings');
+                }}
+              >
+                See All Notifications
+              </button>
+            </div>
           </div>
         </div>
       )}

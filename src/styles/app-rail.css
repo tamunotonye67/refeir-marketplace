@@ -494,13 +494,36 @@
   padding: 0;
   gap: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .rf-rail-notif-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+
+.rf-rail-notif-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rf-rail-notif-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rf-rail-notif-list::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.4);
+  border-radius: 999px;
+}
+
+.rf-rail-notif-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.65);
 }
 
 .rf-rail-notif-item {
