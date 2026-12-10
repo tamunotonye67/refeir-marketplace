@@ -29,6 +29,7 @@ import {
   Sun,
   TrendingUp,
   User,
+  Users,
   X,
   Zap
 } from 'lucide-react';
@@ -156,10 +157,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   const dealsLinks: { label: string; path: string }[] =
     activeRole === 'CLIENT'
       ? [
-          { label: 'Active contracts', path: '/orders?tab=active' },
-          { label: 'All contracts', path: '/orders?tab=all' },
-          { label: 'Timesheets & milestones', path: '/orders?tab=diary' },
-          { label: 'Direct hires', path: '/orders?tab=direct' }
+          { label: 'Hired freelancers', path: '/hiring?tab=contracts' },
+          { label: 'Saved freelancers', path: '/marketplace?tab=saved' },
+          { label: 'Search for freelancers', path: '/marketplace' },
+          { label: 'Direct contracts', path: '/orders?tab=direct' }
         ]
       : activeRole === 'SCOUT'
         ? [
@@ -223,19 +224,26 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     },
     {
       id: 'deals',
-      label: 'Deals',
-      icon: Briefcase,
-      path: contractsPath,
-      match: ['/orders', '/introductions', '/projects']
+      label: activeRole === 'CLIENT' ? 'Freelancers' : 'Deals',
+      icon: activeRole === 'CLIENT' ? Users : Briefcase,
+      path: activeRole === 'CLIENT' ? '/marketplace' : contractsPath,
+      match:
+        activeRole === 'CLIENT'
+          ? ['/marketplace', '/talent', '/orders']
+          : ['/orders', '/introductions', '/projects']
     },
     { id: 'payments', label: 'Payments', icon: DollarSign, path: '/wallet', match: ['/wallet'] },
-    {
-      id: 'ai',
-      label: 'Refrica',
-      icon: RefeirAiIcon,
-      path: '/ai-wizards',
-      match: ['/ai-wizards', '/ai-studios', '/ai-agents']
-    }
+    ...(activeRole === 'CLIENT'
+      ? []
+      : [
+          {
+            id: 'ai',
+            label: 'Refrica',
+            icon: RefeirAiIcon,
+            path: '/ai-wizards',
+            match: ['/ai-wizards', '/ai-studios', '/ai-agents']
+          }
+        ])
   ];
 
   useEffect(() => {
@@ -977,13 +985,13 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
                   <button
                     type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(['/orders', '/introductions', '/projects']) ? 'is-active' : ''}`}
+                    className={`rf-rail-drawer-item ${isItemActive(activeRole === 'CLIENT' ? ['/marketplace', '/talent', '/orders'] : ['/orders', '/introductions', '/projects']) ? 'is-active' : ''}`}
                     onClick={() => setMobileAccordion(v => (v === 'deals' ? null : 'deals'))}
                     aria-expanded={mobileAccordion === 'deals'}
                   >
                     <span className="rf-rail-drawer-item-left">
-                      <Briefcase size={18} />
-                      <span>Deals</span>
+                      {activeRole === 'CLIENT' ? <Users size={18} /> : <Briefcase size={18} />}
+                      <span>{activeRole === 'CLIENT' ? 'Freelancers' : 'Deals'}</span>
                     </span>
                     <ChevronDown
                       size={17}
@@ -1035,16 +1043,18 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     </div>
                   )}
 
-                  <button
-                    type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(['/ai-wizards', '/ai-studios', '/ai-agents']) ? 'is-active' : ''}`}
-                    onClick={() => go('/ai-wizards')}
-                  >
-                    <span className="rf-rail-drawer-item-left">
-                      <RefeirAiIcon size={18} />
-                      <span>Refrica</span>
-                    </span>
-                  </button>
+                  {activeRole !== 'CLIENT' && (
+                    <button
+                      type="button"
+                      className={`rf-rail-drawer-item ${isItemActive(['/ai-wizards', '/ai-studios', '/ai-agents']) ? 'is-active' : ''}`}
+                      onClick={() => go('/ai-wizards')}
+                    >
+                      <span className="rf-rail-drawer-item-left">
+                        <RefeirAiIcon size={18} />
+                        <span>Refrica</span>
+                      </span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="rf-rail-drawer-bottom">
@@ -1759,12 +1769,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         </div>
       )}
 
-      {/* Deals Hover Popover */}
+      {/* Deals / Freelancers Hover Popover */}
       {openMenu === 'deals' && (
         <div
           className="rf-rail-popover is-deals"
           role="dialog"
-          aria-label="Deals menu"
+          aria-label={activeRole === 'CLIENT' ? 'Freelancers menu' : 'Deals menu'}
           onMouseEnter={() => openOnHover('deals')}
           onMouseLeave={() => scheduleClose('deals')}
         >
