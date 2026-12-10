@@ -1,0 +1,680 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useMarketplace } from '../context/MarketplaceContext';
+
+interface ClientHiringPageProps {
+  onNavigate: (path: string) => void;
+}
+
+interface HiringJobRow {
+  id: string;
+  title: string;
+  postedText: string;
+  visibilityAndBudget: string;
+  visibility: 'Public' | 'Invite-only';
+  budgetType: 'Hourly' | 'Fixed';
+  proposalsCount: number;
+  newProposalsCount: number;
+  messagedCount: number;
+  hiredCount: number;
+}
+
+export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }) => {
+  const { currentUser } = useAuth();
+  const { jobsList, projectsList } = useMarketplace();
+
+  const [viewTab, setViewTab] = useState<'JOBS' | 'CONTRACTS'>('JOBS');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [budgetFilter, setBudgetFilter] = useState<'ALL' | 'Hourly' | 'Fixed'>('ALL');
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+
+  const clientJobs: HiringJobRow[] = useMemo(() => {
+    const owned = jobsList.filter(j => currentUser && j.client_id === currentUser.id);
+    if (owned.length > 0) {
+      return owned.map(j => ({
+        id: j.id,
+        title: j.title,
+        postedText: 'Posted recently by You',
+        visibilityAndBudget: `Public - ${j.job_type === 'FIXED' ? 'Fixed price' : 'Hourly'}`,
+        visibility: 'Public',
+        budgetType: j.job_type === 'FIXED' ? 'Fixed' : 'Hourly',
+        proposalsCount: j.proposals_count || 4,
+        newProposalsCount: j.proposals_count || 4,
+        messagedCount: 0,
+        hiredCount: 0,
+      }));
+    }
+
+    return [
+      {
+        id: 'client-job-default-1',
+        title: 'I need a designer',
+        postedText: 'Posted 2 hours ago by You',
+        visibilityAndBudget: 'Public - Hourly',
+        visibility: 'Public',
+        budgetType: 'Hourly',
+        proposalsCount: 9,
+        newProposalsCount: 9,
+        messagedCount: 0,
+        hiredCount: 0,
+      },
+    ];
+  }, [jobsList, currentUser]);
+
+  const filteredJobs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return clientJobs.filter(job => {
+      if (budgetFilter !== 'ALL' && job.budgetType !== budgetFilter) return false;
+      if (!q) return true;
+      return `${job.title} ${job.visibilityAndBudget}`.toLowerCase().includes(q);
+    });
+  }, [clientJobs, searchQuery, budgetFilter]);
+
+  const clientContracts = useMemo(() => {
+    if (!currentUser) return [];
+    return projectsList.filter(p => p.client_id === currentUser.id);
+  }, [projectsList, currentUser]);
+
+  return (
+    <div
+      style={{
+        minHeight: 'calc(100vh - 72px)',
+        background: 'var(--rf-navy)',
+        color: 'var(--rf-cream)',
+        padding: 'clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2.5rem) 3.5rem',
+      }}
+    >
+      <div style={{ maxWidth: '1120px', margin: '0 auto', width: '100%' }}>
+        {/* Header Row */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '1rem',
+            marginBottom: '1.5rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', minWidth: 0 }}>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 'clamp(1.45rem, 1.2rem + 1vw, 1.95rem)',
+                fontWeight: 600,
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {viewTab === 'JOBS' ? 'Job posts' : 'Contracts'}
+            </h1>
+
+            <div
+              role="tablist"
+              aria-label="Hiring view"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                background: 'var(--rf-bg-deep)',
+                borderRadius: '999px',
+                padding: '0.22rem',
+                border: '1px solid var(--rf-navy-border)',
+                maxWidth: '100%',
+              }}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewTab === 'JOBS'}
+                onClick={() => setViewTab('JOBS')}
+                style={{
+                  border: 0,
+                  borderRadius: '999px',
+                  padding: '0.42rem 0.95rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  background: viewTab === 'JOBS' ? 'var(--rf-bg-card)' : 'transparent',
+                  color: viewTab === 'JOBS' ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                  boxShadow: viewTab === 'JOBS' ? '0 1px 4px rgba(15, 23, 42, 0.08)' : 'none',
+                }}
+              >
+                All job posts
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewTab === 'CONTRACTS'}
+                onClick={() => setViewTab('CONTRACTS')}
+                style={{
+                  border: 0,
+                  borderRadius: '999px',
+                  padding: '0.42rem 0.95rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  background: viewTab === 'CONTRACTS' ? 'var(--rf-bg-card)' : 'transparent',
+                  color: viewTab === 'CONTRACTS' ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                  boxShadow: viewTab === 'CONTRACTS' ? '0 1px 4px rgba(15, 23, 42, 0.08)' : 'none',
+                }}
+              >
+                All contracts
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('/post-job')}
+            style={{
+              border: 0,
+              borderRadius: '999px',
+              background: '#108a00',
+              color: '#ffffff',
+              fontFamily: 'inherit',
+              fontSize: '0.9rem',
+              fontWeight: 600,
+              padding: '0.62rem 1.35rem',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Post a new job
+          </button>
+        </div>
+
+        {viewTab === 'JOBS' ? (
+          <>
+            {/* Search & Filters */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '0.9rem',
+                marginBottom: '1.25rem',
+              }}
+            >
+              <div
+                style={{
+                  position: 'relative',
+                  flex: '1 1 280px',
+                  maxWidth: '460px',
+                  minWidth: 0,
+                }}
+              >
+                <Search
+                  size={16}
+                  style={{
+                    position: 'absolute',
+                    left: '0.9rem',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--rf-slate-400)',
+                    pointerEvents: 'none',
+                  }}
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search job postings"
+                  aria-label="Search job postings"
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '0.58rem 2.2rem 0.58rem 2.45rem',
+                    borderRadius: '999px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-card)',
+                    color: 'var(--rf-cream)',
+                    fontFamily: 'inherit',
+                    fontSize: '16px',
+                    outline: 'none',
+                  }}
+                />
+                {searchQuery.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery('')}
+                    style={{
+                      position: 'absolute',
+                      right: '0.7rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      padding: '0.2rem',
+                    }}
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowFilters(v => !v)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: '#108a00',
+                  fontFamily: 'inherit',
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  cursor: 'pointer',
+                  padding: '0.4rem 0.5rem',
+                }}
+              >
+                <SlidersHorizontal size={16} />
+                <span>Filters</span>
+              </button>
+            </div>
+
+            {showFilters && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                  marginBottom: '1rem',
+                }}
+              >
+                {(['ALL', 'Hourly', 'Fixed'] as const).map(opt => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setBudgetFilter(opt)}
+                    style={{
+                      border: budgetFilter === opt ? '1px solid #108a00' : '1px solid var(--rf-navy-border)',
+                      borderRadius: '999px',
+                      background: budgetFilter === opt ? '#108a00' : 'var(--rf-bg-card)',
+                      color: budgetFilter === opt ? '#ffffff' : 'var(--rf-cream)',
+                      padding: '0.36rem 0.85rem',
+                      fontSize: '0.82rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {opt === 'ALL' ? 'All types' : opt}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Job Post Rows */}
+            <div style={{ borderTop: '1px solid var(--rf-navy-border)' }}>
+              {filteredJobs.length === 0 ? (
+                <div
+                  style={{
+                    padding: '2.5rem 1rem',
+                    textAlign: 'center',
+                    color: 'var(--rf-slate-400)',
+                    borderBottom: '1px solid var(--rf-navy-border)',
+                  }}
+                >
+                  No job postings match your search.
+                </div>
+              ) : (
+                filteredJobs.map(job => (
+                  <div
+                    key={job.id}
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1.25rem',
+                      padding: '1.35rem 0.25rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                    }}
+                  >
+                    {/* Title & Meta */}
+                    <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/post-job')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          padding: 0,
+                          textAlign: 'left',
+                          fontFamily: 'inherit',
+                          fontSize: '1.08rem',
+                          fontWeight: 600,
+                          color: 'var(--rf-cream)',
+                          cursor: 'pointer',
+                          marginBottom: '0.25rem',
+                          display: 'block',
+                        }}
+                      >
+                        {job.title}
+                      </button>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginBottom: '0.55rem' }}>
+                        {job.postedText}
+                      </div>
+                      <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-300)' }}>
+                        {job.visibilityAndBudget}
+                      </div>
+                    </div>
+
+                    {/* Metrics */}
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, minmax(72px, 1fr))',
+                        gap: '1rem',
+                        flex: '1 1 240px',
+                        maxWidth: '360px',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
+                          {job.proposalsCount} ({job.newProposalsCount} new)
+                        </div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Proposals</div>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{job.messagedCount}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Messaged</div>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{job.hiredCount}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Hired</div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div
+                      style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.65rem',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/post-job')}
+                        style={{
+                          border: '1.5px solid #108a00',
+                          borderRadius: '999px',
+                          background: 'transparent',
+                          color: '#108a00',
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
+                          fontWeight: 600,
+                          padding: '0.52rem 1.2rem',
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        View proposals
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="More job actions"
+                        onClick={() => setOpenMenuId(prev => (prev === job.id ? null : job.id))}
+                        style={{
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '50%',
+                          border: '1.5px solid #108a00',
+                          background: 'transparent',
+                          color: '#108a00',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+
+                      {openMenuId === job.id && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            right: 0,
+                            top: '44px',
+                            minWidth: '185px',
+                            background: 'var(--rf-bg-card)',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '12px',
+                            boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                            padding: '0.4rem',
+                            zIndex: 30,
+                            display: 'flex',
+                            flexDirection: 'column',
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              onNavigate('/post-job');
+                            }}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              textAlign: 'left',
+                              padding: '0.5rem 0.7rem',
+                              borderRadius: '8px',
+                              fontSize: '0.85rem',
+                              color: 'var(--rf-cream)',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            View job post
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              onNavigate('/marketplace');
+                            }}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              textAlign: 'left',
+                              padding: '0.5rem 0.7rem',
+                              borderRadius: '8px',
+                              fontSize: '0.85rem',
+                              color: 'var(--rf-cream)',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Invite freelancers
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              onNavigate('/dashboard/client');
+                            }}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              textAlign: 'left',
+                              padding: '0.5rem 0.7rem',
+                              borderRadius: '8px',
+                              fontSize: '0.85rem',
+                              color: 'var(--rf-cream)',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Hiring analytics
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Pagination Footer */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '0.75rem',
+                paddingTop: '1.15rem',
+                fontSize: '0.85rem',
+                color: 'var(--rf-slate-400)',
+              }}
+            >
+              <span>
+                {filteredJobs.length === 0 ? '0' : '1'} - {filteredJobs.length} of {filteredJobs.length} Job posts
+              </span>
+
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                <button
+                  type="button"
+                  aria-label="Previous page"
+                  disabled={page <= 1}
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    border: 0,
+                    background: 'transparent',
+                    color: 'var(--rf-slate-400)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: page <= 1 ? 'default' : 'pointer',
+                    opacity: page <= 1 ? 0.5 : 1,
+                  }}
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <span
+                  style={{
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '50%',
+                    background: 'var(--rf-bg-deep)',
+                    color: 'var(--rf-cream)',
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {page}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next page"
+                  disabled
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    border: 0,
+                    background: 'transparent',
+                    color: 'var(--rf-slate-400)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: 0.5,
+                  }}
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div style={{ borderTop: '1px solid var(--rf-navy-border)', paddingTop: '1.25rem' }}>
+            {clientContracts.length === 0 ? (
+              <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--rf-slate-400)' }}>
+                <p style={{ margin: '0 0 0.85rem', fontSize: '0.96rem' }}>
+                  You don&apos;t have any active contracts yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/orders')}
+                  style={{
+                    border: '1.5px solid #108a00',
+                    borderRadius: '999px',
+                    background: 'transparent',
+                    color: '#108a00',
+                    fontFamily: 'inherit',
+                    fontSize: '0.88rem',
+                    fontWeight: 600,
+                    padding: '0.5rem 1.2rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Go to Contracts &amp; Deals
+                </button>
+              </div>
+            ) : (
+              clientContracts.map(c => (
+                <div
+                  key={c.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1rem',
+                    padding: '1.1rem 0.25rem',
+                    borderBottom: '1px solid var(--rf-navy-border)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, fontSize: '1rem' }}>{c.title}</div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>Status: {c.status}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/orders')}
+                    style={{
+                      border: '1.5px solid #108a00',
+                      borderRadius: '999px',
+                      background: 'transparent',
+                      color: '#108a00',
+                      fontWeight: 600,
+                      fontSize: '0.86rem',
+                      padding: '0.48rem 1.1rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    View contract
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

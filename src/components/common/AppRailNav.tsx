@@ -128,7 +128,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     activeRole === 'CLIENT'
       ? [
           { label: 'Post a job', path: '/post-job' },
-          { label: 'Hiring', path: '/dashboard/client' },
+          { label: 'Hiring', path: '/hiring' },
           { label: 'Contracts', path: '/orders?tab=active' },
           { label: 'Timesheets', path: '/orders?tab=diary' },
           { label: 'Work diaries', path: '/orders?tab=diary' }
@@ -219,7 +219,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       label: prospectsLabel,
       icon: TrendingUp,
       path: prospectsLinks[0].path,
-      match: ['/post-job', '/proposals', '/my-services', '/scout-links', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
+      match: ['/post-job', '/hiring', '/proposals', '/my-services', '/scout-links', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboard/client']
     },
     {
       id: 'deals',

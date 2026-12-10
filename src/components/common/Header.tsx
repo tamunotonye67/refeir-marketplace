@@ -1000,7 +1000,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           onMouseLeave={handleMouseLeave}
                         >
                           {renderNavFlyoutItem(<FileText size={15} />, 'Post a Job', 'Launch 6-step job brief or Refrica AI', () => handleLinkClick('/post-job'))}
-                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Hiring & Job Posts', 'Manage active posts, proposals & hires', () => handleLinkClick('/dashboard/client'))}
+                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Hiring & Job Posts', 'Manage active posts, proposals & hires', () => handleLinkClick('/hiring'))}
                           {renderNavFlyoutItem(<FolderKanban size={15} />, 'Contracts & Deals', 'Live milestone protected contracts', () => handleLinkClick('/orders'))}
                           {renderNavFlyoutItem(<Wallet size={15} />, 'Escrow & Invoices', 'Trust Vault & tax-compliant receipts', () => handleLinkClick('/wallet'))}
                         </div>

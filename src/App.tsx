@@ -23,6 +23,7 @@ import { ReferralLandingPage } from './pages/ReferralLandingPage';
 import { WalletPage } from './pages/WalletPage';
 import { ProposalsPage } from './pages/ProposalsPage';
 import { MyServicesPage } from './pages/MyServicesPage';
+import { ClientHiringPage } from './pages/ClientHiringPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { DisputesPage } from './pages/DisputesPage';
@@ -391,6 +392,11 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Post a Job" roleRequired="Client" onNavigate={navigate} />;
         }
         return <ClientJobPostFlow onNavigate={navigate} />;
+      case '/hiring':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Hiring & Job Posts" roleRequired="Client" onNavigate={navigate} />;
+        }
+        return <ClientHiringPage onNavigate={navigate} />;
       case '/dashboard/client':
         if (!currentUser) {
           return <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />;
