@@ -92,7 +92,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
     }
   };
 
-  const { servicesList } = useMarketplace();
+  const { servicesList, talentList } = useMarketplace();
   const [activeSection, setActiveSection] = useState<TalentsSection>(getInitialSection);
   const [customLists, setCustomLists] = useState<string[]>([]);
   const [activeCustomList, setActiveCustomList] = useState<string | null>(null);
@@ -101,6 +101,7 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
   const [savedProjectSearch, setSavedProjectSearch] = useState('');
   const [removedProjectIds, setRemovedProjectIds] = useState<string[]>([]);
   const [projectPageSize, setProjectPageSize] = useState(25);
+  const [expandedBioIds, setExpandedBioIds] = useState<string[]>([]);
 
   const savedProjects = useMemo(() => {
     const base =
@@ -705,6 +706,462 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                     value={projectPageSize}
                     onChange={e => setProjectPageSize(Number(e.target.value))}
                     aria-label="Projects per page"
+                    style={{
+                      padding: '0.45rem 0.85rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      fontFamily: 'inherit',
+                      fontSize: '0.86rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <option value={10}>10 at a time</option>
+                    <option value={25}>25 at a time</option>
+                    <option value={50}>50 at a time</option>
+                  </select>
+                </div>
+
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <button
+                    type="button"
+                    aria-label="Previous page"
+                    disabled
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: 0.5,
+                    }}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <span
+                    style={{
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      background: 'var(--rf-bg-deep)',
+                      color: 'var(--rf-cream)',
+                      fontWeight: 600,
+                      fontSize: '0.86rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    1
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next page"
+                    disabled
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: 0.5,
+                    }}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : !activeCustomList && activeSection === 'RECENTLY_VIEWED' ? (
+            <div>
+              <div style={{ borderTop: '1px solid var(--rf-navy-border)' }}>
+                {(talentList.length > 0
+                  ? talentList.slice(0, 2).map((t, idx) => ({
+                      id: t.id,
+                      name: t.full_name,
+                      headline: t.headline,
+                      avatarUrl: t.avatar_url || '',
+                      rateLine:
+                        idx === 0
+                          ? '$15.00/hr   $86 earned'
+                          : `$${Math.max(10, Math.round((t.starting_price?.amount_minor || 1000) / 100))}.00/hr`,
+                      bio:
+                        t.bio ||
+                        '10+ Years of experience crafting high-converting visual identities, brand systems, and digital products for fast-growing teams.',
+                      thumbBg:
+                        idx === 0
+                          ? 'linear-gradient(135deg, #831843, #db2777)'
+                          : 'linear-gradient(135deg, #451a03, #92400e)',
+                    }))
+                  : [
+                      {
+                        id: 'rv-1',
+                        name: 'Tamunotonye T.',
+                        headline: 'Graphic Designer | Top Notch Branding | with 10+ Years of Experience',
+                        avatarUrl: '',
+                        rateLine: '$15.00/hr   $86 earned',
+                        bio: '10+ Years of experience • 5+ Certified expert • Worked internationally • Attention-grabbing creative designs & Creative Problem-Solver dedicated to producing standout results.',
+                        thumbBg: 'linear-gradient(135deg, #831843, #db2777)',
+                      },
+                      {
+                        id: 'rv-2',
+                        name: 'Joseph A.',
+                        headline: 'Graphic Designer & Video Editor | Reels, Ads & Social Media',
+                        avatarUrl: '',
+                        rateLine: '$10.00/hr',
+                        bio: 'Need clean, professional graphics or engaging short-form videos for your brand? I help businesses and brands turn their ideas into clean, engaging, and professional visual content.',
+                        thumbBg: 'linear-gradient(135deg, #451a03, #92400e)',
+                      },
+                    ]
+                ).map(item => {
+                  const isExpanded = expandedBioIds.includes(item.id);
+                  return (
+                    <div
+                      key={item.id}
+                      style={{
+                        padding: '1.35rem 0',
+                        borderBottom: '1px solid var(--rf-navy-border)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.85rem',
+                      }}
+                    >
+                      {/* Top row: Avatar + Name/Title + Actions */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '0.85rem',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: '1 1 min(100%, 260px)', minWidth: 0 }}>
+                          <div
+                            style={{
+                              width: '46px',
+                              height: '46px',
+                              borderRadius: '50%',
+                              background: '#ecfdf5',
+                              color: '#108a00',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 700,
+                              fontSize: '0.95rem',
+                              overflow: 'hidden',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {item.avatarUrl ? (
+                              <img
+                                src={item.avatarUrl}
+                                alt={item.name}
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              />
+                            ) : (
+                              item.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate(`/talent/${item.id}`)}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                padding: 0,
+                                textAlign: 'left',
+                                fontFamily: 'inherit',
+                                fontSize: '1.05rem',
+                                fontWeight: 600,
+                                color: 'var(--rf-cream)',
+                                cursor: 'pointer',
+                                display: 'block',
+                              }}
+                            >
+                              {item.name}
+                            </button>
+                            <div style={{ fontSize: '0.85rem', color: 'var(--rf-slate-300)', overflowWrap: 'anywhere' }}>
+                              {item.headline}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', flexShrink: 0 }}>
+                          <button
+                            type="button"
+                            aria-label="More options"
+                            onClick={() => onNavigate(`/talent/${item.id}`)}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              color: 'var(--rf-cream)',
+                              cursor: 'pointer',
+                              padding: '0.35rem',
+                              display: 'inline-flex',
+                            }}
+                          >
+                            <MoreHorizontal size={18} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('/post-job')}
+                            style={{
+                              border: '1.5px solid #108a00',
+                              borderRadius: '999px',
+                              background: 'transparent',
+                              color: '#108a00',
+                              fontFamily: 'inherit',
+                              fontSize: '0.86rem',
+                              fontWeight: 600,
+                              padding: '0.48rem 1.05rem',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            Invite to job
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('/orders')}
+                            style={{
+                              border: 0,
+                              borderRadius: '999px',
+                              background: '#108a00',
+                              color: '#ffffff',
+                              fontFamily: 'inherit',
+                              fontSize: '0.86rem',
+                              fontWeight: 600,
+                              padding: '0.52rem 1.2rem',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            Hire
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Rate / Earned */}
+                      <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        {item.rateLine}
+                      </div>
+
+                      {/* Bio + Portfolio Thumb */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '1rem',
+                        }}
+                      >
+                        <div style={{ flex: '1 1 min(100%, 280px)', minWidth: 0 }}>
+                          <p
+                            style={{
+                              margin: '0 0 0.35rem',
+                              fontSize: '0.86rem',
+                              lineHeight: 1.5,
+                              color: 'var(--rf-slate-300)',
+                              display: isExpanded ? 'block' : '-webkit-box',
+                              WebkitLineClamp: isExpanded ? undefined : 2,
+                              WebkitBoxOrient: isExpanded ? undefined : 'vertical',
+                              overflow: isExpanded ? 'visible' : 'hidden',
+                            }}
+                          >
+                            {item.bio}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedBioIds(prev =>
+                                prev.includes(item.id) ? prev.filter(x => x !== item.id) : [...prev, item.id]
+                              )
+                            }
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              padding: 0,
+                              fontFamily: 'inherit',
+                              fontSize: '0.84rem',
+                              fontWeight: 600,
+                              color: 'var(--rf-cream)',
+                              textDecoration: 'underline',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {isExpanded ? 'Show Less' : 'View More'}
+                          </button>
+                        </div>
+
+                        <div
+                          style={{
+                            width: '112px',
+                            height: '76px',
+                            borderRadius: '10px',
+                            background: item.thumbBg,
+                            color: '#ffffff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            padding: '0.4rem',
+                            textAlign: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          Portfolio Sample
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Recently Viewed Consultation / Project Row */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1rem',
+                    padding: '1.25rem 0',
+                    borderBottom: '1px solid var(--rf-navy-border)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', flex: '1 1 min(100%, 280px)', minWidth: 0 }}>
+                    <div
+                      style={{
+                        width: '116px',
+                        height: '82px',
+                        borderRadius: '10px',
+                        background: 'var(--rf-bg-deep)',
+                        flexShrink: 0,
+                      }}
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/marketplace')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          padding: 0,
+                          textAlign: 'left',
+                          fontFamily: 'inherit',
+                          fontSize: '0.96rem',
+                          fontWeight: 500,
+                          color: 'var(--rf-cream)',
+                          cursor: 'pointer',
+                          marginBottom: '0.4rem',
+                          display: 'block',
+                        }}
+                      >
+                        Video &amp; Audio Consultation
+                      </button>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '0.9rem',
+                          fontSize: '0.84rem',
+                          color: 'var(--rf-slate-400)',
+                          marginBottom: '0.55rem',
+                        }}
+                      >
+                        <span style={{ color: 'var(--rf-cream)', fontWeight: 500 }}>From $10.00</span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                          <Clock size={14} />
+                          <span>3 day delivery</span>
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <span
+                          style={{
+                            width: '26px',
+                            height: '26px',
+                            borderRadius: '50%',
+                            background: '#ecfdf5',
+                            color: '#108a00',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.75rem',
+                            fontWeight: 700,
+                          }}
+                        >
+                          T
+                        </span>
+                        <span style={{ fontSize: '0.84rem', color: 'var(--rf-cream)' }}>Tamunotonye T.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      aria-label="Save project"
+                      onClick={() => selectSection('SAVED_PROJECTS')}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: 'var(--rf-cream)',
+                        cursor: 'pointer',
+                        padding: '0.25rem',
+                        display: 'inline-flex',
+                      }}
+                    >
+                      <Heart size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Project options"
+                      onClick={() => onNavigate('/marketplace')}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: '#108a00',
+                        cursor: 'pointer',
+                        padding: '0.25rem',
+                        display: 'inline-flex',
+                      }}
+                    >
+                      <MoreHorizontal size={18} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* View & Pagination Footer */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.85rem',
+                  paddingTop: '1.15rem',
+                }}
+              >
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+                  <span style={{ fontSize: '0.88rem', color: 'var(--rf-cream)' }}>View</span>
+                  <select
+                    value={projectPageSize}
+                    onChange={e => setProjectPageSize(Number(e.target.value))}
+                    aria-label="Items per page"
                     style={{
                       padding: '0.45rem 0.85rem',
                       borderRadius: '10px',
