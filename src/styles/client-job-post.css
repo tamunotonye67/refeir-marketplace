@@ -175,7 +175,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 520px;
+  max-width: 640px;
   margin: 1.5rem auto 0;
   display: flex;
   flex-direction: column;
@@ -192,11 +192,11 @@
 }
 
 .rf-cjp-welcome-title {
-  margin: 0 0 1rem;
-  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.55rem);
+  margin: 0 0 1.15rem;
+  font-size: clamp(1.9rem, 1.45rem + 2.2vw, 3.25rem);
   font-weight: 600;
-  line-height: 1.16;
-  letter-spacing: -0.025em;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
 }
 
 .rf-cjp-welcome-sub {
