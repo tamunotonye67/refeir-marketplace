@@ -54,7 +54,8 @@ type FlowMode =
   | 'BILLING'
   | 'INVITE_TALENT'
   | 'FIND_TALENT'
-  | 'VIEW_JOB_POST';
+  | 'VIEW_JOB_POST'
+  | 'HIRE_VIEW';
 type ScopeSize = 'Large' | 'Medium' | 'Small';
 type ScopeDuration = 'More than 6 months' | '3 to 6 months' | '1 to 3 months';
 type ScopeExperience = 'Entry' | 'Intermediate' | 'Expert';
@@ -241,6 +242,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const [hiredIds, setHiredIds] = useState<string[]>([]);
   const [showHowToHireModal, setShowHowToHireModal] = useState(true);
   const [showNarrowDownTip, setShowNarrowDownTip] = useState(false);
+  const [hireSubTab, setHireSubTab] = useState<'OFFERS' | 'HIRED'>('HIRED');
 
   const firstName = currentUser?.first_name?.trim() || 'there';
   const isPhoneVerified =
@@ -841,6 +843,207 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     );
   }
 
+  if (mode === 'HIRE_VIEW') {
+    const proposalsCount = talentList.slice(0, 4).length;
+    const hiredTalent = talentList.filter(t => hiredIds.includes(t.id));
+
+    return (
+      <div className="rf-cjp-page">
+        <div className="rf-cjp-wizard-wrap" style={{ paddingTop: '1.5rem' }}>
+          <div className="rf-cjp-ws-head">
+            <div>
+              <h1 style={{ margin: '0 0 0.25rem', fontSize: 'clamp(1.45rem, 1.2rem + 0.9vw, 1.9rem)', fontWeight: 600 }}>
+                {title.trim() || 'I need a designer'}
+              </h1>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: '#475569' }}>
+                <span style={{ color: '#108a00', fontWeight: 600 }}>30 invites</span> left
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="rf-cjp-feature-pill"
+              onClick={() => showToast('Featured job boost selected — reach top verified talent first.', 'info')}
+            >
+              <Award size={18} />
+              <span>Attract top freelancers. Feature this job post.</span>
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          {/* 4-Step Pipeline */}
+          <div className="rf-cjp-pipeline" role="tablist" aria-label="Hiring pipeline">
+            <button
+              type="button"
+              className="rf-cjp-pipe-step"
+              onClick={() => setMode('REVIEW')}
+            >
+              <span>VIEW JOB POST</span>
+            </button>
+            <button
+              type="button"
+              className="rf-cjp-pipe-step"
+              onClick={() => setMode('FIND_TALENT')}
+            >
+              <span>INVITE FREELANCERS</span>
+            </button>
+            <button
+              type="button"
+              className="rf-cjp-pipe-step"
+              onClick={() => setMode('VIEW_JOB_POST')}
+            >
+              <span>REVIEW PROPOSALS ({proposalsCount})</span>
+              <span style={{ fontSize: '0.72rem', fontWeight: 500, opacity: 0.92 }}>
+                Shortlisted ({shortlistedIds.length})
+              </span>
+            </button>
+            <button
+              type="button"
+              className="rf-cjp-pipe-step is-active"
+              aria-selected="true"
+            >
+              <span>HIRE ({hiredIds.length})</span>
+            </button>
+          </div>
+
+          <div className="rf-cjp-dir-tabs" role="tablist" aria-label="Hire subtabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hireSubTab === 'OFFERS'}
+              className={`rf-cjp-dir-tab ${hireSubTab === 'OFFERS' ? 'is-active' : ''}`}
+              onClick={() => setHireSubTab('OFFERS')}
+            >
+              Offers
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hireSubTab === 'HIRED'}
+              className={`rf-cjp-dir-tab ${hireSubTab === 'HIRED' ? 'is-active' : ''}`}
+              onClick={() => setHireSubTab('HIRED')}
+            >
+              Hired
+            </button>
+          </div>
+
+          {hireSubTab === 'HIRED' && hiredTalent.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginTop: '1rem' }}>
+              {hiredTalent.map(t => (
+                <div key={t.id} className="rf-cjp-talent-item">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: '999px',
+                        background: '#ecfdf5',
+                        color: '#108a00',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 700,
+                        fontSize: '1rem',
+                        flexShrink: 0,
+                        border: '1px solid #bbf7d0',
+                      }}
+                    >
+                      {t.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 600, fontSize: '1rem', color: '#0f172a' }}>{t.full_name}</div>
+                      <div style={{ fontSize: '0.86rem', color: '#475569', overflowWrap: 'anywhere' }}>
+                        {t.headline} · {t.country_name}
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="rf-cjp-invite-btn"
+                      onClick={() => onNavigate('/messages')}
+                    >
+                      Message
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-cjp-next-btn"
+                      onClick={() => onNavigate('/orders')}
+                    >
+                      View contract
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{
+                padding: 'clamp(2.5rem, 6vw, 4.5rem) 1rem',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                maxWidth: '100%',
+              }}
+            >
+              <svg
+                width="176"
+                height="128"
+                viewBox="0 0 176 128"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                style={{ maxWidth: '100%', height: 'auto', marginBottom: '1.25rem' }}
+              >
+                {/* Back-left profile card */}
+                <g transform="rotate(-10 48 68)">
+                  <rect x="20" y="24" width="66" height="84" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+                  <circle cx="53" cy="46" r="11" fill="#E2E8F0" />
+                  <rect x="33" y="65" width="40" height="6" rx="3" fill="#CBD5E1" />
+                  <rect x="38" y="77" width="30" height="5" rx="2.5" fill="#E2E8F0" />
+                </g>
+                {/* Back-right profile card */}
+                <g transform="rotate(10 128 68)">
+                  <rect x="90" y="24" width="66" height="84" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+                  <circle cx="123" cy="46" r="11" fill="#E2E8F0" />
+                  <rect x="103" y="65" width="40" height="6" rx="3" fill="#CBD5E1" />
+                  <rect x="108" y="77" width="30" height="5" rx="2.5" fill="#E2E8F0" />
+                </g>
+                {/* Front-center profile card */}
+                <rect x="52" y="14" width="72" height="94" rx="12" fill="#FFFFFF" stroke="#108A00" strokeWidth="1.75" />
+                <circle cx="88" cy="42" r="14" fill="#DCFCE7" stroke="#108A00" strokeWidth="1.5" />
+                <circle cx="88" cy="39" r="5" fill="#108A00" />
+                <path d="M78 51C79.8 47.4 83.6 45.5 88 45.5C92.4 45.5 96.2 47.4 98 51" stroke="#108A00" strokeWidth="1.75" strokeLinecap="round" />
+                <rect x="66" y="66" width="44" height="6" rx="3" fill="#0F172A" fillOpacity="0.82" />
+                <rect x="72" y="78" width="32" height="5" rx="2.5" fill="#94A3B8" />
+                <rect x="70" y="90" width="36" height="9" rx="4.5" fill="#108A00" fillOpacity="0.14" />
+                <path d="M84 94.5L86.8 97.2L92.2 91.8" stroke="#108A00" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+
+              <h2
+                style={{
+                  margin: '0 0 0.45rem',
+                  fontSize: 'clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem)',
+                  fontWeight: 600,
+                  color: '#0f172a',
+                }}
+              >
+                {hireSubTab === 'HIRED'
+                  ? "You don't have any hires yet"
+                  : "You don't have any offers yet"}
+              </h2>
+              <p style={{ margin: 0, fontSize: '0.94rem', color: '#475569', maxWidth: '34ch' }}>
+                Interview promising talent and send them an offer.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (mode === 'VIEW_JOB_POST') {
     const proposals = talentList.slice(0, 4);
     const pq = propSearch.trim().toLowerCase();
@@ -928,7 +1131,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
             <button
               type="button"
               className="rf-cjp-pipe-step"
-              onClick={() => onNavigate('/orders')}
+              onClick={() => setMode('HIRE_VIEW')}
             >
               <span>HIRE ({hiredIds.length})</span>
             </button>
