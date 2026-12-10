@@ -169,7 +169,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const { showToast } = useNotification();
 
   const [mode, setMode] = useState<FlowMode>('WELCOME');
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
   const [aiPrompt, setAiPrompt] = useState('');
 
   // Step 1: Title
@@ -199,7 +199,12 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const [fixedBudget, setFixedBudget] = useState('500.00');
   const [skipBudget, setSkipBudget] = useState(false);
 
-  // Step 5: Description & Attachment
+  // Step 5: Scout Referrals
+  const [allowScoutReferrals, setAllowScoutReferrals] = useState<boolean | null>(true);
+  const [scoutBountyTier, setScoutBountyTier] = useState<'STANDARD' | 'PRIORITY'>('STANDARD');
+  const [scoutMaxIntros, setScoutMaxIntros] = useState<'5' | '10' | 'UNLIMITED'>('5');
+
+  // Step 6: Description & Attachment
   const [description, setDescription] = useState('');
   const [showDescExamples, setShowDescExamples] = useState(false);
   const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
@@ -311,6 +316,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
       const fixed = Number(fixedBudget);
       return !Number.isNaN(fixed) && fixed > 0;
     }
+    if (step === 5) return allowScoutReferrals !== null;
     return description.trim().length > 0;
   }, [
     step,
@@ -325,6 +331,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     hourlyMin,
     hourlyMax,
     fixedBudget,
+    allowScoutReferrals,
     description
   ]);
 
@@ -343,6 +350,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     setDuration('3 to 6 months');
     setExperienceLevel('Intermediate');
     setContractToHire(false);
+    setAllowScoutReferrals(true);
     setDescription(
       `We are looking for a skilled specialist for: ${promptText}.\n\nKey deliverables:\n- High-quality assets aligned with our brand guidelines\n- Clear milestone communication and fast iteration cycles`
     );
@@ -352,8 +360,8 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
 
   const handleNext = () => {
     if (!canProceed) return;
-    if (step < 5) {
-      setStep(prev => (prev + 1) as 1 | 2 | 3 | 4 | 5);
+    if (step < 6) {
+      setStep(prev => (prev + 1) as 1 | 2 | 3 | 4 | 5 | 6);
     } else {
       setMode('REVIEW');
     }
@@ -362,11 +370,11 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const handleBack = () => {
     if (mode === 'REVIEW') {
       setMode('WIZARD');
-      setStep(5);
+      setStep(6);
       return;
     }
     if (step > 1) {
-      setStep(prev => (prev - 1) as 1 | 2 | 3 | 4 | 5);
+      setStep(prev => (prev - 1) as 1 | 2 | 3 | 4 | 5 | 6);
     } else {
       setMode('WELCOME');
     }
@@ -1870,10 +1878,12 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
         : step === 3
           ? 'Next: Budget'
           : step === 4
-            ? 'Next: Description'
-            : 'Review Job Post';
+            ? 'Next: Scout Referrals'
+            : step === 5
+              ? 'Next: Description'
+              : 'Review Job Post';
 
-  const progressWidth = `${(step / 5) * 100}%`;
+  const progressWidth = `${(step / 6) * 100}%`;
   const parsedMin = Number(hourlyMin) || 0;
   const parsedMax = Number(hourlyMax) || 0;
 
@@ -1945,7 +1955,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                   type="button"
                   className="rf-cjp-edit-btn"
                   onClick={() => {
-                    setStep(5);
+                    setStep(6);
                     setMode('WIZARD');
                   }}
                   aria-label="Edit description"
@@ -2034,6 +2044,28 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                   <Pencil size={15} />
                 </button>
               </div>
+
+              <div className="rf-cjp-review-row">
+                <div style={{ minWidth: 0 }}>
+                  <h3 className="rf-cjp-review-row-label">Scout referrals</h3>
+                  <p className="rf-cjp-review-row-val">
+                    {allowScoutReferrals
+                      ? `Enabled • ${scoutBountyTier === 'PRIORITY' ? 'Priority 10% Scout bounty' : 'Standard 5% Scout fee'} • ${scoutMaxIntros === 'UNLIMITED' ? 'Unlimited vetted intros' : `Up to ${scoutMaxIntros} vetted intros`}`
+                      : 'Disabled (direct proposals only)'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="rf-cjp-edit-btn"
+                  onClick={() => {
+                    setStep(5);
+                    setMode('WIZARD');
+                  }}
+                  aria-label="Edit scout referrals"
+                >
+                  <Pencil size={15} />
+                </button>
+              </div>
             </div>
           </div>
         ) : (
@@ -2041,7 +2073,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
             {/* Left Column */}
             <div>
               <div className="rf-cjp-step-meta">
-                <span>{step}/5</span>
+                <span>{step}/6</span>
                 <span>Job post</span>
               </div>
 
@@ -2079,6 +2111,20 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
               )}
 
               {step === 5 && (
+                <>
+                  <h1 className="rf-cjp-step-title">Would you like Refeir Scouts to refer talent?</h1>
+                  <p className="rf-cjp-step-copy" style={{ marginBottom: '0.45rem' }}>
+                    Verified Scouts can actively source and vouch for top specialists for your role:
+                  </p>
+                  <ul className="rf-cjp-bullets">
+                    <li>Hand-picked Pan-African talent from trusted networks</li>
+                    <li>Faster shortlisting with pre-vetted portfolios</li>
+                    <li>Zero upfront fee — you only pay when you hire</li>
+                  </ul>
+                </>
+              )}
+
+              {step === 6 && (
                 <>
                   <h1 className="rf-cjp-step-title">Start the conversation.</h1>
                   <p className="rf-cjp-step-copy" style={{ marginBottom: '0.45rem' }}>
@@ -2601,6 +2647,155 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
               )}
 
               {step === 5 && (
+                <div>
+                  <div className="rf-cjp-radio-list" style={{ gap: '0.85rem' }}>
+                    <div
+                      role="radio"
+                      aria-checked={allowScoutReferrals === true}
+                      tabIndex={0}
+                      className={`rf-cjp-radio-item ${allowScoutReferrals === true ? 'is-selected' : ''}`}
+                      style={{
+                        border: allowScoutReferrals === true ? '1.5px solid #108a00' : '1.5px solid #cbd5e1',
+                        borderRadius: '14px',
+                        padding: '1rem 1.1rem',
+                        background: allowScoutReferrals === true ? 'rgba(16, 138, 0, 0.04)' : 'transparent',
+                      }}
+                      onClick={() => setAllowScoutReferrals(true)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setAllowScoutReferrals(true);
+                        }
+                      }}
+                    >
+                      <span className="rf-cjp-radio-circle">
+                        {allowScoutReferrals === true && <span className="rf-cjp-radio-dot" />}
+                      </span>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <p className="rf-cjp-radio-title" style={{ margin: 0 }}>
+                            Yes, let Refeir Scouts refer vetted talent
+                          </p>
+                          <span
+                            style={{
+                              fontSize: '0.72rem',
+                              fontWeight: 700,
+                              color: '#108a00',
+                              background: '#dcfce7',
+                              padding: '0.15rem 0.55rem',
+                              borderRadius: '999px',
+                            }}
+                          >
+                            Recommended
+                          </span>
+                        </div>
+                        <p className="rf-cjp-radio-desc" style={{ marginTop: '0.35rem' }}>
+                          Verified Scouts source and vouch for top-tier specialists from their network. You only pay when you hire.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div
+                      role="radio"
+                      aria-checked={allowScoutReferrals === false}
+                      tabIndex={0}
+                      className={`rf-cjp-radio-item ${allowScoutReferrals === false ? 'is-selected' : ''}`}
+                      style={{
+                        border: allowScoutReferrals === false ? '1.5px solid #108a00' : '1.5px solid #cbd5e1',
+                        borderRadius: '14px',
+                        padding: '1rem 1.1rem',
+                        background: allowScoutReferrals === false ? 'rgba(16, 138, 0, 0.04)' : 'transparent',
+                      }}
+                      onClick={() => setAllowScoutReferrals(false)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setAllowScoutReferrals(false);
+                        }
+                      }}
+                    >
+                      <span className="rf-cjp-radio-circle">
+                        {allowScoutReferrals === false && <span className="rf-cjp-radio-dot" />}
+                      </span>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <p className="rf-cjp-radio-title" style={{ margin: 0 }}>
+                          No, direct proposals only
+                        </p>
+                        <p className="rf-cjp-radio-desc" style={{ marginTop: '0.35rem' }}>
+                          Receive applications directly from freelancers on the Refeir marketplace without Scout introductions.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {allowScoutReferrals === true && (
+                    <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+                      <div>
+                        <p className="rf-cjp-field-label" style={{ marginBottom: '0.55rem' }}>
+                          Scout referral reward preference
+                        </p>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+                          <button
+                            type="button"
+                            className={`rf-cjp-chip ${scoutBountyTier === 'STANDARD' ? 'is-selected' : ''}`}
+                            style={{
+                              borderColor: scoutBountyTier === 'STANDARD' ? '#108a00' : undefined,
+                              background: scoutBountyTier === 'STANDARD' ? '#108a00' : undefined,
+                              color: scoutBountyTier === 'STANDARD' ? '#ffffff' : undefined,
+                            }}
+                            onClick={() => setScoutBountyTier('STANDARD')}
+                          >
+                            Standard 5% Scout fee (included)
+                          </button>
+                          <button
+                            type="button"
+                            className={`rf-cjp-chip ${scoutBountyTier === 'PRIORITY' ? 'is-selected' : ''}`}
+                            style={{
+                              borderColor: scoutBountyTier === 'PRIORITY' ? '#108a00' : undefined,
+                              background: scoutBountyTier === 'PRIORITY' ? '#108a00' : undefined,
+                              color: scoutBountyTier === 'PRIORITY' ? '#ffffff' : undefined,
+                            }}
+                            onClick={() => setScoutBountyTier('PRIORITY')}
+                          >
+                            Priority 10% bounty (faster shortlist)
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="rf-cjp-field-label" style={{ marginBottom: '0.55rem' }}>
+                          How many Scout introductions would you like?
+                        </p>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+                          {(
+                            [
+                              { id: '5', label: 'Up to 5 vetted intros' },
+                              { id: '10', label: 'Up to 10 vetted intros' },
+                              { id: 'UNLIMITED', label: 'Unlimited' },
+                            ] as const
+                          ).map(opt => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              className={`rf-cjp-chip ${scoutMaxIntros === opt.id ? 'is-selected' : ''}`}
+                              style={{
+                                borderColor: scoutMaxIntros === opt.id ? '#108a00' : undefined,
+                                background: scoutMaxIntros === opt.id ? '#108a00' : undefined,
+                                color: scoutMaxIntros === opt.id ? '#ffffff' : undefined,
+                              }}
+                              onClick={() => setScoutMaxIntros(opt.id)}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {step === 6 && (
                 <div>
                   <label className="rf-cjp-field-label" htmlFor="rf-cjp-desc">
                     Describe what you need
