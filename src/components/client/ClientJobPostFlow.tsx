@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Award,
   Briefcase,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Heart,
   Info,
   Layers,
   Paperclip,
@@ -11,8 +15,10 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Tag,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
@@ -43,7 +49,8 @@ type FlowMode =
   | 'REVIEW'
   | 'LIVE_SPLASH'
   | 'BILLING'
-  | 'INVITE_TALENT';
+  | 'INVITE_TALENT'
+  | 'FIND_TALENT';
 type ScopeSize = 'Large' | 'Medium' | 'Small';
 type ScopeDuration = 'More than 6 months' | '3 to 6 months' | '1 to 3 months';
 type ScopeExperience = 'Entry' | 'Intermediate' | 'Expert';
@@ -209,8 +216,16 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
 
-  // Invite Talent State
+  // Invite Talent & Post-Skip Directory State
   const [invitedTalentIds, setInvitedTalentIds] = useState<string[]>([]);
+  const [dirTab, setDirTab] = useState<'SEARCH' | 'INVITED' | 'HIRES' | 'SAVED'>('SEARCH');
+  const [dirSearch, setDirSearch] = useState('');
+  const [openForWorkOnly, setOpenForWorkOnly] = useState(false);
+  const [canStartNowOnly, setCanStartNowOnly] = useState(false);
+  const [filterRateActive, setFilterRateActive] = useState(true);
+  const [filterCatActive, setFilterCatActive] = useState(true);
+  const [savedTalentIds, setSavedTalentIds] = useState<string[]>([]);
+  const [dirPage, setDirPage] = useState(1);
 
   const firstName = currentUser?.first_name?.trim() || 'there';
   const isPhoneVerified =
@@ -390,15 +405,8 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
         fixedBudget,
         description: description.trim()
       });
-    } else {
-      showToast(
-        invitedTalentIds.length > 0
-          ? `Job live! Invited ${invitedTalentIds.length} talent to interview.`
-          : 'Your job post is live on Refeir!',
-        'success'
-      );
-      onNavigate('/dashboard/client');
     }
+    setMode('FIND_TALENT');
   };
 
   const toggleInviteTalent = (id: string) => {
@@ -812,6 +820,330 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                 })}
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === 'FIND_TALENT') {
+    const q = dirSearch.trim().toLowerCase();
+    const filteredDirTalent = talentList.filter(t => {
+      if (dirTab === 'INVITED' && !invitedTalentIds.includes(t.id)) return false;
+      if (dirTab === 'SAVED' && !savedTalentIds.includes(t.id)) return false;
+      if (dirTab === 'HIRES') return false;
+      if (openForWorkOnly && t.availability !== 'Available Now') return false;
+      if (canStartNowOnly && t.availability !== 'Available Now' && t.availability !== 'Full-time') return false;
+      if (q) {
+        const hay = `${t.full_name} ${t.headline} ${t.country_name} ${t.skills.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const toggleSave = (id: string) => {
+      setSavedTalentIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
+    };
+
+    return (
+      <div className="rf-cjp-page">
+        <div className="rf-cjp-wizard-wrap" style={{ paddingTop: '1.5rem' }}>
+          <div className="rf-cjp-dir-tabs" role="tablist" aria-label="Talent directory views">
+            {(
+              [
+                { id: 'SEARCH', label: 'Search' },
+                { id: 'INVITED', label: `Invited Freelancers${invitedTalentIds.length ? ` (${invitedTalentIds.length})` : ''}` },
+                { id: 'HIRES', label: 'My Hires' },
+                { id: 'SAVED', label: `Saved${savedTalentIds.length ? ` (${savedTalentIds.length})` : ''}` }
+              ] as const
+            ).map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={dirTab === tab.id}
+                className={`rf-cjp-dir-tab ${dirTab === tab.id ? 'is-active' : ''}`}
+                onClick={() => setDirTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="rf-cjp-dir-toolbar">
+            <div className="rf-cjp-dir-search">
+              <Search size={16} className="rf-cjp-input-icon" aria-hidden="true" />
+              <input
+                type="text"
+                className="rf-cjp-input has-icon"
+                style={{ borderRadius: '999px', paddingTop: '0.52rem', paddingBottom: '0.52rem' }}
+                placeholder="Search"
+                value={dirSearch}
+                onChange={e => setDirSearch(e.target.value)}
+                aria-label="Search freelancers"
+              />
+            </div>
+
+            <button
+              type="button"
+              className="rf-cjp-manual-link"
+              style={{ minWidth: 0, marginTop: 0, padding: '0.25rem 0.5rem' }}
+              onClick={() => onNavigate('/marketplace')}
+            >
+              Advanced search
+            </button>
+
+            <button
+              type="button"
+              className="rf-cjp-dir-toggle"
+              style={{ border: 0, background: 'transparent', padding: 0 }}
+              onClick={() => setOpenForWorkOnly(v => !v)}
+              aria-pressed={openForWorkOnly}
+            >
+              <span className={`rf-cjp-switch ${openForWorkOnly ? 'is-on' : ''}`}>
+                <span className="rf-cjp-switch-knob" />
+              </span>
+              <Zap size={14} style={{ color: '#475569' }} />
+              <span>Open for work</span>
+            </button>
+
+            <button
+              type="button"
+              className="rf-cjp-dir-toggle"
+              style={{ border: 0, background: 'transparent', padding: 0 }}
+              onClick={() => setCanStartNowOnly(v => !v)}
+              aria-pressed={canStartNowOnly}
+            >
+              <span className={`rf-cjp-switch ${canStartNowOnly ? 'is-on' : ''}`}>
+                <span className="rf-cjp-switch-knob" />
+              </span>
+              <span>Can start now</span>
+            </button>
+
+            <button
+              type="button"
+              className="rf-cjp-invite-btn"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.42rem 1rem' }}
+              onClick={() => {
+                setFilterRateActive(true);
+                setFilterCatActive(true);
+              }}
+            >
+              <SlidersHorizontal size={15} />
+              <span>Filters</span>
+            </button>
+          </div>
+
+          {(filterRateActive || filterCatActive) && (
+            <>
+              <p className="rf-cjp-helper-note" style={{ marginTop: 0, marginBottom: '0.55rem' }}>
+                Filters have been preselected based on your job post
+              </p>
+              <div className="rf-cjp-dir-chips">
+                {filterRateActive && (
+                  <button
+                    type="button"
+                    className="rf-cjp-skill-chip is-selected"
+                    onClick={() => setFilterRateActive(false)}
+                  >
+                    <span>
+                      {budgetType === 'HOURLY'
+                        ? `Hourly rate: $${Math.round(Number(hourlyMin) || 10)} - $${Math.round(Number(hourlyMax) || 25)}`
+                        : `Fixed budget: $${fixedBudget}`}
+                    </span>
+                    <X size={14} />
+                  </button>
+                )}
+                {filterCatActive && (
+                  <button
+                    type="button"
+                    className="rf-cjp-skill-chip is-selected"
+                    onClick={() => setFilterCatActive(false)}
+                  >
+                    <span>Category: {inferredCategory}</span>
+                    <X size={14} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="rf-cjp-manual-link"
+                  style={{ minWidth: 0, marginTop: 0, fontSize: '0.86rem' }}
+                  onClick={() => {
+                    setFilterRateActive(false);
+                    setFilterCatActive(false);
+                    setOpenForWorkOnly(false);
+                    setCanStartNowOnly(false);
+                    setDirSearch('');
+                  }}
+                >
+                  Clear filters
+                </button>
+              </div>
+            </>
+          )}
+
+          {filteredDirTalent.length === 0 ? (
+            <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: '#64748b' }}>
+              <p style={{ margin: '0 0 0.75rem', fontSize: '0.96rem' }}>
+                {dirTab === 'INVITED'
+                  ? 'You have not invited any freelancers yet.'
+                  : dirTab === 'SAVED'
+                    ? 'No saved freelancers yet.'
+                    : dirTab === 'HIRES'
+                      ? 'No hires yet for this job post.'
+                      : 'No freelancers match your current filters.'}
+              </p>
+              {dirTab !== 'SEARCH' && (
+                <button
+                  type="button"
+                  className="rf-cjp-invite-btn"
+                  onClick={() => setDirTab('SEARCH')}
+                >
+                  Browse freelancers
+                </button>
+              )}
+            </div>
+          ) : (
+            <div>
+              {filteredDirTalent.map(talent => {
+                const isInvited = invitedTalentIds.includes(talent.id);
+                const isSaved = savedTalentIds.includes(talent.id);
+                const rateUsd = Math.max(8, Math.round((talent.starting_price?.amount_minor || 4500000) / 150000));
+                const jss = Math.min(100, Math.max(92, Math.round((talent.rating || 4.8) * 20)));
+                return (
+                  <div key={talent.id} className="rf-cjp-dir-card">
+                    <img
+                      src={talent.avatar_url}
+                      alt={`${talent.full_name} portfolio`}
+                      className="rf-cjp-dir-thumb"
+                    />
+
+                    <div style={{ minWidth: 0 }}>
+                      <div className="rf-cjp-talent-top">
+                        <div className="rf-cjp-talent-left">
+                          <div className="rf-cjp-talent-avatar-wrap" style={{ width: 48, height: 48, flex: '0 0 48px' }}>
+                            <img
+                              src={talent.avatar_url}
+                              alt={talent.full_name}
+                              className="rf-cjp-talent-avatar"
+                              style={{ width: 48, height: 48 }}
+                            />
+                            <span
+                              className={`rf-cjp-talent-status ${talent.availability === 'Available Now' ? 'is-online' : ''}`}
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <p style={{ margin: '0 0 0.1rem', fontSize: '0.98rem', fontWeight: 600 }}>
+                              {talent.full_name}
+                            </p>
+                            <p style={{ margin: '0 0 0.15rem', fontSize: '0.88rem', color: '#0f172a' }}>
+                              {talent.headline}
+                            </p>
+                            <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b' }}>
+                              {talent.country_name}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="rf-cjp-dir-actions">
+                          <button
+                            type="button"
+                            className={`rf-cjp-heart-btn ${isSaved ? 'is-saved' : ''}`}
+                            onClick={() => toggleSave(talent.id)}
+                            aria-label={isSaved ? 'Unsave freelancer' : 'Save freelancer'}
+                          >
+                            <Heart size={16} fill={isSaved ? '#108a00' : 'none'} />
+                          </button>
+                          <button
+                            type="button"
+                            className="rf-cjp-invite-btn"
+                            style={{ padding: '0.45rem 1.05rem' }}
+                            onClick={() => onNavigate(`/talent/${talent.id}`)}
+                          >
+                            Hire
+                          </button>
+                          <button
+                            type="button"
+                            className="rf-cjp-next-btn"
+                            style={{ padding: '0.48rem 1.15rem', fontSize: '0.86rem' }}
+                            onClick={() => {
+                              toggleInviteTalent(talent.id);
+                              if (!isInvited) {
+                                showToast(`Invited ${talent.full_name} to your job.`, 'success');
+                              }
+                            }}
+                          >
+                            {isInvited ? 'Invited' : 'Invite to Job'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="rf-cjp-metrics-row">
+                        <span style={{ fontWeight: 600 }}>${rateUsd}.00/hr</span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                          <Award size={15} style={{ color: '#2563eb' }} />
+                          <span>{jss}% Job Success</span>
+                        </span>
+                        <span>${Math.max(1, talent.completed_projects || 8)}K+ earned</span>
+                        {talent.availability === 'Available Now' && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                            <Zap size={13} />
+                            <span>Open for work</span>
+                          </span>
+                        )}
+                        <span>Avg. response: {talent.response_time || '0-4h'}</span>
+                      </div>
+
+                      <p style={{ margin: '0.35rem 0 0.45rem', fontSize: '0.84rem', color: '#2563eb' }}>
+                        Completed {talent.completed_projects || 6} {inferredCategory} jobs on Refeir
+                      </p>
+
+                      <p style={{ margin: '0 0 0.4rem', fontSize: '0.84rem', color: '#334155' }}>
+                        Here are their top {talent.skills.length} relevant skills to your job
+                      </p>
+
+                      <div className="rf-cjp-talent-skills">
+                        {talent.skills.slice(0, 6).map(skill => (
+                          <span key={skill} className="rf-cjp-talent-tag">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="rf-cjp-pagination" aria-label="Directory pagination">
+            <button
+              type="button"
+              className="rf-cjp-page-btn"
+              onClick={() => setDirPage(p => Math.max(1, p - 1))}
+              aria-label="Previous page"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            {[1, 2, 3, 4].map(n => (
+              <button
+                key={n}
+                type="button"
+                className={`rf-cjp-page-btn ${dirPage === n ? 'is-active' : ''}`}
+                onClick={() => setDirPage(n)}
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="rf-cjp-page-btn"
+              onClick={() => setDirPage(p => Math.min(4, p + 1))}
+              aria-label="Next page"
+            >
+              <ChevronRight size={16} />
+            </button>
           </div>
         </div>
       </div>
