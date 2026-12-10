@@ -1328,51 +1328,51 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                     {[
                       {
                         id: 'tco-1',
-                        name: 'Murat G.',
-                        initials: 'MG',
-                        avatarBg: 'linear-gradient(135deg, #10b981, #eab308)',
-                        headline: 'Senior Brand & Motion Designer',
-                        rate: '$45.00/hr',
-                        earned: '$2K+ earned',
+                        name: 'Eslam M.',
+                        initials: 'EM',
+                        avatarBg: 'linear-gradient(135deg, #334155, #64748b)',
+                        ringColor: '#d946ef',
+                        headline: 'Documentary & Storytelling...',
+                        rate: '$20.00/hr',
+                        earned: '$4K+ earned',
                         jobSuccess: '100% Job Success',
-                        rating: '5.0',
-                        skills: ['Brand Identity', 'Motion', '2D/3D'],
+                        topRatedPlus: false,
                       },
                       {
                         id: 'tco-2',
-                        name: 'Mark M.',
-                        initials: 'MM',
-                        avatarBg: 'linear-gradient(135deg, #1e293b, #475569)',
-                        headline: 'Senior Project Designer | Art Direction',
-                        rate: '$75.00/hr',
-                        earned: '$5K+ earned',
-                        jobSuccess: '99% Job Success',
-                        rating: '5.0',
-                        skills: ['Design Systems', 'Figma', 'Product'],
+                        name: 'Kostyantyn B.',
+                        initials: 'KB',
+                        avatarBg: 'linear-gradient(135deg, #0f172a, #1e3a8a)',
+                        ringColor: 'transparent',
+                        headline: 'Video Editor & Motion Desi...',
+                        rate: '$50.00/hr',
+                        earned: '',
+                        jobSuccess: '100% Job Success',
+                        topRatedPlus: true,
                       },
                       {
                         id: 'tco-3',
-                        name: 'Yura M.',
-                        initials: 'YM',
-                        avatarBg: 'linear-gradient(135deg, #065f46, #10b981)',
-                        headline: 'Motion Designer | Game Animation',
-                        rate: '$30.00/hr',
-                        earned: '$850+ earned',
-                        jobSuccess: '98% Job Success',
-                        rating: '4.9',
-                        skills: ['After Effects', 'Lottie', 'Explainers'],
+                        name: 'Chris G.',
+                        initials: 'CG',
+                        avatarBg: 'linear-gradient(135deg, #475569, #94a3b8)',
+                        ringColor: '#f97316',
+                        headline: 'Top Rated UI/UX Designer |...',
+                        rate: '$15.00/hr',
+                        earned: '$10K+ earned',
+                        jobSuccess: '100% Job Success',
+                        topRatedPlus: false,
                       },
                       {
                         id: 'tco-4',
                         name: 'Sanusi S.',
                         initials: 'SS',
-                        avatarBg: 'linear-gradient(135deg, #1e3a8a, #3b82f6)',
-                        headline: 'Product / UIUX Designer',
+                        avatarBg: 'linear-gradient(135deg, #065f46, #10b981)',
+                        ringColor: '#10b981',
+                        headline: 'Product / UIUX Designer...',
                         rate: '$25.00/hr',
-                        earned: '$100+ earned',
-                        jobSuccess: 'Top Rated',
-                        rating: '4.9',
-                        skills: ['UI/UX', 'Prototyping', 'Mobile'],
+                        earned: '$1K+ earned',
+                        jobSuccess: '100% Job Success',
+                        topRatedPlus: true,
                       },
                     ].map(card => {
                       const isSaved = savedDiscoverIds.includes(card.id);
@@ -1380,26 +1380,37 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                         <div
                           key={card.id}
                           style={{
-                            flex: '0 0 min(275px, calc(100% - 1.5rem))',
+                            flex: '0 0 min(295px, calc(100% - 1.5rem))',
                             scrollSnapAlign: 'start',
                             background: 'var(--rf-bg-card)',
                             border: '1px solid var(--rf-navy-border)',
                             borderRadius: '14px',
-                            padding: '1rem',
+                            padding: '1.05rem',
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'space-between',
-                            gap: '0.8rem',
+                            gap: '0.85rem',
                             minWidth: 0,
                           }}
                         >
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-                              <div style={{ position: 'relative', flexShrink: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.7rem' }}>
+                            <div style={{ position: 'relative', flexShrink: 0 }}>
+                              <div
+                                style={{
+                                  width: '48px',
+                                  height: '48px',
+                                  borderRadius: '50%',
+                                  padding: card.ringColor !== 'transparent' ? '2px' : 0,
+                                  background: card.ringColor !== 'transparent' ? card.ringColor : 'transparent',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
                                 <div
                                   style={{
-                                    width: '44px',
-                                    height: '44px',
+                                    width: '100%',
+                                    height: '100%',
                                     borderRadius: '50%',
                                     background: card.avatarBg,
                                     color: '#ffffff',
@@ -1407,108 +1418,103 @@ export const ClientTalentsPage: React.FC<ClientTalentsPageProps> = ({ onNavigate
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     fontWeight: 700,
-                                    fontSize: '0.84rem',
+                                    fontSize: '0.86rem',
+                                    border: card.ringColor !== 'transparent' ? '2px solid var(--rf-bg-card)' : 'none',
                                   }}
                                 >
                                   {card.initials}
                                 </div>
-                                <span
-                                  style={{
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0,
-                                    width: '10px',
-                                    height: '10px',
-                                    borderRadius: '50%',
-                                    background: '#10b981',
-                                    border: '2px solid var(--rf-bg-card)',
-                                  }}
-                                />
                               </div>
-
-                              <div style={{ minWidth: 0, flex: 1 }}>
-                                <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#108a00', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  {card.name}
-                                </div>
-                                <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {card.headline}
-                                </div>
-                              </div>
-
-                              <button
-                                type="button"
-                                aria-label={isSaved ? 'Remove saved talent' : 'Save talent'}
-                                onClick={() =>
-                                  setSavedDiscoverIds(prev =>
-                                    prev.includes(card.id) ? prev.filter(id => id !== card.id) : [...prev, card.id]
-                                  )
-                                }
+                              <span
                                 style={{
-                                  border: 0,
-                                  background: 'transparent',
-                                  color: isSaved ? '#ef4444' : 'var(--rf-cream)',
-                                  padding: '0.15rem',
-                                  cursor: 'pointer',
-                                  flexShrink: 0,
+                                  position: 'absolute',
+                                  top: '1px',
+                                  left: '1px',
+                                  width: '10px',
+                                  height: '10px',
+                                  borderRadius: '50%',
+                                  background: '#94a3b8',
+                                  border: '2px solid var(--rf-bg-card)',
                                 }}
-                              >
-                                <Heart size={16} fill={isSaved ? '#ef4444' : 'none'} />
-                              </button>
+                              />
                             </div>
 
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem' }}>
-                              <span style={{ fontWeight: 600, color: 'var(--rf-cream)' }}>{card.rate}</span>
-                              <span style={{ color: 'var(--rf-slate-400)' }}>{card.earned}</span>
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#108a00', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {card.name}
+                              </div>
+                              <div style={{ fontSize: '0.82rem', color: 'var(--rf-cream)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '0.12rem' }}>
+                                {card.headline}
+                              </div>
                             </div>
 
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-                              {card.skills.map(skill => (
-                                <span
-                                  key={skill}
-                                  style={{
-                                    fontSize: '0.72rem',
-                                    padding: '0.18rem 0.55rem',
-                                    borderRadius: '999px',
-                                    background: 'var(--rf-bg-deep)',
-                                    border: '1px solid var(--rf-navy-border)',
-                                    color: 'var(--rf-slate-300)',
-                                  }}
-                                >
-                                  {skill}
-                                </span>
-                              ))}
-                            </div>
+                            <button
+                              type="button"
+                              aria-label={isSaved ? 'Remove saved talent' : 'Save talent'}
+                              onClick={() =>
+                                setSavedDiscoverIds(prev =>
+                                  prev.includes(card.id) ? prev.filter(id => id !== card.id) : [...prev, card.id]
+                                )
+                              }
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                color: isSaved ? '#ef4444' : 'var(--rf-cream)',
+                                padding: '0.15rem',
+                                cursor: 'pointer',
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Heart size={16} fill={isSaved ? '#ef4444' : 'none'} />
+                            </button>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.86rem' }}>
+                            <span style={{ fontWeight: 600, color: 'var(--rf-cream)' }}>{card.rate}</span>
+                            {card.earned && (
+                              <span style={{ color: 'var(--rf-slate-400)', fontWeight: 500 }}>{card.earned}</span>
+                            )}
                           </div>
 
                           <div
                             style={{
-                              paddingTop: '0.6rem',
-                              borderTop: '1px solid var(--rf-navy-border)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              fontSize: '0.76rem',
+                              gap: '0.5rem',
+                              fontSize: '0.8rem',
+                              color: 'var(--rf-cream)',
                             }}
                           >
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.25rem',
-                                fontWeight: 600,
-                                color: '#2563eb',
-                                background: 'rgba(37, 99, 235, 0.1)',
-                                padding: '0.14rem 0.5rem',
-                                borderRadius: '999px',
-                              }}
-                            >
-                              <Award size={11} />
-                              {card.jobSuccess}
-                            </span>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: 'var(--rf-slate-400)' }}>
-                              <Star size={12} fill="#eab308" color="#eab308" />
-                              <strong style={{ color: 'var(--rf-cream)' }}>{card.rating}</strong>
-                            </span>
+                            <span style={{ fontWeight: 500 }}>{card.jobSuccess}</span>
+                            {card.topRatedPlus && (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.28rem',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 500,
+                                  color: 'var(--rf-slate-400)',
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    width: '16px',
+                                    height: '16px',
+                                    borderRadius: '50%',
+                                    background: '#f472b6',
+                                    color: '#ffffff',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                >
+                                  <Award size={10} />
+                                </span>
+                                <span>Top Rated Plus</span>
+                              </span>
+                            )}
                           </div>
                         </div>
                       );
