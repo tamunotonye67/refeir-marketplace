@@ -473,11 +473,44 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
 
           <div className="rf-cjp-welcome-body">
             <div className="rf-cjp-emblem" aria-hidden="true">
-              <svg width="76" height="76" viewBox="0 0 76 76" fill="none">
-                <ellipse cx="38" cy="38" rx="30" ry="15" stroke="currentColor" strokeWidth="3.2" />
-                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(45 38 38)" stroke="currentColor" strokeWidth="3.2" />
-                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(90 38 38)" stroke="currentColor" strokeWidth="3.2" />
-                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(135 38 38)" stroke="currentColor" strokeWidth="3.2" />
+              <svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Outer interwoven binding threads */}
+                <path
+                  d="M38 8C53 8 64 19 64 34C64 49 51 64 36 66C24 67.5 14 58 14 46C14 33 25 22 39 20"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M38 68C23 68 12 57 12 42C12 27 25 12 40 10C52 8.5 62 18 62 30C62 43 51 54 37 56"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeOpacity="0.82"
+                />
+                {/* Cross-binding knot loop */}
+                <path
+                  d="M17 26C24 14 42 12 55 21C65 28 67 44 59 54"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeOpacity="0.45"
+                />
+                {/* Signature Refeir diagonal leaf bound at the center */}
+                <path
+                  d="M25 25C37 24.5 47 33 51 51C39 51.5 29 43 25 25Z"
+                  fill="#108a00"
+                  fillOpacity="0.16"
+                  stroke="#108a00"
+                  strokeWidth="2.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M27.5 27.5C34 33 41 40 48.5 48.5"
+                  stroke="#108a00"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
 
