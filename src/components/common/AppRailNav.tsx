@@ -129,7 +129,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       ? [
           { label: 'Post a job', path: '/post-job' },
           { label: 'Hiring', path: '/hiring' },
-          { label: 'Contracts', path: '/orders?tab=active' },
+          { label: 'Contracts', path: '/hiring?tab=contracts' },
           { label: 'Timesheets', path: '/orders?tab=diary' },
           { label: 'Work diaries', path: '/orders?tab=diary' }
         ]
