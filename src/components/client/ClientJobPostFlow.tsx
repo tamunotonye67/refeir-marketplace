@@ -509,7 +509,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
             </button>
 
             <p className="rf-cjp-ai-disclaimer">
-              Powered by Refeir AI, our guided hiring assistant.
+              Powered by Refrica, our guided hiring assistant.
               <br />
               AI can make mistakes, so check for accuracy.
             </p>
@@ -525,7 +525,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
         <div className="rf-cjp-welcome-bg">
           {renderStepper(2)}
           <div className="rf-cjp-welcome-body">
-            <h1 className="rf-cjp-welcome-title">Tell Refeir AI what you want to build.</h1>
+            <h1 className="rf-cjp-welcome-title">Tell Refrica what you want to build.</h1>
             <p className="rf-cjp-welcome-sub">
               Describe your project in a sentence or two and we&apos;ll draft your title, skills, scope, and description so you can review and adjust.
             </p>
@@ -1165,21 +1165,18 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
             </button>
           </div>
 
-          {/* Refeir AI Recruiter Banner */}
+          {/* Refrica Recruiter Banner */}
           <div className="rf-cjp-recruiter-banner">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
-              <svg width="26" height="26" viewBox="0 0 76 76" fill="none" style={{ flexShrink: 0 }} aria-hidden="true">
-                <ellipse cx="38" cy="38" rx="30" ry="15" stroke="currentColor" strokeWidth="4" />
-                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(45 38 38)" stroke="currentColor" strokeWidth="4" />
-                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(90 38 38)" stroke="currentColor" strokeWidth="4" />
-                <ellipse cx="38" cy="38" rx="30" ry="15" transform="rotate(135 38 38)" stroke="currentColor" strokeWidth="4" />
-              </svg>
+              <span style={{ flexShrink: 0, display: 'inline-flex', color: '#108a00' }} aria-hidden="true">
+                <RefeirAiIcon variant="2d" size={24} />
+              </span>
               <div style={{ minWidth: 0 }}>
                 <p style={{ margin: '0 0 0.1rem', fontSize: '0.9rem', fontWeight: 600 }}>
                   Refeir Recruiter is reviewing proposals for you.
                 </p>
                 <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b' }}>
-                  Refeir AI automatically adds proposals that best match your job post to the Shortlisted tab.
+                  Refrica automatically adds proposals that best match your job post to the Shortlisted tab.
                 </p>
               </div>
             </div>
