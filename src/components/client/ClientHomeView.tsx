@@ -428,11 +428,217 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
           }}
         >
         {/* Active Job Summary Card */}
+        {overviewMode === 'LIST' ? (
+          <div
+            style={{
+              flex: '1 1 100%',
+              maxWidth: '100%',
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '20px',
+              padding: '1.25rem 1.5rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem 1.35rem',
+              minWidth: 0,
+              position: 'relative',
+            }}
+          >
+            {/* Avatar + Title */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flex: '1 1 200px', minWidth: 0 }}>
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '50%',
+                  background: '#cbd5e1',
+                  color: '#64748b',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <User size={22} strokeWidth={1.7} />
+              </div>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: '0.92rem',
+                  fontWeight: 500,
+                  color: 'var(--rf-cream)',
+                  lineHeight: 1.38,
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                }}
+              >
+                {jobTitle}
+              </h2>
+            </div>
+
+            {/* Status + Created */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0, flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: '#1e3a8a',
+                  background: '#dbeafe',
+                  padding: '0.24rem 0.65rem',
+                  borderRadius: '6px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Open job post
+              </span>
+              <span style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', lineHeight: 1.25 }}>
+                Created 12 hours ago
+              </span>
+            </div>
+
+            {/* 4 Metrics Inline */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1.15rem',
+                flexWrap: 'wrap',
+                textAlign: 'center',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Invited</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <Briefcase size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 0/30
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Proposals</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <Users size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 12 (12 new)
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Messaged</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <MessageSquare size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 0
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Hired</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <UserCheck size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 0/1
+                </span>
+              </div>
+            </div>
+
+            {/* Review proposals pill + Three dots circle */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+              <button
+                type="button"
+                onClick={() => onNavigate('/hiring')}
+                style={{
+                  border: 0,
+                  borderRadius: '999px',
+                  background: '#108a00',
+                  color: '#ffffff',
+                  padding: '0.58rem 1.35rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.88rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Review proposals
+              </button>
+              <div style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  aria-label="Job post actions"
+                  onClick={() => setOverviewMenuOpen(v => !v)}
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: overviewMenuOpen ? 'rgba(148, 163, 184, 0.16)' : 'transparent',
+                    color: 'var(--rf-cream)',
+                    borderRadius: '50%',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'background 0.15s ease',
+                  }}
+                >
+                  <MoreHorizontal size={18} />
+                </button>
+                {overviewMenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      right: 0,
+                      width: '215px',
+                      maxWidth: 'calc(100vw - 2rem)',
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '14px',
+                      boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                      padding: '0.55rem 0.45rem',
+                      zIndex: 25,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.1rem',
+                    }}
+                  >
+                    {[
+                      { label: 'View proposals', action: () => onNavigate('/hiring') },
+                      { label: isPrivatePost ? 'Make public' : 'Make private', action: () => setIsPrivatePost(v => !v) },
+                      { label: 'Upgrade to Featured', action: () => onNavigate('/hiring') },
+                      { label: 'View job posting', action: () => onNavigate('/hiring') },
+                      { label: 'Reuse posting', action: () => onNavigate('/post-job') },
+                      { label: 'Edit posting', action: () => onNavigate('/post-job') },
+                      { label: 'Close posting', action: () => onNavigate('/hiring') },
+                    ].map(item => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          setOverviewMenuOpen(false);
+                          item.action();
+                        }}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          padding: '0.6rem 0.85rem',
+                          borderRadius: '8px',
+                          fontFamily: 'inherit',
+                          fontSize: '0.92rem',
+                          fontWeight: 500,
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
         <div
           style={{
-            flex: overviewMode === 'LIST' ? '1 1 100%' : '1 1 340px',
-            maxWidth: overviewMode === 'LIST' ? '100%' : '410px',
-            minHeight: overviewMode === 'LIST' ? 'auto' : '340px',
+            flex: '1 1 340px',
+            maxWidth: '410px',
+            minHeight: '340px',
             background: 'var(--rf-bg-card)',
             border: '1px solid var(--rf-navy-border)',
             borderRadius: '20px',
@@ -633,6 +839,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             Review proposals
           </button>
         </div>
+        )}
 
         {/* + Post a job Card */}
         <button
