@@ -46,7 +46,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -60,6 +60,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=security') || query.includes('tab=password')) return 'PASSWORD_SECURITY';
     if (query.includes('tab=teams')) return 'TEAMS';
     if (query.includes('tab=membership')) return 'MEMBERSHIP';
+    if (query.includes('tab=identity') || query.includes('tab=verification')) return 'IDENTITY_VERIFICATION';
     return 'ALL';
   });
   const [teamsSubTab, setTeamsSubTab] = useState<'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'>('TEAMS');
@@ -459,7 +460,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     );
   }
 
-  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP') {
+  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP' || activeSection === 'IDENTITY_VERIFICATION') {
     const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
       { label: 'My info', section: 'MY_INFO' },
       { label: 'Billing & Payments', section: 'BILLING' },
@@ -467,7 +468,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
       { label: 'Teams & Members', section: 'TEAMS' },
       { label: 'Membership', section: 'MEMBERSHIP' },
       { label: 'My Referrals', path: '/scout-links' },
-      { label: 'Identity Verification', section: 'VERIFICATION' },
+      { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
       { label: 'Notification Settings', section: 'NOTIFICATIONS' },
       { label: 'Tax Information', section: 'TAX' },
       { label: 'Connected Services', section: 'PAYOUT' },
@@ -572,7 +573,60 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               })}
             </nav>
 
-            {activeSection === 'MEMBERSHIP' ? (
+            {activeSection === 'IDENTITY_VERIFICATION' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Identity verification
+                </h2>
+
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.85rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.35rem',
+                  }}
+                >
+                  <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    You&apos;re all set
+                  </h3>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Your status:</span>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.94rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      <CheckCircle2 size={18} color="#ffffff" fill="#2563eb" />
+                      <span>Verified</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem', fontSize: '0.86rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                    <Shield size={17} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+                    <span>
+                      We encrypt your data and will securely share it with our ID verification partner.{' '}
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/privacy')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          textDecoration: 'underline',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: 'inherit',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Privacy Policy
+                      </button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : activeSection === 'MEMBERSHIP' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                   Membership Settings
