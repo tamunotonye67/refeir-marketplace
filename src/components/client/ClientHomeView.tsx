@@ -11,10 +11,12 @@ import {
   List,
   MailCheck,
   MessageSquare,
+  MoreHorizontal,
   Plus,
   ShieldCheck,
   Smartphone,
   Star,
+  User,
   UserCheck,
   Users,
   Zap,
@@ -112,6 +114,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const [invitedIds, setInvitedIds] = useState<string[]>([]);
   const [overviewMode, setOverviewMode] = useState<'GRID' | 'LIST'>('GRID');
+  const [overviewMenuOpen, setOverviewMenuOpen] = useState(false);
 
   const firstJob = jobsList.find(j => j.client_id === currentUser?.id) || jobsList[0];
   const jobTitle = firstJob?.title || 'Graphic Designer for Brand Identity & Social Assets';
@@ -348,125 +351,210 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
 
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns:
-              overviewMode === 'LIST' ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-            gap: '1.15rem',
+            display: 'flex',
+            flexDirection: overviewMode === 'LIST' ? 'column' : 'row',
+            flexWrap: 'wrap',
+            gap: '1.25rem',
             alignItems: 'stretch',
           }}
         >
         {/* Active Job Summary Card */}
         <div
           style={{
+            flex: overviewMode === 'LIST' ? '1 1 100%' : '1 1 340px',
+            maxWidth: overviewMode === 'LIST' ? '100%' : '410px',
+            minHeight: overviewMode === 'LIST' ? 'auto' : '340px',
             background: 'var(--rf-bg-card)',
             border: '1px solid var(--rf-navy-border)',
-            borderRadius: '16px',
-            padding: '1.35rem',
+            borderRadius: '20px',
+            padding: '1.6rem',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '1.1rem',
+            gap: '1.25rem',
             minWidth: 0,
+            position: 'relative',
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+            {/* Top row: Avatar + Title + Three dots */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.85rem' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', minWidth: 0, flex: 1 }}>
+                <div
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    borderRadius: '50%',
+                    background: '#cbd5e1',
+                    color: '#64748b',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <User size={22} strokeWidth={1.7} />
+                </div>
+                <h2
+                  style={{
+                    margin: '0.15rem 0 0',
+                    fontSize: '1.02rem',
+                    fontWeight: 500,
+                    color: 'var(--rf-cream)',
+                    lineHeight: 1.38,
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                  }}
+                >
+                  {jobTitle}
+                </h2>
+              </div>
+
+              <div style={{ position: 'relative', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  aria-label="Job post actions"
+                  onClick={() => setOverviewMenuOpen(v => !v)}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    color: 'var(--rf-cream)',
+                    padding: '0.25rem',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <MoreHorizontal size={20} />
+                </button>
+                {overviewMenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 4px)',
+                      right: 0,
+                      width: '175px',
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '12px',
+                      boxShadow: '0 10px 28px rgba(15, 23, 42, 0.14)',
+                      padding: '0.35rem',
+                      zIndex: 20,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.15rem',
+                    }}
+                  >
+                    {[
+                      { label: 'Review proposals', path: '/hiring' },
+                      { label: 'View job post', path: '/hiring' },
+                      { label: 'Edit posting', path: '/post-job' },
+                      { label: 'Invite talent', path: '/marketplace' },
+                    ].map(item => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          setOverviewMenuOpen(false);
+                          onNavigate(item.path);
+                        }}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          padding: '0.45rem 0.65rem',
+                          borderRadius: '8px',
+                          fontFamily: 'inherit',
+                          fontSize: '0.82rem',
+                          fontWeight: 500,
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Status row */}
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem' }}>
               <span
                 style={{
-                  fontSize: '0.72rem',
+                  fontSize: '0.78rem',
                   fontWeight: 600,
-                  color: '#108a00',
-                  background: 'rgba(16, 138, 0, 0.12)',
-                  padding: '0.18rem 0.55rem',
-                  borderRadius: '999px',
+                  color: '#1e3a8a',
+                  background: '#dbeafe',
+                  padding: '0.22rem 0.6rem',
+                  borderRadius: '6px',
                 }}
               >
                 Open job post
               </span>
-              <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>Posted recently</span>
+              <span style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)' }}>Created 12 hours ago</span>
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.35 }}>
-              {jobTitle}
-            </h2>
+
+            {/* 4 Metrics Row */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                gap: '0.5rem',
+                textAlign: 'center',
+                padding: '0.35rem 0',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Invited</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
+                  <Briefcase size={14} color="var(--rf-slate-400)" /> 0/30
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Proposals</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
+                  <Users size={14} color="var(--rf-slate-400)" /> 12 (12 new)
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Messaged</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
+                  <MessageSquare size={14} color="var(--rf-slate-400)" /> 0
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Hired</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
+                  <UserCheck size={14} color="var(--rf-slate-400)" /> 0/1
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div
+          <button
+            type="button"
+            onClick={() => onNavigate('/hiring')}
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-              gap: '0.5rem',
-              textAlign: 'center',
-              padding: '0.35rem 0',
+              width: '100%',
+              border: 0,
+              borderRadius: '999px',
+              background: '#108a00',
+              color: '#ffffff',
+              padding: '0.72rem 1.25rem',
+              fontFamily: 'inherit',
+              fontSize: '0.94rem',
+              fontWeight: 600,
+              cursor: 'pointer',
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>Invited</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 600 }}>
-                <Briefcase size={13} color="var(--rf-slate-400)" /> 0/30
-              </span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>Proposals</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 600 }}>
-                <Users size={13} color="var(--rf-slate-400)" /> 11 (11 new)
-              </span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>Messaged</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 600 }}>
-                <MessageSquare size={13} color="var(--rf-slate-400)" /> 0
-              </span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>Hired</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.84rem', fontWeight: 600 }}>
-                <UserCheck size={13} color="var(--rf-slate-400)" /> 0/1
-              </span>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', alignItems: 'center' }}>
-            <button
-              type="button"
-              onClick={() => onNavigate('/hiring')}
-              style={{
-                border: 0,
-                background: 'transparent',
-                padding: 0,
-                color: '#108a00',
-                fontFamily: 'inherit',
-                fontSize: '0.84rem',
-                fontWeight: 500,
-                textDecoration: 'underline',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                cursor: 'pointer',
-              }}
-            >
-              <Award size={15} />
-              <span>Feature this job to attract top talent</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('/hiring')}
-              style={{
-                width: '100%',
-                border: 0,
-                borderRadius: '999px',
-                background: '#108a00',
-                color: '#ffffff',
-                padding: '0.68rem 1.25rem',
-                fontFamily: 'inherit',
-                fontSize: '0.92rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Review proposals
-            </button>
-          </div>
+            Review proposals
+          </button>
         </div>
 
         {/* + Post a job Card */}
@@ -474,9 +562,10 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
           type="button"
           onClick={() => onNavigate('/post-job')}
           style={{
+            flex: '1 1 280px',
             background: 'var(--rf-bg-card)',
             border: '1px solid var(--rf-navy-border)',
-            borderRadius: '16px',
+            borderRadius: '20px',
             padding: '2rem 1.25rem',
             display: 'flex',
             alignItems: 'center',
@@ -487,7 +576,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             fontSize: '1rem',
             fontWeight: 600,
             cursor: 'pointer',
-            minHeight: '215px',
+            minHeight: overviewMode === 'LIST' ? '140px' : '340px',
           }}
         >
           <Plus size={18} />
