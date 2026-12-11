@@ -56,6 +56,8 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   });
   const [showStatementModal, setShowStatementModal] = useState(false);
   const [showAddPayoutModal, setShowAddPayoutModal] = useState(false);
+  const [isAddingBillingMethod, setIsAddingBillingMethod] = useState(false);
+  const [selectedBillingMethodType, setSelectedBillingMethodType] = useState<'card' | null>(null);
 
   const userId = currentUser ? currentUser.id : 'user-sarah';
   const wallet = getUserWallet(userId);
@@ -324,41 +326,189 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: '2rem',
+                  gap: '1.75rem',
                   minHeight: '190px',
                 }}
               >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                    Billing methods
-                  </h3>
-                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
-                    You haven&apos;t set up any billing methods yet. Set up your billing methods so you&apos;ll be able to hire and pay on Refeir.
-                  </p>
-                </div>
+                {isAddingBillingMethod ? (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Add a billing method
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAddingBillingMethod(false);
+                          setSelectedBillingMethodType(null);
+                        }}
+                        style={{
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '999px',
+                          background: 'transparent',
+                          color: '#108a00',
+                          padding: '0.45rem 1.2rem',
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
 
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddPayoutModal(true)}
-                    style={{
-                      border: 0,
-                      background: 'transparent',
-                      color: '#108a00',
-                      padding: 0,
-                      fontFamily: 'inherit',
-                      fontSize: '0.94rem',
-                      fontWeight: 600,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.45rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Plus size={18} />
-                    <span>Add a billing method</span>
-                  </button>
-                </div>
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '0.65rem',
+                        cursor: 'pointer',
+                        fontSize: '0.94rem',
+                        fontWeight: 500,
+                        color: 'var(--rf-cream)',
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="billingMethodType"
+                        checked={selectedBillingMethodType === 'card'}
+                        onChange={() => setSelectedBillingMethodType('card')}
+                        style={{ width: '18px', height: '18px', accentColor: '#108a00', cursor: 'pointer' }}
+                      />
+                      <span>Debit or credit card</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+                        {/* VISA */}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', padding: '0 6px', borderRadius: '4px', border: '1px solid var(--rf-navy-border)', background: '#ffffff', color: '#1a1f71', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.03em' }}>
+                          VISA
+                        </span>
+                        {/* Mastercard */}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '22px', borderRadius: '4px', border: '1px solid var(--rf-navy-border)', background: '#ffffff' }}>
+                          <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">
+                            <circle cx="7" cy="6" r="5" fill="#eb001b" />
+                            <circle cx="13" cy="6" r="5" fill="#f79e1b" fillOpacity="0.88" />
+                          </svg>
+                        </span>
+                        {/* AMEX */}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', padding: '0 5px', borderRadius: '4px', background: '#006fcf', color: '#ffffff', fontSize: '0.62rem', fontWeight: 800, lineHeight: 1 }}>
+                          AMEX
+                        </span>
+                        {/* DISCOVER */}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', padding: '0 5px', borderRadius: '4px', border: '1px solid var(--rf-navy-border)', background: '#ffffff', color: '#f97316', fontSize: '0.58rem', fontWeight: 800 }}>
+                          DISCOVER
+                        </span>
+                        {/* Diners Club */}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '22px', borderRadius: '4px', background: '#004b93', color: '#ffffff', fontSize: '0.66rem', fontWeight: 800 }}>
+                          DC
+                        </span>
+                      </span>
+                    </label>
+
+                    {selectedBillingMethodType === 'card' && (
+                      <form
+                        onSubmit={e => {
+                          e.preventDefault();
+                          showToast('Billing Method Added', 'Your debit or credit card has been saved.', 'SUCCESS');
+                          setIsAddingBillingMethod(false);
+                          setSelectedBillingMethodType(null);
+                        }}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '1rem',
+                          paddingTop: '0.75rem',
+                          borderTop: '1px solid var(--rf-navy-border)',
+                        }}
+                      >
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '0.9rem' }}>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            <span>Card number</span>
+                            <input
+                              type="text"
+                              required
+                              placeholder="1234 5678 9012 3456"
+                              style={{ padding: '0.58rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                            />
+                          </label>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            <span>Expiration date</span>
+                            <input
+                              type="text"
+                              required
+                              placeholder="MM / YY"
+                              style={{ padding: '0.58rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                            />
+                          </label>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            <span>Security code</span>
+                            <input
+                              type="text"
+                              required
+                              placeholder="CVV"
+                              style={{ padding: '0.58rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                            />
+                          </label>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                          <button
+                            type="submit"
+                            style={{
+                              border: 0,
+                              borderRadius: '999px',
+                              background: '#108a00',
+                              color: '#ffffff',
+                              padding: '0.58rem 1.45rem',
+                              fontFamily: 'inherit',
+                              fontSize: '0.9rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Save card
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Billing methods
+                      </h3>
+                      <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                        You haven&apos;t set up any billing methods yet. Set up your billing methods so you&apos;ll be able to hire and pay on Refeir.
+                      </p>
+                    </div>
+
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAddingBillingMethod(true);
+                          setSelectedBillingMethodType(null);
+                        }}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: '#108a00',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.94rem',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.45rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Plus size={18} />
+                        <span>Add a billing method</span>
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
