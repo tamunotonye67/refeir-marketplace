@@ -584,35 +584,37 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             {/* 4 Metrics Row */}
             <div
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                gap: '0.5rem',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '0.35rem',
                 textAlign: 'center',
                 padding: '0.35rem 0',
+                flexWrap: 'nowrap',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
-                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Invited</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
-                  <Briefcase size={14} color="var(--rf-slate-400)" /> 0/30
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', minWidth: 0 }}>
+                <span style={{ fontSize: 'clamp(0.72rem, 2vw, 0.8rem)', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Invited</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: 'clamp(0.76rem, 2.2vw, 0.86rem)', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <Briefcase size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 0/30
                 </span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
-                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Proposals</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
-                  <Users size={14} color="var(--rf-slate-400)" /> 12 (12 new)
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', minWidth: 0 }}>
+                <span style={{ fontSize: 'clamp(0.72rem, 2vw, 0.8rem)', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Proposals</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: 'clamp(0.76rem, 2.2vw, 0.86rem)', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <Users size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 12 (12 new)
                 </span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
-                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Messaged</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
-                  <MessageSquare size={14} color="var(--rf-slate-400)" /> 0
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', minWidth: 0 }}>
+                <span style={{ fontSize: 'clamp(0.72rem, 2vw, 0.8rem)', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Messaged</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: 'clamp(0.76rem, 2.2vw, 0.86rem)', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <MessageSquare size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 0
                 </span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem' }}>
-                <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Hired</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 500 }}>
-                  <UserCheck size={14} color="var(--rf-slate-400)" /> 0/1
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', minWidth: 0 }}>
+                <span style={{ fontSize: 'clamp(0.72rem, 2vw, 0.8rem)', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>Hired</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: 'clamp(0.76rem, 2.2vw, 0.86rem)', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <UserCheck size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} /> 0/1
                 </span>
               </div>
             </div>
