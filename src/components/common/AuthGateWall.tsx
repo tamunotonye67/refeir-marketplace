@@ -32,6 +32,7 @@ interface AuthGateWallProps {
   roleRequired?: string;
   initialTab?: 'LOGIN' | 'SIGNUP';
   initialRole?: 'SCOUT' | 'TALENT' | 'AGENCY' | 'CLIENT';
+  skipRoleStep?: boolean;
   talentToHire?: TalentProfile | null;
   onNavigate: (path: string) => void;
   onSuccess?: () => void;
@@ -48,6 +49,7 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   pageName,
   initialTab = 'LOGIN',
   initialRole = 'CLIENT',
+  skipRoleStep = false,
   talentToHire,
   onNavigate,
   onSuccess,
@@ -60,7 +62,7 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   );
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [loginStep, setLoginStep] = useState<'EMAIL' | 'PASSWORD' | 'GOOGLE_PROMPT' | '2FA'>('EMAIL');
-  const [signupStep, setSignupStep] = useState<'ROLE' | 'FORM'>('ROLE');
+  const [signupStep, setSignupStep] = useState<'ROLE' | 'FORM'>(skipRoleStep ? 'FORM' : 'ROLE');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

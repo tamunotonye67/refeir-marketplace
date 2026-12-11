@@ -522,6 +522,7 @@ export const App: React.FC = () => {
             roleRequired={initialRole === 'CLIENT' ? 'Client' : initialRole === 'TALENT' ? 'Talent' : 'Scout'}
             initialTab="SIGNUP"
             initialRole={initialRole}
+            skipRoleStep={!!roleParam || !!targetTalent}
             talentToHire={targetTalent}
             onNavigate={navigate}
             onSuccess={() => {
