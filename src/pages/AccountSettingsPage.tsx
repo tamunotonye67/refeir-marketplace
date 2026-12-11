@@ -38,7 +38,13 @@ import {
   Check,
   Pencil,
   AlertCircle,
-  Settings
+  Settings,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  MoreHorizontal,
+  Search,
+  SlidersHorizontal
 } from 'lucide-react';
 
 interface AccountSettingsPageProps {
@@ -89,6 +95,17 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [emailUpdateRecruitingScope, setEmailUpdateRecruitingScope] = useState('Only jobs I post');
   const [emailUpdateContractsScope, setEmailUpdateContractsScope] = useState('Only talents I hire');
   const [emailUpdateChecks, setEmailUpdateChecks] = useState<Record<string, boolean>>({});
+  const [memberSearch, setMemberSearch] = useState('');
+  const [memberTeamFilter, setMemberTeamFilter] = useState('All teams');
+  const [memberTeamSearch, setMemberTeamSearch] = useState('');
+  const [memberSortBy, setMemberSortBy] = useState('Most recent');
+  const [openMemberDropdown, setOpenMemberDropdown] = useState<'TEAM' | 'SORT' | null>(null);
+  const [openMemberActionId, setOpenMemberActionId] = useState<string | null>(null);
+  const [showMemberFilterModal, setShowMemberFilterModal] = useState(false);
+  const [memberFilterUserType, setMemberFilterUserType] = useState('User type');
+  const [memberFilterFromDate, setMemberFilterFromDate] = useState('');
+  const [memberFilterToDate, setMemberFilterToDate] = useState('');
+  const [memberFilterRoles, setMemberFilterRoles] = useState<string[]>([]);
   const [teamsSubTab, setTeamsSubTab] = useState<'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'>('TEAMS');
   const [teamsList, setTeamsList] = useState<{ id: string; name: string; members: number }[]>([]);
   const [creatingTeamInline, setCreatingTeamInline] = useState(false);
@@ -459,14 +476,617 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 </div>
               )}
             </div>
-          ) : teamsSubTab === 'MEMBERS' ? (
-            <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
-              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Members</h2>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
-                You are currently the owner and sole member of this workspace.
-              </p>
-            </div>
-          ) : teamsSubTab === 'INVITATIONS' ? (
+          ) : teamsSubTab === 'MEMBERS' ? (() => {
+            const allMembers = [
+              {
+                id: 'mem-1',
+                name: 'Uma Recruiter',
+                email: '7jnfmyqbcgtbsq4r@sva.internal.refeir.africa',
+                team: companyName || 'Taylor Tamunotonye',
+                roles: ['UBO_SOURCER', 'Recruiter'],
+              },
+            ];
+            const filteredMembers = allMembers
+              .filter(m => {
+                const q = memberSearch.trim().toLowerCase();
+                if (q && !m.name.toLowerCase().includes(q) && !m.email.toLowerCase().includes(q)) return false;
+                if (memberTeamFilter !== 'All teams' && m.team !== memberTeamFilter) return false;
+                if (memberFilterRoles.length > 0 && !memberFilterRoles.some(r => m.roles.includes(r))) return false;
+                return true;
+              })
+              .sort((a, b) => {
+                if (memberSortBy === 'A to Z') return a.name.localeCompare(b.name);
+                if (memberSortBy === 'Z to A') return b.name.localeCompare(a.name);
+                return 0;
+              });
+
+            return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+                  <h1 style={{ margin: 0, fontSize: 'clamp(1.45rem, 2.8vw, 1.85rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Members
+                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => setTeamsSubTab('INVITATIONS')}
+                    style={{
+                      border: 0,
+                      borderRadius: '999px',
+                      background: '#108a00',
+                      color: '#ffffff',
+                      padding: '0.62rem 1.4rem',
+                      fontFamily: 'inherit',
+                      fontSize: '0.9rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Invite Members
+                  </button>
+                </div>
+
+                {/* Filter & Search Bar */}
+                <div style={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: '0.9rem' }}>
+                  {/* Search by name or email */}
+                  <div style={{ flex: '2 1 250px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Search by name or email
+                    </span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.55rem',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '999px',
+                        padding: '0.5rem 0.95rem',
+                        background: 'var(--rf-bg-card)',
+                      }}
+                    >
+                      <Search size={16} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
+                      <input
+                        type="text"
+                        value={memberSearch}
+                        onChange={e => setMemberSearch(e.target.value)}
+                        placeholder="Search by name or email"
+                        style={{
+                          border: 0,
+                          outline: 'none',
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '0.9rem',
+                          width: '100%',
+                          minWidth: 0,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Team Dropdown */}
+                  <div style={{ position: 'relative', flex: '2 1 230px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Team</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMemberTeamSearch('');
+                        setOpenMemberDropdown(prev => (prev === 'TEAM' ? null : 'TEAM'));
+                      }}
+                      style={{
+                        width: '100%',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        padding: '0.55rem 0.95rem',
+                        borderRadius: '10px',
+                        border: openMemberDropdown === 'TEAM' ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
+                        background: 'var(--rf-bg-card)',
+                        color: 'var(--rf-cream)',
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>{memberTeamFilter === 'All teams' ? 'Team' : memberTeamFilter}</span>
+                      {openMemberDropdown === 'TEAM' ? <ChevronUp size={16} /> : <ChevronDown size={16} color="var(--rf-slate-400)" />}
+                    </button>
+
+                    {openMemberDropdown === 'TEAM' && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 'calc(100% + 6px)',
+                          left: 0,
+                          width: '280px',
+                          maxWidth: 'calc(100vw - 2rem)',
+                          background: 'var(--rf-bg-card)',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '14px',
+                          boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                          padding: '0.85rem',
+                          zIndex: 30,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.65rem',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            border: '1px solid var(--rf-cream)',
+                            borderRadius: '999px',
+                            padding: '0.42rem 0.85rem',
+                            background: 'var(--rf-bg-deep)',
+                          }}
+                        >
+                          <Search size={15} color="var(--rf-slate-400)" />
+                          <input
+                            type="text"
+                            value={memberTeamSearch}
+                            onChange={e => setMemberTeamSearch(e.target.value)}
+                            placeholder="Search"
+                            style={{
+                              border: 0,
+                              outline: 'none',
+                              background: 'transparent',
+                              color: 'var(--rf-cream)',
+                              fontFamily: 'inherit',
+                              fontSize: '0.88rem',
+                              width: '100%',
+                              minWidth: 0,
+                            }}
+                          />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                          {['All teams', companyName || 'Taylor Tamunotonye']
+                            .filter(opt => opt.toLowerCase().includes(memberTeamSearch.trim().toLowerCase()))
+                            .map(opt => (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => {
+                                  setMemberTeamFilter(opt);
+                                  setOpenMemberDropdown(null);
+                                }}
+                                style={{
+                                  border: 0,
+                                  background: memberTeamFilter === opt ? 'rgba(148, 163, 184, 0.14)' : 'transparent',
+                                  color: 'var(--rf-cream)',
+                                  padding: '0.5rem 0.7rem',
+                                  borderRadius: '8px',
+                                  fontFamily: 'inherit',
+                                  fontSize: '0.9rem',
+                                  fontWeight: 500,
+                                  textAlign: 'left',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Sorted by Dropdown */}
+                  <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Sorted by</span>
+                    <button
+                      type="button"
+                      onClick={() => setOpenMemberDropdown(prev => (prev === 'SORT' ? null : 'SORT'))}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.65rem',
+                        padding: '0.55rem 0.95rem',
+                        borderRadius: '10px',
+                        border: openMemberDropdown === 'SORT' ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
+                        background: 'var(--rf-bg-card)',
+                        color: 'var(--rf-cream)',
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        minWidth: '130px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>{memberSortBy === 'Most recent' ? 'Sorted by' : memberSortBy}</span>
+                      {openMemberDropdown === 'SORT' ? <ChevronUp size={16} /> : <ChevronDown size={16} color="var(--rf-slate-400)" />}
+                    </button>
+
+                    {openMemberDropdown === 'SORT' && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 'calc(100% + 6px)',
+                          left: 0,
+                          width: '185px',
+                          maxWidth: 'calc(100vw - 2rem)',
+                          background: 'var(--rf-bg-card)',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '14px',
+                          boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                          padding: '0.5rem',
+                          zIndex: 30,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.15rem',
+                        }}
+                      >
+                        {['Most recent', 'Least recent', 'Z to A', 'A to Z'].map(opt => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              setMemberSortBy(opt);
+                              setOpenMemberDropdown(null);
+                            }}
+                            style={{
+                              border: 0,
+                              background: memberSortBy === opt ? 'rgba(148, 163, 184, 0.14)' : 'transparent',
+                              color: 'var(--rf-cream)',
+                              padding: '0.55rem 0.75rem',
+                              borderRadius: '8px',
+                              fontFamily: 'inherit',
+                              fontSize: '0.9rem',
+                              fontWeight: 500,
+                              textAlign: 'left',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Filters button */}
+                  <button
+                    type="button"
+                    onClick={() => setShowMemberFilterModal(true)}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-cream)',
+                      padding: '0.55rem 0.45rem',
+                      fontFamily: 'inherit',
+                      fontSize: '0.9rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <SlidersHorizontal size={16} />
+                    <span>Filters</span>
+                  </button>
+                </div>
+
+                {/* Members Table */}
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '580px' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--rf-navy-border)', textAlign: 'left' }}>
+                        <th style={{ padding: '0.85rem 0.75rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Member</th>
+                        <th style={{ padding: '0.85rem 0.75rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Team</th>
+                        <th style={{ padding: '0.85rem 0.75rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Roles</th>
+                        <th style={{ padding: '0.85rem 0.75rem', width: '56px' }} />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredMembers.map(member => (
+                        <tr key={member.id} style={{ borderBottom: '1px solid var(--rf-navy-border)' }}>
+                          <td style={{ padding: '1.1rem 0.75rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                              <div
+                                style={{
+                                  width: '40px',
+                                  height: '40px',
+                                  borderRadius: '50%',
+                                  background: '#cbd5e1',
+                                  color: '#64748b',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                <User size={18} />
+                              </div>
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontSize: '0.94rem', fontWeight: 500, color: 'var(--rf-cream)' }}>{member.name}</div>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', wordBreak: 'break-all' }}>{member.email}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td style={{ padding: '1.1rem 0.75rem', fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                            {member.team}
+                          </td>
+                          <td style={{ padding: '1.1rem 0.75rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                              {member.roles.map(role => (
+                                <span
+                                  key={role}
+                                  style={{
+                                    border: '1px solid var(--rf-navy-border)',
+                                    borderRadius: '6px',
+                                    padding: '0.32rem 0.7rem',
+                                    fontSize: '0.78rem',
+                                    fontWeight: 500,
+                                    color: 'var(--rf-cream)',
+                                    background: 'var(--rf-bg-card)',
+                                  }}
+                                >
+                                  {role}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td style={{ padding: '1.1rem 0.75rem', textAlign: 'right', position: 'relative' }}>
+                            <button
+                              type="button"
+                              aria-label="Member actions"
+                              onClick={() => setOpenMemberActionId(prev => (prev === member.id ? null : member.id))}
+                              style={{
+                                width: '36px',
+                                height: '36px',
+                                borderRadius: '50%',
+                                border: '1px solid var(--rf-navy-border)',
+                                background: openMemberActionId === member.id ? 'rgba(148, 163, 184, 0.14)' : 'transparent',
+                                color: 'var(--rf-cream)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <MoreHorizontal size={17} />
+                            </button>
+
+                            {openMemberActionId === member.id && (
+                              <div
+                                style={{
+                                  position: 'absolute',
+                                  top: 'calc(100% - 4px)',
+                                  right: '0.75rem',
+                                  width: '195px',
+                                  maxWidth: 'calc(100vw - 2rem)',
+                                  background: 'var(--rf-bg-card)',
+                                  border: '1px solid var(--rf-navy-border)',
+                                  borderRadius: '14px',
+                                  boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                                  padding: '0.5rem',
+                                  zIndex: 30,
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '0.15rem',
+                                  textAlign: 'left',
+                                }}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMemberActionId(null);
+                                    showToast('Member Details', `${member.name} (${member.roles.join(', ')})`, 'INFO');
+                                  }}
+                                  style={{
+                                    border: 0,
+                                    background: 'transparent',
+                                    color: 'var(--rf-cream)',
+                                    padding: '0.58rem 0.8rem',
+                                    borderRadius: '8px',
+                                    fontFamily: 'inherit',
+                                    fontSize: '0.9rem',
+                                    fontWeight: 500,
+                                    textAlign: 'left',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  View user details
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMemberActionId(null);
+                                    setTeamsSubTab('TEAMS');
+                                    setCreatingTeamInline(true);
+                                  }}
+                                  style={{
+                                    border: 0,
+                                    background: 'transparent',
+                                    color: 'var(--rf-cream)',
+                                    padding: '0.58rem 0.8rem',
+                                    borderRadius: '8px',
+                                    fontFamily: 'inherit',
+                                    fontSize: '0.9rem',
+                                    fontWeight: 500,
+                                    textAlign: 'left',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  Invite to a new team
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Filter by Modal */}
+                {showMemberFilterModal && (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Filter by"
+                    style={{
+                      position: 'fixed',
+                      inset: 0,
+                      zIndex: 80,
+                      background: 'rgba(15, 23, 42, 0.45)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '1rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '100%',
+                        maxWidth: 'min(calc(100vw - 1rem), 680px)',
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '18px',
+                        padding: '1.75rem',
+                        boxShadow: '0 22px 48px rgba(15, 23, 42, 0.25)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1.25rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                        <h3 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Filter by
+                        </h3>
+                        <button
+                          type="button"
+                          aria-label="Close filter modal"
+                          onClick={() => setShowMemberFilterModal(false)}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: 'var(--rf-slate-400)',
+                            fontSize: '1.5rem',
+                            lineHeight: 1,
+                            cursor: 'pointer',
+                            padding: '0.15rem 0.35rem',
+                          }}
+                        >
+                          &times;
+                        </button>
+                      </div>
+
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', maxWidth: '320px' }}>
+                        <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>User type</span>
+                        <select
+                          value={memberFilterUserType}
+                          onChange={e => setMemberFilterUserType(e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '0.58rem 0.9rem',
+                            borderRadius: '10px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-deep)',
+                            color: 'var(--rf-cream)',
+                            fontFamily: 'inherit',
+                            fontSize: '0.9rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <option value="User type">User type</option>
+                          <option value="Owner">Owner</option>
+                          <option value="Admin">Admin</option>
+                          <option value="Recruiter">Recruiter</option>
+                          <option value="Member">Member</option>
+                        </select>
+                      </label>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>From date added</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--rf-navy-border)', borderRadius: '10px', padding: '0.52rem 0.85rem', background: 'var(--rf-bg-deep)' }}>
+                            <input
+                              type="text"
+                              value={memberFilterFromDate}
+                              onChange={e => setMemberFilterFromDate(e.target.value)}
+                              placeholder="Mmm d, yyyy"
+                              style={{ border: 0, outline: 'none', background: 'transparent', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px', width: '100%', minWidth: 0 }}
+                            />
+                            <Calendar size={16} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
+                          </div>
+                        </label>
+
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>To date added</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--rf-navy-border)', borderRadius: '10px', padding: '0.52rem 0.85rem', background: 'var(--rf-bg-deep)' }}>
+                            <input
+                              type="text"
+                              value={memberFilterToDate}
+                              onChange={e => setMemberFilterToDate(e.target.value)}
+                              placeholder="Mmm d, yyyy"
+                              style={{ border: 0, outline: 'none', background: 'transparent', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px', width: '100%', minWidth: 0 }}
+                            />
+                            <Calendar size={16} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
+                          </div>
+                        </label>
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                        <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Roles</span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                          {['Messenger', 'Recruiter', 'Hiring manager', 'Finance admin', 'Account admin', 'API Key Manager'].map(role => {
+                            const checked = memberFilterRoles.includes(role);
+                            return (
+                              <label key={role} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)', cursor: 'pointer' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={e => {
+                                    setMemberFilterRoles(prev =>
+                                      e.target.checked ? [...prev, role] : prev.filter(r => r !== role)
+                                    );
+                                  }}
+                                  style={{ width: '18px', height: '18px', accentColor: '#108a00', cursor: 'pointer' }}
+                                />
+                                <span>{role}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.85rem', marginTop: '0.5rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => setShowMemberFilterModal(false)}
+                          style={{ border: 0, background: 'transparent', color: 'var(--rf-cream)', padding: '0.55rem 0.75rem', fontFamily: 'inherit', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMemberFilterUserType('User type');
+                            setMemberFilterFromDate('');
+                            setMemberFilterToDate('');
+                            setMemberFilterRoles([]);
+                          }}
+                          style={{ border: '1.5px solid #108a00', borderRadius: '999px', background: 'transparent', color: '#108a00', padding: '0.55rem 1.35rem', fontFamily: 'inherit', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Reset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowMemberFilterModal(false)}
+                          style={{ border: 0, borderRadius: '999px', background: '#108a00', color: '#ffffff', padding: '0.58rem 1.4rem', fontFamily: 'inherit', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Apply filters
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })() : teamsSubTab === 'INVITATIONS' ? (
             <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
               <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Invitations</h2>
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
