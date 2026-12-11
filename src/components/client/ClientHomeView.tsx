@@ -1067,11 +1067,11 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               minWidth: 0,
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+              <span style={{ fontSize: 'clamp(0.82rem, 1.5vw, 0.88rem)', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
                 Payments
               </span>
-              <span style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.38 }}>
+              <span style={{ fontSize: 'clamp(1.12rem, 2.1vw, 1.28rem)', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.32 }}>
                 Everything you need to know about payments
               </span>
             </div>
@@ -1107,11 +1107,11 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               minWidth: 0,
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+              <span style={{ fontSize: 'clamp(0.82rem, 1.5vw, 0.88rem)', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
                 Payments
               </span>
-              <span style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.38 }}>
+              <span style={{ fontSize: 'clamp(1.12rem, 2.1vw, 1.28rem)', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.32 }}>
                 How to set up your preferred billing method
               </span>
             </div>
@@ -1143,11 +1143,11 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               minWidth: 0,
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+              <span style={{ fontSize: 'clamp(0.82rem, 1.5vw, 0.88rem)', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
                 Trust &amp; safety
               </span>
-              <span style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.38 }}>
+              <span style={{ fontSize: 'clamp(1.12rem, 2.1vw, 1.28rem)', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.32 }}>
                 Keep yourself and others safe on Refeir
               </span>
             </div>
