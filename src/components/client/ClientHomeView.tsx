@@ -246,24 +246,19 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               </div>
               <div
                 style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '14px',
-                  background: 'rgba(16, 138, 0, 0.1)',
-                  border: '1px solid rgba(16, 138, 0, 0.2)',
                   color: '#108a00',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
+                  paddingTop: '0.1rem',
                 }}
               >
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
                     d="M12 2.5L4.5 5.8V11.4C4.5 16.3 7.7 20.8 12 22C16.3 20.8 19.5 16.3 19.5 11.4V5.8L12 2.5Z"
-                    fill="rgba(16, 138, 0, 0.12)"
                     stroke="#108a00"
-                    strokeWidth="1.8"
+                    strokeWidth="1.75"
                     strokeLinejoin="round"
                   />
                   <path
@@ -303,19 +298,15 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               </div>
               <div
                 style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '14px',
-                  background: 'rgba(16, 138, 0, 0.08)',
-                  border: '1px solid rgba(16, 138, 0, 0.16)',
                   color: '#108a00',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
+                  paddingTop: '0.1rem',
                 }}
               >
-                <MailCheck size={24} strokeWidth={1.85} />
+                <MailCheck size={30} strokeWidth={1.7} />
               </div>
             </div>
 
@@ -345,19 +336,15 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               </div>
               <div
                 style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '14px',
-                  background: 'rgba(16, 138, 0, 0.08)',
-                  border: '1px solid rgba(16, 138, 0, 0.16)',
                   color: '#108a00',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
+                  paddingTop: '0.1rem',
                 }}
               >
-                <Smartphone size={24} strokeWidth={1.85} />
+                <Smartphone size={30} strokeWidth={1.7} />
               </div>
             </div>
           </div>
