@@ -68,6 +68,7 @@ import { LinkTelemetryPage } from './pages/LinkTelemetryPage';
 import { ConversionRatesPage } from './pages/ConversionRatesPage';
 import { ActiveIntroductionsPage } from './pages/ActiveIntroductionsPage';
 import { ScoutLinksPage } from './pages/ScoutLinksPage';
+import { toInternalPath, toPrettyPath } from './utils/routes';
 import { AccountHealthPage } from './pages/AccountHealthPage';
 import { ClientReferralsPage } from './pages/ClientReferralsPage';
 import { SubCategoryLandingPage } from './pages/SubCategoryLandingPage';
@@ -91,7 +92,7 @@ export const App: React.FC = () => {
   const { currentUser, login, switchRole } = useAuth();
 
   const [currentPath, setCurrentPath] = useState<string>(
-    () => `${window.location.pathname || '/'}${window.location.search || ''}`
+    () => toInternalPath(`${window.location.pathname || '/'}${window.location.search || ''}`)
   );
   const [newMainMenu, setNewMainMenu] = useState<boolean>(() => {
     try {
@@ -109,7 +110,7 @@ export const App: React.FC = () => {
   // Sync with browser history and New main menu preference
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(`${window.location.pathname || '/'}${window.location.search || ''}`);
+      setCurrentPath(toInternalPath(`${window.location.pathname || '/'}${window.location.search || ''}`));
     };
     const handleMenuSync = () => {
       try {
@@ -126,8 +127,20 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const navigate = (path: string) => {
-    window.history.pushState({}, '', path);
+  // Keep the address bar on clean, role-scoped URLs (/client/..., /talent/..., /account/...)
+  // while the router keeps using its internal route keys.
+  useEffect(() => {
+    const internal = toInternalPath(currentPath);
+    const pretty = toPrettyPath(internal, currentUser?.active_role);
+    const actual = `${window.location.pathname}${window.location.search}`;
+    if (pretty !== actual && !pretty.includes('#')) {
+      window.history.replaceState(window.history.state, '', `${pretty}${window.location.hash}`);
+    }
+  });
+
+  const navigate = (rawPath: string) => {
+    const path = toInternalPath(rawPath);
+    window.history.pushState({}, '', toPrettyPath(path, currentUser?.active_role));
     setCurrentPath(path);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
