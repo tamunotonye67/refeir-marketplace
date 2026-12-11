@@ -388,7 +388,7 @@ export const App: React.FC = () => {
       case '/client-referrals':
       case '/referrals':
         if (!currentUser) {
-          return <AuthGateWall pageName="My Referrals" roleRequired="Client" onNavigate={navigate} />;
+          return <AuthGateWall pageName="Partners" roleRequired="Client" onNavigate={navigate} />;
         }
         return (currentUser.active_role || '').toUpperCase() === 'CLIENT' ? (
           <ClientReferralsPage onNavigate={navigate} />

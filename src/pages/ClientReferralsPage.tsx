@@ -590,7 +590,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       {/* Page Header */}
       <header className="rf-cr-header">
         <div>
-          <h1 className="rf-cr-title">My Referrals</h1>
+          <h1 className="rf-cr-title">Partners</h1>
           <p className="rf-cr-sub">
             Refer a business by email or share your referral link. We&apos;ll show its progress here.
           </p>
