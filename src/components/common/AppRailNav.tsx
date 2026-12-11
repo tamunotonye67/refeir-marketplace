@@ -586,26 +586,41 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     <span>My profile</span>
                   </span>
                 </button>
-                <button
-                  type="button"
-                  className="rf-rail-drawer-item"
-                  onClick={() => go(dashboardPath)}
-                >
-                  <span className="rf-rail-drawer-item-left">
-                    <TrendingUp size={18} />
-                    <span>Stats and trends</span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="rf-rail-drawer-item"
-                  onClick={() => go('/pricing')}
-                >
-                  <span className="rf-rail-drawer-item-left">
-                    <CreditCard size={18} />
-                    <span>Membership</span>
-                  </span>
-                </button>
+                {activeRole === 'CLIENT' ? (
+                  <button
+                    type="button"
+                    className="rf-rail-drawer-item"
+                    onClick={() => go('/talents?tab=company-hires')}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <Users size={18} />
+                      <span>Teams</span>
+                    </span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="rf-rail-drawer-item"
+                      onClick={() => go(dashboardPath)}
+                    >
+                      <span className="rf-rail-drawer-item-left">
+                        <TrendingUp size={18} />
+                        <span>Stats and trends</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-rail-drawer-item"
+                      onClick={() => go('/pricing')}
+                    >
+                      <span className="rf-rail-drawer-item-left">
+                        <CreditCard size={18} />
+                        <span>Membership</span>
+                      </span>
+                    </button>
+                  </>
+                )}
 
                 {showProCard && !currentUser?.is_pro && (
                   <div
@@ -618,16 +633,18 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     }}
                   >
                     <span className="rf-rail-pro-title">
-                      <span>Try Refeir Pro</span>
+                      <span>{activeRole === 'CLIENT' ? 'Try Business Plus' : 'Try Refeir Pro'}</span>
                       <ArrowRight size={14} />
                     </span>
                     <p className="rf-rail-pro-desc">
-                      Subscribers get priority job pings and faster escrow payouts. Cancel anytime.
+                      {activeRole === 'CLIENT'
+                        ? 'Upgrade for quicker access to the top 1% of talent. No upfront costs.'
+                        : 'Subscribers get priority job pings and faster escrow payouts. Cancel anytime.'}
                     </p>
                     <button
                       type="button"
                       className="rf-rail-pro-close"
-                      aria-label="Dismiss Refeir Pro card"
+                      aria-label={activeRole === 'CLIENT' ? 'Dismiss Business Plus card' : 'Dismiss Refeir Pro card'}
                       onClick={e => {
                         e.stopPropagation();
                         setShowProCard(false);
@@ -641,16 +658,29 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  className="rf-rail-drawer-item"
-                  onClick={() => go('/wallet')}
-                >
-                  <span className="rf-rail-drawer-item-left">
-                    <Zap size={18} />
-                    <span>Refeir Credits</span>
-                  </span>
-                </button>
+                {activeRole === 'CLIENT' ? (
+                  <button
+                    type="button"
+                    className="rf-rail-drawer-item"
+                    onClick={() => go('/pricing')}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <CreditCard size={18} />
+                      <span>Membership</span>
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="rf-rail-drawer-item"
+                    onClick={() => go('/wallet')}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <Zap size={18} />
+                      <span>Refeir Credits</span>
+                    </span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className="rf-rail-drawer-item"
@@ -1395,18 +1425,29 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <span>My profile</span>
               </span>
             </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go(dashboardPath)}>
-              <span className="rf-rail-pop-item-left">
-                <TrendingUp size={16} />
-                <span>Stats and trends</span>
-              </span>
-            </button>
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/pricing')}>
-              <span className="rf-rail-pop-item-left">
-                <CreditCard size={16} />
-                <span>Membership</span>
-              </span>
-            </button>
+            {activeRole === 'CLIENT' ? (
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/talents?tab=company-hires')}>
+                <span className="rf-rail-pop-item-left">
+                  <Users size={16} />
+                  <span>Teams</span>
+                </span>
+              </button>
+            ) : (
+              <>
+                <button type="button" className="rf-rail-pop-item" onClick={() => go(dashboardPath)}>
+                  <span className="rf-rail-pop-item-left">
+                    <TrendingUp size={16} />
+                    <span>Stats and trends</span>
+                  </span>
+                </button>
+                <button type="button" className="rf-rail-pop-item" onClick={() => go('/pricing')}>
+                  <span className="rf-rail-pop-item-left">
+                    <CreditCard size={16} />
+                    <span>Membership</span>
+                  </span>
+                </button>
+              </>
+            )}
           </div>
 
           {showProCard && !currentUser?.is_pro && (
@@ -1420,16 +1461,18 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               }}
             >
               <span className="rf-rail-pro-title">
-                <span>Try Refeir Pro</span>
+                <span>{activeRole === 'CLIENT' ? 'Try Business Plus' : 'Try Refeir Pro'}</span>
                 <ArrowRight size={14} />
               </span>
               <p className="rf-rail-pro-desc">
-                Subscribers get priority job pings and faster escrow payouts. Cancel anytime.
+                {activeRole === 'CLIENT'
+                  ? 'Upgrade for quicker access to the top 1% of talent. No upfront costs.'
+                  : 'Subscribers get priority job pings and faster escrow payouts. Cancel anytime.'}
               </p>
               <button
                 type="button"
                 className="rf-rail-pro-close"
-                aria-label="Dismiss Refeir Pro card"
+                aria-label={activeRole === 'CLIENT' ? 'Dismiss Business Plus card' : 'Dismiss Refeir Pro card'}
                 onClick={e => {
                   e.stopPropagation();
                   setShowProCard(false);
@@ -1444,12 +1487,21 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           )}
 
           <div className="rf-rail-pop-list">
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
-              <span className="rf-rail-pop-item-left">
-                <Zap size={16} />
-                <span>Refeir Credits</span>
-              </span>
-            </button>
+            {activeRole === 'CLIENT' ? (
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/pricing')}>
+                <span className="rf-rail-pop-item-left">
+                  <CreditCard size={16} />
+                  <span>Membership</span>
+                </span>
+              </button>
+            ) : (
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+                <span className="rf-rail-pop-item-left">
+                  <Zap size={16} />
+                  <span>Refeir Credits</span>
+                </span>
+              </button>
+            )}
             <button type="button" className="rf-rail-pop-item" onClick={() => go('/verification')}>
               <span className="rf-rail-pop-item-left">
                 <ShieldCheck size={16} />
