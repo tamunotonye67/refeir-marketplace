@@ -46,7 +46,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -59,6 +59,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=my-info') || query.includes('tab=personal')) return 'MY_INFO';
     if (query.includes('tab=security') || query.includes('tab=password')) return 'PASSWORD_SECURITY';
     if (query.includes('tab=teams')) return 'TEAMS';
+    if (query.includes('tab=membership')) return 'MEMBERSHIP';
     return 'ALL';
   });
   const [teamsSubTab, setTeamsSubTab] = useState<'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'>('TEAMS');
@@ -458,13 +459,13 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     );
   }
 
-  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY') {
+  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP') {
     const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
       { label: 'My info', section: 'MY_INFO' },
       { label: 'Billing & Payments', section: 'BILLING' },
       { label: 'Password & Security', section: 'PASSWORD_SECURITY' },
       { label: 'Teams & Members', section: 'TEAMS' },
-      { label: 'Membership', section: 'ALL' },
+      { label: 'Membership', section: 'MEMBERSHIP' },
       { label: 'My Referrals', path: '/scout-links' },
       { label: 'Identity Verification', section: 'VERIFICATION' },
       { label: 'Notification Settings', section: 'NOTIFICATIONS' },
@@ -571,7 +572,84 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               })}
             </nav>
 
-            {activeSection === 'PASSWORD_SECURITY' ? (
+            {activeSection === 'MEMBERSHIP' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Membership Settings
+                </h2>
+
+                <div
+                  style={{
+                    background: 'var(--rf-bg-deep)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.75rem',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1.25rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+                    <span
+                      style={{
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        letterSpacing: '0.04em',
+                        color: 'var(--rf-slate-400)',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      CURRENT PLAN
+                    </span>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      Basic
+                    </div>
+                    <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)', marginTop: '0.35rem' }}>
+                      Plan start date: 8/24/2026{' '}
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/pricing')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          textDecoration: 'underline',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: 'inherit',
+                          fontWeight: 500,
+                          cursor: 'pointer',
+                          marginLeft: '0.35rem',
+                        }}
+                      >
+                        See your plans benefits
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/pricing')}
+                    style={{
+                      border: 0,
+                      borderRadius: '999px',
+                      background: '#108a00',
+                      color: '#ffffff',
+                      padding: '0.62rem 1.4rem',
+                      fontFamily: 'inherit',
+                      fontSize: '0.9rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                    }}
+                  >
+                    Upgrade membership
+                  </button>
+                </div>
+              </div>
+            ) : activeSection === 'PASSWORD_SECURITY' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                   Password and security
