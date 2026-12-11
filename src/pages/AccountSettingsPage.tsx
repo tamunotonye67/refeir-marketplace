@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { StatementOfAccountModal } from '../components/wallet/StatementOfAccountModal';
 import { AddPayoutMethodModal } from '../components/wallet/AddPayoutMethodModal';
+import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
 import { TAX_JURISDICTIONS, getTaxJurisdiction } from '../data/taxJurisdictions';
 import { TaxIdType, TaxBusinessType } from '../types';
 import {
@@ -50,6 +52,16 @@ import {
 interface AccountSettingsPageProps {
   onNavigate?: (path: string) => void;
   currentPath?: string;
+}
+
+interface TeamMemberRecord {
+  id: string;
+  name: string;
+  email: string;
+  team: string;
+  roles: string[];
+  isDefaultAi?: boolean;
+  roleSummary?: string;
 }
 
 type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
@@ -101,6 +113,16 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [memberSortBy, setMemberSortBy] = useState('Most recent');
   const [openMemberDropdown, setOpenMemberDropdown] = useState<'TEAM' | 'SORT' | null>(null);
   const [openMemberActionId, setOpenMemberActionId] = useState<string | null>(null);
+  const [memberActionMenuPos, setMemberActionMenuPos] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+  } | null>(null);
+  const [selectedMemberDetail, setSelectedMemberDetail] = useState<TeamMemberRecord | null>(null);
+  const memberActionTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const memberActionMenuRef = useRef<HTMLDivElement | null>(null);
+  const memberFiltersRef = useRef<HTMLDivElement | null>(null);
   const [showMemberFilterModal, setShowMemberFilterModal] = useState(false);
   const [memberFilterUserType, setMemberFilterUserType] = useState('User type');
   const [memberFilterFromDate, setMemberFilterFromDate] = useState('');
@@ -137,6 +159,114 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const isTalent = activeRole === 'TALENT';
   const isScout = activeRole === 'SCOUT';
   const isAgency = activeRole === 'AGENCY';
+
+  const closeMemberActionMenu = useCallback(() => {
+    setOpenMemberActionId(null);
+    setMemberActionMenuPos(null);
+    memberActionTriggerRef.current = null;
+  }, []);
+
+  const computeMemberActionMenuPos = useCallback((buttonEl: HTMLButtonElement) => {
+    const rect = buttonEl.getBoundingClientRect();
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const margin = 8;
+    const width = Math.min(212, Math.max(160, viewportW - margin * 2));
+    const estimatedHeight = 112;
+    const left = Math.max(margin, Math.min(rect.right - width, viewportW - width - margin));
+    const spaceBelow = viewportH - rect.bottom - margin;
+    const spaceAbove = rect.top - margin;
+
+    if (spaceBelow < estimatedHeight + 8 && spaceAbove >= estimatedHeight + 8) {
+      return {
+        bottom: Math.max(margin, viewportH - rect.top + 8),
+        left,
+        width,
+      };
+    }
+
+    return {
+      top: Math.max(margin, Math.min(rect.bottom + 8, viewportH - estimatedHeight - margin)),
+      left,
+      width,
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!openMemberActionId) return;
+
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (memberActionMenuRef.current?.contains(target)) return;
+      if (memberActionTriggerRef.current?.contains(target)) return;
+      closeMemberActionMenu();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        const trigger = memberActionTriggerRef.current;
+        closeMemberActionMenu();
+        trigger?.focus();
+      }
+    };
+
+    const handleReposition = () => {
+      const trigger = memberActionTriggerRef.current;
+      if (!trigger || !document.body.contains(trigger)) {
+        closeMemberActionMenu();
+        return;
+      }
+      const rect = trigger.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) {
+        closeMemberActionMenu();
+        return;
+      }
+      setMemberActionMenuPos(computeMemberActionMenuPos(trigger));
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', handleReposition, true);
+    window.addEventListener('resize', handleReposition);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleReposition, true);
+      window.removeEventListener('resize', handleReposition);
+    };
+  }, [openMemberActionId, closeMemberActionMenu, computeMemberActionMenuPos]);
+
+  useEffect(() => {
+    if (!openMemberDropdown) return;
+
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (target && memberFiltersRef.current?.contains(target)) return;
+      setOpenMemberDropdown(null);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMemberDropdown(null);
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMemberDropdown]);
+
+  useEffect(() => {
+    closeMemberActionMenu();
+    setOpenMemberDropdown(null);
+  }, [teamsSubTab, activeSection, closeMemberActionMenu]);
 
   useEffect(() => {
     if (activeSection === 'TEAMS' && !isClient && !isAgency) {
@@ -491,13 +621,16 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               )}
             </div>
           ) : teamsSubTab === 'MEMBERS' ? (() => {
-            const allMembers = [
+            const allMembers: TeamMemberRecord[] = [
               {
                 id: 'mem-1',
-                name: 'Uma Recruiter',
+                name: 'Refrica Recruiter',
                 email: '7jnfmyqbcgtbsq4r@sva.internal.refeir.africa',
                 team: companyName || 'Taylor Tamunotonye',
-                roles: ['UBO_SOURCER', 'Recruiter'],
+                roles: ['REFEIR_AI', 'Recruiter'],
+                isDefaultAi: true,
+                roleSummary:
+                  'Added as a team member by default so Refeir AI (Refrica) can handle talent sourcing, proposal screening, and recruiting for your jobs.',
               },
             ];
             const filteredMembers = allMembers
@@ -513,6 +646,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 if (memberSortBy === 'Z to A') return b.name.localeCompare(a.name);
                 return 0;
               });
+            const activeActionMember = openMemberActionId
+              ? filteredMembers.find(m => m.id === openMemberActionId) || null
+              : null;
 
             return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -540,7 +676,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 </div>
 
                 {/* Filter & Search Bar */}
-                <div style={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: '0.9rem' }}>
+                <div
+                  ref={memberFiltersRef}
+                  className="rf-members-filter-bar"
+                  style={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: '0.9rem' }}
+                >
                   {/* Search by name or email */}
                   <div style={{ flex: '2 1 250px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                     <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
@@ -560,6 +700,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       <Search size={16} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
                       <input
                         type="text"
+                        className="rf-members-search-input"
                         value={memberSearch}
                         onChange={e => setMemberSearch(e.target.value)}
                         placeholder="Search by name or email"
@@ -583,6 +724,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     <button
                       type="button"
                       onClick={() => {
+                        closeMemberActionMenu();
                         setMemberTeamSearch('');
                         setOpenMemberDropdown(prev => (prev === 'TEAM' ? null : 'TEAM'));
                       }}
@@ -612,7 +754,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           position: 'absolute',
                           top: 'calc(100% + 6px)',
                           left: 0,
-                          width: '280px',
+                          width: 'min(280px, calc(100vw - 2rem))',
                           maxWidth: 'calc(100vw - 2rem)',
                           background: 'var(--rf-bg-card)',
                           border: '1px solid var(--rf-navy-border)',
@@ -639,6 +781,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           <Search size={15} color="var(--rf-slate-400)" />
                           <input
                             type="text"
+                            className="rf-members-search-input"
                             value={memberTeamSearch}
                             onChange={e => setMemberTeamSearch(e.target.value)}
                             placeholder="Search"
@@ -691,7 +834,10 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Sorted by</span>
                     <button
                       type="button"
-                      onClick={() => setOpenMemberDropdown(prev => (prev === 'SORT' ? null : 'SORT'))}
+                      onClick={() => {
+                        closeMemberActionMenu();
+                        setOpenMemberDropdown(prev => (prev === 'SORT' ? null : 'SORT'));
+                      }}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -718,7 +864,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           position: 'absolute',
                           top: 'calc(100% + 6px)',
                           left: 0,
-                          width: '185px',
+                          width: 'min(185px, calc(100vw - 2rem))',
                           maxWidth: 'calc(100vw - 2rem)',
                           background: 'var(--rf-bg-card)',
                           border: '1px solid var(--rf-navy-border)',
@@ -762,7 +908,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   {/* Filters button */}
                   <button
                     type="button"
-                    onClick={() => setShowMemberFilterModal(true)}
+                    onClick={() => {
+                      closeMemberActionMenu();
+                      setOpenMemberDropdown(null);
+                      setShowMemberFilterModal(true);
+                    }}
                     style={{
                       border: 0,
                       background: 'transparent',
@@ -783,7 +933,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 </div>
 
                 {/* Members Table */}
-                <div style={{ overflowX: 'auto' }}>
+                <div className="rf-members-table-wrap">
                   <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '580px' }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--rf-navy-border)', textAlign: 'left' }}>
@@ -803,18 +953,40 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                                   width: '40px',
                                   height: '40px',
                                   borderRadius: '50%',
-                                  background: '#cbd5e1',
-                                  color: '#64748b',
+                                  background: member.isDefaultAi ? 'rgba(16, 138, 0, 0.12)' : '#cbd5e1',
+                                  border: member.isDefaultAi ? '1px solid rgba(16, 138, 0, 0.25)' : 'none',
+                                  color: member.isDefaultAi ? '#108a00' : '#64748b',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   flexShrink: 0,
                                 }}
                               >
-                                <User size={18} />
+                                {member.isDefaultAi ? <RefeirAiIcon variant="2d" size={20} /> : <User size={18} />}
                               </div>
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontSize: '0.94rem', fontWeight: 500, color: 'var(--rf-cream)' }}>{member.name}</div>
+                                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem' }}>
+                                  <span style={{ fontSize: '0.94rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                                    {member.name}
+                                  </span>
+                                  {member.isDefaultAi && (
+                                    <span
+                                      style={{
+                                        fontSize: '0.7rem',
+                                        fontWeight: 600,
+                                        color: '#108a00',
+                                        background: 'rgba(16, 138, 0, 0.1)',
+                                        border: '1px solid rgba(16, 138, 0, 0.22)',
+                                        borderRadius: '999px',
+                                        padding: '0.1rem 0.5rem',
+                                        lineHeight: 1.4,
+                                        whiteSpace: 'nowrap',
+                                      }}
+                                    >
+                                      Default AI
+                                    </span>
+                                  )}
+                                </div>
                                 <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', wordBreak: 'break-all' }}>{member.email}</div>
                               </div>
                             </div>
@@ -842,11 +1014,22 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                               ))}
                             </div>
                           </td>
-                          <td style={{ padding: '1.1rem 0.75rem', textAlign: 'right', position: 'relative' }}>
+                          <td style={{ padding: '1.1rem 0.75rem', textAlign: 'right' }}>
                             <button
                               type="button"
-                              aria-label="Member actions"
-                              onClick={() => setOpenMemberActionId(prev => (prev === member.id ? null : member.id))}
+                              aria-label={`Actions for ${member.name}`}
+                              aria-haspopup="menu"
+                              aria-expanded={openMemberActionId === member.id}
+                              onClick={e => {
+                                if (openMemberActionId === member.id) {
+                                  closeMemberActionMenu();
+                                  return;
+                                }
+                                setOpenMemberDropdown(null);
+                                memberActionTriggerRef.current = e.currentTarget;
+                                setMemberActionMenuPos(computeMemberActionMenuPos(e.currentTarget));
+                                setOpenMemberActionId(member.id);
+                              }}
                               style={{
                                 width: '36px',
                                 height: '36px',
@@ -862,78 +1045,222 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                             >
                               <MoreHorizontal size={17} />
                             </button>
-
-                            {openMemberActionId === member.id && (
-                              <div
-                                style={{
-                                  position: 'absolute',
-                                  top: 'calc(100% - 4px)',
-                                  right: '0.75rem',
-                                  width: '195px',
-                                  maxWidth: 'calc(100vw - 2rem)',
-                                  background: 'var(--rf-bg-card)',
-                                  border: '1px solid var(--rf-navy-border)',
-                                  borderRadius: '14px',
-                                  boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
-                                  padding: '0.5rem',
-                                  zIndex: 30,
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  gap: '0.15rem',
-                                  textAlign: 'left',
-                                }}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMemberActionId(null);
-                                    showToast('Member Details', `${member.name} (${member.roles.join(', ')})`, 'INFO');
-                                  }}
-                                  style={{
-                                    border: 0,
-                                    background: 'transparent',
-                                    color: 'var(--rf-cream)',
-                                    padding: '0.58rem 0.8rem',
-                                    borderRadius: '8px',
-                                    fontFamily: 'inherit',
-                                    fontSize: '0.9rem',
-                                    fontWeight: 500,
-                                    textAlign: 'left',
-                                    cursor: 'pointer',
-                                  }}
-                                >
-                                  View user details
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMemberActionId(null);
-                                    setTeamsSubTab('TEAMS');
-                                    setCreatingTeamInline(true);
-                                  }}
-                                  style={{
-                                    border: 0,
-                                    background: 'transparent',
-                                    color: 'var(--rf-cream)',
-                                    padding: '0.58rem 0.8rem',
-                                    borderRadius: '8px',
-                                    fontFamily: 'inherit',
-                                    fontSize: '0.9rem',
-                                    fontWeight: 500,
-                                    textAlign: 'left',
-                                    cursor: 'pointer',
-                                  }}
-                                >
-                                  Invite to a new team
-                                </button>
-                              </div>
-                            )}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
+
+                {/* Portaled Member Action Menu (renders outside overflow-x container so it is never clipped) */}
+                {activeActionMember && memberActionMenuPos && typeof document !== 'undefined' && createPortal(
+                  <div
+                    ref={memberActionMenuRef}
+                    role="menu"
+                    aria-label={`${activeActionMember.name} actions`}
+                    className="rf-member-action-menu"
+                    style={{
+                      top: memberActionMenuPos.top,
+                      bottom: memberActionMenuPos.bottom,
+                      left: memberActionMenuPos.left,
+                      width: `${memberActionMenuPos.width}px`,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-member-action-item"
+                      onClick={() => {
+                        closeMemberActionMenu();
+                        setSelectedMemberDetail(activeActionMember);
+                      }}
+                    >
+                      View user details
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="rf-member-action-item"
+                      onClick={() => {
+                        closeMemberActionMenu();
+                        setTeamsSubTab('TEAMS');
+                        setCreatingTeamInline(true);
+                      }}
+                    >
+                      Invite to a new team
+                    </button>
+                  </div>,
+                  document.body
+                )}
+
+                {/* Member Details Modal */}
+                {selectedMemberDetail && (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`${selectedMemberDetail.name} details`}
+                    onClick={e => {
+                      if (e.target === e.currentTarget) setSelectedMemberDetail(null);
+                    }}
+                    style={{
+                      position: 'fixed',
+                      inset: 0,
+                      zIndex: 90,
+                      background: 'rgba(15, 23, 42, 0.45)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '1rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '100%',
+                        maxWidth: 'min(calc(100vw - 1rem), 480px)',
+                        maxHeight: 'calc(100dvh - 2rem)',
+                        overflowY: 'auto',
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '18px',
+                        padding: '1.5rem',
+                        boxShadow: '0 22px 48px rgba(15, 23, 42, 0.25)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1.15rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.85rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+                          <div
+                            style={{
+                              width: '44px',
+                              height: '44px',
+                              borderRadius: '50%',
+                              background: selectedMemberDetail.isDefaultAi ? 'rgba(16, 138, 0, 0.12)' : '#cbd5e1',
+                              border: selectedMemberDetail.isDefaultAi ? '1px solid rgba(16, 138, 0, 0.25)' : 'none',
+                              color: selectedMemberDetail.isDefaultAi ? '#108a00' : '#64748b',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {selectedMemberDetail.isDefaultAi ? <RefeirAiIcon variant="2d" size={22} /> : <User size={20} />}
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              {selectedMemberDetail.name}
+                            </h3>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)', wordBreak: 'break-all', marginTop: '0.15rem' }}>
+                              {selectedMemberDetail.email}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Close member details"
+                          onClick={() => setSelectedMemberDetail(null)}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: 'var(--rf-slate-400)',
+                            fontSize: '1.5rem',
+                            lineHeight: 1,
+                            cursor: 'pointer',
+                            padding: '0.15rem 0.35rem',
+                            flexShrink: 0,
+                          }}
+                        >
+                          &times;
+                        </button>
+                      </div>
+
+                      {selectedMemberDetail.roleSummary && (
+                        <div
+                          style={{
+                            background: 'rgba(16, 138, 0, 0.08)',
+                            border: '1px solid rgba(16, 138, 0, 0.22)',
+                            borderRadius: '12px',
+                            padding: '0.85rem 1rem',
+                            fontSize: '0.86rem',
+                            lineHeight: 1.5,
+                            color: 'var(--rf-cream)',
+                          }}
+                        >
+                          {selectedMemberDetail.roleSummary}
+                        </div>
+                      )}
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', borderTop: '1px solid var(--rf-navy-border)', paddingTop: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', fontSize: '0.88rem' }}>
+                          <span style={{ color: 'var(--rf-slate-400)' }}>Team</span>
+                          <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>{selectedMemberDetail.team}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.88rem' }}>
+                          <span style={{ color: 'var(--rf-slate-400)' }}>Assigned roles</span>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                            {selectedMemberDetail.roles.map(role => (
+                              <span
+                                key={role}
+                                style={{
+                                  border: '1px solid var(--rf-navy-border)',
+                                  borderRadius: '6px',
+                                  padding: '0.24rem 0.6rem',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 500,
+                                  color: 'var(--rf-cream)',
+                                  background: 'var(--rf-bg-deep)',
+                                }}
+                              >
+                                {role}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.25rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMemberDetail(null)}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: 'var(--rf-cream)',
+                            padding: '0.55rem 0.85rem',
+                            fontFamily: 'inherit',
+                            fontSize: '0.9rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Close
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedMemberDetail(null);
+                            setTeamsSubTab('TEAMS');
+                            setCreatingTeamInline(true);
+                          }}
+                          style={{
+                            border: 0,
+                            borderRadius: '999px',
+                            background: '#108a00',
+                            color: '#ffffff',
+                            padding: '0.58rem 1.35rem',
+                            fontFamily: 'inherit',
+                            fontSize: '0.9rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Invite to a new team
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Filter by Modal */}
                 {showMemberFilterModal && (
@@ -1385,7 +1712,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     ...(isClient || isAgency ? [{ label: 'Teams & Members', section: 'TEAMS' as SettingsSection }] : []),
     { label: 'Membership', section: 'MEMBERSHIP' },
     ...(isTalent ? [{ label: 'Profile Settings', path: '/profile-settings' }] : []),
-    { label: 'My Referrals', path: '/scout-links' },
+    { label: 'My Referrals', path: isClient ? '/client-referrals' : '/scout-links' },
     { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
     { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
     { label: 'Tax Information', section: 'TAX_INFO' },

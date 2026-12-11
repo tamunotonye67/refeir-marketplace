@@ -69,6 +69,7 @@ import { LinkTelemetryPage } from './pages/LinkTelemetryPage';
 import { ConversionRatesPage } from './pages/ConversionRatesPage';
 import { ActiveIntroductionsPage } from './pages/ActiveIntroductionsPage';
 import { ScoutLinksPage } from './pages/ScoutLinksPage';
+import { ClientReferralsPage } from './pages/ClientReferralsPage';
 import { SubCategoryLandingPage } from './pages/SubCategoryLandingPage';
 import { AuthGateWall } from './components/common/AuthGateWall';
 import { RoleOnboardingGate } from './components/common/RoleOnboardingGate';
@@ -384,11 +385,24 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Introductions" roleRequired="Scout" onNavigate={navigate} />;
         }
         return <ActiveIntroductionsPage onNavigate={navigate} />;
+      case '/client-referrals':
+      case '/referrals':
+        if (!currentUser) {
+          return <AuthGateWall pageName="My Referrals" roleRequired="Client" onNavigate={navigate} />;
+        }
+        return (currentUser.active_role || '').toUpperCase() === 'CLIENT' ? (
+          <ClientReferralsPage onNavigate={navigate} />
+        ) : (
+          <ScoutLinksPage onNavigate={navigate} />
+        );
       case '/scout-links':
       case '/scout/links':
       case '/qr':
         if (!currentUser) {
           return <AuthGateWall pageName="Referral Links" roleRequired="Scout" onNavigate={navigate} />;
+        }
+        if ((currentUser.active_role || '').toUpperCase() === 'CLIENT') {
+          return <ClientReferralsPage onNavigate={navigate} />;
         }
         return <ScoutLinksPage onNavigate={navigate} />;
       case '/dashboard/talent':
@@ -712,6 +726,8 @@ export const App: React.FC = () => {
     basePath === '/disputes' ||
     basePath === '/settings' ||
     basePath === '/account-settings' ||
+    basePath === '/client-referrals' ||
+    basePath === '/referrals' ||
     basePath === '/profile' ||
     basePath === '/account/profile' ||
     basePath === '/demo-tour' ||

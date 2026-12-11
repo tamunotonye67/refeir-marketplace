@@ -13901,3 +13901,64 @@ textarea.rf-ai-pricing-input:hover,
   }
 }
 
+/* ============================================================================
+   ACCOUNT SETTINGS — TEAMS & MEMBERS ACTION MENU
+   ============================================================================ */
+.rf-member-action-menu {
+  position: fixed;
+  z-index: 1000;
+  max-width: calc(100vw - 1rem);
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.rf-member-action-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--rf-cream);
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rf-member-action-item:hover,
+.rf-member-action-item:focus-visible {
+  background: rgba(148, 163, 184, 0.14);
+  outline: none;
+}
+
+.rf-members-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .rf-members-search-input {
+    font-size: 16px !important;
+  }
+
+  .rf-members-filter-bar {
+    gap: 0.75rem !important;
+  }
+}
+
+

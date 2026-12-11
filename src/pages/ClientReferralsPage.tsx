@@ -1,0 +1,1303 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useNotification } from '../context/NotificationContext';
+import '../styles/client-referrals.css';
+import {
+  ArrowLeft,
+  BookOpen,
+  Building2,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Copy,
+  CreditCard,
+  ExternalLink,
+  Info,
+  Link2,
+  Mail,
+  Percent,
+  Plus,
+  RefreshCw,
+  Search,
+  Send,
+  Share2,
+  ShieldCheck,
+  Wallet,
+  X
+} from 'lucide-react';
+
+interface ClientReferralsPageProps {
+  onNavigate: (path: string) => void;
+}
+
+type ReferralStatus = 'INVITED' | 'SIGNED_UP' | 'PAYING' | 'REWARDED';
+type ChartMetric = 'EARNED' | 'PENDING';
+type ChartMode = 'PER_PERIOD' | 'CUMULATIVE';
+type ChartInterval = 'WEEKLY' | 'MONTHLY' | 'DAILY';
+type ResourceTopicId = 'overview' | 'payments' | 'subscriptions' | 'payouts' | 'fees';
+
+interface ClientReferralRecord {
+  id: string;
+  businessName: string;
+  contactEmail: string;
+  status: ReferralStatus;
+  invitedAt: string;
+  earnedUsd: number;
+  pendingUsd: number;
+  commissionEvents: number;
+  note?: string;
+}
+
+interface ClientReferralLink {
+  id: string;
+  label: string;
+  code: string;
+  createdAt: string;
+}
+
+const STATUS_LABELS: Record<ReferralStatus, string> = {
+  INVITED: 'Invited',
+  SIGNED_UP: 'Signed up',
+  PAYING: 'Paying client',
+  REWARDED: 'Rewarded',
+};
+
+const RESOURCE_TOPICS: Record<
+  ResourceTopicId,
+  {
+    title: string;
+    subtitle: string;
+    bullets: string[];
+    actionLabel?: string;
+    actionPath?: string;
+  }
+> = {
+  overview: {
+    title: 'General overview',
+    subtitle: 'Earn rewards whenever a business you refer hires and pays talent on Refeir.',
+    bullets: [
+      'Invite founders, hiring managers, or companies directly by email or share your personal client referral link.',
+      'Unlike Scout talent referrals, Client Referrals are built specifically for referring paying businesses and hiring teams.',
+      'Attribution stays active for 90 days from the date your invite is opened or sent.',
+    ],
+  },
+  payments: {
+    title: 'Payments',
+    subtitle: 'How referred business spend qualifies for commission.',
+    bullets: [
+      'A referral qualifies as soon as the invited business funds and releases their first escrow milestone on Refeir.',
+      'Milestone releases made via USD card, bank transfer, or Refeir Wallet all count automatically.',
+      'Refunded or disputed escrow amounts are excluded until resolved.',
+    ],
+    actionLabel: 'Billing & Payments',
+    actionPath: '/settings?tab=billing',
+  },
+  subscriptions: {
+    title: 'Subscriptions',
+    subtitle: 'Extra credits when referred companies upgrade their hiring plan.',
+    bullets: [
+      'When a referred business upgrades to Business Plus or Enterprise, your account earns a matching hiring credit.',
+      'Subscription referral credits apply automatically to your next invoice or escrow deposit.',
+    ],
+    actionLabel: 'View plans',
+    actionPath: '/pricing',
+  },
+  payouts: {
+    title: 'Payouts',
+    subtitle: 'Where your client referral rewards settle.',
+    bullets: [
+      'Approved referral rewards settle directly into your Refeir Wallet balance within 48 hours of milestone release.',
+      'Use your earned balance to fund future talent milestones with zero processing fee, or withdraw to your verified payout account.',
+    ],
+    actionLabel: 'Open Wallet',
+    actionPath: '/wallet',
+  },
+  fees: {
+    title: 'Fees & reward rates',
+    subtitle: 'Transparent economics with zero hidden deductions.',
+    bullets: [
+      'Earn 5% of a referred business’s first $5,000 in released milestones (up to $250 per referred company).',
+      'Zero platform fee when applying referral rewards toward your own Refeir hiring balance.',
+      'No cap on the number of paying businesses you can refer.',
+    ],
+  },
+};
+
+function formatUsd(amount: number): string {
+  return `$${amount.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatShortDate(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function buildInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'RF';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function buildClientCode(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  }
+  const suffix = Math.abs(hash).toString(36).toUpperCase().slice(0, 6).padEnd(6, 'X');
+  return `CL-${suffix}`;
+}
+
+export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavigate }) => {
+  const { currentUser } = useAuth();
+  const { showToast } = useNotification();
+
+  const userId = currentUser?.id || 'client-default';
+  const partnerDisplayName = useMemo(() => {
+    const full = `${currentUser?.first_name || ''} ${currentUser?.last_name || ''}`.trim();
+    return full || 'Refeir Client';
+  }, [currentUser?.first_name, currentUser?.last_name]);
+
+  const partnerInitials = useMemo(() => buildInitials(partnerDisplayName), [partnerDisplayName]);
+  const defaultCode = useMemo(
+    () => buildClientCode(currentUser?.email || partnerDisplayName),
+    [currentUser?.email, partnerDisplayName]
+  );
+
+  const storageKeyReferrals = `refeir_client_referrals_${userId}`;
+  const storageKeyLinks = `refeir_client_referral_links_${userId}`;
+
+  const [referrals, setReferrals] = useState<ClientReferralRecord[]>(() => {
+    try {
+      const saved = localStorage.getItem(storageKeyReferrals);
+      return saved ? (JSON.parse(saved) as ClientReferralRecord[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [links, setLinks] = useState<ClientReferralLink[]>(() => {
+    try {
+      const saved = localStorage.getItem(storageKeyLinks);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ClientReferralLink[];
+        if (parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return [
+      {
+        id: 'default-link',
+        label: 'Primary client referral link',
+        code: defaultCode,
+        createdAt: new Date().toISOString().split('T')[0],
+      },
+    ];
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKeyReferrals, JSON.stringify(referrals));
+    } catch {}
+  }, [referrals, storageKeyReferrals]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKeyLinks, JSON.stringify(links));
+    } catch {}
+  }, [links, storageKeyLinks]);
+
+  // Chart filter controls
+  const [chartMetric, setChartMetric] = useState<ChartMetric>('EARNED');
+  const [chartMode, setChartMode] = useState<ChartMode>('PER_PERIOD');
+  const [chartInterval, setChartInterval] = useState<ChartInterval>('WEEKLY');
+  const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
+
+  // Referrals table filters
+  const [statusFilter, setStatusFilter] = useState<'ALL' | ReferralStatus>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Modals
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [showLinksModal, setShowLinksModal] = useState(false);
+  const [showHowItWorksModal, setShowHowItWorksModal] = useState(false);
+  const [activeResource, setActiveResource] = useState<ResourceTopicId | null>(null);
+
+  // Invite form state
+  const [inviteBusinessName, setInviteBusinessName] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteNote, setInviteNote] = useState('');
+
+  // Links modal state
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [newLinkLabel, setNewLinkLabel] = useState('');
+
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setShowInviteModal(false);
+      setShowLinksModal(false);
+      setShowHowItWorksModal(false);
+      setActiveResource(null);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, []);
+
+  const primaryLinkUrl = useMemo(() => {
+    const origin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : 'https://refeir-marketplace.vercel.app';
+    const primaryCode = links[0]?.code || defaultCode;
+    return `${origin}/r/${primaryCode}`;
+  }, [links, defaultCode]);
+
+  const buildUrlForCode = (code: string) => {
+    const origin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : 'https://refeir-marketplace.vercel.app';
+    return `${origin}/r/${code}`;
+  };
+
+  // Totals
+  const totalEarned = useMemo(
+    () => referrals.reduce((sum, r) => sum + (r.earnedUsd || 0), 0),
+    [referrals]
+  );
+
+  const totalPending = useMemo(
+    () => referrals.reduce((sum, r) => sum + (r.pendingUsd || 0), 0),
+    [referrals]
+  );
+
+  const last30DaysEarned = useMemo(() => {
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    return referrals.reduce((sum, r) => {
+      const ts = new Date(r.invitedAt).getTime();
+      return !Number.isNaN(ts) && ts >= cutoff ? sum + (r.earnedUsd || 0) : sum;
+    }, 0);
+  }, [referrals]);
+
+  // Build deterministic period series for the SVG chart
+  const chartSeries = useMemo(() => {
+    const count = chartInterval === 'MONTHLY' ? 6 : chartInterval === 'DAILY' ? 14 : 12;
+    const stepDays = chartInterval === 'MONTHLY' ? 30 : chartInterval === 'DAILY' ? 1 : 15;
+    const end = new Date();
+    end.setHours(0, 0, 0, 0);
+
+    const points = Array.from({ length: count }, (_, idx) => {
+      const daysBack = (count - 1 - idx) * stepDays;
+      const dt = new Date(end.getTime() - daysBack * 24 * 60 * 60 * 1000);
+      return {
+        date: dt,
+        label: formatShortDate(dt),
+        amount: 0,
+        events: 0,
+      };
+    });
+
+    referrals.forEach(ref => {
+      const refVal = chartMetric === 'EARNED' ? ref.earnedUsd : ref.pendingUsd;
+      if (refVal <= 0) return;
+      const refTs = new Date(ref.invitedAt).getTime();
+      if (Number.isNaN(refTs)) return;
+
+      let closestIdx = points.length - 1;
+      let minDiff = Infinity;
+      points.forEach((pt, idx) => {
+        const diff = Math.abs(pt.date.getTime() - refTs);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = idx;
+        }
+      });
+      points[closestIdx].amount += refVal;
+      points[closestIdx].events += Math.max(1, ref.commissionEvents);
+    });
+
+    if (chartMode === 'CUMULATIVE') {
+      let runningAmount = 0;
+      let runningEvents = 0;
+      return points.map(pt => {
+        runningAmount += pt.amount;
+        runningEvents += pt.events;
+        return { ...pt, amount: runningAmount, events: runningEvents };
+      });
+    }
+
+    return points;
+  }, [chartInterval, chartMetric, chartMode, referrals]);
+
+  const chartHeadlineValue = chartMetric === 'EARNED' ? totalEarned : totalPending;
+  const chartMaxVal = useMemo(
+    () => Math.max(...chartSeries.map(p => p.amount), 0),
+    [chartSeries]
+  );
+
+  // SVG coordinates (viewBox 0 0 640 200)
+  const svgW = 640;
+  const svgH = 200;
+  const padX = 8;
+  const padTop = 18;
+  const padBottom = 10;
+  const baselineY = svgH - padBottom;
+  const usableH = baselineY - padTop;
+
+  const plottedPoints = useMemo(() => {
+    const denom = Math.max(1, chartSeries.length - 1);
+    return chartSeries.map((pt, idx) => {
+      const x = padX + (idx / denom) * (svgW - padX * 2);
+      const y = chartMaxVal > 0 ? baselineY - (pt.amount / chartMaxVal) * usableH : baselineY;
+      return { ...pt, x, y, pctX: (x / svgW) * 100 };
+    });
+  }, [chartSeries, chartMaxVal, baselineY, usableH]);
+
+  const linePath = useMemo(() => {
+    if (plottedPoints.length === 0) return '';
+    return plottedPoints
+      .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+      .join(' ');
+  }, [plottedPoints]);
+
+  const gridLineXs = useMemo(() => {
+    const cols = 6;
+    return Array.from({ length: cols }, (_, i) => padX + (i / (cols - 1)) * (svgW - padX * 2));
+  }, []);
+
+  const filteredReferrals = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return referrals.filter(item => {
+      if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+      if (
+        q &&
+        !item.businessName.toLowerCase().includes(q) &&
+        !item.contactEmail.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [referrals, statusFilter, searchQuery]);
+
+  const handleCopyText = async (text: string, id: string, label = 'Referral link') => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Fallback for restricted clipboard contexts
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+    setCopiedId(id);
+    showToast('Copied', `${label} copied to clipboard.`, 'SUCCESS');
+    setTimeout(() => setCopiedId(prev => (prev === id ? null : prev)), 2000);
+  };
+
+  const handleSendEmailInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = inviteEmail.trim().toLowerCase();
+    if (!email) return;
+
+    const existing = referrals.find(r => r.contactEmail.toLowerCase() === email);
+    if (existing) {
+      showToast('Already Invited', `${email} is already in your referrals list.`, 'INFO');
+      return;
+    }
+
+    const derivedName =
+      inviteBusinessName.trim() ||
+      email
+        .split('@')[1]
+        ?.split('.')[0]
+        ?.replace(/[-_]/g, ' ')
+        ?.replace(/\b\w/g, c => c.toUpperCase()) ||
+      email.split('@')[0];
+
+    const created: ClientReferralRecord = {
+      id: `cref-${Date.now()}`,
+      businessName: derivedName,
+      contactEmail: email,
+      status: 'INVITED',
+      invitedAt: new Date().toISOString().split('T')[0],
+      earnedUsd: 0,
+      pendingUsd: 0,
+      commissionEvents: 0,
+      note: inviteNote.trim() || undefined,
+    };
+
+    setReferrals(prev => [created, ...prev]);
+    setInviteBusinessName('');
+    setInviteEmail('');
+    setInviteNote('');
+    setShowInviteModal(false);
+    showToast(
+      'Referral Invite Sent',
+      `Invitation sent to ${created.businessName} (${email}).`,
+      'SUCCESS'
+    );
+  };
+
+  const handleCreateCustomLink = (e: React.FormEvent) => {
+    e.preventDefault();
+    const label = newLinkLabel.trim();
+    if (!label) return;
+    const code = buildClientCode(`${defaultCode}-${label}-${Date.now()}`);
+    const next: ClientReferralLink = {
+      id: `link-${Date.now()}`,
+      label,
+      code,
+      createdAt: new Date().toISOString().split('T')[0],
+    };
+    setLinks(prev => [next, ...prev]);
+    setNewLinkLabel('');
+    showToast('Link Created', `"${label}" referral link is ready to share.`, 'SUCCESS');
+  };
+
+  const hoveredPoint = hoveredPointIdx !== null ? plottedPoints[hoveredPointIdx] : null;
+  const activeResourceData = activeResource ? RESOURCE_TOPICS[activeResource] : null;
+
+  return (
+    <div className="rf-cr">
+      {/* Back to Account Settings */}
+      <button
+        type="button"
+        className="rf-cr-back"
+        onClick={() => onNavigate('/settings')}
+      >
+        <ArrowLeft size={15} />
+        <span>Back to settings</span>
+      </button>
+
+      {/* Page Header */}
+      <header className="rf-cr-header">
+        <div>
+          <h1 className="rf-cr-title">My Referrals</h1>
+          <p className="rf-cr-sub">
+            Refer a business by email or share your referral link. We&apos;ll show its progress here.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="rf-cr-how-btn"
+          onClick={() => setShowHowItWorksModal(true)}
+        >
+          How it works
+        </button>
+      </header>
+
+      {/* Main 2-Column Layout */}
+      <div className="rf-cr-grid">
+        {/* Left Main Column */}
+        <div className="rf-cr-main">
+          {/* Earnings Over Time Card */}
+          <section className="rf-cr-card" aria-label="Earnings over time">
+            <div className="rf-cr-chart-head">
+              <div>
+                <div className="rf-cr-chart-label">
+                  {chartMetric === 'EARNED' ? 'Earnings over time' : 'Pending rewards over time'}
+                </div>
+                <div className="rf-cr-chart-amount">{formatUsd(chartHeadlineValue)}</div>
+              </div>
+
+              <div className="rf-cr-controls">
+                <div className="rf-cr-select-wrap">
+                  <select
+                    aria-label="Metric"
+                    className="rf-cr-select"
+                    value={chartMetric}
+                    onChange={e => setChartMetric(e.target.value as ChartMetric)}
+                  >
+                    <option value="EARNED">Earned</option>
+                    <option value="PENDING">Pending</option>
+                  </select>
+                  <ChevronDown size={14} className="rf-cr-select-icon" aria-hidden="true" />
+                </div>
+
+                <div className="rf-cr-select-wrap">
+                  <select
+                    aria-label="Aggregation mode"
+                    className="rf-cr-select"
+                    value={chartMode}
+                    onChange={e => setChartMode(e.target.value as ChartMode)}
+                  >
+                    <option value="PER_PERIOD">Per period</option>
+                    <option value="CUMULATIVE">Cumulative</option>
+                  </select>
+                  <ChevronDown size={14} className="rf-cr-select-icon" aria-hidden="true" />
+                </div>
+
+                <div className="rf-cr-select-wrap">
+                  <select
+                    aria-label="Time interval"
+                    className="rf-cr-select"
+                    value={chartInterval}
+                    onChange={e => {
+                      setChartInterval(e.target.value as ChartInterval);
+                      setHoveredPointIdx(null);
+                    }}
+                  >
+                    <option value="WEEKLY">Weekly</option>
+                    <option value="MONTHLY">Monthly</option>
+                    <option value="DAILY">Daily</option>
+                  </select>
+                  <ChevronDown size={14} className="rf-cr-select-icon" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive SVG Chart */}
+            <div
+              className="rf-cr-chart-stage"
+              onMouseLeave={() => setHoveredPointIdx(null)}
+            >
+              {hoveredPoint && (
+                <div
+                  className="rf-cr-chart-tooltip"
+                  style={{
+                    left: `${Math.min(82, Math.max(18, hoveredPoint.pctX))}%`,
+                  }}
+                >
+                  <div className="rf-cr-chart-tooltip-date">{hoveredPoint.label}</div>
+                  <div className="rf-cr-chart-tooltip-val">
+                    {chartMetric === 'EARNED' ? 'Earned' : 'Pending'}: {formatUsd(hoveredPoint.amount)}
+                  </div>
+                  <div className="rf-cr-chart-tooltip-sub">
+                    {hoveredPoint.events} {hoveredPoint.events === 1 ? 'commission event' : 'commission events'}
+                  </div>
+                </div>
+              )}
+
+              {chartMaxVal === 0 && (
+                <div className="rf-cr-chart-empty-label">
+                  No commission earnings for this period.
+                </div>
+              )}
+
+              <svg
+                className="rf-cr-chart-svg"
+                viewBox={`0 0 ${svgW} ${svgH}`}
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="Client referral earnings chart"
+              >
+                {/* Vertical dashed gridlines */}
+                {gridLineXs.map((gx, i) => (
+                  <line
+                    key={i}
+                    x1={gx}
+                    y1={padTop}
+                    x2={gx}
+                    y2={baselineY}
+                    stroke="var(--rf-navy-border)"
+                    strokeWidth="1"
+                    strokeDasharray="3 4"
+                  />
+                ))}
+
+                {/* Active hover vertical guide */}
+                {hoveredPoint && (
+                  <line
+                    x1={hoveredPoint.x}
+                    y1={padTop}
+                    x2={hoveredPoint.x}
+                    y2={baselineY}
+                    stroke="rgba(16, 138, 0, 0.3)"
+                    strokeWidth="1.25"
+                  />
+                )}
+
+                {/* Trend line */}
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#108a00"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* Interactive point hit zones */}
+                {plottedPoints.map((pt, idx) => {
+                  const isActive = hoveredPointIdx === idx;
+                  const sliceW = (svgW - padX * 2) / Math.max(1, plottedPoints.length);
+                  return (
+                    <g key={`${pt.label}-${idx}`}>
+                      <rect
+                        x={Math.max(0, pt.x - sliceW / 2)}
+                        y={0}
+                        width={sliceW}
+                        height={svgH}
+                        fill="transparent"
+                        style={{ cursor: 'crosshair' }}
+                        onMouseEnter={() => setHoveredPointIdx(idx)}
+                        onClick={() => setHoveredPointIdx(prev => (prev === idx ? null : idx))}
+                      />
+                      {isActive && (
+                        <>
+                          <circle cx={pt.x} cy={pt.y} r="6.5" fill="rgba(16, 138, 0, 0.18)" />
+                          <circle cx={pt.x} cy={pt.y} r="3.5" fill="#108a00" stroke="#ffffff" strokeWidth="1.5" />
+                        </>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+
+              <div className="rf-cr-chart-axis">
+                <span>{chartSeries[0]?.label}</span>
+                <span>{chartSeries[chartSeries.length - 1]?.label}</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Your Referrals List Section */}
+          <section aria-label="Your referrals">
+            <div className="rf-cr-section-head">
+              <div className="rf-cr-section-title-wrap">
+                <h2 className="rf-cr-section-title">Your referrals</h2>
+                <span className="rf-cr-count-pill">{referrals.length}</span>
+              </div>
+            </div>
+
+            <div className="rf-cr-card">
+              <div className="rf-cr-toolbar">
+                <div className="rf-cr-tabs" role="tablist" aria-label="Filter referrals by status">
+                  {(['ALL', 'INVITED', 'SIGNED_UP', 'PAYING', 'REWARDED'] as const).map(status => (
+                    <button
+                      key={status}
+                      type="button"
+                      role="tab"
+                      aria-selected={statusFilter === status}
+                      className={`rf-cr-tab ${statusFilter === status ? 'is-active' : ''}`}
+                      onClick={() => setStatusFilter(status)}
+                    >
+                      {status === 'ALL' ? 'All' : STATUS_LABELS[status]}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="rf-cr-search-box">
+                  <Search size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
+                  <input
+                    type="text"
+                    className="rf-cr-search-input"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    placeholder="Search business or email"
+                    aria-label="Search referred businesses"
+                  />
+                </div>
+              </div>
+
+              {filteredReferrals.length === 0 ? (
+                <div className="rf-cr-empty">
+                  <div className="rf-cr-empty-icon" aria-hidden="true">
+                    <Building2 size={20} />
+                  </div>
+                  <h3 className="rf-cr-empty-title">
+                    {referrals.length === 0 ? 'No business referrals yet' : 'No matching referrals'}
+                  </h3>
+                  <p className="rf-cr-empty-desc">
+                    {referrals.length === 0
+                      ? 'Invite founders or companies that hire talent. When they fund their first milestone on Refeir, you earn a referral reward.'
+                      : 'Try clearing your search or switching the status filter above.'}
+                  </p>
+                  {referrals.length === 0 && (
+                    <div className="rf-cr-empty-actions">
+                      <button
+                        type="button"
+                        className="rf-cr-btn-primary"
+                        onClick={() => setShowInviteModal(true)}
+                      >
+                        <Mail size={15} />
+                        <span>Email invite</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-cr-btn-secondary"
+                        onClick={() => handleCopyText(primaryLinkUrl, 'empty-copy', 'Client referral link')}
+                      >
+                        {copiedId === 'empty-copy' ? <Check size={15} /> : <Copy size={15} />}
+                        <span>{copiedId === 'empty-copy' ? 'Copied link' : 'Copy referral link'}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="rf-cr-table-wrap">
+                  <table className="rf-cr-table">
+                    <thead>
+                      <tr>
+                        <th>Business / Client</th>
+                        <th>Status</th>
+                        <th>Invited</th>
+                        <th>Earned</th>
+                        <th style={{ textAlign: 'right' }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredReferrals.map(item => (
+                        <tr key={item.id}>
+                          <td>
+                            <div className="rf-cr-client-cell">
+                              <span className="rf-cr-client-badge" aria-hidden="true">
+                                {buildInitials(item.businessName)}
+                              </span>
+                              <div style={{ minWidth: 0 }}>
+                                <div className="rf-cr-client-name">{item.businessName}</div>
+                                <div className="rf-cr-client-email">{item.contactEmail}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
+                              {STATUS_LABELS[item.status]}
+                            </span>
+                          </td>
+                          <td style={{ whiteSpace: 'nowrap', color: 'var(--rf-slate-400)', fontSize: '0.84rem' }}>
+                            {item.invitedAt}
+                          </td>
+                          <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+                            {formatUsd(item.earnedUsd)}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <button
+                              type="button"
+                              className="rf-cr-inline-action"
+                              onClick={() =>
+                                showToast(
+                                  'Invite Resent',
+                                  `A reminder invite was sent to ${item.contactEmail}.`,
+                                  'SUCCESS'
+                                )
+                              }
+                            >
+                              Resend
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* Right Sidebar Column */}
+        <aside className="rf-cr-sidebar" aria-label="Partner summary and resources">
+          {/* Client Partner Profile Card */}
+          <div className="rf-cr-card">
+            <div className="rf-cr-partner-head">
+              <div className="rf-cr-avatar" aria-hidden="true">
+                {partnerInitials}
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div className="rf-cr-partner-name">{partnerDisplayName.toUpperCase()}</div>
+                <div className="rf-cr-partner-role">Refeir Client Partner</div>
+              </div>
+            </div>
+
+            <div className="rf-cr-kpis">
+              <div className="rf-cr-kpi">
+                <div className="rf-cr-kpi-val">{formatUsd(totalEarned)}</div>
+                <div className="rf-cr-kpi-label">Total earned</div>
+              </div>
+              <div className="rf-cr-kpi">
+                <div className="rf-cr-kpi-val">{formatUsd(last30DaysEarned)}</div>
+                <div className="rf-cr-kpi-label">Last 30 days</div>
+              </div>
+            </div>
+
+            <div className="rf-cr-btn-row">
+              <button
+                type="button"
+                className="rf-cr-btn-primary"
+                onClick={() => setShowInviteModal(true)}
+              >
+                Email invite
+              </button>
+              <button
+                type="button"
+                className="rf-cr-btn-secondary"
+                onClick={() => setShowLinksModal(true)}
+              >
+                Links
+              </button>
+            </div>
+          </div>
+
+          {/* Partner Resources Card */}
+          <div className="rf-cr-card">
+            <div className="rf-cr-res-head">
+              <h2 className="rf-cr-res-title">Partner resources</h2>
+              <button
+                type="button"
+                aria-label="About partner resources"
+                onClick={() => setShowHowItWorksModal(true)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: 'var(--rf-slate-400)',
+                  padding: '0.1rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <Info size={14} />
+              </button>
+            </div>
+
+            <div className="rf-cr-res-list">
+              <button
+                type="button"
+                className="rf-cr-res-item"
+                onClick={() => setActiveResource('overview')}
+              >
+                <BookOpen size={16} className="rf-cr-res-icon" />
+                <span>General overview</span>
+              </button>
+              <button
+                type="button"
+                className="rf-cr-res-item"
+                onClick={() => setActiveResource('payments')}
+              >
+                <CreditCard size={16} className="rf-cr-res-icon" />
+                <span>Payments</span>
+              </button>
+              <button
+                type="button"
+                className="rf-cr-res-item"
+                onClick={() => setActiveResource('subscriptions')}
+              >
+                <RefreshCw size={16} className="rf-cr-res-icon" />
+                <span>Subscriptions</span>
+              </button>
+              <button
+                type="button"
+                className="rf-cr-res-item"
+                onClick={() => setActiveResource('payouts')}
+              >
+                <Wallet size={16} className="rf-cr-res-icon" />
+                <span>Payouts</span>
+              </button>
+              <button
+                type="button"
+                className="rf-cr-res-item"
+                onClick={() => setActiveResource('fees')}
+              >
+                <Percent size={16} className="rf-cr-res-icon" />
+                <span>Fees</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* Modal 1: Email Invite */}
+      {showInviteModal && (
+        <div
+          className="rf-cr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Refer a business by email"
+          onClick={e => {
+            if (e.target === e.currentTarget) setShowInviteModal(false);
+          }}
+        >
+          <form className="rf-cr-modal" onSubmit={handleSendEmailInvite}>
+            <div className="rf-cr-modal-head">
+              <div>
+                <h3 className="rf-cr-modal-title">Refer a business by email</h3>
+                <p className="rf-cr-modal-sub">
+                  Send a direct introduction to a hiring team or founder. Your referral attribution locks for 90 days.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="rf-cr-modal-close"
+                aria-label="Close invite modal"
+                onClick={() => setShowInviteModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="rf-cr-field">
+              <label htmlFor="rf-cr-biz-name">Business or company name</label>
+              <input
+                id="rf-cr-biz-name"
+                type="text"
+                className="rf-cr-input"
+                value={inviteBusinessName}
+                onChange={e => setInviteBusinessName(e.target.value)}
+                placeholder="e.g. Paystack Labs, Kuda Studio"
+              />
+            </div>
+
+            <div className="rf-cr-field">
+              <label htmlFor="rf-cr-biz-email">Contact email *</label>
+              <input
+                id="rf-cr-biz-email"
+                type="email"
+                required
+                className="rf-cr-input"
+                value={inviteEmail}
+                onChange={e => setInviteEmail(e.target.value)}
+                placeholder="founder@company.com"
+              />
+            </div>
+
+            <div className="rf-cr-field">
+              <label htmlFor="rf-cr-biz-note">Personal note (optional)</label>
+              <textarea
+                id="rf-cr-biz-note"
+                className="rf-cr-textarea"
+                value={inviteNote}
+                onChange={e => setInviteNote(e.target.value)}
+                placeholder="We hire vetted African engineers and designers on Refeir — thought you'd find it useful for your upcoming projects."
+              />
+            </div>
+
+            <div className="rf-cr-modal-foot">
+              <button
+                type="button"
+                className="rf-cr-btn-secondary"
+                onClick={() => setShowInviteModal(false)}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="rf-cr-btn-primary">
+                <Send size={15} />
+                <span>Send invite</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal 2: Client Referral Links */}
+      {showLinksModal && (
+        <div
+          className="rf-cr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Your client referral links"
+          onClick={e => {
+            if (e.target === e.currentTarget) setShowLinksModal(false);
+          }}
+        >
+          <div className="rf-cr-modal">
+            <div className="rf-cr-modal-head">
+              <div>
+                <h3 className="rf-cr-modal-title">Client referral links</h3>
+                <p className="rf-cr-modal-sub">
+                  Share your link with other businesses looking to hire vetted talent on Refeir.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="rf-cr-modal-close"
+                aria-label="Close links modal"
+                onClick={() => setShowLinksModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {links.map(link => {
+                const url = buildUrlForCode(link.code);
+                return (
+                  <div key={link.id} className="rf-cr-field">
+                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                      <span>{link.label}</span>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+                        {link.code}
+                      </span>
+                    </label>
+                    <div className="rf-cr-link-row">
+                      <span className="rf-cr-link-text">{url}</span>
+                      <button
+                        type="button"
+                        className="rf-cr-btn-primary"
+                        style={{ padding: '0.42rem 0.78rem', fontSize: '0.8rem', flexShrink: 0 }}
+                        onClick={() => handleCopyText(url, link.id, link.label)}
+                      >
+                        {copiedId === link.id ? <Check size={14} /> : <Copy size={14} />}
+                        <span>{copiedId === link.id ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Quick Share */}
+            <div className="rf-cr-field">
+              <label>Quick share</label>
+              <div className="rf-cr-share-row">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    `We hire vetted African talent on Refeir. Join through my client invite link: ${primaryLinkUrl}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rf-cr-btn-secondary"
+                  style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.48rem 0.85rem' }}
+                >
+                  <Share2 size={14} />
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(primaryLinkUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rf-cr-btn-secondary"
+                  style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.48rem 0.85rem' }}
+                >
+                  <Link2 size={14} />
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href={`mailto:?subject=${encodeURIComponent(
+                    'Hire vetted talent on Refeir'
+                  )}&body=${encodeURIComponent(
+                    `Hi,\n\nWe use Refeir to hire vetted African talent safely with milestone escrow. You can sign up with my client invite link:\n${primaryLinkUrl}`
+                  )}`}
+                  className="rf-cr-btn-secondary"
+                  style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.48rem 0.85rem' }}
+                >
+                  <Mail size={14} />
+                  <span>Email</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Optional Custom Campaign Link */}
+            <form
+              onSubmit={handleCreateCustomLink}
+              style={{
+                borderTop: '1px solid var(--rf-navy-border)',
+                paddingTop: '0.9rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.55rem',
+              }}
+            >
+              <label htmlFor="rf-cr-new-link" style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Create labeled tracking link
+              </label>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <input
+                  id="rf-cr-new-link"
+                  type="text"
+                  className="rf-cr-input"
+                  style={{ flex: '1 1 180px' }}
+                  value={newLinkLabel}
+                  onChange={e => setNewLinkLabel(e.target.value)}
+                  placeholder="e.g. Founder Slack, Newsletter"
+                />
+                <button type="submit" className="rf-cr-btn-secondary" style={{ flexShrink: 0 }}>
+                  <Plus size={15} />
+                  <span>Add link</span>
+                </button>
+              </div>
+            </form>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.55rem',
+                fontSize: '0.8rem',
+                color: 'var(--rf-slate-400)',
+                background: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '10px',
+                padding: '0.65rem 0.8rem',
+              }}
+            >
+              <ShieldCheck size={16} color="#108a00" style={{ flexShrink: 0 }} />
+              <span>90-day client attribution: rewards track automatically when referred businesses fund paid milestones.</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 3: How It Works */}
+      {showHowItWorksModal && (
+        <div
+          className="rf-cr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="How client referrals work"
+          onClick={e => {
+            if (e.target === e.currentTarget) setShowHowItWorksModal(false);
+          }}
+        >
+          <div className="rf-cr-modal">
+            <div className="rf-cr-modal-head">
+              <div>
+                <h3 className="rf-cr-modal-title">How Client Referrals work</h3>
+                <p className="rf-cr-modal-sub">
+                  Built for Refeir clients who introduce other paying businesses and hiring teams.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="rf-cr-modal-close"
+                aria-label="Close how it works modal"
+                onClick={() => setShowHowItWorksModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="rf-cr-info-list">
+              <div className="rf-cr-info-step">
+                <span className="rf-cr-step-num">1</span>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                    Invite a business or share your link
+                  </div>
+                  <div style={{ fontSize: '0.83rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
+                    Send a direct email invite or copy your personal Client Partner link. Attribution stays locked for 90 days.
+                  </div>
+                </div>
+              </div>
+              <div className="rf-cr-info-step">
+                <span className="rf-cr-step-num">2</span>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                    They hire &amp; fund paid milestones
+                  </div>
+                  <div style={{ fontSize: '0.83rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
+                    Once the referred client signs up, hires talent, and releases escrow milestones, your referral progresses automatically here.
+                  </div>
+                </div>
+              </div>
+              <div className="rf-cr-info-step">
+                <span className="rf-cr-step-num">3</span>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                    Earn 5% in referral rewards
+                  </div>
+                  <div style={{ fontSize: '0.83rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
+                    Receive 5% of their first $5,000 in paid milestones (up to $250 per business), credited directly to your Refeir Wallet.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rf-cr-modal-foot">
+              <button
+                type="button"
+                className="rf-cr-btn-secondary"
+                onClick={() => setShowHowItWorksModal(false)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="rf-cr-btn-primary"
+                onClick={() => {
+                  setShowHowItWorksModal(false);
+                  setShowInviteModal(true);
+                }}
+              >
+                <Mail size={15} />
+                <span>Send an invite</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 4: Partner Resource Details */}
+      {activeResourceData && (
+        <div
+          className="rf-cr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeResourceData.title}
+          onClick={e => {
+            if (e.target === e.currentTarget) setActiveResource(null);
+          }}
+        >
+          <div className="rf-cr-modal">
+            <div className="rf-cr-modal-head">
+              <div>
+                <h3 className="rf-cr-modal-title">{activeResourceData.title}</h3>
+                <p className="rf-cr-modal-sub">{activeResourceData.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                className="rf-cr-modal-close"
+                aria-label="Close resource details"
+                onClick={() => setActiveResource(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {activeResourceData.bullets.map((bullet, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.6rem',
+                    fontSize: '0.87rem',
+                    lineHeight: 1.5,
+                    color: 'var(--rf-cream)',
+                  }}
+                >
+                  <CheckCircle2 size={16} color="#108a00" style={{ flexShrink: 0, marginTop: '0.18rem' }} />
+                  <span>{bullet}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="rf-cr-modal-foot">
+              <button
+                type="button"
+                className="rf-cr-btn-secondary"
+                onClick={() => setActiveResource(null)}
+              >
+                Close
+              </button>
+              {activeResourceData.actionLabel && activeResourceData.actionPath && (
+                <button
+                  type="button"
+                  className="rf-cr-btn-primary"
+                  onClick={() => {
+                    const dest = activeResourceData.actionPath!;
+                    setActiveResource(null);
+                    onNavigate(dest);
+                  }}
+                >
+                  <span>{activeResourceData.actionLabel}</span>
+                  <ExternalLink size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
