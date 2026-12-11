@@ -529,7 +529,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
           </div>
         </div>
       ) : isClient && clientView === 'budgets' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
             <h1 style={{ margin: 0, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
               Budgets
@@ -545,9 +545,9 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
                 borderRadius: '10px',
                 background: 'transparent',
                 color: '#108a00',
-                padding: '0.52rem 1.05rem',
+                padding: '0.58rem 1.35rem',
                 fontFamily: 'inherit',
-                fontSize: '0.86rem',
+                fontSize: '0.9rem',
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
@@ -561,23 +561,34 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
               background: 'var(--rf-bg-deep)',
               border: '1px solid var(--rf-navy-border)',
               borderRadius: '14px',
-              padding: '4.5rem 1.25rem',
+              padding: '4.5rem 1.5rem',
+              minHeight: '340px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               textAlign: 'center',
-              gap: '0.75rem',
+              gap: '1.25rem',
             }}
           >
-            <svg width="78" height="78" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-              <rect x="20" y="10" width="32" height="42" rx="3" fill="#e2e8f0" />
-              <rect x="26" y="14" width="32" height="42" rx="3" fill="#f1f5f9" />
-              <circle cx="46" cy="40" r="13" fill="#4ade80" stroke="#15803d" strokeWidth="2.5" />
-              <path d="M56 50L66 60" stroke="#9a3412" strokeWidth="5" strokeLinecap="round" />
-              <path d="M41.5 35.5L50.5 44.5M50.5 35.5L41.5 44.5" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+            <svg width="116" height="116" viewBox="0 0 116 116" fill="none" aria-hidden="true">
+              {/* Back sheet */}
+              <rect x="26" y="14" width="44" height="58" rx="4" fill="#cbd5e1" opacity="0.55" />
+              {/* Middle sheet */}
+              <rect x="31" y="18" width="44" height="58" rx="4" fill="#e2e8f0" />
+              {/* Front sheet with curled top-right corner */}
+              <path d="M36 22H68L79 33V78C79 80.2091 77.2091 82 75 82H36C33.7909 82 32 80.2091 32 78V26C32 23.7909 33.7909 22 36 22Z" fill="#f8fafc" />
+              <path d="M68 22V29C68 31.2091 69.7909 33 72 33H79L68 22Z" fill="#cbd5e1" />
+              {/* Magnifying glass handle */}
+              <path d="M77 77L95 95" stroke="#9a3412" strokeWidth="7" strokeLinecap="round" />
+              <path d="M74 74L79 79" stroke="#64748b" strokeWidth="5" strokeLinecap="round" />
+              {/* Magnifying glass lens */}
+              <circle cx="64" cy="64" r="20" fill="#a7f3d0" stroke="#16a34a" strokeWidth="4.5" />
+              <circle cx="64" cy="64" r="16" fill="#99f6e4" opacity="0.65" />
+              {/* Red X inside lens */}
+              <path d="M57.5 57.5L70.5 70.5M70.5 57.5L57.5 70.5" stroke="#ef4444" strokeWidth="4" strokeLinecap="round" />
             </svg>
-            <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            <div style={{ fontSize: '1.22rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
               There are no budgets
             </div>
           </div>
