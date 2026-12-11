@@ -126,12 +126,27 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
     el.scrollBy({ left: direction === 'right' ? step : -step, behavior: 'smooth' });
   };
 
+  const greetingPrefix = (() => {
+    try {
+      const lastLogout = localStorage.getItem('refeir_last_logout_at');
+      if (lastLogout && Date.now() - Number(lastLogout) <= 30 * 60 * 1000) {
+        return 'Welcome back';
+      }
+    } catch {
+      // ignore storage access issues
+    }
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  })();
+
   return (
     <div
       style={{
         maxWidth: '1160px',
         margin: '0 auto',
-        padding: '1.5rem 1rem 3rem',
+        padding: '2.75rem 1rem 3.5rem',
         display: 'flex',
         flexDirection: 'column',
         gap: '2.25rem',
@@ -150,7 +165,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
           }}
         >
           <h1 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.6rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
-            Welcome back, {currentUser?.first_name || 'Tamunotonye'}
+            {greetingPrefix}, {currentUser?.first_name || 'Tamunotonye'}
           </h1>
           <button
             type="button"

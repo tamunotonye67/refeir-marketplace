@@ -219,6 +219,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await supabase.auth.signOut().catch(() => {});
     }
     localStorage.removeItem('refeir_auth_user');
+    localStorage.setItem('refeir_last_logout_at', String(Date.now()));
     setCurrentUser(null);
   };
 
