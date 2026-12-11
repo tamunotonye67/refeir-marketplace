@@ -34,7 +34,9 @@ import {
   Star,
   Plus,
   Trash2,
-  Download
+  Download,
+  Check,
+  Pencil
 } from 'lucide-react';
 
 interface AccountSettingsPageProps {
@@ -42,7 +44,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -52,12 +54,16 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [activeSection, setActiveSection] = useState<SettingsSection>(() => {
     const query = (currentPath || window.location.search || '').toLowerCase();
     if (query.includes('tab=billing')) return 'BILLING';
+    if (query.includes('tab=my-info') || query.includes('tab=personal')) return 'MY_INFO';
     return 'ALL';
   });
   const [showStatementModal, setShowStatementModal] = useState(false);
   const [showAddPayoutModal, setShowAddPayoutModal] = useState(false);
   const [isAddingBillingMethod, setIsAddingBillingMethod] = useState(false);
   const [selectedBillingMethodType, setSelectedBillingMethodType] = useState<'card' | null>(null);
+  const [companyName, setCompanyName] = useState(() => `${currentUser?.first_name || 'Taylor'} ${currentUser?.last_name || 'Tamunotonye'}`.trim());
+  const [aiTrainingOptIn, setAiTrainingOptIn] = useState(true);
+  const [editingInfoBlock, setEditingInfoBlock] = useState<'ACCOUNT' | 'COMPANY' | 'CONTACTS' | null>(null);
 
   const userId = currentUser ? currentUser.id : 'user-sarah';
   const wallet = getUserWallet(userId);
@@ -169,10 +175,10 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     showToast('Notification Preferences Saved', 'Your real-time alert preferences have been applied.', 'SUCCESS');
   };
 
-  if (activeSection === 'BILLING') {
-    const billingNavItems: { label: string; section?: SettingsSection; active?: boolean; path?: string }[] = [
-      { label: 'My info', section: 'PERSONAL' },
-      { label: 'Billing & Payments', section: 'BILLING', active: true },
+  if (activeSection === 'BILLING' || activeSection === 'MY_INFO') {
+    const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
+      { label: 'My info', section: 'MY_INFO' },
+      { label: 'Billing & Payments', section: 'BILLING' },
       { label: 'Password & Security', section: 'SECURITY' },
       { label: 'Teams & Members', section: 'ALL' },
       { label: 'Membership', section: 'ALL' },
@@ -182,6 +188,19 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
       { label: 'Tax Information', section: 'TAX' },
       { label: 'Connected Services', section: 'PAYOUT' },
     ];
+
+    const fullName = `${personalForm.first_name} ${personalForm.last_name}`.trim() || 'Taylor Tamunotonye';
+    const maskToken = (val: string, lead = 1, tail = 0) => {
+      const s = val.trim();
+      if (!s) return '****';
+      if (s.length <= lead + tail) return `${s.charAt(0)}***`;
+      return `${s.slice(0, lead)}${'*'.repeat(Math.min(10, Math.max(3, s.length - lead - tail)))}${tail > 0 ? s.slice(-tail) : ''}`;
+    };
+    const maskedFullName = `${maskToken(personalForm.first_name, 1, 0)} ${maskToken(personalForm.last_name, 1, 0)}`;
+    const emailParts = (personalForm.email || 'user@gmail.com').split('@');
+    const maskedEmail = `${maskToken(emailParts[0] || 'u', 1, 0)}@${emailParts[1] || 'gmail.com'}`;
+    const maskedPhone = personalForm.phone ? `+***${personalForm.phone.slice(-4)}` : '+***3736';
+    const roleText = (currentUser?.active_role || 'CLIENT').toLowerCase();
 
     return (
       <div style={{ minHeight: '100vh', background: 'var(--rf-bg-base)', padding: '2.25rem 1.25rem 4rem' }}>
@@ -202,37 +221,547 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 borderLeft: '1px solid var(--rf-navy-border)',
               }}
             >
-              {billingNavItems.map(item => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => {
-                    if (item.path) {
-                      onNavigate(item.path);
-                    } else if (item.section) {
-                      setActiveSection(item.section);
-                    }
-                  }}
-                  style={{
-                    border: 0,
-                    borderLeft: item.active ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
-                    marginLeft: '-1.5px',
-                    background: 'transparent',
-                    color: item.active ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
-                    fontFamily: 'inherit',
-                    fontSize: '0.9rem',
-                    fontWeight: item.active ? 600 : 500,
-                    textAlign: 'left',
-                    padding: '0.58rem 0 0.58rem 1rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {settingsNavItems.map(item => {
+                const isActive = item.section === activeSection;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      if (item.path) {
+                        onNavigate(item.path);
+                      } else if (item.section) {
+                        setActiveSection(item.section);
+                      }
+                    }}
+                    style={{
+                      border: 0,
+                      borderLeft: isActive ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                      marginLeft: '-1.5px',
+                      background: 'transparent',
+                      color: isActive ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                      fontFamily: 'inherit',
+                      fontSize: '0.9rem',
+                      fontWeight: isActive ? 600 : 500,
+                      textAlign: 'left',
+                      padding: '0.58rem 0 0.58rem 1rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </nav>
 
-            {/* Right Billing & payments content */}
+            {activeSection === 'MY_INFO' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <div>
+                  <h2 style={{ margin: '0 0 0.3rem', fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    My Info
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                    This is a {roleText} account
+                  </p>
+                </div>
+
+                {/* Card 1: Account */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.65rem 1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.25rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Account
+                    </h3>
+                    <button
+                      type="button"
+                      aria-label="Edit account"
+                      onClick={() => setEditingInfoBlock(prev => (prev === 'ACCOUNT' ? null : 'ACCOUNT'))}
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        border: '1.5px solid #108a00',
+                        background: 'transparent',
+                        color: '#108a00',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </div>
+
+                  {editingInfoBlock === 'ACCOUNT' ? (
+                    <form
+                      onSubmit={e => {
+                        e.preventDefault();
+                        handleSavePersonal(e);
+                        setEditingInfoBlock(null);
+                      }}
+                      style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}
+                    >
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '0.85rem' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          <span>First name</span>
+                          <input
+                            type="text"
+                            value={personalForm.first_name}
+                            onChange={e => setPersonalForm(p => ({ ...p, first_name: e.target.value }))}
+                            style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          <span>Last name</span>
+                          <input
+                            type="text"
+                            value={personalForm.last_name}
+                            onChange={e => setPersonalForm(p => ({ ...p, last_name: e.target.value }))}
+                            style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          <span>Email</span>
+                          <input
+                            type="email"
+                            value={personalForm.email}
+                            onChange={e => setPersonalForm(p => ({ ...p, email: e.target.value }))}
+                            style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                          />
+                        </label>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => setEditingInfoBlock(null)}
+                          style={{ border: '1px solid var(--rf-navy-border)', borderRadius: '999px', background: 'transparent', color: 'var(--rf-cream)', padding: '0.45rem 1.1rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          style={{ border: 0, borderRadius: '999px', background: '#108a00', color: '#ffffff', padding: '0.45rem 1.25rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
+                      <div
+                        style={{
+                          width: '72px',
+                          height: '72px',
+                          borderRadius: '50%',
+                          overflow: 'hidden',
+                          background: 'rgba(16, 138, 0, 0.14)',
+                          color: '#108a00',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '1.5rem',
+                          fontWeight: 700,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {currentUser?.avatar_url ? (
+                          <img src={currentUser.avatar_url} alt={fullName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          fullName.charAt(0).toUpperCase()
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', minWidth: 0 }}>
+                        <div style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          {maskedFullName}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Basic</span>
+                          <span style={{ fontSize: '0.9rem', color: 'var(--rf-cream)' }}>{fullName}</span>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Email</span>
+                          <span style={{ fontSize: '0.9rem', color: 'var(--rf-cream)', wordBreak: 'break-word' }}>{maskedEmail}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Card 2: Company details */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.65rem 1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.25rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Company details
+                    </h3>
+                    <button
+                      type="button"
+                      aria-label="Edit company details"
+                      onClick={() => setEditingInfoBlock(prev => (prev === 'COMPANY' ? null : 'COMPANY'))}
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        border: '1.5px solid #108a00',
+                        background: 'transparent',
+                        color: '#108a00',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </div>
+
+                  {editingInfoBlock === 'COMPANY' ? (
+                    <form
+                      onSubmit={e => {
+                        e.preventDefault();
+                        showToast('Company Details Updated', 'Your company name has been saved.', 'SUCCESS');
+                        setEditingInfoBlock(null);
+                      }}
+                      style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}
+                    >
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)', maxWidth: '360px' }}>
+                        <span>Company name</span>
+                        <input
+                          type="text"
+                          value={companyName}
+                          onChange={e => setCompanyName(e.target.value)}
+                          style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                        />
+                      </label>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => setEditingInfoBlock(null)}
+                          style={{ border: '1px solid var(--rf-navy-border)', borderRadius: '999px', background: 'transparent', color: 'var(--rf-cream)', padding: '0.45rem 1.1rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          style={{ border: 0, borderRadius: '999px', background: '#108a00', color: '#ffffff', padding: '0.45rem 1.25rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+                      <div
+                        style={{
+                          width: '72px',
+                          height: '72px',
+                          borderRadius: '50%',
+                          background: '#cbd5e1',
+                          color: '#64748b',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Building size={26} strokeWidth={1.7} />
+                      </div>
+                      <div style={{ fontSize: '0.94rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                        {companyName}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Card 3: Company contacts */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.65rem 1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.25rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Company contacts
+                    </h3>
+                    <button
+                      type="button"
+                      aria-label="Edit company contacts"
+                      onClick={() => setEditingInfoBlock(prev => (prev === 'CONTACTS' ? null : 'CONTACTS'))}
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        border: '1.5px solid #108a00',
+                        background: 'transparent',
+                        color: '#108a00',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </div>
+
+                  {editingInfoBlock === 'CONTACTS' ? (
+                    <form
+                      onSubmit={e => {
+                        e.preventDefault();
+                        handleSavePersonal(e);
+                        setEditingInfoBlock(null);
+                      }}
+                      style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}
+                    >
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '0.85rem' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          <span>Phone</span>
+                          <input
+                            type="text"
+                            value={personalForm.phone}
+                            onChange={e => setPersonalForm(p => ({ ...p, phone: e.target.value }))}
+                            style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          <span>Time Zone</span>
+                          <input
+                            type="text"
+                            value={personalForm.timezone}
+                            onChange={e => setPersonalForm(p => ({ ...p, timezone: e.target.value }))}
+                            style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          <span>City</span>
+                          <input
+                            type="text"
+                            value={personalForm.city}
+                            onChange={e => setPersonalForm(p => ({ ...p, city: e.target.value }))}
+                            style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                          />
+                        </label>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          <span>Country</span>
+                          <input
+                            type="text"
+                            value={personalForm.country}
+                            onChange={e => setPersonalForm(p => ({ ...p, country: e.target.value }))}
+                            style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                          />
+                        </label>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => setEditingInfoBlock(null)}
+                          style={{ border: '1px solid var(--rf-navy-border)', borderRadius: '999px', background: 'transparent', color: 'var(--rf-cream)', padding: '0.45rem 1.1rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          style={{ border: 0, borderRadius: '999px', background: '#108a00', color: '#ffffff', padding: '0.45rem 1.25rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Owner</span>
+                        <span style={{ fontSize: '0.9rem', color: 'var(--rf-cream)' }}>{maskToken(personalForm.first_name, 1, 2)}</span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Phone</span>
+                        <span style={{ fontSize: '0.9rem', color: 'var(--rf-cream)' }}>{maskedPhone}</span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Time Zone</span>
+                        <span style={{ fontSize: '0.9rem', color: 'var(--rf-cream)' }}>UTC+01:00 {personalForm.timezone}</span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Address</span>
+                        <span style={{ fontSize: '0.9rem', color: 'var(--rf-cream)', lineHeight: 1.5 }}>
+                          {personalForm.country} • {personalForm.city}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Card 4: Account actions */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.65rem 1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1rem',
+                  }}
+                >
+                  <div style={{ fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                    This is a {roleText} account
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/signup')}
+                      style={{
+                        border: 0,
+                        borderRadius: '999px',
+                        background: '#108a00',
+                        color: '#ffffff',
+                        padding: '0.58rem 1.35rem',
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Create New Account
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => showToast('Close Account', 'Contact Refeir Support to schedule account closure.', 'INFO')}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: '#108a00',
+                        padding: '0.35rem 0',
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Close account
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => showToast('Transfer Ownership', 'Ownership transfer requests require 2FA confirmation.', 'INFO')}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: '#108a00',
+                        padding: '0.35rem 0',
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Transfer Ownership
+                    </button>
+                  </div>
+                </div>
+
+                {/* Card 5: AI preference */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.65rem 1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.15rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      AI preference
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                      Choose how your data helps train and improve the AI models that power Refeir.{' '}
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/help')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          textDecoration: 'underline',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: 'inherit',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Learn more
+                      </button>
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                    <Check size={17} />
+                    <span>
+                      {aiTrainingOptIn
+                        ? 'Your data is helping train our AI'
+                        : 'Your data is opted out of AI model training'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAiTrainingOptIn(v => !v);
+                        showToast(
+                          'AI Preference Updated',
+                          !aiTrainingOptIn ? 'Your data is now helping improve Refeir AI.' : 'Opted out of AI model training.',
+                          'SUCCESS'
+                        );
+                      }}
+                      style={{
+                        border: '1.5px solid #108a00',
+                        borderRadius: '999px',
+                        background: 'transparent',
+                        color: '#108a00',
+                        padding: '0.52rem 1.35rem',
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Change preference
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
             <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                 Billing &amp; payments
@@ -511,6 +1040,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 )}
               </div>
             </div>
+            )}
           </div>
         </div>
 
