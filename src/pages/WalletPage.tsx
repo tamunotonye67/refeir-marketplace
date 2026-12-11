@@ -319,59 +319,6 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
 
   return (
     <div className="rf-wl">
-      {isClient && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            flexWrap: 'wrap',
-            marginBottom: '1.25rem',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setClientView('weekly-summary');
-              onNavigate('/wallet?tab=weekly-summary');
-            }}
-            className={`rf-wl-tab ${clientView === 'weekly-summary' ? 'is-active' : ''}`}
-          >
-            Weekly summary
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setClientView('transactions');
-              onNavigate('/wallet?tab=transactions');
-            }}
-            className={`rf-wl-tab ${clientView === 'transactions' ? 'is-active' : ''}`}
-          >
-            Transactions
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setClientView('budgets');
-              onNavigate('/wallet?tab=budgets');
-            }}
-            className={`rf-wl-tab ${clientView === 'budgets' || clientView === 'activities' ? 'is-active' : ''}`}
-          >
-            Budgets
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setClientView('custom-export');
-              onNavigate('/wallet?tab=custom-export');
-            }}
-            className={`rf-wl-tab ${clientView === 'custom-export' ? 'is-active' : ''}`}
-          >
-            Custom export
-          </button>
-        </div>
-      )}
-
       {isClient && clientView === 'custom-export' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
