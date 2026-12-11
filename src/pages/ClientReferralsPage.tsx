@@ -1098,7 +1098,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
               </div>
               <div style={{ minWidth: 0 }}>
                 <div className="rf-cr-partner-name">{partnerDisplayName.toUpperCase()}</div>
-                <div className="rf-cr-partner-role">Refeir Client Partner</div>
+                <div className="rf-cr-partner-role">Refeir Partner</div>
               </div>
             </div>
 
