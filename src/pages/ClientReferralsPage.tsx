@@ -491,7 +491,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   }, [plottedPoints]);
 
   const gridLineXs = useMemo(() => {
-    const cols = 6;
+    const cols = 9;
     return Array.from({ length: cols }, (_, i) => padX + (i / (cols - 1)) * (svgW - padX * 2));
   }, []);
 
@@ -900,10 +900,11 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   <>
                     <div
                       className="rf-cr-chart-tooltip"
-                      style={{
-                        left: `clamp(82px, ${hoveredPoint.pctX}%, calc(100% - 82px))`,
-                        top: `${Math.max(42, (hoveredPoint.y / svgH) * 100)}%`,
-                      }}
+                      style={
+                        hoveredPoint.pctX <= 62
+                          ? { left: `min(calc(100% - 166px), calc(${hoveredPoint.pctX}% + 10px))` }
+                          : { right: `min(calc(100% - 166px), calc(${100 - hoveredPoint.pctX}% + 10px))` }
+                      }
                     >
                       <div className="rf-cr-chart-tooltip-date">{hoveredPoint.label}</div>
                       <div className="rf-cr-chart-tooltip-val">
@@ -964,8 +965,9 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                       y1={padTop}
                       x2={hoveredPoint.x}
                       y2={baselineY}
-                      stroke="rgba(16, 138, 0, 0.28)"
-                      strokeWidth="1.25"
+                      stroke="rgba(148, 163, 184, 0.7)"
+                      strokeWidth="1"
+                      strokeDasharray="3 4"
                       vectorEffect="non-scaling-stroke"
                     />
                   )}
@@ -975,7 +977,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                     d={linePath}
                     fill="none"
                     stroke="#108a00"
-                    strokeWidth="2"
+                    strokeWidth="1.75"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"

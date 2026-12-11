@@ -272,12 +272,12 @@
 
 .rf-cr-chart-dot {
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #108a00;
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.18);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(16, 138, 0, 0.16);
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 12;
@@ -299,16 +299,16 @@
 
 .rf-cr-chart-tooltip {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 14px));
+  top: 22px;
   background: var(--rf-bg-card);
   border: 1px solid var(--rf-navy-border);
   border-radius: 10px;
-  padding: 0.65rem 0.85rem;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  padding: 0.6rem 0.85rem;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
   pointer-events: none;
   z-index: 20;
-  min-width: 158px;
-  max-width: min(215px, calc(100% - 16px));
+  min-width: 152px;
+  max-width: min(210px, calc(100% - 16px));
 }
 
 .rf-cr-chart-tooltip-date {
