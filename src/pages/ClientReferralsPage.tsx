@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import '../styles/client-referrals.css';
@@ -9,6 +9,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   Copy,
   CreditCard,
   ExternalLink,
@@ -31,9 +32,10 @@ interface ClientReferralsPageProps {
 }
 
 type ReferralStatus = 'INVITED' | 'SIGNED_UP' | 'PAYING' | 'REWARDED';
-type ChartMetric = 'EARNED' | 'PENDING';
+type ChartMetric = 'EARNED' | 'AVAILABLE' | 'PENDING';
 type ChartMode = 'PER_PERIOD' | 'CUMULATIVE';
-type ChartInterval = 'WEEKLY' | 'MONTHLY' | 'DAILY';
+type ChartInterval = 'DAILY' | 'WEEKLY' | 'MONTHLY';
+type ChartDropdownKey = 'METRIC' | 'MODE' | 'INTERVAL';
 type ResourceTopicId = 'overview' | 'payments' | 'subscriptions' | 'payouts' | 'fees';
 
 interface ClientReferralRecord {
@@ -212,7 +214,9 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const [chartMetric, setChartMetric] = useState<ChartMetric>('EARNED');
   const [chartMode, setChartMode] = useState<ChartMode>('PER_PERIOD');
   const [chartInterval, setChartInterval] = useState<ChartInterval>('WEEKLY');
+  const [openChartDropdown, setOpenChartDropdown] = useState<ChartDropdownKey | null>(null);
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
+  const chartControlsRef = useRef<HTMLDivElement | null>(null);
 
   // Referrals table filters
   const [statusFilter, setStatusFilter] = useState<'ALL' | ReferralStatus>('ALL');
@@ -236,6 +240,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      setOpenChartDropdown(null);
       setShowInviteModal(false);
       setShowLinksModal(false);
       setShowHowItWorksModal(false);
@@ -244,6 +249,21 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
+
+  useEffect(() => {
+    if (!openChartDropdown) return;
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (target && chartControlsRef.current?.contains(target)) return;
+      setOpenChartDropdown(null);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [openChartDropdown]);
 
   const primaryLinkUrl = useMemo(() => {
     const origin =
@@ -265,6 +285,15 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   // Totals
   const totalEarned = useMemo(
     () => referrals.reduce((sum, r) => sum + (r.earnedUsd || 0), 0),
+    [referrals]
+  );
+
+  const totalAvailable = useMemo(
+    () =>
+      referrals.reduce(
+        (sum, r) => (r.status === 'REWARDED' ? sum + (r.earnedUsd || 0) : sum),
+        0
+      ),
     [referrals]
   );
 
@@ -300,7 +329,14 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     });
 
     referrals.forEach(ref => {
-      const refVal = chartMetric === 'EARNED' ? ref.earnedUsd : ref.pendingUsd;
+      const refVal =
+        chartMetric === 'EARNED'
+          ? ref.earnedUsd
+          : chartMetric === 'AVAILABLE'
+            ? ref.status === 'REWARDED'
+              ? ref.earnedUsd
+              : 0
+            : ref.pendingUsd;
       if (refVal <= 0) return;
       const refTs = new Date(ref.invitedAt).getTime();
       if (Number.isNaN(refTs)) return;
@@ -331,7 +367,12 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     return points;
   }, [chartInterval, chartMetric, chartMode, referrals]);
 
-  const chartHeadlineValue = chartMetric === 'EARNED' ? totalEarned : totalPending;
+  const chartHeadlineValue =
+    chartMetric === 'EARNED'
+      ? totalEarned
+      : chartMetric === 'AVAILABLE'
+        ? totalAvailable
+        : totalPending;
   const chartMaxVal = useMemo(
     () => Math.max(...chartSeries.map(p => p.amount), 0),
     [chartSeries]
@@ -503,53 +544,173 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
             <div className="rf-cr-chart-head">
               <div>
                 <div className="rf-cr-chart-label">
-                  {chartMetric === 'EARNED' ? 'Earnings over time' : 'Pending rewards over time'}
+                  {chartMetric === 'EARNED'
+                    ? 'Earnings over time'
+                    : chartMetric === 'AVAILABLE'
+                      ? 'Available rewards over time'
+                      : 'Pending rewards over time'}
                 </div>
                 <div className="rf-cr-chart-amount">{formatUsd(chartHeadlineValue)}</div>
               </div>
 
-              <div className="rf-cr-controls">
-                <div className="rf-cr-select-wrap">
-                  <select
+              <div className="rf-cr-controls" ref={chartControlsRef}>
+                {/* Metric Dropdown */}
+                <div className="rf-cr-dd">
+                  <button
+                    type="button"
                     aria-label="Metric"
-                    className="rf-cr-select"
-                    value={chartMetric}
-                    onChange={e => setChartMetric(e.target.value as ChartMetric)}
+                    aria-haspopup="listbox"
+                    aria-expanded={openChartDropdown === 'METRIC'}
+                    className={`rf-cr-dd-trigger ${openChartDropdown === 'METRIC' ? 'is-open' : ''}`}
+                    onClick={() => setOpenChartDropdown(prev => (prev === 'METRIC' ? null : 'METRIC'))}
                   >
-                    <option value="EARNED">Earned</option>
-                    <option value="PENDING">Pending</option>
-                  </select>
-                  <ChevronDown size={14} className="rf-cr-select-icon" aria-hidden="true" />
+                    <span>
+                      {chartMetric === 'EARNED'
+                        ? 'Earned'
+                        : chartMetric === 'AVAILABLE'
+                          ? 'Available'
+                          : 'Pending'}
+                    </span>
+                    {openChartDropdown === 'METRIC' ? (
+                      <ChevronUp size={14} aria-hidden="true" />
+                    ) : (
+                      <ChevronDown size={14} aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {openChartDropdown === 'METRIC' && (
+                    <div className="rf-cr-dd-menu" role="listbox" aria-label="Metric options">
+                      {(
+                        [
+                          { id: 'EARNED', label: 'Earned' },
+                          { id: 'AVAILABLE', label: 'Available' },
+                          { id: 'PENDING', label: 'Pending' },
+                        ] as const
+                      ).map(opt => {
+                        const selected = chartMetric === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            className={`rf-cr-dd-item ${selected ? 'is-selected' : ''}`}
+                            onClick={() => {
+                              setChartMetric(opt.id);
+                              setOpenChartDropdown(null);
+                            }}
+                          >
+                            <span>{opt.label}</span>
+                            {selected && <Check size={14} aria-hidden="true" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
-                <div className="rf-cr-select-wrap">
-                  <select
+                {/* Aggregation Mode Dropdown */}
+                <div className="rf-cr-dd">
+                  <button
+                    type="button"
                     aria-label="Aggregation mode"
-                    className="rf-cr-select"
-                    value={chartMode}
-                    onChange={e => setChartMode(e.target.value as ChartMode)}
+                    aria-haspopup="listbox"
+                    aria-expanded={openChartDropdown === 'MODE'}
+                    className={`rf-cr-dd-trigger ${openChartDropdown === 'MODE' ? 'is-open' : ''}`}
+                    onClick={() => setOpenChartDropdown(prev => (prev === 'MODE' ? null : 'MODE'))}
                   >
-                    <option value="PER_PERIOD">Per period</option>
-                    <option value="CUMULATIVE">Cumulative</option>
-                  </select>
-                  <ChevronDown size={14} className="rf-cr-select-icon" aria-hidden="true" />
+                    <span>{chartMode === 'PER_PERIOD' ? 'Per period' : 'Cumulative'}</span>
+                    {openChartDropdown === 'MODE' ? (
+                      <ChevronUp size={14} aria-hidden="true" />
+                    ) : (
+                      <ChevronDown size={14} aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {openChartDropdown === 'MODE' && (
+                    <div className="rf-cr-dd-menu" role="listbox" aria-label="Aggregation mode options">
+                      {(
+                        [
+                          { id: 'PER_PERIOD', label: 'Per period' },
+                          { id: 'CUMULATIVE', label: 'Cumulative' },
+                        ] as const
+                      ).map(opt => {
+                        const selected = chartMode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            className={`rf-cr-dd-item ${selected ? 'is-selected' : ''}`}
+                            onClick={() => {
+                              setChartMode(opt.id);
+                              setOpenChartDropdown(null);
+                            }}
+                          >
+                            <span>{opt.label}</span>
+                            {selected && <Check size={14} aria-hidden="true" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
-                <div className="rf-cr-select-wrap">
-                  <select
+                {/* Time Interval Dropdown */}
+                <div className="rf-cr-dd">
+                  <button
+                    type="button"
                     aria-label="Time interval"
-                    className="rf-cr-select"
-                    value={chartInterval}
-                    onChange={e => {
-                      setChartInterval(e.target.value as ChartInterval);
-                      setHoveredPointIdx(null);
-                    }}
+                    aria-haspopup="listbox"
+                    aria-expanded={openChartDropdown === 'INTERVAL'}
+                    className={`rf-cr-dd-trigger ${openChartDropdown === 'INTERVAL' ? 'is-open' : ''}`}
+                    onClick={() => setOpenChartDropdown(prev => (prev === 'INTERVAL' ? null : 'INTERVAL'))}
                   >
-                    <option value="WEEKLY">Weekly</option>
-                    <option value="MONTHLY">Monthly</option>
-                    <option value="DAILY">Daily</option>
-                  </select>
-                  <ChevronDown size={14} className="rf-cr-select-icon" aria-hidden="true" />
+                    <span>
+                      {chartInterval === 'DAILY'
+                        ? 'Daily'
+                        : chartInterval === 'WEEKLY'
+                          ? 'Weekly'
+                          : 'Monthly'}
+                    </span>
+                    {openChartDropdown === 'INTERVAL' ? (
+                      <ChevronUp size={14} aria-hidden="true" />
+                    ) : (
+                      <ChevronDown size={14} aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {openChartDropdown === 'INTERVAL' && (
+                    <div className="rf-cr-dd-menu" role="listbox" aria-label="Time interval options">
+                      {(
+                        [
+                          { id: 'DAILY', label: 'Daily' },
+                          { id: 'WEEKLY', label: 'Weekly' },
+                          { id: 'MONTHLY', label: 'Monthly' },
+                        ] as const
+                      ).map(opt => {
+                        const selected = chartInterval === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            className={`rf-cr-dd-item ${selected ? 'is-selected' : ''}`}
+                            onClick={() => {
+                              setChartInterval(opt.id);
+                              setHoveredPointIdx(null);
+                              setOpenChartDropdown(null);
+                            }}
+                          >
+                            <span>{opt.label}</span>
+                            {selected && <Check size={14} aria-hidden="true" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -568,7 +729,12 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                 >
                   <div className="rf-cr-chart-tooltip-date">{hoveredPoint.label}</div>
                   <div className="rf-cr-chart-tooltip-val">
-                    {chartMetric === 'EARNED' ? 'Earned' : 'Pending'}: {formatUsd(hoveredPoint.amount)}
+                    {chartMetric === 'EARNED'
+                      ? 'Earned'
+                      : chartMetric === 'AVAILABLE'
+                        ? 'Available'
+                        : 'Pending'}
+                    : {formatUsd(hoveredPoint.amount)}
                   </div>
                   <div className="rf-cr-chart-tooltip-sub">
                     {hoveredPoint.events} {hoveredPoint.events === 1 ? 'commission event' : 'commission events'}
