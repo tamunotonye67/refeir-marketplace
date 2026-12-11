@@ -5,10 +5,11 @@ import '../styles/client-referrals.css';
 import {
   ArrowLeft,
   BookOpen,
-  Building2,
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Copy,
   CreditCard,
@@ -23,6 +24,7 @@ import {
   Send,
   Share2,
   ShieldCheck,
+  Unplug,
   Wallet,
   X
 } from 'lucide-react';
@@ -32,6 +34,7 @@ interface ClientReferralsPageProps {
 }
 
 type ReferralStatus = 'INVITED' | 'SIGNED_UP' | 'PAYING' | 'REWARDED';
+type ReferralBucketFilter = 'ALL' | 'LEADS' | 'ONBOARDED';
 type ChartMetric = 'EARNED' | 'AVAILABLE' | 'PENDING';
 type ChartMode = 'PER_PERIOD' | 'CUMULATIVE';
 type ChartInterval = 'DAILY' | 'WEEKLY' | 'MONTHLY';
@@ -218,9 +221,10 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
   const chartControlsRef = useRef<HTMLDivElement | null>(null);
 
-  // Referrals table filters
-  const [statusFilter, setStatusFilter] = useState<'ALL' | ReferralStatus>('ALL');
+  // Referrals table filters & pagination
+  const [statusFilter, setStatusFilter] = useState<ReferralBucketFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Modals
   const [showInviteModal, setShowInviteModal] = useState(false);
@@ -408,10 +412,25 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     return Array.from({ length: cols }, (_, i) => padX + (i / (cols - 1)) * (svgW - padX * 2));
   }, []);
 
+  const leadsCount = useMemo(
+    () => referrals.filter(r => r.status === 'INVITED' || r.status === 'SIGNED_UP').length,
+    [referrals]
+  );
+
+  const onboardedCount = useMemo(
+    () => referrals.filter(r => r.status === 'PAYING' || r.status === 'REWARDED').length,
+    [referrals]
+  );
+
   const filteredReferrals = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return referrals.filter(item => {
-      if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+      if (statusFilter === 'LEADS' && item.status !== 'INVITED' && item.status !== 'SIGNED_UP') {
+        return false;
+      }
+      if (statusFilter === 'ONBOARDED' && item.status !== 'PAYING' && item.status !== 'REWARDED') {
+        return false;
+      }
       if (
         q &&
         !item.businessName.toLowerCase().includes(q) &&
@@ -422,6 +441,13 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       return true;
     });
   }, [referrals, statusFilter, searchQuery]);
+
+  const pageSize = 8;
+  const totalPages = Math.max(1, Math.ceil(filteredReferrals.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const pageStartIdx = (safePage - 1) * pageSize;
+  const paginatedReferrals = filteredReferrals.slice(pageStartIdx, pageStartIdx + pageSize);
+  const pageEndIdx = pageStartIdx + paginatedReferrals.length;
 
   const handleCopyText = async (text: string, id: string, label = 'Referral link') => {
     try {
@@ -831,54 +857,130 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
             <div className="rf-cr-section-head">
               <div className="rf-cr-section-title-wrap">
                 <h2 className="rf-cr-section-title">Your referrals</h2>
-                <span className="rf-cr-count-pill">{referrals.length}</span>
               </div>
             </div>
 
             <div className="rf-cr-card">
-              <div className="rf-cr-toolbar">
-                <div className="rf-cr-tabs" role="tablist" aria-label="Filter referrals by status">
-                  {(['ALL', 'INVITED', 'SIGNED_UP', 'PAYING', 'REWARDED'] as const).map(status => (
+              {/* 3 Summary Filter Cards */}
+              <div className="rf-cr-stat-tabs" role="tablist" aria-label="Filter referrals by stage">
+                {(
+                  [
+                    { id: 'ALL', label: 'All', count: referrals.length },
+                    { id: 'LEADS', label: 'Leads', count: leadsCount },
+                    { id: 'ONBOARDED', label: 'Onboarded', count: onboardedCount },
+                  ] as const
+                ).map(tab => {
+                  const active = statusFilter === tab.id;
+                  return (
                     <button
-                      key={status}
+                      key={tab.id}
                       type="button"
                       role="tab"
-                      aria-selected={statusFilter === status}
-                      className={`rf-cr-tab ${statusFilter === status ? 'is-active' : ''}`}
-                      onClick={() => setStatusFilter(status)}
+                      aria-selected={active}
+                      className={`rf-cr-stat-tab ${active ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setStatusFilter(tab.id);
+                        setCurrentPage(1);
+                      }}
                     >
-                      {status === 'ALL' ? 'All' : STATUS_LABELS[status]}
+                      <span className="rf-cr-stat-tab-label">{tab.label}</span>
+                      <span className="rf-cr-stat-tab-count">{tab.count}</span>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
+              </div>
 
+              {/* Search Businesses */}
+              <div className="rf-cr-search-row">
                 <div className="rf-cr-search-box">
-                  <Search size={14} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
+                  <Search size={15} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
                   <input
                     type="text"
                     className="rf-cr-search-input"
                     value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
-                    placeholder="Search business or email"
-                    aria-label="Search referred businesses"
+                    onChange={e => {
+                      setSearchQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="Search businesses"
+                    aria-label="Search businesses"
                   />
                 </div>
               </div>
 
-              {filteredReferrals.length === 0 ? (
+              {/* Table (headers always visible) */}
+              <div className="rf-cr-table-wrap">
+                <table className="rf-cr-table">
+                  <thead>
+                    <tr>
+                      <th>Business</th>
+                      <th>Referred user</th>
+                      <th>Status</th>
+                      <th>Joined on</th>
+                      {paginatedReferrals.length > 0 && <th style={{ textAlign: 'right' }}>Action</th>}
+                    </tr>
+                  </thead>
+                  {paginatedReferrals.length > 0 && (
+                    <tbody>
+                      {paginatedReferrals.map(item => (
+                        <tr key={item.id}>
+                          <td>
+                            <div className="rf-cr-client-cell">
+                              <span className="rf-cr-client-badge" aria-hidden="true">
+                                {buildInitials(item.businessName)}
+                              </span>
+                              <span className="rf-cr-client-name">{item.businessName}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="rf-cr-client-email">{item.contactEmail}</span>
+                          </td>
+                          <td>
+                            <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
+                              {STATUS_LABELS[item.status]}
+                            </span>
+                          </td>
+                          <td style={{ whiteSpace: 'nowrap', color: 'var(--rf-slate-400)', fontSize: '0.84rem' }}>
+                            {item.invitedAt}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <button
+                              type="button"
+                              className="rf-cr-inline-action"
+                              onClick={() =>
+                                showToast(
+                                  'Invite Resent',
+                                  `A reminder invite was sent to ${item.contactEmail}.`,
+                                  'SUCCESS'
+                                )
+                              }
+                            >
+                              Resend
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  )}
+                </table>
+              </div>
+
+              {paginatedReferrals.length === 0 && (
                 <div className="rf-cr-empty">
                   <div className="rf-cr-empty-icon" aria-hidden="true">
-                    <Building2 size={20} />
+                    <Unplug size={24} strokeWidth={1.6} />
                   </div>
                   <h3 className="rf-cr-empty-title">
-                    {referrals.length === 0 ? 'No business referrals yet' : 'No matching referrals'}
+                    {statusFilter !== 'ALL' || searchQuery.trim()
+                      ? 'No referrals match this filter'
+                      : 'No business referrals yet'}
                   </h3>
                   <p className="rf-cr-empty-desc">
-                    {referrals.length === 0
-                      ? 'Invite founders or companies that hire talent. When they fund their first milestone on Refeir, you earn a referral reward.'
-                      : 'Try clearing your search or switching the status filter above.'}
+                    {statusFilter !== 'ALL' || searchQuery.trim()
+                      ? 'Clear the search or filter to see every referral.'
+                      : 'Invite founders or companies that hire talent. When they fund their first milestone on Refeir, you earn a referral reward.'}
                   </p>
-                  {referrals.length === 0 && (
+                  {statusFilter === 'ALL' && !searchQuery.trim() && referrals.length === 0 && (
                     <div className="rf-cr-empty-actions">
                       <button
                         type="button"
@@ -899,64 +1001,38 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                     </div>
                   )}
                 </div>
-              ) : (
-                <div className="rf-cr-table-wrap">
-                  <table className="rf-cr-table">
-                    <thead>
-                      <tr>
-                        <th>Business / Client</th>
-                        <th>Status</th>
-                        <th>Invited</th>
-                        <th>Earned</th>
-                        <th style={{ textAlign: 'right' }}>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredReferrals.map(item => (
-                        <tr key={item.id}>
-                          <td>
-                            <div className="rf-cr-client-cell">
-                              <span className="rf-cr-client-badge" aria-hidden="true">
-                                {buildInitials(item.businessName)}
-                              </span>
-                              <div style={{ minWidth: 0 }}>
-                                <div className="rf-cr-client-name">{item.businessName}</div>
-                                <div className="rf-cr-client-email">{item.contactEmail}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
-                              {STATUS_LABELS[item.status]}
-                            </span>
-                          </td>
-                          <td style={{ whiteSpace: 'nowrap', color: 'var(--rf-slate-400)', fontSize: '0.84rem' }}>
-                            {item.invitedAt}
-                          </td>
-                          <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                            {formatUsd(item.earnedUsd)}
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <button
-                              type="button"
-                              className="rf-cr-inline-action"
-                              onClick={() =>
-                                showToast(
-                                  'Invite Resent',
-                                  `A reminder invite was sent to ${item.contactEmail}.`,
-                                  'SUCCESS'
-                                )
-                              }
-                            >
-                              Resend
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
               )}
+
+              {/* Pagination Footer */}
+              <div className="rf-cr-pagination">
+                <span>
+                  {filteredReferrals.length === 0
+                    ? '0 of 0 Referrals'
+                    : `${pageStartIdx + 1}–${pageEndIdx} of ${filteredReferrals.length} ${
+                        filteredReferrals.length === 1 ? 'Referral' : 'Referrals'
+                      }`}
+                </span>
+                <div className="rf-cr-page-btns">
+                  <button
+                    type="button"
+                    className="rf-cr-page-btn"
+                    aria-label="Previous referrals page"
+                    disabled={safePage <= 1}
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="rf-cr-page-btn"
+                    aria-label="Next referrals page"
+                    disabled={safePage >= totalPages || filteredReferrals.length === 0}
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
         </div>

@@ -678,7 +678,7 @@ code::-webkit-scrollbar-thumb:hover,
 :root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-ai-pricing-input),
 :root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) textarea:not(.rf-ai-pricing-input),
 :root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) select,
-[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input):not(.rf-ai-pricing-input):not(.rf-hc-search-input),
+[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input):not(.rf-ai-pricing-input):not(.rf-hc-search-input):not(.rf-cr-search-input),
 [data-theme="light"] textarea:not(.rf-ai-pricing-input),
 [data-theme="light"] select {
   background-color: #FFFFFF !important;
