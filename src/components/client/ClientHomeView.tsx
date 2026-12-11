@@ -1,11 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   Briefcase,
   Calendar,
   CheckCircle2,
-  ChevronRight,
   Clock,
   LayoutGrid,
   List,
@@ -116,9 +116,24 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
   const [overviewMode, setOverviewMode] = useState<'GRID' | 'LIST'>('GRID');
   const [overviewMenuOpen, setOverviewMenuOpen] = useState(false);
   const [isPrivatePost, setIsPrivatePost] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   const firstJob = jobsList.find(j => j.client_id === currentUser?.id) || jobsList[0];
   const jobTitle = firstJob?.title || 'Graphic Designer for Brand Identity & Social Assets';
+
+  const updateCarouselArrows = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateCarouselArrows();
+    window.addEventListener('resize', updateCarouselArrows);
+    return () => window.removeEventListener('resize', updateCarouselArrows);
+  }, []);
 
   const scrollCarousel = (direction: 'left' | 'right') => {
     const el = carouselRef.current;
@@ -915,6 +930,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
         <div style={{ position: 'relative' }}>
           <div
             ref={carouselRef}
+            onScroll={updateCarouselArrows}
             className="rf-hide-scrollbar"
             style={{
               display: 'flex',
@@ -1122,31 +1138,93 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             })}
           </div>
 
-          <button
-            type="button"
-            aria-label="Scroll talent right"
-            onClick={() => scrollCarousel('right')}
-            style={{
-              position: 'absolute',
-              right: '-0.4rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              zIndex: 3,
-              width: '36px',
-              height: '36px',
-              borderRadius: '50%',
-              border: '1px solid var(--rf-navy-border)',
-              background: 'var(--rf-bg-card)',
-              color: 'var(--rf-cream)',
-              boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            <ChevronRight size={18} />
-          </button>
+          {canScrollLeft && (
+            <>
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: '88px',
+                  maxWidth: '22%',
+                  background: 'linear-gradient(to right, var(--rf-bg-base) 28%, transparent 100%)',
+                  pointerEvents: 'none',
+                  zIndex: 2,
+                }}
+              />
+              <button
+                type="button"
+                aria-label="Scroll talent left"
+                onClick={() => scrollCarousel('left')}
+                style={{
+                  position: 'absolute',
+                  left: '0.25rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 3,
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '50%',
+                  border: '1px solid var(--rf-navy-border)',
+                  background: 'var(--rf-bg-card)',
+                  color: 'var(--rf-cream)',
+                  boxShadow: '0 4px 14px rgba(15, 23, 42, 0.14)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <ArrowLeft size={21} strokeWidth={1.9} />
+              </button>
+            </>
+          )}
+
+          {canScrollRight && (
+            <>
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: '88px',
+                  maxWidth: '22%',
+                  background: 'linear-gradient(to left, var(--rf-bg-base) 28%, transparent 100%)',
+                  pointerEvents: 'none',
+                  zIndex: 2,
+                }}
+              />
+              <button
+                type="button"
+                aria-label="Scroll talent right"
+                onClick={() => scrollCarousel('right')}
+                style={{
+                  position: 'absolute',
+                  right: '0.25rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 3,
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '50%',
+                  border: '1px solid var(--rf-navy-border)',
+                  background: 'var(--rf-bg-card)',
+                  color: 'var(--rf-cream)',
+                  boxShadow: '0 4px 14px rgba(15, 23, 42, 0.14)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <ArrowRight size={21} strokeWidth={1.9} />
+              </button>
+            </>
+          )}
         </div>
       </section>
 
