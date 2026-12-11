@@ -137,6 +137,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotificationBox, setShowNotificationBox] = useState(false);
   const [showInboxBox, setShowInboxBox] = useState(false);
+  const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
+  const [headerSearchQuery, setHeaderSearchQuery] = useState('');
   const [showHelpMenu, setShowHelpMenu] = useState(false);
   const [showSwitchProfile, setShowSwitchProfile] = useState(true);
   const [notificationFilter, setNotificationFilter] = useState<'ALL' | 'ADMIN' | 'VERIFICATION' | 'ESCROW' | 'JOBS' | 'REFERRALS' | 'SYSTEM'>('ALL');
@@ -1695,222 +1697,155 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
 
               return (
                 <>
-                  {/* 1. Direct Inbox & Real-Time Negotiations Flyout (All profiles including Admin) */}
+                  {/* 1. Search Bar (matches left rail Search) */}
                   {currentUser && (
                     <div style={{ position: 'relative' }} ref={inboxRef}>
-                      <button
-                        onClick={() => {
-                          setShowInboxBox(!showInboxBox);
-                          setShowNotificationBox(false);
-                          setShowHelpMenu(false);
-                          setShowUserMenu(false);
+                      <form
+                        onSubmit={e => {
+                          e.preventDefault();
+                          const q = headerSearchQuery.trim();
+                          setHeaderSearchOpen(false);
+                          onNavigate(q ? `/marketplace?q=${encodeURIComponent(q)}` : '/marketplace');
                         }}
-                        aria-label="Open Direct Messages and Negotiations"
-                        title="Direct Messages & Negotiations"
                         style={{
-                          display: 'inline-flex',
+                          display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'center',
-                          width: '36px',
+                          gap: '0.45rem',
                           height: '36px',
-                          borderRadius: '50%',
-                          background: showInboxBox ? 'rgba(102, 187, 42, 0.2)' : theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(18, 43, 26, 0.06)',
-                          border: showInboxBox ? '1.5px solid var(--rf-leaf-green)' : '1px solid var(--rf-bg-card-border)',
-                          color: showInboxBox ? 'var(--rf-leaf-green)' : 'var(--rf-cream)',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                          padding: 0,
-                          position: 'relative'
+                          width: 'clamp(170px, 22vw, 260px)',
+                          padding: '0 0.75rem',
+                          borderRadius: '999px',
+                          background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(18, 43, 26, 0.05)',
+                          border: headerSearchOpen
+                            ? '1.5px solid var(--rf-leaf-green)'
+                            : '1px solid var(--rf-bg-card-border)',
+                          transition: 'border-color 0.15s ease',
                         }}
                       >
-                        <MessageSquare size={17} />
-                        {unreadMessagesCount > 0 && (
-                          <span
+                        <Search size={15} color={textMuted} style={{ flexShrink: 0 }} />
+                        <input
+                          type="text"
+                          value={headerSearchQuery}
+                          onFocus={() => {
+                            setHeaderSearchOpen(true);
+                            setShowNotificationBox(false);
+                            setShowHelpMenu(false);
+                            setShowUserMenu(false);
+                          }}
+                          onChange={e => setHeaderSearchQuery(e.target.value)}
+                          placeholder={currentUser.active_role === 'CLIENT' ? 'Search for talent' : 'Search for jobs'}
+                          aria-label={currentUser.active_role === 'CLIENT' ? 'Search for talent' : 'Search for jobs'}
+                          style={{
+                            border: 0,
+                            outline: 'none',
+                            background: 'transparent',
+                            color: textCream,
+                            fontFamily: 'inherit',
+                            fontSize: '0.84rem',
+                            width: '100%',
+                            minWidth: 0,
+                          }}
+                        />
+                        {headerSearchQuery.length > 0 && (
+                          <button
+                            type="button"
+                            aria-label="Clear search"
+                            onClick={() => setHeaderSearchQuery('')}
                             style={{
-                              position: 'absolute',
-                              top: '-2px',
-                              right: '-2px',
-                              minWidth: '18px',
-                              height: '18px',
-                              padding: '0 4px',
-                              borderRadius: '50%',
-                              background: 'var(--rf-leaf-green)',
-                              color: 'var(--rf-dark-green)',
-                              fontSize: '0.65rem',
-                              fontWeight: 900,
-                              display: 'flex',
+                              border: 0,
+                              background: 'transparent',
+                              color: textMuted,
+                              padding: 0,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
                               alignItems: 'center',
-                              justifyContent: 'center',
-                              boxShadow: '0 0 10px rgba(102, 187, 42, 0.8)',
-                              animation: 'fadeIn 0.2s ease'
                             }}
                           >
-                            {unreadMessagesCount}
-                          </span>
+                            <X size={14} />
+                          </button>
                         )}
-                      </button>
+                      </form>
 
-                      {/* Direct Inbox Dropdown Box */}
-                      {showInboxBox && (
+                      {headerSearchOpen && (
                         <div
                           style={{
                             position: 'absolute',
                             top: 'calc(100% + 10px)',
                             right: 0,
-                            width: '380px',
+                            width: '320px',
                             maxWidth: '92vw',
                             background: popoverBg,
                             border: popoverBorder,
                             borderRadius: 'var(--rf-radius-xl)',
                             boxShadow: popoverShadow,
+                            padding: '0.85rem',
                             zIndex: 1000,
-                            overflow: 'hidden',
-                            animation: 'fadeIn 0.2s ease'
+                            animation: 'fadeIn 0.15s ease-out',
                           }}
-                          onClick={e => e.stopPropagation()}
                         >
-                          {/* Header */}
-                          <div style={{ padding: '0.9rem 1.15rem', borderBottom: `1px solid ${borderDivider}`, background: headerBg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
-                              <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(102, 187, 42, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                <MessageSquare size={16} color="var(--rf-leaf-green)" />
-                              </div>
-                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', minWidth: 0 }}>
-                                <span style={{ fontSize: '0.925rem', fontWeight: 800, color: textCream, lineHeight: 1.2, display: 'block', textAlign: 'left', whiteSpace: 'nowrap' }}>
-                                  Direct Inbox
-                                </span>
-                                <span style={{ fontSize: '0.7rem', color: textMuted, fontWeight: 500, lineHeight: 1.2, marginTop: '2px', display: 'block', textAlign: 'left', whiteSpace: 'nowrap' }}>
-                                  Real-Time Chats
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Aligned Right Badges & Mark All Read Button */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
-                              {unreadMessagesCount > 0 && (
-                                <button
-                                  onClick={markAllChatsAsRead}
-                                  style={{
-                                    background: 'rgba(102, 187, 42, 0.12)',
-                                    border: '1px solid rgba(102, 187, 42, 0.35)',
-                                    color: 'var(--rf-leaf-green)',
-                                    fontSize: '0.6875rem',
-                                    fontWeight: 800,
-                                    cursor: 'pointer',
-                                    padding: '0.22rem 0.55rem',
-                                    borderRadius: '100px',
-                                    whiteSpace: 'nowrap',
-                                    transition: 'all 0.15s ease'
-                                  }}
-                                  onMouseEnter={e => {
-                                    e.currentTarget.style.background = 'rgba(102, 187, 42, 0.25)';
-                                  }}
-                                  onMouseLeave={e => {
-                                    e.currentTarget.style.background = 'rgba(102, 187, 42, 0.12)';
-                                  }}
-                                  title="Mark all conversations as read"
-                                >
-                                  Mark all as Read
-                                </button>
-                              )}
-                              <span
-                                className="rf-badge rf-badge-mint rf-text-xs"
-                                style={{
-                                  whiteSpace: 'nowrap',
-                                  flexShrink: 0,
-                                  padding: '0.22rem 0.55rem',
-                                  fontSize: '0.6875rem',
-                                  fontWeight: 800
-                                }}
-                              >
-                                {unreadMessagesCount > 0 ? `${unreadMessagesCount} Unread` : 'All Read'}
-                              </span>
-                            </div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.55rem' }}>
+                            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: textMuted }}>
+                              Try searching for
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Close search suggestions"
+                              onClick={() => setHeaderSearchOpen(false)}
+                              style={{ border: 0, background: 'transparent', color: textMuted, cursor: 'pointer', padding: '0.1rem' }}
+                            >
+                              <X size={14} />
+                            </button>
                           </div>
-
-                          {/* Messages List */}
-                          <div style={{ maxHeight: '320px', overflowY: 'auto', padding: '0.5rem' }}>
-                            {directChats.map(item => (
-                              <div
-                                key={item.id}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                            {(currentUser.active_role === 'CLIENT'
+                              ? [
+                                  'graphic designer',
+                                  'virtual assistant',
+                                  'graphic designer in lagos',
+                                  'video editor',
+                                  'logo design',
+                                ]
+                              : [
+                                  'ui/ux designer',
+                                  'virtual assistant',
+                                  'react developer',
+                                  'video editor',
+                                  'copywriter',
+                                ]
+                            ).map(term => (
+                              <button
+                                key={term}
+                                type="button"
                                 onClick={() => {
-                                  markChatAsRead(item.id);
-                                  setShowInboxBox(false);
-                                  onNavigate('/messages');
+                                  setHeaderSearchQuery(term);
+                                  setHeaderSearchOpen(false);
+                                  onNavigate(`/marketplace?q=${encodeURIComponent(term)}`);
                                 }}
                                 style={{
-                                  padding: '0.75rem',
-                                  borderRadius: 'var(--rf-radius-md)',
-                                  background: item.unread ? itemUnreadBg : 'transparent',
-                                  border: item.unread ? '1px solid rgba(102, 187, 42, 0.25)' : '1px solid transparent',
-                                  marginBottom: '0.35rem',
+                                  border: 0,
+                                  background: 'transparent',
+                                  color: textCream,
+                                  padding: '0.45rem 0.6rem',
+                                  borderRadius: '8px',
+                                  fontFamily: 'inherit',
+                                  fontSize: '0.84rem',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '0.55rem',
                                   cursor: 'pointer',
-                                  transition: 'all 0.15s ease',
-                                  position: 'relative'
+                                  textAlign: 'left',
                                 }}
                                 onMouseEnter={e => {
-                                  e.currentTarget.style.background = item.unread ? (isDark ? 'rgba(102, 187, 42, 0.14)' : 'rgba(102, 187, 42, 0.18)') : itemHoverBg;
+                                  e.currentTarget.style.background = itemHoverBg;
                                 }}
                                 onMouseLeave={e => {
-                                  e.currentTarget.style.background = item.unread ? itemUnreadBg : 'transparent';
+                                  e.currentTarget.style.background = 'transparent';
                                 }}
                               >
-                                <div style={{ display: 'flex', gap: '0.65rem' }}>
-                                  <div style={{ position: 'relative' }}>
-                                    <img
-                                      src={item.avatar}
-                                      alt={item.name}
-                                      style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: item.unread ? '2px solid var(--rf-leaf-green)' : (isDark ? '1.5px solid var(--rf-navy-border)' : '1.5px solid rgba(0,0,0,0.1)') }}
-                                    />
-                                    {item.unread && (
-                                      <span
-                                        style={{
-                                          position: 'absolute',
-                                          bottom: '0',
-                                          right: '0',
-                                          width: '10px',
-                                          height: '10px',
-                                          borderRadius: '50%',
-                                          background: 'var(--rf-leaf-green)',
-                                          border: isDark ? '2px solid #07160D' : '2px solid #FFFFFF'
-                                        }}
-                                      />
-                                    )}
-                                  </div>
-                                  <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.15rem' }}>
-                                      <span style={{ fontSize: '0.8125rem', fontWeight: item.unread ? 800 : 700, color: textCream }}>
-                                        {item.name}
-                                      </span>
-                                      <span style={{ fontSize: '0.6875rem', color: item.unread ? 'var(--rf-leaf-green)' : textMuted, fontWeight: item.unread ? 700 : 400 }}>
-                                        {item.time}
-                                      </span>
-                                    </div>
-                                    <div style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--rf-leaf-green)', marginBottom: '0.2rem' }}>
-                                      {item.type}
-                                    </div>
-                                    <div style={{ fontSize: '0.75rem', color: item.unread ? textCream : textBody, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: item.unread ? 600 : 400 }}>
-                                      {item.preview}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
+                                <Search size={14} color={textMuted} />
+                                <span>{term}</span>
+                              </button>
                             ))}
-                          </div>
-
-                          {/* Bottom CTA */}
-                          <div style={{ padding: '0.75rem 1rem', borderTop: `1px solid ${borderDivider}`, background: footerBg, textAlign: 'center' }}>
-                            <button
-                              onClick={() => {
-                                setShowInboxBox(false);
-                                onNavigate('/messages');
-                              }}
-                              className="rf-btn rf-btn-mint rf-btn-sm"
-                              style={{ width: '100%', justifyContent: 'center', fontWeight: 800 }}
-                            >
-                              <Send size={13} />
-                              <span>Open Full Messenger & Negotiation Rails →</span>
-                            </button>
                           </div>
                         </div>
                       )}
@@ -2409,42 +2344,44 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
               </div>
             )}
 
-            {/* Theme Toggle Button (Light / Dark Mode) — Hidden on mobile because it is inside hamburger drawer */}
-            <button
-              onClick={toggleTheme}
-              className="rf-header-theme-btn"
-              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                background: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(18, 43, 26, 0.06)',
-                border: '1px solid var(--rf-bg-card-border)',
-                color: theme === 'dark' ? '#F6B21A' : '#122B1A',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                padding: 0,
-                flexShrink: 0
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.transform = 'scale(1.08)';
-                e.currentTarget.style.borderColor = 'var(--rf-leaf-green)';
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.borderColor = 'var(--rf-bg-card-border)';
-              }}
-            >
-              {theme === 'dark' ? (
-                <Sun size={17} color="#F6B21A" />
-              ) : (
-                <Moon size={17} color="#122B1A" />
-              )}
-            </button>
+            {/* Theme Toggle Button (Light / Dark Mode) — Shown only when logged out; logged-in users switch theme inside Profile menu like the left rail */}
+            {!currentUser && (
+              <button
+                onClick={toggleTheme}
+                className="rf-header-theme-btn"
+                aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(18, 43, 26, 0.06)',
+                  border: '1px solid var(--rf-bg-card-border)',
+                  color: theme === 'dark' ? '#F6B21A' : '#122B1A',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                  padding: 0,
+                  flexShrink: 0
+                }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.transform = 'scale(1.08)';
+                  e.currentTarget.style.borderColor = 'var(--rf-leaf-green)';
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.transform = 'scale(1)';
+                  e.currentTarget.style.borderColor = 'var(--rf-bg-card-border)';
+                }}
+              >
+                {theme === 'dark' ? (
+                  <Sun size={17} color="#F6B21A" />
+                ) : (
+                  <Moon size={17} color="#122B1A" />
+                )}
+              </button>
+            )}
 
             {currentUser ? (
               <div style={{ position: 'relative' }} ref={userMenuRef}>
@@ -2905,6 +2842,24 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           <span>Admin Console</span>
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={toggleTheme}
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
+                        onMouseEnter={e => {
+                          e.currentTarget.style.background = isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)';
+                          e.currentTarget.style.color = 'var(--rf-leaf-green)';
+                        }}
+                        onMouseLeave={e => {
+                          e.currentTarget.style.background = 'none';
+                          e.currentTarget.style.color = textCream;
+                        }}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          {isDark ? <Moon size={14} color="var(--rf-leaf-green)" /> : <Sun size={14} color="var(--rf-leaf-green)" />}
+                          <span>Theme: {isDark ? 'Dark' : 'Light'}</span>
+                        </span>
+                      </button>
                     </div>
 
                     {/* New main menu toggle (switches to AppRailNav) */}
