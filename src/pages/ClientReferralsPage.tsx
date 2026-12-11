@@ -2124,7 +2124,38 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   <div>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
                       <span>You earn 15% of what we make</span>
-                      <Info size={13} color="var(--rf-slate-400)" aria-hidden="true" />
+                      <span
+                        className="rf-cr-pending-wrap"
+                        tabIndex={0}
+                        aria-label="How 15% referral earnings are calculated"
+                        style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+                        onMouseEnter={e => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const clampedX = typeof window !== 'undefined'
+                            ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                            : rect.left + rect.width / 2;
+                          setStatusTooltip({
+                            text: "You earn 15% of the fees Refeir earns on that business's payments, not 15% of the payments themselves.",
+                            x: clampedX,
+                            y: rect.top - 8,
+                          });
+                        }}
+                        onMouseLeave={() => setStatusTooltip(null)}
+                        onFocus={e => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const clampedX = typeof window !== 'undefined'
+                            ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                            : rect.left + rect.width / 2;
+                          setStatusTooltip({
+                            text: "You earn 15% of the fees Refeir earns on that business's payments, not 15% of the payments themselves.",
+                            x: clampedX,
+                            y: rect.top - 8,
+                          });
+                        }}
+                        onBlur={() => setStatusTooltip(null)}
+                      >
+                        <Info size={13} color="var(--rf-slate-400)" aria-hidden="true" />
+                      </span>
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
                       On every milestone that business funds, in each currency you earn in.

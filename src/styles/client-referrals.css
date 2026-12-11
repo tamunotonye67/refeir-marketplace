@@ -2062,6 +2062,7 @@
 .rf-cr-status-tooltip-fixed {
   position: fixed;
   transform: translate(-50%, -100%);
+  z-index: 200;
 }
 
 .rf-cr-pending-wrap:hover .rf-cr-pending-tooltip,
