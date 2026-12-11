@@ -2511,18 +2511,30 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       <div style={{ fontSize: '0.875rem', fontWeight: 800, color: textCream }}>
                         {currentUser.first_name} {currentUser.last_name}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: textMuted, fontFamily: 'var(--rf-font-mono)' }}>
-                        {currentUser.email}
+                      <div style={{ fontSize: '0.75rem', color: textMuted }}>
+                        {currentUser.active_role === 'CLIENT'
+                          ? currentUser.is_pro
+                            ? 'Client · Business Plus'
+                            : 'Client · Basic'
+                          : currentUser.active_role === 'SCOUT'
+                            ? currentUser.is_pro
+                              ? 'Scout · Pro'
+                              : 'Scout · Basic'
+                            : currentUser.active_role === 'AGENCY'
+                              ? 'Agency · Basic'
+                              : currentUser.is_pro
+                                ? 'Talent · Pro'
+                                : 'Talent · Basic'}
                       </div>
                     </div>
 
-                    {/* Workspace & Profile Links */}
+                    {/* Workspace & Profile Links (aligned with New main menu) */}
                     <div style={{ padding: '0.5rem 0', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                      {/* 1. My Profile */}
+                      {/* 1. My profile */}
                       <button
                         onClick={() => {
                           setShowUserMenu(false);
-                          onNavigate('/profile');
+                          onNavigate('/account/profile');
                         }}
                         style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
                         onMouseEnter={e => {
@@ -2535,21 +2547,93 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                         }}
                       >
                         <User size={14} color="var(--rf-leaf-green)" />
-                        <span>My Profile</span>
+                        <span>My profile</span>
                       </button>
 
-                      {/* 2. Account Settings */}
+                      {/* 2. Role-specific primary item */}
+                      {currentUser.active_role === 'CLIENT' ? (
+                        <button
+                          onClick={() => {
+                            setShowUserMenu(false);
+                            onNavigate('/talents?tab=company-hires');
+                          }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
+                          onMouseEnter={e => {
+                            e.currentTarget.style.background = isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)';
+                            e.currentTarget.style.color = 'var(--rf-leaf-green)';
+                          }}
+                          onMouseLeave={e => {
+                            e.currentTarget.style.background = 'none';
+                            e.currentTarget.style.color = textCream;
+                          }}
+                        >
+                          <Users size={14} color="var(--rf-leaf-green)" />
+                          <span>Teams</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setShowUserMenu(false);
+                            onNavigate(currentUser.active_role === 'SCOUT' ? '/dashboard/scout' : '/dashboard/talent');
+                          }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
+                          onMouseEnter={e => {
+                            e.currentTarget.style.background = isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)';
+                            e.currentTarget.style.color = 'var(--rf-leaf-green)';
+                          }}
+                          onMouseLeave={e => {
+                            e.currentTarget.style.background = 'none';
+                            e.currentTarget.style.color = textCream;
+                          }}
+                        >
+                          <TrendingUp size={14} color="var(--rf-leaf-green)" />
+                          <span>{currentUser.active_role === 'SCOUT' ? 'Scout pipeline' : 'Stats and trends'}</span>
+                        </button>
+                      )}
+
+                      {/* 3. Membership */}
                       <button
                         onClick={() => {
                           setShowUserMenu(false);
-                          onNavigate('/settings');
+                          onNavigate('/pricing');
                         }}
-                        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)', border: '1px solid rgba(102, 187, 42, 0.25)', color: 'var(--rf-leaf-green)', cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem', fontWeight: 700 }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
+                        onMouseEnter={e => {
+                          e.currentTarget.style.background = isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)';
+                          e.currentTarget.style.color = 'var(--rf-leaf-green)';
+                        }}
+                        onMouseLeave={e => {
+                          e.currentTarget.style.background = 'none';
+                          e.currentTarget.style.color = textCream;
+                        }}
                       >
-                        <Settings size={14} color="var(--rf-leaf-green)" />
-                        <span>Account Settings</span>
+                        <Award size={14} color="var(--rf-leaf-green)" />
+                        <span>Membership</span>
                       </button>
 
+                      {/* 4. Refeir Credits / Wallet (non-Client) */}
+                      {currentUser.active_role !== 'CLIENT' && (
+                        <button
+                          onClick={() => {
+                            setShowUserMenu(false);
+                            onNavigate('/wallet');
+                          }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
+                          onMouseEnter={e => {
+                            e.currentTarget.style.background = isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)';
+                            e.currentTarget.style.color = 'var(--rf-leaf-green)';
+                          }}
+                          onMouseLeave={e => {
+                            e.currentTarget.style.background = 'none';
+                            e.currentTarget.style.color = textCream;
+                          }}
+                        >
+                          <Wallet size={14} color="var(--rf-leaf-green)" />
+                          <span>{currentUser.active_role === 'SCOUT' ? 'Wallet & payouts' : 'Refeir Credits'}</span>
+                        </button>
+                      )}
+
+                      {/* 5. Account health */}
                       <button
                         onClick={() => {
                           setShowUserMenu(false);
@@ -2566,26 +2650,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                         }}
                       >
                         <ShieldCheck size={14} color="var(--rf-leaf-green)" />
-                        <span>Biometric & ID Verification</span>
+                        <span>Account health</span>
                       </button>
 
+                      {/* 6. Settings */}
                       <button
                         onClick={() => {
                           setShowUserMenu(false);
-                          onNavigate('/wallet');
+                          onNavigate('/settings');
                         }}
-                        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
-                        onMouseEnter={e => {
-                          e.currentTarget.style.background = isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)';
-                          e.currentTarget.style.color = 'var(--rf-leaf-green)';
-                        }}
-                        onMouseLeave={e => {
-                          e.currentTarget.style.background = 'none';
-                          e.currentTarget.style.color = textCream;
-                        }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: isDark ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)', border: '1px solid rgba(102, 187, 42, 0.25)', color: 'var(--rf-leaf-green)', cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem', fontWeight: 700 }}
                       >
-                        <Wallet size={14} color="var(--rf-leaf-green)" />
-                        <span>Multi-Currency Wallet</span>
+                        <Settings size={14} color="var(--rf-leaf-green)" />
+                        <span>Settings</span>
                       </button>
 
                       {/* --- SWITCH PROFILE (Parent with Left-Arc Animated Children) --- */}
@@ -2702,8 +2779,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                                     <Users size={14} color="var(--rf-leaf-green)" />
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Scout Network Hub</div>
-                                    <div style={{ fontSize: '0.65rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>Refer & Earn 10%</div>
+                                    <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Scout</div>
+                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Scout Pro' : 'Scout Basic'}</div>
                                   </div>
                                 </div>
                                 {currentUser.active_role === 'SCOUT' ? (
@@ -2714,13 +2791,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                               </button>
                             </div>
 
-                            {/* Child 2: Talent Workspace (Apex of Arc - Extending furthest to left) */}
+                            {/* Child 2: Talent (Apex of Arc - Extending furthest to left) */}
                             <div className="rf-arc-child-2">
                               <button
                                 onClick={() => {
                                   switchRole('TALENT');
                                   setShowUserMenu(false);
-                                  onNavigate('/dashboard/talent');
+                                  onNavigate('/jobs');
                                 }}
                                 style={{
                                   width: '100%',
@@ -2751,8 +2828,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                                     <UserCheck size={14} color="var(--rf-leaf-green)" />
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Talent Workspace</div>
-                                    <div style={{ fontSize: '0.65rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>Deliver Work & Payouts</div>
+                                    <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Talent</div>
+                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Talent Pro' : 'Talent Basic'}</div>
                                   </div>
                                 </div>
                                 {currentUser.active_role === 'TALENT' ? (
@@ -2763,13 +2840,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                               </button>
                             </div>
 
-                            {/* Child 3: Client Projects & Escrow (Bottom of Arc) */}
+                            {/* Child 3: Client (Bottom of Arc) */}
                             <div className="rf-arc-child-3">
                               <button
                                 onClick={() => {
                                   switchRole('CLIENT');
                                   setShowUserMenu(false);
-                                  onNavigate('/dashboard/client');
+                                  onNavigate('/jobs');
                                 }}
                                 style={{
                                   width: '100%',
@@ -2800,8 +2877,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                                     <Briefcase size={14} color="var(--rf-leaf-green)" />
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Client Projects & Escrow</div>
-                                    <div style={{ fontSize: '0.65rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>Hire & Protect Funds</div>
+                                    <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Client</div>
+                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Client Business Plus' : 'Client Basic'}</div>
                                   </div>
                                 </div>
                                 {currentUser.active_role === 'CLIENT' ? (
