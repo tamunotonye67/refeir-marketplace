@@ -1712,7 +1712,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     ...(isClient || isAgency ? [{ label: 'Teams & Members', section: 'TEAMS' as SettingsSection }] : []),
     { label: 'Membership', section: 'MEMBERSHIP' },
     ...(isTalent ? [{ label: 'Profile Settings', path: '/profile-settings' }] : []),
-    { label: isClient ? 'Partners' : 'My Referrals', path: isClient ? '/client-referrals' : '/scout-links' },
+    { label: 'My Referrals', path: isClient ? '/client-referrals' : '/scout-links' },
     { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
     { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
     { label: 'Tax Information', section: 'TAX_INFO' },
