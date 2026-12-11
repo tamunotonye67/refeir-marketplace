@@ -2222,6 +2222,18 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
               >
                 Close
               </button>
+              <button
+                type="button"
+                className="rf-cr-btn-secondary"
+                onClick={() => {
+                  const topic = activeResource;
+                  setActiveResource(null);
+                  onNavigate(`/help?partner=${topic || 'overview'}`);
+                }}
+              >
+                <span>Read in Help Center</span>
+                <ExternalLink size={14} />
+              </button>
               {activeResourceData.actionLabel && activeResourceData.actionPath && (
                 <button
                   type="button"

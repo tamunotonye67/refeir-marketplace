@@ -1,16 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Award,
+  BookOpen,
   Briefcase,
   Building2,
+  CheckCircle2,
   Compass,
   CreditCard,
+  ExternalLink,
   FileText,
   HelpCircle,
   KeyRound,
   Layers,
   Lock,
   MessageCircle,
+  Percent,
+  RefreshCw,
   Rocket,
   Scale,
   Search,
@@ -358,6 +364,13 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
       path: '/project-catalog'
     },
     {
+      id: 'partner-program',
+      title: 'Partner Program',
+      icon: <Award size={22} />,
+      description: 'General overview, Payments, Subscriptions, Payouts, Fees, Supported businesses',
+      path: '/help?partner=overview'
+    },
+    {
       id: 'client-faqs',
       title: 'FAQs',
       icon: <HelpCircle size={22} />,
@@ -368,6 +381,11 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
 };
 
 const QUICK_FAQS = [
+  {
+    q: 'How does the Refeir Partner Program work for Client accounts?',
+    a: 'Clients can invite other businesses by email or share a tracked referral link. You earn 15% of the fees Refeir earns on that business’s eligible payments and milestone activity.',
+    path: '/help?partner=overview'
+  },
   {
     q: 'How does Refeir Trust Vault milestone escrow protect both Clients and Talent?',
     a: 'Clients fund each milestone upfront into Trust Vault escrow. Funds are held securely and released to the Talent or Agency only after deliverables are approved—with a transparent 5% fee and 72-hour dispute mediation if needed.',
@@ -390,8 +408,104 @@ const QUICK_FAQS = [
   }
 ];
 
+type PartnerDocId = 'overview' | 'payments' | 'subscriptions' | 'payouts' | 'fees' | 'supported_businesses';
+
+interface PartnerDocSection {
+  id: PartnerDocId;
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  summary: string;
+  points: string[];
+  note?: string;
+}
+
+const PARTNER_DOCS: PartnerDocSection[] = [
+  {
+    id: 'overview',
+    title: 'General overview',
+    subtitle: 'How the Refeir Partner Program works for businesses',
+    icon: <BookOpen size={16} />,
+    summary:
+      'Refeir Partners lets existing Client accounts refer other businesses, startups, and hiring teams to Refeir via direct email invitation or tracked referral links.',
+    points: [
+      'Invite a business owner by email from your Partners page or share a custom referral link.',
+      'If the invited owner already has a Refeir account, they see an "Invitations for you" prompt and can Accept or Decline.',
+      'Once accepted, the business organization becomes Active and eligible activity is tracked automatically in your Partners dashboard.',
+      'Attribution stays active for 90 days from the date your referral link is opened or your email invite is sent.',
+    ],
+    note: 'You earn 15% of the fees Refeir earns on that business’s payments, not 15% of the payments themselves.',
+  },
+  {
+    id: 'payments',
+    title: 'Payments',
+    subtitle: 'How referred business payments qualify for commission',
+    icon: <CreditCard size={16} />,
+    summary:
+      'A referred business begins generating partner commission as soon as they fund and release eligible milestones on Refeir.',
+    points: [
+      'Payments made via USD card, bank transfer, or Refeir Wallet all qualify automatically.',
+      'Commissions are calculated on Refeir’s platform fee portion of each settled milestone release.',
+      'Refunded, canceled, or disputed escrow amounts are excluded unless resolved in favor of release.',
+    ],
+  },
+  {
+    id: 'subscriptions',
+    title: 'Subscriptions',
+    subtitle: 'Recurring plan upgrades and hiring credits',
+    icon: <RefreshCw size={16} />,
+    summary:
+      'When a referred organization subscribes to Business Plus or Enterprise plans, recurring plan fees also contribute to your partner rewards.',
+    points: [
+      'Monthly and annual workspace plan upgrades are tracked under the same referred organization.',
+      'Upgrades from Free to paid hiring tiers apply automatically with no extra claim step needed.',
+    ],
+  },
+  {
+    id: 'payouts',
+    title: 'Payouts',
+    subtitle: 'When and where your partner earnings settle',
+    icon: <Wallet size={16} />,
+    summary:
+      'Approved partner commissions move from Pending to Available and settle directly into your Refeir Wallet.',
+    points: [
+      'Approved commissions settle within 48 hours after the underlying milestone or invoice clears.',
+      'Use your Available balance to fund your own talent milestones with zero processing fee, or withdraw to your verified payout method.',
+      'Track Earned, Available, and Pending amounts over Daily, Weekly, or Monthly intervals from your Partners chart.',
+    ],
+  },
+  {
+    id: 'fees',
+    title: 'Fees',
+    subtitle: 'Transparent 15% fee-share economics',
+    icon: <Percent size={16} />,
+    summary:
+      'Partner rewards are simple and transparent with no hidden deductions or cap on how many businesses you can refer.',
+    points: [
+      'You earn 15% of the platform fees Refeir earns on each referred business’s eligible payments.',
+      'There is no cap on the number of active organizations you can refer.',
+      'Zero platform fee when applying settled partner rewards toward your own Refeir hiring balance.',
+    ],
+    note: 'Example: If Refeir earns $100 in platform fees on a referred business’s milestone, your partner commission is $15.',
+  },
+  {
+    id: 'supported_businesses',
+    title: 'Supported businesses',
+    subtitle: 'Who you can refer to Refeir Partners',
+    icon: <Building2 size={16} />,
+    summary:
+      'Refeir Partners supports legitimate startups, SMEs, agencies, and enterprise teams hiring vetted African and global talent.',
+    points: [
+      'Technology startups, fintechs, product studios, digital agencies, and enterprise hiring teams.',
+      'Businesses hiring software engineers, product designers, AI/ML specialists, growth marketers, and operations talent.',
+      'Companies must pass standard Refeir compliance and payment verification; self-referrals of the same entity are not eligible.',
+    ],
+  },
+];
+
 export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
   const [activeTab, setActiveTab] = useState<AccountTab>('TALENT');
+  const [activePartnerDoc, setActivePartnerDoc] = useState<PartnerDocId | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [heroDraft, setHeroDraft] = useState('');
   const [isHeroFocused, setIsHeroFocused] = useState(false);
@@ -402,13 +516,38 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
     setHeroDraft(searchQuery);
   }, [searchQuery]);
 
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab')?.toUpperCase();
+      if (tabParam === 'TALENT' || tabParam === 'AGENCY' || tabParam === 'SCOUT' || tabParam === 'CLIENT') {
+        setActiveTab(tabParam);
+      }
+      const partnerParam = params.get('partner') as PartnerDocId | null;
+      if (partnerParam && PARTNER_DOCS.some(d => d.id === partnerParam)) {
+        setActiveTab('CLIENT');
+        setActivePartnerDoc(partnerParam);
+      }
+    } catch {}
+  }, []);
+
   const go = (path: string) => {
     if (path === '#faqs') {
+      setActivePartnerDoc(null);
       setShowFaqs(true);
       setTimeout(() => {
         document.getElementById('rf-hc-faqs')?.scrollIntoView({ behavior: 'smooth' });
       }, 40);
       return;
+    }
+    if (path.startsWith('/help?partner=')) {
+      const topic = path.split('partner=')[1] as PartnerDocId;
+      if (PARTNER_DOCS.some(d => d.id === topic)) {
+        setActiveTab('CLIENT');
+        setActivePartnerDoc(topic);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
     }
     if (onNavigate) onNavigate(path);
   };
@@ -498,6 +637,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
                 type="button"
                 className="rf-hc-pop-chip"
                 onClick={() => {
+                  setActivePartnerDoc(null);
                   setSearchQuery(term);
                   setShowFaqs(true);
                 }}
@@ -507,6 +647,146 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
             ))}
           </div>
         </section>
+
+        {/* Partner Program Documentation Article */}
+        {activePartnerDoc && (() => {
+          const activeDoc = PARTNER_DOCS.find(d => d.id === activePartnerDoc) || PARTNER_DOCS[0];
+          return (
+            <section
+              aria-label="Refeir Partner Program documentation"
+              style={{
+                background: 'var(--rf-bg-card, #ffffff)',
+                border: '1px solid var(--rf-navy-border, #e2e8f0)',
+                borderRadius: '16px',
+                padding: 'clamp(1.1rem, 2.5vw, 1.75rem)',
+                marginBottom: '2rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.15rem',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setActivePartnerDoc(null)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    border: '1px solid var(--rf-navy-border, #e2e8f0)',
+                    background: 'transparent',
+                    color: 'var(--rf-cream, #0f172a)',
+                    borderRadius: '8px',
+                    padding: '0.42rem 0.75rem',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <ArrowLeft size={14} />
+                  <span>All Help topics</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => go('/client-referrals')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    border: 0,
+                    background: '#108a00',
+                    color: '#ffffff',
+                    borderRadius: '8px',
+                    padding: '0.46rem 0.85rem',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>Open Partners page</span>
+                  <ExternalLink size={14} />
+                </button>
+              </div>
+
+              <div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#108a00' }}>
+                  Client Help &bull; Refeir Partners
+                </div>
+                <h2 style={{ margin: '0.25rem 0 0', fontSize: 'clamp(1.2rem, 2.2vw, 1.5rem)', fontWeight: 700, color: 'var(--rf-cream, #0f172a)' }}>
+                  {activeDoc.title}
+                </h2>
+                <p style={{ margin: '0.3rem 0 0', fontSize: '0.92rem', color: 'var(--rf-slate-400, #64748b)' }}>
+                  {activeDoc.subtitle}
+                </p>
+              </div>
+
+              {/* Topic Navigation Pills */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }} role="tablist" aria-label="Partner documentation topics">
+                {PARTNER_DOCS.map(doc => {
+                  const selected = doc.id === activeDoc.id;
+                  return (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActivePartnerDoc(doc.id)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        borderRadius: '999px',
+                        padding: '0.42rem 0.82rem',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        border: selected ? '1px solid #108a00' : '1px solid var(--rf-navy-border, #e2e8f0)',
+                        background: selected ? 'rgba(16, 138, 0, 0.1)' : 'transparent',
+                        color: selected ? '#108a00' : 'var(--rf-cream, #334155)',
+                      }}
+                    >
+                      {doc.icon}
+                      <span>{doc.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div style={{ borderTop: '1px solid var(--rf-navy-border, #e2e8f0)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                <p style={{ margin: 0, fontSize: '0.94rem', lineHeight: 1.6, color: 'var(--rf-cream, #1e293b)' }}>
+                  {activeDoc.summary}
+                </p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  {activeDoc.points.map((pt, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem', fontSize: '0.9rem', lineHeight: 1.55, color: 'var(--rf-cream, #334155)' }}>
+                      <CheckCircle2 size={16} color="#108a00" style={{ flexShrink: 0, marginTop: '0.22rem' }} />
+                      <span>{pt}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {activeDoc.note && (
+                  <div
+                    style={{
+                      background: 'rgba(16, 138, 0, 0.08)',
+                      border: '1px solid rgba(16, 138, 0, 0.22)',
+                      borderRadius: '10px',
+                      padding: '0.75rem 0.95rem',
+                      fontSize: '0.86rem',
+                      lineHeight: 1.5,
+                      color: '#14532d',
+                      fontWeight: 500,
+                    }}
+                  >
+                    {activeDoc.note}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })()}
 
         {/* Account Type Tabs */}
         <section aria-label="Personalized service categories">
@@ -531,6 +811,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigate }) => {
                 className={`rf-hc-tab ${activeTab === tab.id ? 'is-active' : ''}`}
                 onClick={() => {
                   setActiveTab(tab.id);
+                  setActivePartnerDoc(null);
                   setSearchQuery('');
                 }}
               >
