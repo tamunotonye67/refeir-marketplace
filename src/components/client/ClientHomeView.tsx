@@ -987,11 +987,11 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             gap: '1.5rem',
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', maxWidth: '58ch', flex: '1 1 260px' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', flex: '1 1 260px', minWidth: 0 }}>
+            <span style={{ fontSize: 'clamp(0.84rem, 1.5vw, 0.92rem)', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
               Get started
             </span>
-            <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2.4vw, 1.45rem)', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.3 }}>
+            <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2.3vw, 1.62rem)', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.3 }}>
               Get started and connect with talent to get work done
             </h3>
             <div style={{ marginTop: '0.45rem' }}>
@@ -1003,9 +1003,9 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                   borderRadius: '999px',
                   background: 'transparent',
                   color: '#108a00',
-                  padding: '0.52rem 1.2rem',
+                  padding: '0.56rem 1.3rem',
                   fontFamily: 'inherit',
-                  fontSize: '0.86rem',
+                  fontSize: '0.92rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
