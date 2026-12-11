@@ -106,6 +106,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [memberFilterFromDate, setMemberFilterFromDate] = useState('');
   const [memberFilterToDate, setMemberFilterToDate] = useState('');
   const [memberFilterRoles, setMemberFilterRoles] = useState<string[]>([]);
+  const [pendingInvites, setPendingInvites] = useState<{ id: string; email: string; role: string }[]>([]);
+  const [showInviteMemberModal, setShowInviteMemberModal] = useState(false);
+  const [inviteMemberEmail, setInviteMemberEmail] = useState('');
   const [teamsSubTab, setTeamsSubTab] = useState<'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'>('TEAMS');
   const [teamsList, setTeamsList] = useState<{ id: string; name: string; members: number }[]>([]);
   const [creatingTeamInline, setCreatingTeamInline] = useState(false);
@@ -1087,11 +1090,193 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               </div>
             );
           })() : teamsSubTab === 'INVITATIONS' ? (
-            <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
-              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Invitations</h2>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
-                No pending team invitations.
-              </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+                <h1 style={{ margin: 0, fontSize: 'clamp(1.45rem, 2.8vw, 1.85rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Pending invites
+                </h1>
+                <button
+                  type="button"
+                  onClick={() => setShowInviteMemberModal(true)}
+                  style={{
+                    border: 0,
+                    borderRadius: '999px',
+                    background: '#108a00',
+                    color: '#ffffff',
+                    padding: '0.62rem 1.4rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.9rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Invite Members
+                </button>
+              </div>
+
+              {pendingInvites.length === 0 ? (
+                <div
+                  style={{
+                    padding: '4.5rem 1.5rem',
+                    minHeight: '340px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    gap: '0.75rem',
+                  }}
+                >
+                  {/* Target & Arrow SVG */}
+                  <svg width="118" height="118" viewBox="0 0 118 118" fill="none" aria-hidden="true">
+                    {/* Wooden stand legs */}
+                    <path d="M56 72L48 96" stroke="#9a3412" strokeWidth="6" strokeLinecap="round" />
+                    <path d="M78 72L86 96" stroke="#9a3412" strokeWidth="6" strokeLinecap="round" />
+                    <path d="M68 74L72 92" stroke="#7c2d12" strokeWidth="5" strokeLinecap="round" />
+                    {/* Target outer rings */}
+                    <ellipse cx="69" cy="48" rx="26" ry="28" fill="#6b7280" />
+                    <ellipse cx="66" cy="48" rx="26" ry="28" fill="#8b5cf6" />
+                    <ellipse cx="66" cy="48" rx="19" ry="21" fill="#a78bfa" />
+                    <ellipse cx="66" cy="48" rx="12" ry="13.5" fill="#7c3aed" />
+                    <ellipse cx="66" cy="48" rx="5.5" ry="6.5" fill="#ec4899" />
+                    {/* Arrow */}
+                    <path d="M22 68L48 98" stroke="#ec4899" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M18 62L25 74L28 66L36 69L18 62Z" fill="#16a34a" />
+                  </svg>
+
+                  <h2 style={{ margin: '0.5rem 0 0', fontSize: '1.25rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                    You have no pending invitations yet
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                    Get started by inviting someone to join you.
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                  {pendingInvites.map(inv => (
+                    <div
+                      key={inv.id}
+                      style={{
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '14px',
+                        padding: '1.15rem 1.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '0.75rem',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--rf-cream)' }}>{inv.email}</div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)' }}>Role: {inv.role} • Pending</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPendingInvites(prev => prev.filter(p => p.id !== inv.id))}
+                        style={{
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '999px',
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          padding: '0.4rem 0.95rem',
+                          fontFamily: 'inherit',
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Revoke
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {showInviteMemberModal && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Invite Members"
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    zIndex: 80,
+                    background: 'rgba(15, 23, 42, 0.45)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '1rem',
+                  }}
+                >
+                  <form
+                    onSubmit={e => {
+                      e.preventDefault();
+                      if (!inviteMemberEmail.trim()) return;
+                      setPendingInvites(prev => [
+                        { id: `${Date.now()}`, email: inviteMemberEmail.trim(), role: 'Recruiter' },
+                        ...prev,
+                      ]);
+                      setInviteMemberEmail('');
+                      setShowInviteMemberModal(false);
+                      showToast('Invitation Sent', 'Team invitation has been sent.', 'SUCCESS');
+                    }}
+                    style={{
+                      width: '100%',
+                      maxWidth: 'min(calc(100vw - 1rem), 460px)',
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '18px',
+                      padding: '1.75rem',
+                      boxShadow: '0 22px 48px rgba(15, 23, 42, 0.25)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '1.15rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                      <h3 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Invite Members
+                      </h3>
+                      <button
+                        type="button"
+                        aria-label="Close invite modal"
+                        onClick={() => setShowInviteMemberModal(false)}
+                        style={{ border: 0, background: 'transparent', color: 'var(--rf-slate-400)', fontSize: '1.5rem', lineHeight: 1, cursor: 'pointer' }}
+                      >
+                        &times;
+                      </button>
+                    </div>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      <span>Email address</span>
+                      <input
+                        type="email"
+                        required
+                        value={inviteMemberEmail}
+                        onChange={e => setInviteMemberEmail(e.target.value)}
+                        placeholder="colleague@company.com"
+                        style={{ padding: '0.58rem 0.9rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                      />
+                    </label>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => setShowInviteMemberModal(false)}
+                        style={{ border: 0, background: 'transparent', color: 'var(--rf-cream)', padding: '0.55rem 0.85rem', fontFamily: 'inherit', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        style={{ border: 0, borderRadius: '999px', background: '#108a00', color: '#ffffff', padding: '0.58rem 1.35rem', fontFamily: 'inherit', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
+                      >
+                        Send invite
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
             </div>
           ) : (
             <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
