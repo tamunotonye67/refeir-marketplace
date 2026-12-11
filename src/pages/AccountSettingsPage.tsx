@@ -36,7 +36,9 @@ import {
   Trash2,
   Download,
   Check,
-  Pencil
+  Pencil,
+  AlertCircle,
+  Settings
 } from 'lucide-react';
 
 interface AccountSettingsPageProps {
@@ -44,7 +46,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -55,6 +57,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     const query = (currentPath || window.location.search || '').toLowerCase();
     if (query.includes('tab=billing')) return 'BILLING';
     if (query.includes('tab=my-info') || query.includes('tab=personal')) return 'MY_INFO';
+    if (query.includes('tab=security') || query.includes('tab=password')) return 'PASSWORD_SECURITY';
     return 'ALL';
   });
   const [showStatementModal, setShowStatementModal] = useState(false);
@@ -64,6 +67,15 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [companyName, setCompanyName] = useState(() => `${currentUser?.first_name || 'Taylor'} ${currentUser?.last_name || 'Tamunotonye'}`.trim());
   const [aiTrainingOptIn, setAiTrainingOptIn] = useState(true);
   const [editingInfoBlock, setEditingInfoBlock] = useState<'ACCOUNT' | 'COMPANY' | 'CONTACTS' | null>(null);
+  const [googleLoginConnected, setGoogleLoginConnected] = useState(true);
+  const [appleLoginConnected, setAppleLoginConnected] = useState(false);
+  const [changingPasswordInline, setChangingPasswordInline] = useState(false);
+  const [twoStepPrefs, setTwoStepPrefs] = useState({
+    mobileApp: true,
+    sms: true,
+    authenticator: true,
+    emailPasscode: true,
+  });
 
   const userId = currentUser ? currentUser.id : 'user-sarah';
   const wallet = getUserWallet(userId);
@@ -175,11 +187,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     showToast('Notification Preferences Saved', 'Your real-time alert preferences have been applied.', 'SUCCESS');
   };
 
-  if (activeSection === 'BILLING' || activeSection === 'MY_INFO') {
+  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY') {
     const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
       { label: 'My info', section: 'MY_INFO' },
       { label: 'Billing & Payments', section: 'BILLING' },
-      { label: 'Password & Security', section: 'SECURITY' },
+      { label: 'Password & Security', section: 'PASSWORD_SECURITY' },
       { label: 'Teams & Members', section: 'ALL' },
       { label: 'Membership', section: 'ALL' },
       { label: 'My Referrals', path: '/scout-links' },
@@ -201,6 +213,40 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     const maskedEmail = `${maskToken(emailParts[0] || 'u', 1, 0)}@${emailParts[1] || 'gmail.com'}`;
     const maskedPhone = personalForm.phone ? `+***${personalForm.phone.slice(-4)}` : '+***3736';
     const roleText = (currentUser?.active_role || 'CLIENT').toLowerCase();
+
+    const renderToggle = (checked: boolean, onToggle: () => void, ariaLabel: string) => (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={ariaLabel}
+        onClick={onToggle}
+        style={{
+          width: '44px',
+          height: '24px',
+          borderRadius: '999px',
+          border: 0,
+          background: checked ? '#1f2937' : 'rgba(148, 163, 184, 0.35)',
+          padding: '2px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: checked ? 'flex-end' : 'flex-start',
+          cursor: 'pointer',
+          flexShrink: 0,
+          transition: 'background 0.15s ease',
+        }}
+      >
+        <span
+          style={{
+            width: '20px',
+            height: '20px',
+            borderRadius: '50%',
+            background: '#ffffff',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.25)',
+          }}
+        />
+      </button>
+    );
 
     return (
       <div style={{ minHeight: '100vh', background: 'var(--rf-bg-base)', padding: '2.25rem 1.25rem 4rem' }}>
@@ -254,7 +300,430 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               })}
             </nav>
 
-            {activeSection === 'MY_INFO' ? (
+            {activeSection === 'PASSWORD_SECURITY' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Password and security
+                </h2>
+
+                {twoStepPrefs.emailPasscode && (
+                  <div
+                    style={{
+                      background: 'rgba(250, 204, 21, 0.12)',
+                      border: '1px solid rgba(234, 179, 8, 0.28)',
+                      borderRadius: '10px',
+                      padding: '0.85rem 1rem',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '0.75rem',
+                      fontSize: '0.86rem',
+                      color: 'var(--rf-cream)',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <AlertCircle size={18} color="#eab308" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+                    <span>
+                      For stronger account protection, we recommend{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTwoStepPrefs(p => ({ ...p, emailPasscode: false }));
+                          showToast('Email Passcode Disabled', 'Email passcode has been turned off for stronger protection.', 'SUCCESS');
+                        }}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: 'inherit',
+                          textDecoration: 'underline',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: 'inherit',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        disabling email passcode
+                      </button>{' '}
+                      when other two-step verification options are enabled.
+                    </span>
+                  </div>
+                )}
+
+                {/* Login Card */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div style={{ padding: '1.65rem 1.75rem', borderBottom: '1px solid var(--rf-navy-border)' }}>
+                    <h3 style={{ margin: '0 0 1.25rem', fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Login
+                    </h3>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.45rem' }}>
+                      Refeir password
+                    </div>
+                    <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                      You&apos;ve set a Refeir password.{' '}
+                      <button
+                        type="button"
+                        onClick={() => setChangingPasswordInline(v => !v)}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: '#108a00',
+                          textDecoration: 'underline',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: 'inherit',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Change password
+                      </button>
+                    </div>
+
+                    {changingPasswordInline && (
+                      <form
+                        onSubmit={e => {
+                          handleUpdatePassword(e);
+                          setChangingPasswordInline(false);
+                        }}
+                        style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginTop: '1.1rem', maxWidth: '420px' }}
+                      >
+                        <input
+                          type="password"
+                          required
+                          placeholder="Current password"
+                          value={currentPassword}
+                          onChange={e => setCurrentPassword(e.target.value)}
+                          style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                        />
+                        <input
+                          type="password"
+                          required
+                          placeholder="New password"
+                          value={newPassword}
+                          onChange={e => setNewPassword(e.target.value)}
+                          style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                        />
+                        <input
+                          type="password"
+                          required
+                          placeholder="Confirm new password"
+                          value={confirmPassword}
+                          onChange={e => setConfirmPassword(e.target.value)}
+                          style={{ padding: '0.55rem 0.85rem', borderRadius: '10px', border: '1px solid var(--rf-navy-border)', background: 'var(--rf-bg-deep)', color: 'var(--rf-cream)', fontFamily: 'inherit', fontSize: '16px' }}
+                        />
+                        <div style={{ display: 'flex', gap: '0.6rem' }}>
+                          <button
+                            type="submit"
+                            style={{ border: 0, borderRadius: '999px', background: '#108a00', color: '#ffffff', padding: '0.45rem 1.2rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                          >
+                            Save password
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setChangingPasswordInline(false)}
+                            style={{ border: '1px solid var(--rf-navy-border)', borderRadius: '999px', background: 'transparent', color: 'var(--rf-cream)', padding: '0.45rem 1.1rem', fontFamily: 'inherit', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+
+                  {/* Log in with Google */}
+                  <div
+                    style={{
+                      padding: '1.35rem 1.75rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Log in with Google
+                      </div>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)', wordBreak: 'break-word' }}>
+                        {googleLoginConnected
+                          ? `You've set up login with your Google account (${maskedEmail}).`
+                          : 'Not connected. You can choose to log in with Google.'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGoogleLoginConnected(v => !v);
+                        showToast(
+                          googleLoginConnected ? 'Google Disconnected' : 'Google Connected',
+                          googleLoginConnected ? 'Google sign-in has been disconnected.' : 'Google sign-in is now connected.',
+                          'INFO'
+                        );
+                      }}
+                      style={{
+                        border: '1.5px solid #108a00',
+                        borderRadius: '999px',
+                        background: 'transparent',
+                        color: '#108a00',
+                        padding: '0.48rem 1.85rem',
+                        fontFamily: 'inherit',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {googleLoginConnected ? 'Disconnect' : 'Connect'}
+                    </button>
+                  </div>
+
+                  {/* Log in with Apple */}
+                  <div
+                    style={{
+                      padding: '1.35rem 1.75rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Log in with Apple
+                      </div>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                        {appleLoginConnected
+                          ? 'Your Apple ID is connected for sign-in.'
+                          : 'Not connected. You can choose to log in with Apple.'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppleLoginConnected(v => !v);
+                        showToast(
+                          appleLoginConnected ? 'Apple Disconnected' : 'Apple Connected',
+                          appleLoginConnected ? 'Apple sign-in has been disconnected.' : 'Apple sign-in is now connected.',
+                          'INFO'
+                        );
+                      }}
+                      style={{
+                        border: '1.5px solid #108a00',
+                        borderRadius: '999px',
+                        background: 'transparent',
+                        color: '#108a00',
+                        padding: '0.48rem 2.15rem',
+                        fontFamily: 'inherit',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {appleLoginConnected ? 'Disconnect' : 'Connect'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Two-step verification Card */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: '1.5rem 1.75rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1rem',
+                    }}
+                  >
+                    <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Two-step verification
+                    </h3>
+                    <button
+                      type="button"
+                      aria-label="Two-step verification settings"
+                      onClick={() => showToast('Two-step Verification', 'Manage your preferred 2FA methods below.', 'INFO')}
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        border: '1.5px solid #108a00',
+                        background: 'transparent',
+                        color: '#108a00',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Settings size={16} />
+                    </button>
+                  </div>
+
+                  {/* Mobile app notifications */}
+                  <div
+                    style={{
+                      padding: '1.25rem 1.75rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Mobile app notifications
+                      </div>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                        Verify notifications with your Refeir mobile app.
+                      </div>
+                    </div>
+                    {renderToggle(twoStepPrefs.mobileApp, () => setTwoStepPrefs(p => ({ ...p, mobileApp: !p.mobileApp })), 'Toggle mobile app notifications')}
+                  </div>
+
+                  {/* SMS text messages */}
+                  <div
+                    style={{
+                      padding: '1.25rem 1.75rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        SMS text messages
+                      </div>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                        Verify one-time codes sent to your mobile number.{' '}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveSection('MY_INFO');
+                            setEditingInfoBlock('CONTACTS');
+                          }}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: '#108a00',
+                            textDecoration: 'underline',
+                            padding: 0,
+                            fontFamily: 'inherit',
+                            fontSize: 'inherit',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Update mobile number
+                        </button>
+                      </div>
+                    </div>
+                    {renderToggle(twoStepPrefs.sms, () => setTwoStepPrefs(p => ({ ...p, sms: !p.sms })), 'Toggle SMS text messages')}
+                  </div>
+
+                  {/* Authenticator app codes */}
+                  <div
+                    style={{
+                      padding: '1.25rem 1.75rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Authenticator app codes
+                      </div>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                        Verify one-time codes generated in your preferred third party authenticator app.
+                      </div>
+                    </div>
+                    {renderToggle(twoStepPrefs.authenticator, () => setTwoStepPrefs(p => ({ ...p, authenticator: !p.authenticator })), 'Toggle authenticator app codes')}
+                  </div>
+
+                  {/* Security question and answer */}
+                  <div
+                    style={{
+                      padding: '1.25rem 1.75rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.35rem',
+                    }}
+                  >
+                    <div style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Security question and answer
+                    </div>
+                    <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                      You&apos;ve set up a question to answer when you can&apos;t use your mobile device for two-step verification.
+                    </div>
+                    <div style={{ marginTop: '0.2rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => showToast('Security Question', 'Your security question and answer are up to date.', 'INFO')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: '#108a00',
+                          textDecoration: 'underline',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.86rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Update question and answer
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Email passcode */}
+                  <div
+                    style={{
+                      padding: '1.25rem 1.75rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Email passcode
+                      </div>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                        Receive passcode from your email to confirm it&apos;s you.
+                      </div>
+                    </div>
+                    {renderToggle(twoStepPrefs.emailPasscode, () => setTwoStepPrefs(p => ({ ...p, emailPasscode: !p.emailPasscode })), 'Toggle email passcode')}
+                  </div>
+                </div>
+              </div>
+            ) : activeSection === 'MY_INFO' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <div>
                   <h2 style={{ margin: '0 0 0.3rem', fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
