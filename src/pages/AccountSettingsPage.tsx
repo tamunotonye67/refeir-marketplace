@@ -75,6 +75,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     emailFrequency: 'Every 15 minutes',
     emailOnlyOffline: false,
   });
+  const [emailUpdateRecruitingScope, setEmailUpdateRecruitingScope] = useState('Only jobs I post');
+  const [emailUpdateContractsScope, setEmailUpdateContractsScope] = useState('Only talents I hire');
+  const [emailUpdateChecks, setEmailUpdateChecks] = useState<Record<string, boolean>>({});
   const [teamsSubTab, setTeamsSubTab] = useState<'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'>('TEAMS');
   const [teamsList, setTeamsList] = useState<{ id: string; name: string; members: number }[]>([]);
   const [creatingTeamInline, setCreatingTeamInline] = useState(false);
@@ -832,36 +835,162 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     </div>
                   </div>
                 ) : (
-                  <div
-                    style={{
-                      background: 'var(--rf-bg-card)',
-                      border: '1px solid var(--rf-navy-border)',
-                      borderRadius: '16px',
-                      padding: '1.65rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '1rem',
-                    }}
-                  >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+                    <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                      Send email updates to {maskedEmail} for the following:
+                    </p>
+
                     {[
-                      { key: 'escrowAlerts' as const, label: 'Escrow funding & milestone releases' },
-                      { key: 'messagePush' as const, label: 'Direct messages & proposal replies' },
-                      { key: 'scoutCommissionAlerts' as const, label: 'Scout referrals & commission updates' },
-                      { key: 'securityEmails' as const, label: 'Security alerts & sign-in activity' },
-                      { key: 'weeklyDigest' as const, label: 'Weekly marketplace digest' },
-                    ].map(item => (
-                      <label key={item.key} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.92rem', color: 'var(--rf-cream)', cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={notifPrefs[item.key]}
-                          onChange={e => {
-                            setNotifPrefs(p => ({ ...p, [item.key]: e.target.checked }));
-                            handleSaveNotifications();
-                          }}
-                          style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
-                        />
-                        <span>{item.label}</span>
-                      </label>
+                      {
+                        title: 'Recruiting',
+                        selectLabel: 'Receive recruiting emails for:',
+                        selectValue: emailUpdateRecruitingScope,
+                        onSelectChange: setEmailUpdateRecruitingScope,
+                        selectOptions: ['Only jobs I post', 'All company jobs', 'None'],
+                        items: [
+                          { id: 'rec_proposal', label: 'A proposal is received' },
+                          { id: 'rec_interview_mod', label: 'An interview is accepted or offer terms are modified' },
+                          { id: 'rec_declined', label: 'An interview or offer is declined or withdrawn' },
+                          { id: 'rec_offer_acc', label: 'An offer is accepted' },
+                          { id: 'rec_expiring', label: 'A job posting will expire soon' },
+                          { id: 'rec_no_interviews', label: 'No interviews have been initiated' },
+                        ],
+                      },
+                      {
+                        title: 'Talent and agency proposals',
+                        items: [
+                          { id: 'prop_interview', label: 'An interview is initiated' },
+                          { id: 'prop_invite', label: 'An offer or interview invitation is received' },
+                          { id: 'prop_withdrawn', label: 'An offer or interview invitation is withdrawn' },
+                          { id: 'prop_rejected', label: 'A proposal is rejected' },
+                          { id: 'prop_cancelled', label: 'A job I applied to has been cancelled or closed' },
+                          { id: 'prop_self_withdrawn', label: 'A proposal is withdrawn' },
+                        ],
+                      },
+                      {
+                        title: 'Contracts',
+                        selectLabel: 'Receive contract emails for:',
+                        selectValue: emailUpdateContractsScope,
+                        onSelectChange: setEmailUpdateContractsScope,
+                        selectOptions: ['Only talents I hire', 'All company contracts', 'None'],
+                        items: [
+                          { id: 'con_hire', label: 'A hire is made or a contract begins' },
+                          { id: 'con_time_start', label: 'Time logging begins' },
+                          { id: 'con_terms', label: 'Contract terms are modified' },
+                          { id: 'con_ends', label: 'A contract ends' },
+                          { id: 'con_timelog', label: 'A timelog is ready for review' },
+                          { id: 'con_feedback', label: 'Feedback changes are made' },
+                          { id: 'con_snapshot', label: 'Daily snapshot of time recorded by your talents' },
+                          { id: 'con_digest', label: 'Weekly billing digest' },
+                          { id: 'con_other', label: 'Other contract related messages' },
+                          { id: 'con_receipts', label: 'Payment receipts and other financial related emails', disabled: true },
+                        ],
+                      },
+                      {
+                        title: 'Groups and invitations',
+                        items: [
+                          { id: 'grp_events', label: 'Group membership events occur' },
+                          { id: 'grp_forward', label: "Someone forwards me a talent's profile" },
+                          { id: 'grp_invite', label: 'Someone sends me an invitation' },
+                          { id: 'grp_revoked', label: 'Team access is revoked' },
+                        ],
+                      },
+                      {
+                        title: 'Membership',
+                        items: [
+                          { id: 'mem_sub', label: 'Subscription related event occur' },
+                        ],
+                      },
+                      {
+                        title: 'Miscellaneous',
+                        items: [
+                          { id: 'misc_tip', label: 'Refeir has a tip to help me start' },
+                          { id: 'misc_events', label: 'Notify me of Refeir events happening in my local area' },
+                        ],
+                      },
+                      {
+                        title: 'Communications from Refeir',
+                        items: [
+                          { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
+                        ],
+                      },
+                    ].map((section, idx, arr) => (
+                      <div
+                        key={section.title}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '1rem',
+                          paddingBottom: idx < arr.length - 1 ? '1.75rem' : 0,
+                          borderBottom: idx < arr.length - 1 ? '1px solid var(--rf-navy-border)' : 'none',
+                        }}
+                      >
+                        <h3 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                          {section.title}
+                        </h3>
+
+                        {section.selectLabel && section.selectOptions && section.onSelectChange && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                            <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              {section.selectLabel}
+                            </span>
+                            <select
+                              value={section.selectValue}
+                              onChange={e => section.onSelectChange!(e.target.value)}
+                              style={{
+                                width: '100%',
+                                maxWidth: '340px',
+                                padding: '0.58rem 0.9rem',
+                                borderRadius: '10px',
+                                border: '1px solid var(--rf-navy-border)',
+                                background: 'var(--rf-bg-card)',
+                                color: 'var(--rf-cream)',
+                                fontFamily: 'inherit',
+                                fontSize: '0.9rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {section.selectOptions.map(opt => (
+                                <option key={opt} value={opt}>{opt}</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+                          {section.items.map(item => {
+                            const isDisabled = 'disabled' in item && Boolean(item.disabled);
+                            const isChecked = isDisabled ? true : emailUpdateChecks[item.id] !== false;
+                            return (
+                              <label
+                                key={item.id}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.6rem',
+                                  fontSize: '0.88rem',
+                                  fontWeight: 600,
+                                  color: isDisabled ? 'var(--rf-slate-400)' : 'var(--rf-cream)',
+                                  cursor: isDisabled ? 'not-allowed' : 'pointer',
+                                  opacity: isDisabled ? 0.72 : 1,
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  disabled={isDisabled}
+                                  onChange={e => {
+                                    if (isDisabled) return;
+                                    setEmailUpdateChecks(prev => ({ ...prev, [item.id]: e.target.checked }));
+                                  }}
+                                  style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: isDisabled ? 'not-allowed' : 'pointer', flexShrink: 0 }}
+                                />
+                                <span>{item.label}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 )}
