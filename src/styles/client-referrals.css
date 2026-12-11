@@ -744,13 +744,13 @@
 }
 
 .rf-cr-client-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--rf-bg-deep);
-  border: 1px solid var(--rf-navy-border);
-  color: var(--rf-cream);
-  font-size: 0.78rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(16, 138, 0, 0.1);
+  border: 1px solid rgba(16, 138, 0, 0.2);
+  color: #108a00;
+  font-size: 0.8rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -765,9 +765,9 @@
 }
 
 .rf-cr-client-email {
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   color: var(--rf-slate-400);
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .rf-cr-status-pill {
@@ -775,15 +775,15 @@
   align-items: center;
   gap: 0.35rem;
   border-radius: 999px;
-  padding: 0.22rem 0.62rem;
-  font-size: 0.75rem;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .rf-cr-status-pill.is-invited {
-  background: rgba(148, 163, 184, 0.14);
-  color: var(--rf-slate-300);
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
 }
 
 .rf-cr-status-pill.is-signed_up {

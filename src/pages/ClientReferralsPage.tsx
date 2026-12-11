@@ -75,11 +75,21 @@ interface ClientReferralLink {
 }
 
 const STATUS_LABELS: Record<ReferralStatus, string> = {
-  INVITED: 'Invited',
+  INVITED: 'Pending',
   SIGNED_UP: 'Signed up',
   PAYING: 'Paying client',
   REWARDED: 'Rewarded',
 };
+
+function formatJoinedDate(dateStr: string): string {
+  const dt = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(dt.getTime())) return dateStr;
+  return dt.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
 
 const RESOURCE_TOPICS: Record<
   ResourceTopicId,
@@ -1015,7 +1025,6 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                       <th>Referred user</th>
                       <th>Status</th>
                       <th>Joined on</th>
-                      {paginatedReferrals.length > 0 && <th style={{ textAlign: 'right' }}>Action</th>}
                     </tr>
                   </thead>
                   {paginatedReferrals.length > 0 && (
@@ -1025,13 +1034,15 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                           <td>
                             <div className="rf-cr-client-cell">
                               <span className="rf-cr-client-badge" aria-hidden="true">
-                                {buildInitials(item.businessName)}
+                                {item.businessName.trim().charAt(0).toUpperCase() || 'B'}
                               </span>
                               <span className="rf-cr-client-name">{item.businessName}</span>
                             </div>
                           </td>
                           <td>
-                            <span className="rf-cr-client-email">{item.contactEmail}</span>
+                            <span className="rf-cr-client-email">
+                              {item.status === 'INVITED' ? 'Invite pending' : item.contactEmail}
+                            </span>
                           </td>
                           <td>
                             <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
@@ -1039,22 +1050,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                             </span>
                           </td>
                           <td style={{ whiteSpace: 'nowrap', color: 'var(--rf-slate-400)', fontSize: '0.84rem' }}>
-                            {item.invitedAt}
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <button
-                              type="button"
-                              className="rf-cr-inline-action"
-                              onClick={() =>
-                                showToast(
-                                  'Invite Resent',
-                                  `A reminder invite was sent to ${item.contactEmail}.`,
-                                  'SUCCESS'
-                                )
-                              }
-                            >
-                              Resend
-                            </button>
+                            {formatJoinedDate(item.invitedAt)}
                           </td>
                         </tr>
                       ))}
@@ -1106,9 +1102,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                 <span>
                   {filteredReferrals.length === 0
                     ? '0 of 0 Referrals'
-                    : `${pageStartIdx + 1}–${pageEndIdx} of ${filteredReferrals.length} ${
-                        filteredReferrals.length === 1 ? 'Referral' : 'Referrals'
-                      }`}
+                    : `${pageStartIdx + 1}–${pageEndIdx} of ${filteredReferrals.length} Referrals`}
                 </span>
                 <div className="rf-cr-page-btns">
                   <button
