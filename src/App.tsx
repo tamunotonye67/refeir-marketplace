@@ -51,7 +51,6 @@ import { TwoStepResetPage } from './pages/TwoStepResetPage';
 import { PartnershipsPage } from './pages/PartnershipsPage';
 import { InvestorsPage } from './pages/InvestorsPage';
 import { SuccessStoriesPage } from './pages/SuccessStoriesPage';
-import { AffiliatePage } from './pages/AffiliatePage';
 import { ScoutsPage } from './pages/ScoutsPage';
 import { ScoutSourcingPage } from './pages/ScoutSourcingPage';
 import { AiWizardsPage } from './pages/AiWizardsPage';
@@ -644,7 +643,6 @@ export const App: React.FC = () => {
       case '/reviews':
         return <ReviewsPage onNavigate={navigate} />;
       case '/affiliates':
-        return <AffiliatePage onNavigate={navigate} />;
       case '/scouts':
       case '/refer-and-earn':
       case '/become-a-scout':

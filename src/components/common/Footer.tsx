@@ -233,9 +233,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, compact = false }) =
                 <button onClick={() => onNavigate('/blog')} style={{ textAlign: 'left', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }} className="rf-btn-ghost">
                   Blog
                 </button>
-                <button onClick={() => onNavigate('/affiliates')} style={{ textAlign: 'left', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }} className="rf-btn-ghost">
-                  Affiliate programs
-                </button>
                 <button onClick={() => onNavigate('/scout-sourcing')} style={{ textAlign: 'left', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }} className="rf-btn-ghost">
                   Refer a client
                 </button>
