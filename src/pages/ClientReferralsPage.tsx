@@ -1881,8 +1881,14 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
               <div className="rf-cr-hiw-eyebrow">How partner earnings work</div>
 
               <div className="rf-cr-hiw-steps-card">
-                <div className="rf-cr-hiw-step">
-                  <span className="rf-cr-hiw-badge">1</span>
+                <div className="rf-cr-hiw-step is-step-1">
+                  <span className="rf-cr-hiw-line-fill" aria-hidden="true" />
+                  <span className="rf-cr-hiw-badge">
+                    <span className="rf-cr-hiw-num">1</span>
+                    <svg className="rf-cr-hiw-glint" viewBox="0 0 30 30" aria-hidden="true">
+                      <circle cx="15" cy="15" r="13" fill="none" stroke="#108a00" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="22 60" />
+                    </svg>
+                  </span>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
                       Refer a business
@@ -1893,8 +1899,14 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   </div>
                 </div>
 
-                <div className="rf-cr-hiw-step">
-                  <span className="rf-cr-hiw-badge">2</span>
+                <div className="rf-cr-hiw-step is-step-2">
+                  <span className="rf-cr-hiw-line-fill" aria-hidden="true" />
+                  <span className="rf-cr-hiw-badge">
+                    <span className="rf-cr-hiw-num">2</span>
+                    <svg className="rf-cr-hiw-glint" viewBox="0 0 30 30" aria-hidden="true">
+                      <circle cx="15" cy="15" r="13" fill="none" stroke="#108a00" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="22 60" />
+                    </svg>
+                  </span>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
                       They join Refeir
@@ -1905,8 +1917,13 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   </div>
                 </div>
 
-                <div className="rf-cr-hiw-step">
-                  <span className="rf-cr-hiw-badge is-highlight">3</span>
+                <div className="rf-cr-hiw-step is-step-3">
+                  <span className="rf-cr-hiw-badge">
+                    <span className="rf-cr-hiw-num">3</span>
+                    <svg className="rf-cr-hiw-glint" viewBox="0 0 30 30" aria-hidden="true">
+                      <circle cx="15" cy="15" r="13" fill="none" stroke="#108a00" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="22 60" />
+                    </svg>
+                  </span>
                   <div>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
                       <span>You earn 15% of what we make</span>
