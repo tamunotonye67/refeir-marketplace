@@ -1023,7 +1023,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
           </div>
 
           {/* Rocket Launch Illustration */}
-          <svg width="118" height="118" viewBox="0 0 120 120" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+          <svg width="156" height="156" viewBox="0 0 120 120" fill="none" aria-hidden="true" style={{ flexShrink: 0, maxWidth: '100%' }}>
             <defs>
               <linearGradient id="rfRocketBody" x1="50" y1="20" x2="96" y2="66" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#ec4899" />
