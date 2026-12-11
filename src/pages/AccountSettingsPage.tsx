@@ -84,6 +84,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=connected')) return 'CONNECTED_SERVICES';
     return 'MY_INFO';
   });
+  useEffect(() => {
+    const query = (currentPath || '').toLowerCase();
+    if (query.includes('tab=teams')) setActiveSection('TEAMS');
+    else if (query.includes('tab=membership')) setActiveSection('MEMBERSHIP');
+  }, [currentPath]);
   const [taxInfoUnlocked, setTaxInfoUnlocked] = useState(false);
   const [taxPasswordInput, setTaxPasswordInput] = useState('');
   const [taxResidenceForm, setTaxResidenceForm] = useState({

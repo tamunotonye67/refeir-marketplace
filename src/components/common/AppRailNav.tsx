@@ -590,7 +590,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   <button
                     type="button"
                     className="rf-rail-drawer-item"
-                    onClick={() => go('/talents?tab=company-hires')}
+                    onClick={() => go('/settings?tab=teams')}
                   >
                     <span className="rf-rail-drawer-item-left">
                       <Users size={18} />
@@ -612,7 +612,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     <button
                       type="button"
                       className="rf-rail-drawer-item"
-                      onClick={() => go('/pricing')}
+                      onClick={() => go('/settings?tab=membership')}
                     >
                       <span className="rf-rail-drawer-item-left">
                         <CreditCard size={18} />
@@ -662,7 +662,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                   <button
                     type="button"
                     className="rf-rail-drawer-item"
-                    onClick={() => go('/pricing')}
+                    onClick={() => go('/settings?tab=membership')}
                   >
                     <span className="rf-rail-drawer-item-left">
                       <CreditCard size={18} />
@@ -684,7 +684,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <button
                   type="button"
                   className="rf-rail-drawer-item"
-                  onClick={() => go('/verification')}
+                  onClick={() => go('/account-health')}
                 >
                   <span className="rf-rail-drawer-item-left">
                     <ShieldCheck size={18} />
@@ -1426,7 +1426,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               </span>
             </button>
             {activeRole === 'CLIENT' ? (
-              <button type="button" className="rf-rail-pop-item" onClick={() => go('/talents?tab=company-hires')}>
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/settings?tab=teams')}>
                 <span className="rf-rail-pop-item-left">
                   <Users size={16} />
                   <span>Teams</span>
@@ -1440,7 +1440,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                     <span>Stats and trends</span>
                   </span>
                 </button>
-                <button type="button" className="rf-rail-pop-item" onClick={() => go('/pricing')}>
+                <button type="button" className="rf-rail-pop-item" onClick={() => go('/settings?tab=membership')}>
                   <span className="rf-rail-pop-item-left">
                     <CreditCard size={16} />
                     <span>Membership</span>
@@ -1488,7 +1488,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
           <div className="rf-rail-pop-list">
             {activeRole === 'CLIENT' ? (
-              <button type="button" className="rf-rail-pop-item" onClick={() => go('/pricing')}>
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/settings?tab=membership')}>
                 <span className="rf-rail-pop-item-left">
                   <CreditCard size={16} />
                   <span>Membership</span>
@@ -1502,7 +1502,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 </span>
               </button>
             )}
-            <button type="button" className="rf-rail-pop-item" onClick={() => go('/verification')}>
+            <button type="button" className="rf-rail-pop-item" onClick={() => go('/account-health')}>
               <span className="rf-rail-pop-item-left">
                 <ShieldCheck size={16} />
                 <span>Account health</span>

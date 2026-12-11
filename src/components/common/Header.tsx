@@ -2492,7 +2492,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                         <button
                           onClick={() => {
                             setShowUserMenu(false);
-                            onNavigate('/talents?tab=company-hires');
+                            onNavigate('/settings?tab=teams');
                           }}
                           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
                           onMouseEnter={e => {
@@ -2532,7 +2532,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       <button
                         onClick={() => {
                           setShowUserMenu(false);
-                          onNavigate('/pricing');
+                          onNavigate('/settings?tab=membership');
                         }}
                         style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
                         onMouseEnter={e => {
@@ -2574,7 +2574,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       <button
                         onClick={() => {
                           setShowUserMenu(false);
-                          onNavigate('/verification');
+                          onNavigate('/account-health');
                         }}
                         style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: 'var(--rf-radius-sm)', background: 'none', border: 'none', color: textCream, cursor: 'pointer', textAlign: 'left', fontSize: '0.8125rem' }}
                         onMouseEnter={e => {

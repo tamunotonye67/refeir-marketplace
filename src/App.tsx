@@ -68,6 +68,7 @@ import { LinkTelemetryPage } from './pages/LinkTelemetryPage';
 import { ConversionRatesPage } from './pages/ConversionRatesPage';
 import { ActiveIntroductionsPage } from './pages/ActiveIntroductionsPage';
 import { ScoutLinksPage } from './pages/ScoutLinksPage';
+import { AccountHealthPage } from './pages/AccountHealthPage';
 import { ClientReferralsPage } from './pages/ClientReferralsPage';
 import { SubCategoryLandingPage } from './pages/SubCategoryLandingPage';
 import { AuthGateWall } from './components/common/AuthGateWall';
@@ -489,6 +490,11 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Disputes" onNavigate={navigate} />;
         }
         return <DisputesPage onNavigate={navigate} />;
+      case '/account-health':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Account health" onNavigate={navigate} />;
+        }
+        return <AccountHealthPage onNavigate={navigate} />;
       case '/verification':
         if (!currentUser) {
           return <AuthGateWall pageName="Verification" onNavigate={navigate} />;
@@ -723,6 +729,7 @@ export const App: React.FC = () => {
     basePath.startsWith('/dashboard') ||
     basePath === '/wallet' ||
     basePath === '/verification' ||
+    basePath === '/account-health' ||
     basePath === '/disputes' ||
     basePath === '/settings' ||
     basePath === '/account-settings' ||
