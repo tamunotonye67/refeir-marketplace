@@ -179,6 +179,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   const paymentsLinks: { label: string; path: string }[] =
     activeRole === 'CLIENT'
       ? [
+          { label: 'Weekly summary', path: '/wallet?tab=weekly-summary' },
           { label: 'Billing overview', path: '/wallet?tab=overview' },
           { label: 'Transactions', path: '/wallet?tab=transactions' },
           { label: 'Fund escrow', path: '/wallet?tab=overview' },
@@ -232,7 +233,13 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           ? ['/talents', '/marketplace', '/talent', '/orders']
           : ['/orders', '/introductions', '/projects']
     },
-    { id: 'payments', label: 'Payments', icon: DollarSign, path: '/wallet', match: ['/wallet'] },
+    {
+      id: 'payments',
+      label: 'Payments',
+      icon: DollarSign,
+      path: activeRole === 'CLIENT' ? '/wallet?tab=weekly-summary' : '/wallet',
+      match: ['/wallet']
+    },
     ...(activeRole === 'CLIENT'
       ? []
       : [

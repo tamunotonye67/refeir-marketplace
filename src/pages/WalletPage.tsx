@@ -15,10 +15,14 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Building,
+  Calendar,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Coins,
   FileText,
+  HelpCircle,
   Percent,
   Plus,
   ShieldCheck,
@@ -110,6 +114,34 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
     hasAccount: false,
     payoutsActive: false
   });
+  const isClient = currentUser?.active_role === 'CLIENT';
+  const [clientView, setClientView] = useState<'weekly-summary' | 'overview'>(() => {
+    const query = currentPath?.includes('?')
+      ? currentPath.slice(currentPath.indexOf('?'))
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+    const tab = new URLSearchParams(query).get('tab');
+    if (currentUser?.active_role === 'CLIENT' && (!tab || tab === 'weekly-summary' || tab === 'reports')) {
+      return 'weekly-summary';
+    }
+    return 'overview';
+  });
+  const [weekOffset, setWeekOffset] = useState(0);
+
+  const weekLabel = useMemo(() => {
+    const baseStart = new Date(Date.UTC(2026, 11, 7 + weekOffset * 7));
+    const baseEnd = new Date(Date.UTC(2026, 11, 13 + weekOffset * 7));
+    const startMonth = baseStart.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+    const endMonth = baseEnd.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+    const startDay = baseStart.getUTCDate();
+    const endDay = baseEnd.getUTCDate();
+    const year = baseEnd.getUTCFullYear();
+    if (startMonth === endMonth) {
+      return `${startMonth} ${startDay} - ${endDay}, ${year}`;
+    }
+    return `${startMonth} ${startDay} - ${endMonth} ${endDay}, ${year}`;
+  }, [weekOffset]);
 
   const userId = currentUser ? currentUser.id : 'user-sarah';
   const wallet = getUserWallet(userId);
@@ -146,24 +178,38 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       ? currentPath.slice(currentPath.indexOf('?'))
       : window.location.search;
     const tab = new URLSearchParams(query).get('tab');
-    if (!tab) return;
+    if (!tab) {
+      if (isClient) setClientView('weekly-summary');
+      return;
+    }
 
-    if (tab === 'transactions') {
+    if (tab === 'weekly-summary') {
+      setClientView('weekly-summary');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (tab === 'transactions') {
+      setClientView('overview');
       setTxFilter('ALL');
       setTimeout(() => document.getElementById('wallet-transactions')?.scrollIntoView({ behavior: 'smooth' }), 60);
     } else if (tab === 'billing') {
+      setClientView('overview');
       setTxFilter('EARNINGS');
       setTimeout(() => document.getElementById('wallet-transactions')?.scrollIntoView({ behavior: 'smooth' }), 60);
     } else if (tab === 'withdraw') {
+      setClientView('overview');
       handleOpenWithdraw(activeBalance.currency, activeBalance.available_minor);
     } else if (tab === 'reports') {
-      setShowStatementModal(true);
+      if (isClient) {
+        setClientView('weekly-summary');
+      } else {
+        setShowStatementModal(true);
+      }
     } else if (tab === 'taxes') {
       setShowTaxModal(true);
     } else if (tab === 'overview') {
+      setClientView('overview');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [currentPath]);
+  }, [currentPath, isClient]);
 
   const countryCode =
     userCountry === 'Ghana'
@@ -235,6 +281,336 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
 
   return (
     <div className="rf-wl">
+      {isClient && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            flexWrap: 'wrap',
+            marginBottom: '1.25rem',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setClientView('weekly-summary');
+              onNavigate('/wallet?tab=weekly-summary');
+            }}
+            className={`rf-wl-tab ${clientView === 'weekly-summary' ? 'is-active' : ''}`}
+          >
+            Weekly summary
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setClientView('overview');
+              onNavigate('/wallet?tab=overview');
+            }}
+            className={`rf-wl-tab ${clientView === 'overview' ? 'is-active' : ''}`}
+          >
+            Billing overview
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setClientView('overview');
+              onNavigate('/wallet?tab=transactions');
+            }}
+            className="rf-wl-tab"
+          >
+            Transactions
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowStatementModal(true)}
+            className="rf-wl-tab"
+          >
+            Spend reports
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowTaxModal(true)}
+            className="rf-wl-tab"
+          >
+            Tax documents
+          </button>
+        </div>
+      )}
+
+      {isClient && clientView === 'weekly-summary' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+          <div>
+            <h1 style={{ margin: '0 0 1.25rem', fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              Weekly summary
+            </h1>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Select week
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <button
+                    type="button"
+                    aria-label="Previous week"
+                    onClick={() => setWeekOffset(w => w - 1)}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      padding: '0.35rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1.25rem',
+                      padding: '0.5rem 0.85rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      fontSize: '0.88rem',
+                      fontWeight: 500,
+                      minWidth: 'min(100%, 210px)',
+                    }}
+                  >
+                    <span>{weekLabel}</span>
+                    <Calendar size={16} color="var(--rf-slate-400)" />
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Next week"
+                    onClick={() => setWeekOffset(w => w + 1)}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      padding: '0.35rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    fontSize: '0.85rem',
+                    color: 'var(--rf-slate-400)',
+                  }}
+                >
+                  <span>Times based on UTC.</span>
+                  <HelpCircle size={16} />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Summary Cards */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+              gap: '1.15rem',
+            }}
+          >
+            {/* Totals */}
+            <div
+              style={{
+                background: 'var(--rf-bg-card)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '1.35rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1rem',
+                minHeight: '220px',
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Totals
+              </h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                  <span>Hourly (0:00 hrs)</span>
+                  <span>$0.00</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', paddingLeft: '0.35rem' }}>
+                  <span>└ Manual time (0:00 hrs)</span>
+                  <span>$0.00</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', paddingTop: '0.35rem' }}>
+                  <span>Fixed price and other</span>
+                  <span>$0.00</span>
+                </div>
+              </div>
+              <div
+                style={{
+                  borderTop: '1px solid var(--rf-navy-border)',
+                  paddingTop: '0.85rem',
+                  textAlign: 'right',
+                  fontSize: '1.2rem',
+                  fontWeight: 600,
+                  color: 'var(--rf-cream)',
+                }}
+              >
+                $0.00
+              </div>
+            </div>
+
+            {/* Top 5 contracts */}
+            <div
+              style={{
+                background: 'var(--rf-bg-card)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '1.35rem',
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: '220px',
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Top 5 contracts
+              </h2>
+              <div
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  fontSize: '0.88rem',
+                  color: 'var(--rf-slate-400)',
+                  padding: '1rem 0',
+                }}
+              >
+                There is no data for
+                <br />
+                the selected week
+              </div>
+            </div>
+
+            {/* Top 5 activities */}
+            <div
+              style={{
+                background: 'var(--rf-bg-card)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '1.35rem',
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: '220px',
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Top 5 activities
+              </h2>
+              <div
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  fontSize: '0.88rem',
+                  color: 'var(--rf-slate-400)',
+                  padding: '1rem 0',
+                }}
+              >
+                There is no data for
+                <br />
+                the selected week
+              </div>
+            </div>
+          </div>
+
+          {/* Hourly section */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+              Hourly
+            </h2>
+            <div
+              style={{
+                background: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '3rem 1.25rem',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                gap: '0.5rem',
+              }}
+            >
+              <svg width="78" height="78" viewBox="0 0 80 80" fill="none" aria-hidden="true" style={{ marginBottom: '0.35rem' }}>
+                <rect x="20" y="10" width="32" height="42" rx="3" fill="#e2e8f0" />
+                <rect x="26" y="14" width="32" height="42" rx="3" fill="#f1f5f9" />
+                <circle cx="46" cy="40" r="13" fill="#4ade80" stroke="#15803d" strokeWidth="2.5" />
+                <path d="M56 50L66 60" stroke="#9a3412" strokeWidth="5" strokeLinecap="round" />
+                <path d="M41.5 35.5L50.5 44.5M50.5 35.5L41.5 44.5" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+              <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                No records to show
+              </div>
+              <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                There is no hourly data for the selected week
+              </div>
+            </div>
+          </div>
+
+          {/* Fixed price and other payments section */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+              Fixed price and other payments
+            </h2>
+            <div
+              style={{
+                background: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '3rem 1.25rem',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                gap: '0.5rem',
+              }}
+            >
+              <svg width="78" height="78" viewBox="0 0 80 80" fill="none" aria-hidden="true" style={{ marginBottom: '0.35rem' }}>
+                <rect x="20" y="10" width="32" height="42" rx="3" fill="#e2e8f0" />
+                <rect x="26" y="14" width="32" height="42" rx="3" fill="#f1f5f9" />
+                <circle cx="46" cy="40" r="13" fill="#4ade80" stroke="#15803d" strokeWidth="2.5" />
+                <path d="M56 50L66 60" stroke="#9a3412" strokeWidth="5" strokeLinecap="round" />
+                <path d="M41.5 35.5L50.5 44.5M50.5 35.5L41.5 44.5" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+              <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                No records to show
+              </div>
+              <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                There is no fixed price or other payment data for the selected week
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Header */}
       <header className="rf-wl-header">
         <div>
@@ -755,6 +1131,8 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
           onSuccess={() => setActiveCurrencyWithdraw(null)}
           onNavigate={onNavigate}
         />
+      )}
+        </>
       )}
 
       {/* Statement of Account Modal */}
