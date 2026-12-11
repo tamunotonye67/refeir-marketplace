@@ -823,8 +823,8 @@
 }
 
 .rf-cr-status-pill.is-signed_up {
-  background: rgba(59, 130, 246, 0.12);
-  color: #2563eb;
+  background: rgba(16, 138, 0, 0.12);
+  color: #108a00;
 }
 
 .rf-cr-status-pill.is-paying {
@@ -2028,15 +2028,12 @@
   align-items: center;
 }
 
-.rf-cr-pending-wrap .rf-cr-status-pill.is-invited {
+.rf-cr-pending-wrap .rf-cr-status-pill {
   cursor: default;
 }
 
-.rf-cr-pending-tooltip {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+.rf-cr-pending-tooltip,
+.rf-cr-status-tooltip-fixed {
   width: min(260px, calc(100vw - 2rem));
   background: var(--rf-bg-card);
   border: 1px solid var(--rf-navy-border);
@@ -2049,10 +2046,22 @@
   text-align: left;
   white-space: normal;
   pointer-events: none;
+  z-index: 80;
+}
+
+.rf-cr-pending-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
   opacity: 0;
   visibility: hidden;
   transition: opacity 140ms ease, visibility 140ms ease;
-  z-index: 60;
+}
+
+.rf-cr-status-tooltip-fixed {
+  position: fixed;
+  transform: translate(-50%, -100%);
 }
 
 .rf-cr-pending-wrap:hover .rf-cr-pending-tooltip,

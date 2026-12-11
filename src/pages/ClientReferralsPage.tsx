@@ -37,7 +37,7 @@ interface ClientReferralsPageProps {
   onNavigate: (path: string) => void;
 }
 
-type ReferralStatus = 'INVITED' | 'SIGNED_UP' | 'PAYING' | 'REWARDED';
+type ReferralStatus = 'INVITED' | 'SIGNED_UP' | 'DECLINED' | 'PAYING' | 'REWARDED';
 type ReferralBucketFilter = 'ALL' | 'LEADS' | 'ONBOARDED';
 type ChartMetric = 'EARNED' | 'AVAILABLE' | 'PENDING';
 type ChartMode = 'PER_PERIOD' | 'CUMULATIVE';
@@ -87,9 +87,18 @@ const SHARED_ORG_INVITES_KEY = 'refeir_partner_org_invitations';
 
 const STATUS_LABELS: Record<ReferralStatus, string> = {
   INVITED: 'Pending',
-  SIGNED_UP: 'Signed up',
+  SIGNED_UP: 'Active',
+  DECLINED: 'Declined',
   PAYING: 'Paying client',
   REWARDED: 'Rewarded',
+};
+
+const STATUS_TOOLTIPS: Record<ReferralStatus, string> = {
+  INVITED: 'The referral was created and the invited owner has not accepted or declined it yet.',
+  SIGNED_UP: "The owner's Refeir organization is active. Eligible activity may generate commission.",
+  DECLINED: 'The invited owner declined the referral. No Refeir organization was created.',
+  PAYING: "The owner's Refeir organization is active. Eligible activity may generate commission.",
+  REWARDED: "The owner's Refeir organization is active and has generated settled commission.",
 };
 
 function formatJoinedDate(dateStr: string): string {
@@ -277,6 +286,11 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const [openChartDropdown, setOpenChartDropdown] = useState<ChartDropdownKey | null>(null);
   const [hoveredPointIdx, setHoveredPointIdx] = useState<number | null>(null);
   const chartControlsRef = useRef<HTMLDivElement | null>(null);
+  const [statusTooltip, setStatusTooltip] = useState<{
+    text: string;
+    x: number;
+    y: number;
+  } | null>(null);
 
   // Referrals table filters & pagination
   const [statusFilter, setStatusFilter] = useState<ReferralBucketFilter>('ALL');
@@ -650,6 +664,13 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const handleDeclineIncomingInvite = (inv: IncomingPartnerInvite) => {
     const updated: IncomingPartnerInvite = { ...inv, status: 'DECLINED' };
     setIncomingInvites(prev => prev.map(item => (item.id === inv.id ? updated : item)));
+    setReferrals(prev =>
+      prev.map(r =>
+        r.contactEmail.toLowerCase() === inv.invitedEmail.toLowerCase()
+          ? { ...r, status: 'DECLINED' }
+          : r
+      )
+    );
     setReviewingInvite(updated);
     showToast('Invitation Declined', `You declined the referral for ${inv.businessName}.`, 'INFO');
   };
@@ -1198,20 +1219,38 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                             </span>
                           </td>
                           <td>
-                            {item.status === 'INVITED' ? (
-                              <span className="rf-cr-pending-wrap" tabIndex={0}>
-                                <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
-                                  {STATUS_LABELS[item.status]}
-                                </span>
-                                <span className="rf-cr-pending-tooltip" role="tooltip">
-                                  The referral was created and the invited owner has not accepted or declined it yet.
-                                </span>
-                              </span>
-                            ) : (
+                            <span
+                              className="rf-cr-pending-wrap"
+                              tabIndex={0}
+                              onMouseEnter={e => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const clampedX = typeof window !== 'undefined'
+                                  ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                                  : rect.left + rect.width / 2;
+                                setStatusTooltip({
+                                  text: STATUS_TOOLTIPS[item.status],
+                                  x: clampedX,
+                                  y: rect.top - 8,
+                                });
+                              }}
+                              onMouseLeave={() => setStatusTooltip(null)}
+                              onFocus={e => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const clampedX = typeof window !== 'undefined'
+                                  ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                                  : rect.left + rect.width / 2;
+                                setStatusTooltip({
+                                  text: STATUS_TOOLTIPS[item.status],
+                                  x: clampedX,
+                                  y: rect.top - 8,
+                                });
+                              }}
+                              onBlur={() => setStatusTooltip(null)}
+                            >
                               <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
                                 {STATUS_LABELS[item.status]}
                               </span>
-                            )}
+                            </span>
                           </td>
                           <td style={{ whiteSpace: 'nowrap', color: 'var(--rf-slate-400)', fontSize: '0.84rem' }}>
                             {formatJoinedDate(item.invitedAt)}
@@ -2257,6 +2296,16 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {statusTooltip && (
+        <div
+          className="rf-cr-status-tooltip-fixed"
+          role="tooltip"
+          style={{ left: `${statusTooltip.x}px`, top: `${statusTooltip.y}px` }}
+        >
+          {statusTooltip.text}
         </div>
       )}
     </div>
