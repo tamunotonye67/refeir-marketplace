@@ -46,7 +46,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -63,6 +63,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=identity') || query.includes('tab=verification')) return 'IDENTITY_VERIFICATION';
     if (query.includes('tab=notifications')) return 'NOTIFICATION_SETTINGS';
     if (query.includes('tab=tax')) return 'TAX_INFO';
+    if (query.includes('tab=connected')) return 'CONNECTED_SERVICES';
     return 'ALL';
   });
   const [taxInfoUnlocked, setTaxInfoUnlocked] = useState(false);
@@ -485,7 +486,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     );
   }
 
-  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP' || activeSection === 'IDENTITY_VERIFICATION' || activeSection === 'NOTIFICATION_SETTINGS' || activeSection === 'TAX_INFO') {
+  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP' || activeSection === 'IDENTITY_VERIFICATION' || activeSection === 'NOTIFICATION_SETTINGS' || activeSection === 'TAX_INFO' || activeSection === 'CONNECTED_SERVICES') {
     const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
       { label: 'My info', section: 'MY_INFO' },
       { label: 'Billing & Payments', section: 'BILLING' },
@@ -496,7 +497,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
       { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
       { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
       { label: 'Tax Information', section: 'TAX_INFO' },
-      { label: 'Connected Services', section: 'PAYOUT' },
+      { label: 'Connected Services', section: 'CONNECTED_SERVICES' },
     ];
 
     const fullName = `${personalForm.first_name} ${personalForm.last_name}`.trim() || 'Taylor Tamunotonye';
@@ -598,7 +599,55 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               })}
             </nav>
 
-            {activeSection === 'TAX_INFO' ? (
+            {activeSection === 'CONNECTED_SERVICES' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Connected services
+                </h2>
+
+                <div
+                  style={{
+                    background: 'var(--rf-bg-deep)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '4rem 1.5rem',
+                    minHeight: '300px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  {/* Open Portfolio Briefcase SVG */}
+                  <svg width="112" height="104" viewBox="0 0 112 104" fill="none" aria-hidden="true">
+                    {/* Top handle */}
+                    <path d="M51 16C51 13.7909 52.7909 12 55 12H57C59.2091 12 61 13.7909 61 16V20H51V16Z" stroke="#f59e0b" strokeWidth="2.5" />
+                    {/* Open back flap */}
+                    <path d="M26 20H86L76 52H36L26 20Z" fill="#b45309" />
+                    <path d="M28 20H84L76 46H36L28 20Z" fill="#c2410c" />
+                    {/* Side accordion folds */}
+                    <path d="M24 44L36 46V86H24V44Z" fill="#7c2d12" />
+                    <path d="M88 44L76 46V86H88V44Z" fill="#7c2d12" />
+                    {/* Front pocket */}
+                    <rect x="20" y="46" width="72" height="40" rx="3" fill="#9a3412" />
+                    <rect x="24" y="46" width="64" height="40" rx="2" fill="#b45309" />
+                    {/* Clasp */}
+                    <rect x="52" y="56" width="8" height="12" rx="2" fill="#fde047" />
+                    <circle cx="56" cy="63" r="1.5" fill="#92400e" />
+                    {/* Clean green accent lines */}
+                    <line x1="56" y1="31" x2="56" y2="39" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
+                    <line x1="47" y1="34" x2="51" y2="40" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
+                    <line x1="65" y1="34" x2="61" y2="40" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
+                  </svg>
+
+                  <div style={{ fontSize: '0.96rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                    You have no connected services yet
+                  </div>
+                </div>
+              </div>
+            ) : activeSection === 'TAX_INFO' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.75rem', position: 'relative' }}>
                 <div>
                   <h2 style={{ margin: '0 0 0.55rem', fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
