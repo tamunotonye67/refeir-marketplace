@@ -146,7 +146,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
       style={{
         maxWidth: '1160px',
         margin: '0 auto',
-        padding: '2.75rem 1rem 3.5rem',
+        padding: 'clamp(2.75rem, 5vw, 4.5rem) 1rem 3.5rem',
         display: 'flex',
         flexDirection: 'column',
         gap: '2.25rem',
