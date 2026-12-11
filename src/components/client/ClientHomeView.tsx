@@ -385,7 +385,8 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               background: 'var(--rf-bg-deep)',
               border: '1px solid var(--rf-navy-border)',
               borderRadius: '999px',
-              padding: '0.2rem',
+              padding: '0.25rem',
+              maxWidth: '100%',
             }}
           >
             <button
@@ -397,7 +398,8 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                 borderRadius: '999px',
                 background: overviewMode === 'GRID' ? 'var(--rf-bg-card)' : 'transparent',
                 color: overviewMode === 'GRID' ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
-                padding: '0.35rem 0.9rem',
+                padding: '0.45rem 1.65rem',
+                minWidth: '64px',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -415,7 +417,8 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                 borderRadius: '999px',
                 background: overviewMode === 'LIST' ? 'var(--rf-bg-card)' : 'transparent',
                 color: overviewMode === 'LIST' ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
-                padding: '0.35rem 0.9rem',
+                padding: '0.45rem 1.65rem',
+                minWidth: '64px',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
