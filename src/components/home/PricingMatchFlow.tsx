@@ -671,7 +671,7 @@ export const PricingMatchFlow: React.FC<PricingMatchFlowProps> = ({ isOpen, init
                 <button
                   type="button"
                   className="rf-pm-btn rf-pm-btn-primary"
-                  onClick={() => navigateAndClose('/register?role=client')}
+                  onClick={() => navigateAndClose('/register?role=client&skipRole=1')}
                 >
                   Post brief at this budget <ArrowRight size={16} />
                 </button>

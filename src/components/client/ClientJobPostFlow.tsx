@@ -171,11 +171,42 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
   const savedDraft = useMemo(() => {
     try {
       const raw = sessionStorage.getItem('refeir_cjp_flow_state');
-      return raw ? JSON.parse(raw) : null;
+      if (raw) return JSON.parse(raw);
+      // Carry over the brief + budget captured in the pricing "Budget Match" flow
+      const pb = sessionStorage.getItem('refeir_pricing_brief');
+      if (pb) {
+        const b = JSON.parse(pb);
+        const text = String(b.brief || '').trim();
+        const amount = Number(b.budget) > 0 ? Number(b.budget).toFixed(2) : '';
+        const hourly = b.model === 'hourly';
+        return {
+          mode: 'WIZARD',
+          step: 1,
+          title: text.length > 70 ? `${text.slice(0, 67).trim()}...` : text,
+          description: text,
+          experienceLevel: b.level === 'entry' ? 'Entry' : b.level === 'senior' ? 'Expert' : 'Intermediate',
+          duration: b.timeline === 'week' || b.timeline === 'month' ? '1 to 3 months' : b.timeline === 'quarter' ? '3 to 6 months' : 'More than 6 months',
+          budgetType: hourly ? 'HOURLY' : 'FIXED',
+          ...(hourly
+            ? { hourlyMin: amount, hourlyMax: amount }
+            : { fixedBudget: amount }),
+        };
+      }
+      return null;
     } catch {
       return null;
     }
   }, []);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('refeir_cjp_flow_state')) {
+        sessionStorage.removeItem('refeir_pricing_brief');
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  }, [title]);
 
   const [mode, setMode] = useState<FlowMode>(() => savedDraft?.mode || 'WELCOME');
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(() => savedDraft?.step || 1);

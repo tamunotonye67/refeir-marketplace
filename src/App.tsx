@@ -77,6 +77,14 @@ import { TalentProfile, Service, ScoutProfile } from './types';
 import { SEED_TALENT } from './data/seedTalent';
 import { SEED_SCOUTS } from './data/seedScouts';
 
+const hasPendingPricingBrief = (): boolean => {
+  try {
+    return !!sessionStorage.getItem('refeir_pricing_brief');
+  } catch {
+    return false;
+  }
+};
+
 export const App: React.FC = () => {
   const { talentList, servicesList, projectsList, createProjectFromService } = useMarketplace();
   const { currentUser, login, switchRole } = useAuth();
@@ -522,12 +530,14 @@ export const App: React.FC = () => {
             roleRequired={initialRole === 'CLIENT' ? 'Client' : initialRole === 'TALENT' ? 'Talent' : 'Scout'}
             initialTab="SIGNUP"
             initialRole={initialRole}
-            skipRoleStep={!!roleParam || !!targetTalent}
+            skipRoleStep={getQueryParam(currentPath, 'skipRole') === '1'}
             talentToHire={targetTalent}
             onNavigate={navigate}
             onSuccess={() => {
               if (targetTalent) {
                 navigate(`/talent/${targetTalent.id}`);
+              } else if (initialRole === 'CLIENT' && hasPendingPricingBrief()) {
+                navigate('/post-job');
               } else {
                 navigate(initialRole === 'CLIENT' ? '/dashboards' : '/jobs');
               }
