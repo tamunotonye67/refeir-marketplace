@@ -192,7 +192,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
         </div>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-          <h2 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+          <h2 style={{ margin: 0, fontSize: 'clamp(1.35rem, 2.8vw, 1.82rem)', fontWeight: 650, color: 'var(--rf-cream)' }}>
             Last steps before you can hire
           </h2>
 
@@ -363,7 +363,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             gap: '0.75rem',
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.55rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+          <h2 style={{ margin: 0, fontSize: 'clamp(1.35rem, 2.8vw, 1.82rem)', fontWeight: 650, color: 'var(--rf-cream)' }}>
             Overview
           </h2>
           <div
@@ -954,7 +954,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             gap: '0.75rem',
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.55rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+          <h2 style={{ margin: 0, fontSize: 'clamp(1.35rem, 2.8vw, 1.82rem)', fontWeight: 650, color: 'var(--rf-cream)' }}>
             Help and resources
           </h2>
           <button
