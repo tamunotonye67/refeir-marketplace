@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CurrencyBalanceCard } from '../components/wallet/CurrencyBalanceCard';
@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
   Coins,
   FileText,
@@ -142,6 +143,20 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
   const [txMethodFilter, setTxMethodFilter] = useState('All methods');
   const [txTalentFilter, setTxTalentFilter] = useState('All talents');
   const [txContractFilter, setTxContractFilter] = useState('All contracts');
+  const [openTxFilter, setOpenTxFilter] = useState<'DATE' | 'TYPE' | 'METHOD' | 'TALENT' | 'CONTRACT' | null>(null);
+  const [txFilterSearch, setTxFilterSearch] = useState('');
+  const txFilterBarRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openTxFilter) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (txFilterBarRef.current && !txFilterBarRef.current.contains(e.target as Node)) {
+        setOpenTxFilter(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [openTxFilter]);
   const [activityTab, setActivityTab] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
   const [activitySearchInput, setActivitySearchInput] = useState('');
   const [activitySearchQuery, setActivitySearchQuery] = useState('');
@@ -1035,142 +1050,536 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
               gap: '0.9rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.9rem', flex: 1, minWidth: 0 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                <span>Date range</span>
-                <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-                  <select
-                    value={txDateRange}
-                    onChange={e => setTxDateRange(e.target.value)}
+            <div ref={txFilterBarRef} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.9rem', flex: 1, minWidth: 0 }}>
+              {/* Date range */}
+              <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Date range</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTxFilterSearch('');
+                    setOpenTxFilter(prev => (prev === 'DATE' ? null : 'DATE'));
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.75rem',
+                    padding: '0.52rem 0.9rem',
+                    borderRadius: '10px',
+                    border: openTxFilter === 'DATE' ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-card)',
+                    color: 'var(--rf-cream)',
+                    fontFamily: 'inherit',
+                    fontSize: '0.88rem',
+                    minWidth: '175px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>{txDateRange}</span>
+                  <Calendar size={16} color="var(--rf-slate-400)" />
+                </button>
+                {openTxFilter === 'DATE' && (
+                  <div
                     style={{
-                      appearance: 'none',
-                      padding: '0.52rem 2.2rem 0.52rem 0.85rem',
-                      borderRadius: '10px',
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      left: 0,
+                      width: '310px',
+                      maxWidth: 'calc(100vw - 2rem)',
+                      background: 'var(--rf-bg-card)',
                       border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '14px',
+                      boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                      padding: '0.65rem 0.5rem',
+                      zIndex: 30,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.15rem',
+                    }}
+                  >
+                    {[
+                      { label: 'All time', sub: '' },
+                      { label: 'This week', sub: 'Dec 6, 2026 - Dec 11, 2026' },
+                      { label: 'Last week', sub: 'Nov 29, 2026 - Dec 5, 2026' },
+                      { label: 'This month', sub: 'Dec 1, 2026 - Dec 11, 2026' },
+                      { label: 'Last month', sub: 'Nov 1, 2026 - Nov 30, 2026' },
+                      { label: 'This year', sub: 'Jan 1, 2026 - Dec 11, 2026' },
+                      { label: 'Last year', sub: 'Jan 1, 2025 - Dec 31, 2025' },
+                      { label: 'Custom date range', sub: '' },
+                    ].map(opt => {
+                      const active = txDateRange === opt.label;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => {
+                            setTxDateRange(opt.label);
+                            setOpenTxFilter(null);
+                          }}
+                          style={{
+                            border: 0,
+                            background: active ? 'rgba(148, 163, 184, 0.12)' : 'transparent',
+                            color: 'var(--rf-cream)',
+                            padding: '0.58rem 0.85rem',
+                            borderRadius: '8px',
+                            fontFamily: 'inherit',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.15rem',
+                          }}
+                        >
+                          <span style={{ fontSize: '0.92rem', fontWeight: 500 }}>{opt.label}</span>
+                          {opt.sub && (
+                            <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>{opt.sub}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Transaction type */}
+              <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Transaction type</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTxFilterSearch('');
+                    setOpenTxFilter(prev => (prev === 'TYPE' ? null : 'TYPE'));
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.75rem',
+                    padding: '0.52rem 0.9rem',
+                    borderRadius: '10px',
+                    border: openTxFilter === 'TYPE' ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-card)',
+                    color: 'var(--rf-cream)',
+                    fontFamily: 'inherit',
+                    fontSize: '0.88rem',
+                    minWidth: '150px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>{txTypeFilter}</span>
+                  {openTxFilter === 'TYPE' ? <ChevronUp size={16} /> : <ChevronDown size={16} color="var(--rf-slate-400)" />}
+                </button>
+                {openTxFilter === 'TYPE' && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      left: 0,
+                      width: '255px',
+                      maxWidth: 'calc(100vw - 2rem)',
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '14px',
+                      boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                      padding: '0.85rem',
+                      zIndex: 30,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '999px',
+                        padding: '0.42rem 0.85rem',
+                        background: 'var(--rf-bg-deep)',
+                      }}
+                    >
+                      <Search size={15} color="var(--rf-slate-400)" />
+                      <input
+                        type="text"
+                        value={txFilterSearch}
+                        onChange={e => setTxFilterSearch(e.target.value)}
+                        placeholder="Search"
+                        style={{
+                          border: 0,
+                          outline: 'none',
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
+                          width: '100%',
+                          minWidth: 0,
+                        }}
+                      />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      {['All types', 'Escrow funding', 'Milestone release', 'Refund']
+                        .filter(opt => opt.toLowerCase().includes(txFilterSearch.trim().toLowerCase()))
+                        .map(opt => (
+                          <label
+                            key={opt}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.6rem',
+                              fontSize: '0.9rem',
+                              fontWeight: opt === 'All types' ? 600 : 500,
+                              color: 'var(--rf-cream)',
+                              cursor: 'pointer',
+                              padding: '0.2rem 0',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={txTypeFilter === opt}
+                              onChange={() => {
+                                setTxTypeFilter(opt);
+                                setOpenTxFilter(null);
+                              }}
+                              style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                            />
+                            <span>{opt}</span>
+                          </label>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {txHistoryTab === 'PAYMENTS' ? (
+                <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Payment method</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTxFilterSearch('');
+                      setOpenTxFilter(prev => (prev === 'METHOD' ? null : 'METHOD'));
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.75rem',
+                      padding: '0.52rem 0.9rem',
+                      borderRadius: '10px',
+                      border: openTxFilter === 'METHOD' ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
                       background: 'var(--rf-bg-card)',
                       color: 'var(--rf-cream)',
                       fontFamily: 'inherit',
-                      fontSize: '0.86rem',
+                      fontSize: '0.88rem',
                       minWidth: '155px',
                       cursor: 'pointer',
                     }}
                   >
-                    <option value="All time">All time</option>
-                    <option value="Last 30 days">Last 30 days</option>
-                    <option value="Last 90 days">Last 90 days</option>
-                    <option value="This year">This year</option>
-                  </select>
-                  <Calendar size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
-                </div>
-              </label>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                <span>Transaction type</span>
-                <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-                  <select
-                    value={txTypeFilter}
-                    onChange={e => setTxTypeFilter(e.target.value)}
-                    style={{
-                      appearance: 'none',
-                      padding: '0.52rem 2.2rem 0.52rem 0.85rem',
-                      borderRadius: '10px',
-                      border: '1px solid var(--rf-navy-border)',
-                      background: 'var(--rf-bg-card)',
-                      color: 'var(--rf-cream)',
-                      fontFamily: 'inherit',
-                      fontSize: '0.86rem',
-                      minWidth: '140px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <option value="All types">All types</option>
-                    <option value="Escrow funding">Escrow funding</option>
-                    <option value="Milestone release">Milestone release</option>
-                    <option value="Refund">Refund</option>
-                  </select>
-                  <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
-                </div>
-              </label>
-
-              {txHistoryTab === 'PAYMENTS' ? (
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                  <span>Payment method</span>
-                  <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-                    <select
-                      value={txMethodFilter}
-                      onChange={e => setTxMethodFilter(e.target.value)}
+                    <span>{txMethodFilter}</span>
+                    {openTxFilter === 'METHOD' ? <ChevronUp size={16} /> : <ChevronDown size={16} color="var(--rf-slate-400)" />}
+                  </button>
+                  {openTxFilter === 'METHOD' && (
+                    <div
                       style={{
-                        appearance: 'none',
-                        padding: '0.52rem 2.2rem 0.52rem 0.85rem',
-                        borderRadius: '10px',
+                        position: 'absolute',
+                        top: 'calc(100% + 6px)',
+                        left: 0,
+                        width: '255px',
+                        maxWidth: 'calc(100vw - 2rem)',
+                        background: 'var(--rf-bg-card)',
                         border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '14px',
+                        boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                        padding: '0.85rem',
+                        zIndex: 30,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.75rem',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '999px',
+                          padding: '0.42rem 0.85rem',
+                          background: 'var(--rf-bg-deep)',
+                        }}
+                      >
+                        <Search size={15} color="var(--rf-slate-400)" />
+                        <input
+                          type="text"
+                          value={txFilterSearch}
+                          onChange={e => setTxFilterSearch(e.target.value)}
+                          placeholder="Search"
+                          style={{
+                            border: 0,
+                            outline: 'none',
+                            background: 'transparent',
+                            color: 'var(--rf-cream)',
+                            fontFamily: 'inherit',
+                            fontSize: '0.88rem',
+                            width: '100%',
+                            minWidth: 0,
+                          }}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                        {['All methods', 'Card', 'Bank transfer', 'Mobile money']
+                          .filter(opt => opt.toLowerCase().includes(txFilterSearch.trim().toLowerCase()))
+                          .map(opt => (
+                            <label
+                              key={opt}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.6rem',
+                                fontSize: '0.9rem',
+                                fontWeight: opt === 'All methods' ? 600 : 500,
+                                color: 'var(--rf-cream)',
+                                cursor: 'pointer',
+                                padding: '0.2rem 0',
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={txMethodFilter === opt}
+                                onChange={() => {
+                                  setTxMethodFilter(opt);
+                                  setOpenTxFilter(null);
+                                }}
+                                style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Talent</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTxFilterSearch('');
+                        setOpenTxFilter(prev => (prev === 'TALENT' ? null : 'TALENT'));
+                      }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        padding: '0.52rem 0.9rem',
+                        borderRadius: '10px',
+                        border: openTxFilter === 'TALENT' ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
                         background: 'var(--rf-bg-card)',
                         color: 'var(--rf-cream)',
                         fontFamily: 'inherit',
-                        fontSize: '0.86rem',
-                        minWidth: '145px',
+                        fontSize: '0.88rem',
+                        minWidth: '150px',
                         cursor: 'pointer',
                       }}
                     >
-                      <option value="All methods">All methods</option>
-                      <option value="Card">Card</option>
-                      <option value="Bank transfer">Bank transfer</option>
-                      <option value="Mobile money">Mobile money</option>
-                    </select>
-                    <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
+                      <span>{txTalentFilter}</span>
+                      {openTxFilter === 'TALENT' ? <ChevronUp size={16} /> : <ChevronDown size={16} color="var(--rf-slate-400)" />}
+                    </button>
+                    {openTxFilter === 'TALENT' && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 'calc(100% + 6px)',
+                          left: 0,
+                          width: '255px',
+                          maxWidth: 'calc(100vw - 2rem)',
+                          background: 'var(--rf-bg-card)',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '14px',
+                          boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                          padding: '0.85rem',
+                          zIndex: 30,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.75rem',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '999px',
+                            padding: '0.42rem 0.85rem',
+                            background: 'var(--rf-bg-deep)',
+                          }}
+                        >
+                          <Search size={15} color="var(--rf-slate-400)" />
+                          <input
+                            type="text"
+                            value={txFilterSearch}
+                            onChange={e => setTxFilterSearch(e.target.value)}
+                            placeholder="Search"
+                            style={{
+                              border: 0,
+                              outline: 'none',
+                              background: 'transparent',
+                              color: 'var(--rf-cream)',
+                              fontFamily: 'inherit',
+                              fontSize: '0.88rem',
+                              width: '100%',
+                              minWidth: 0,
+                            }}
+                          />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          {['All talents']
+                            .filter(opt => opt.toLowerCase().includes(txFilterSearch.trim().toLowerCase()))
+                            .map(opt => (
+                              <label
+                                key={opt}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.6rem',
+                                  fontSize: '0.9rem',
+                                  fontWeight: 600,
+                                  color: 'var(--rf-cream)',
+                                  cursor: 'pointer',
+                                  padding: '0.2rem 0',
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={txTalentFilter === opt}
+                                  onChange={() => {
+                                    setTxTalentFilter(opt);
+                                    setOpenTxFilter(null);
+                                  }}
+                                  style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                                />
+                                <span>{opt}</span>
+                              </label>
+                            ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </label>
-              ) : (
-                <>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                    <span>Talent</span>
-                    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-                      <select
-                        value={txTalentFilter}
-                        onChange={e => setTxTalentFilter(e.target.value)}
-                        style={{
-                          appearance: 'none',
-                          padding: '0.52rem 2.2rem 0.52rem 0.85rem',
-                          borderRadius: '10px',
-                          border: '1px solid var(--rf-navy-border)',
-                          background: 'var(--rf-bg-card)',
-                          color: 'var(--rf-cream)',
-                          fontFamily: 'inherit',
-                          fontSize: '0.86rem',
-                          minWidth: '140px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <option value="All talents">All talents</option>
-                      </select>
-                      <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
-                    </div>
-                  </label>
 
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                    <span>Contract</span>
-                    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-                      <select
-                        value={txContractFilter}
-                        onChange={e => setTxContractFilter(e.target.value)}
+                  <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Contract</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTxFilterSearch('');
+                        setOpenTxFilter(prev => (prev === 'CONTRACT' ? null : 'CONTRACT'));
+                      }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        padding: '0.52rem 0.9rem',
+                        borderRadius: '10px',
+                        border: openTxFilter === 'CONTRACT' ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
+                        background: 'var(--rf-bg-card)',
+                        color: 'var(--rf-cream)',
+                        fontFamily: 'inherit',
+                        fontSize: '0.88rem',
+                        minWidth: '150px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>{txContractFilter}</span>
+                      {openTxFilter === 'CONTRACT' ? <ChevronUp size={16} /> : <ChevronDown size={16} color="var(--rf-slate-400)" />}
+                    </button>
+                    {openTxFilter === 'CONTRACT' && (
+                      <div
                         style={{
-                          appearance: 'none',
-                          padding: '0.52rem 2.2rem 0.52rem 0.85rem',
-                          borderRadius: '10px',
-                          border: '1px solid var(--rf-navy-border)',
+                          position: 'absolute',
+                          top: 'calc(100% + 6px)',
+                          left: 0,
+                          width: '255px',
+                          maxWidth: 'calc(100vw - 2rem)',
                           background: 'var(--rf-bg-card)',
-                          color: 'var(--rf-cream)',
-                          fontFamily: 'inherit',
-                          fontSize: '0.86rem',
-                          minWidth: '140px',
-                          cursor: 'pointer',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '14px',
+                          boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                          padding: '0.85rem',
+                          zIndex: 30,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.75rem',
                         }}
                       >
-                        <option value="All contracts">All contracts</option>
-                      </select>
-                      <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
-                    </div>
-                  </label>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '999px',
+                            padding: '0.42rem 0.85rem',
+                            background: 'var(--rf-bg-deep)',
+                          }}
+                        >
+                          <Search size={15} color="var(--rf-slate-400)" />
+                          <input
+                            type="text"
+                            value={txFilterSearch}
+                            onChange={e => setTxFilterSearch(e.target.value)}
+                            placeholder="Search"
+                            style={{
+                              border: 0,
+                              outline: 'none',
+                              background: 'transparent',
+                              color: 'var(--rf-cream)',
+                              fontFamily: 'inherit',
+                              fontSize: '0.88rem',
+                              width: '100%',
+                              minWidth: 0,
+                            }}
+                          />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          {['All contracts']
+                            .filter(opt => opt.toLowerCase().includes(txFilterSearch.trim().toLowerCase()))
+                            .map(opt => (
+                              <label
+                                key={opt}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.6rem',
+                                  fontSize: '0.9rem',
+                                  fontWeight: 600,
+                                  color: 'var(--rf-cream)',
+                                  cursor: 'pointer',
+                                  padding: '0.2rem 0',
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={txContractFilter === opt}
+                                  onChange={() => {
+                                    setTxContractFilter(opt);
+                                    setOpenTxFilter(null);
+                                  }}
+                                  style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                                />
+                                <span>{opt}</span>
+                              </label>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
             </div>
