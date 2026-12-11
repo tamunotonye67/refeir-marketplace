@@ -742,108 +742,115 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
             </div>
 
             {/* Interactive SVG Chart */}
-            <div
-              className="rf-cr-chart-stage"
-              onMouseLeave={() => setHoveredPointIdx(null)}
-            >
-              {hoveredPoint && (
-                <div
-                  className="rf-cr-chart-tooltip"
-                  style={{
-                    left: `${Math.min(82, Math.max(18, hoveredPoint.pctX))}%`,
-                  }}
-                >
-                  <div className="rf-cr-chart-tooltip-date">{hoveredPoint.label}</div>
-                  <div className="rf-cr-chart-tooltip-val">
-                    {chartMetric === 'EARNED'
-                      ? 'Earned'
-                      : chartMetric === 'AVAILABLE'
-                        ? 'Available'
-                        : 'Pending'}
-                    : {formatUsd(hoveredPoint.amount)}
-                  </div>
-                  <div className="rf-cr-chart-tooltip-sub">
-                    {hoveredPoint.events} {hoveredPoint.events === 1 ? 'commission event' : 'commission events'}
-                  </div>
-                </div>
-              )}
-
-              {chartMaxVal === 0 && (
-                <div className="rf-cr-chart-empty-label">
-                  No commission earnings for this period.
-                </div>
-              )}
-
-              <svg
-                className="rf-cr-chart-svg"
-                viewBox={`0 0 ${svgW} ${svgH}`}
-                preserveAspectRatio="none"
-                role="img"
-                aria-label="Client referral earnings chart"
+            <div className="rf-cr-chart-stage">
+              <div
+                className="rf-cr-chart-plot"
+                onMouseMove={e => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  if (!rect.width || plottedPoints.length === 0) return;
+                  const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                  setHoveredPointIdx(Math.round(relX * (plottedPoints.length - 1)));
+                }}
+                onPointerMove={e => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  if (!rect.width || plottedPoints.length === 0) return;
+                  const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                  setHoveredPointIdx(Math.round(relX * (plottedPoints.length - 1)));
+                }}
+                onClick={e => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  if (!rect.width || plottedPoints.length === 0) return;
+                  const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                  setHoveredPointIdx(Math.round(relX * (plottedPoints.length - 1)));
+                }}
+                onMouseLeave={() => setHoveredPointIdx(null)}
               >
-                {/* Vertical dashed gridlines */}
-                {gridLineXs.map((gx, i) => (
-                  <line
-                    key={i}
-                    x1={gx}
-                    y1={padTop}
-                    x2={gx}
-                    y2={baselineY}
-                    stroke="var(--rf-navy-border)"
-                    strokeWidth="1"
-                    strokeDasharray="3 4"
-                  />
-                ))}
-
-                {/* Active hover vertical guide */}
                 {hoveredPoint && (
-                  <line
-                    x1={hoveredPoint.x}
-                    y1={padTop}
-                    x2={hoveredPoint.x}
-                    y2={baselineY}
-                    stroke="rgba(16, 138, 0, 0.3)"
-                    strokeWidth="1.25"
-                  />
+                  <>
+                    <div
+                      className="rf-cr-chart-tooltip"
+                      style={{
+                        left: `clamp(82px, ${hoveredPoint.pctX}%, calc(100% - 82px))`,
+                        top: `${Math.max(42, (hoveredPoint.y / svgH) * 100)}%`,
+                      }}
+                    >
+                      <div className="rf-cr-chart-tooltip-date">{hoveredPoint.label}</div>
+                      <div className="rf-cr-chart-tooltip-val">
+                        {chartMetric === 'EARNED'
+                          ? 'Earned'
+                          : chartMetric === 'AVAILABLE'
+                            ? 'Available'
+                            : 'Pending'}
+                        : {formatUsd(hoveredPoint.amount)}
+                      </div>
+                      <div className="rf-cr-chart-tooltip-sub">
+                        {hoveredPoint.events} {hoveredPoint.events === 1 ? 'commission event' : 'commission events'}
+                      </div>
+                    </div>
+
+                    <span
+                      className="rf-cr-chart-dot"
+                      aria-hidden="true"
+                      style={{
+                        left: `${hoveredPoint.pctX}%`,
+                        top: `${(hoveredPoint.y / svgH) * 100}%`,
+                      }}
+                    />
+                  </>
                 )}
 
-                {/* Trend line */}
-                <path
-                  d={linePath}
-                  fill="none"
-                  stroke="#108a00"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                />
+                {chartMaxVal === 0 && (
+                  <div className="rf-cr-chart-empty-label">
+                    No commission earnings for this period.
+                  </div>
+                )}
 
-                {/* Interactive point hit zones */}
-                {plottedPoints.map((pt, idx) => {
-                  const isActive = hoveredPointIdx === idx;
-                  const sliceW = (svgW - padX * 2) / Math.max(1, plottedPoints.length);
-                  return (
-                    <g key={`${pt.label}-${idx}`}>
-                      <rect
-                        x={Math.max(0, pt.x - sliceW / 2)}
-                        y={0}
-                        width={sliceW}
-                        height={svgH}
-                        fill="transparent"
-                        style={{ cursor: 'crosshair' }}
-                        onMouseEnter={() => setHoveredPointIdx(idx)}
-                        onClick={() => setHoveredPointIdx(prev => (prev === idx ? null : idx))}
-                      />
-                      {isActive && (
-                        <>
-                          <circle cx={pt.x} cy={pt.y} r="6.5" fill="rgba(16, 138, 0, 0.18)" />
-                          <circle cx={pt.x} cy={pt.y} r="3.5" fill="#108a00" stroke="#ffffff" strokeWidth="1.5" />
-                        </>
-                      )}
-                    </g>
-                  );
-                })}
-              </svg>
+                <svg
+                  className="rf-cr-chart-svg"
+                  viewBox={`0 0 ${svgW} ${svgH}`}
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Client referral earnings chart"
+                >
+                  {/* Vertical dashed gridlines */}
+                  {gridLineXs.map((gx, i) => (
+                    <line
+                      key={i}
+                      x1={gx}
+                      y1={padTop}
+                      x2={gx}
+                      y2={baselineY}
+                      stroke="var(--rf-navy-border)"
+                      strokeWidth="1"
+                      strokeDasharray="3 4"
+                    />
+                  ))}
+
+                  {/* Active hover vertical guide */}
+                  {hoveredPoint && (
+                    <line
+                      x1={hoveredPoint.x}
+                      y1={padTop}
+                      x2={hoveredPoint.x}
+                      y2={baselineY}
+                      stroke="rgba(16, 138, 0, 0.28)"
+                      strokeWidth="1.25"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  )}
+
+                  {/* Trend line */}
+                  <path
+                    d={linePath}
+                    fill="none"
+                    stroke="#108a00"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              </div>
 
               <div className="rf-cr-chart-axis">
                 <span>{chartSeries[0]?.label}</span>
