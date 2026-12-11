@@ -46,7 +46,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -58,8 +58,13 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=billing')) return 'BILLING';
     if (query.includes('tab=my-info') || query.includes('tab=personal')) return 'MY_INFO';
     if (query.includes('tab=security') || query.includes('tab=password')) return 'PASSWORD_SECURITY';
+    if (query.includes('tab=teams')) return 'TEAMS';
     return 'ALL';
   });
+  const [teamsSubTab, setTeamsSubTab] = useState<'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'>('TEAMS');
+  const [teamsList, setTeamsList] = useState<{ id: string; name: string; members: number }[]>([]);
+  const [creatingTeamInline, setCreatingTeamInline] = useState(false);
+  const [newTeamName, setNewTeamName] = useState('');
   const [showStatementModal, setShowStatementModal] = useState(false);
   const [showAddPayoutModal, setShowAddPayoutModal] = useState(false);
   const [isAddingBillingMethod, setIsAddingBillingMethod] = useState(false);
@@ -187,12 +192,278 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     showToast('Notification Preferences Saved', 'Your real-time alert preferences have been applied.', 'SUCCESS');
   };
 
+  if (activeSection === 'TEAMS') {
+    const teamTabs: { id: 'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'; label: string }[] = [
+      { id: 'TEAMS', label: 'Teams' },
+      { id: 'MEMBERS', label: 'Members' },
+      { id: 'INVITATIONS', label: 'Invitations' },
+      { id: 'COMPANY', label: 'Company settings' },
+    ];
+
+    return (
+      <div style={{ minHeight: '100vh', background: 'var(--rf-bg-base)', padding: '2rem 1.25rem 4rem' }}>
+        <div style={{ maxWidth: '1160px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+          <div>
+            <button
+              type="button"
+              onClick={() => setActiveSection('BILLING')}
+              style={{
+                border: 0,
+                background: 'transparent',
+                color: 'var(--rf-cream)',
+                padding: 0,
+                fontFamily: 'inherit',
+                fontSize: '0.88rem',
+                fontWeight: 500,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                cursor: 'pointer',
+              }}
+            >
+              <span>&lt;</span>
+              <span>Back to settings</span>
+            </button>
+          </div>
+
+          {/* Horizontal Sub-tabs */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1.75rem',
+              borderBottom: '1px solid var(--rf-navy-border)',
+              overflowX: 'auto',
+            }}
+          >
+            {teamTabs.map(tab => {
+              const active = teamsSubTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTeamsSubTab(tab.id)}
+                  style={{
+                    border: 0,
+                    borderBottom: active ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                    background: 'transparent',
+                    color: active ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                    padding: '0.55rem 0 0.75rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.96rem',
+                    fontWeight: active ? 600 : 500,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {teamsSubTab === 'TEAMS' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <h1 style={{ margin: 0, fontSize: 'clamp(1.45rem, 2.8vw, 1.85rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Teams
+              </h1>
+
+              {teamsList.length === 0 ? (
+                <div
+                  style={{
+                    background: 'var(--rf-bg-deep)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '3.75rem 1.5rem',
+                    minHeight: '360px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  {/* Connected Team Avatars SVG */}
+                  <svg width="136" height="126" viewBox="0 0 136 126" fill="none" aria-hidden="true">
+                    <circle cx="68" cy="64" r="30" stroke="#cbd5e1" strokeWidth="2.5" />
+                    {/* Top person */}
+                    <circle cx="68" cy="28" r="20" fill="#dcfce7" />
+                    <path d="M53 43C56 36 80 36 83 43" fill="#16a34a" />
+                    <circle cx="68" cy="24" r="7" fill="#d97706" />
+                    <path d="M62 21C62 17 74 17 74 21" fill="#fde047" />
+                    {/* Left person */}
+                    <circle cx="38" cy="84" r="20" fill="#e2e8f0" />
+                    <path d="M23 99C26 92 50 92 53 99" fill="#9333ea" />
+                    <circle cx="38" cy="80" r="7" fill="#fdba74" />
+                    {/* Right person */}
+                    <circle cx="98" cy="84" r="20" fill="#e2e8f0" />
+                    <path d="M83 99C86 92 110 92 113 99" fill="#dc2626" />
+                    <circle cx="98" cy="80" r="7" fill="#92400e" />
+                    {/* Chat bubbles */}
+                    <rect x="16" y="28" width="26" height="16" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+                    <line x1="22" y1="34" x2="36" y2="34" stroke="#f9a8d4" strokeWidth="2" strokeLinecap="round" />
+                    <line x1="22" y1="38" x2="32" y2="38" stroke="#cbd5e1" strokeWidth="2" strokeLinecap="round" />
+                    <rect x="94" y="28" width="26" height="16" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+                    <circle cx="101" cy="36" r="2" fill="#22c55e" />
+                    <circle cx="107" cy="36" r="2" fill="#22c55e" />
+                    <circle cx="113" cy="36" r="2" fill="#22c55e" />
+                  </svg>
+
+                  <h2 style={{ margin: '0.25rem 0 0', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Create your first team
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', maxWidth: '460px', lineHeight: 1.5 }}>
+                    Invite teammates to streamline hiring, manage contracts, and collaborate in one place.
+                  </p>
+
+                  {creatingTeamInline ? (
+                    <form
+                      onSubmit={e => {
+                        e.preventDefault();
+                        if (!newTeamName.trim()) return;
+                        setTeamsList(prev => [...prev, { id: `${Date.now()}`, name: newTeamName.trim(), members: 1 }]);
+                        setNewTeamName('');
+                        setCreatingTeamInline(false);
+                        showToast('Team Created', 'Your new team workspace is ready.', 'SUCCESS');
+                      }}
+                      style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', gap: '0.6rem', marginTop: '0.5rem' }}
+                    >
+                      <input
+                        type="text"
+                        required
+                        value={newTeamName}
+                        onChange={e => setNewTeamName(e.target.value)}
+                        placeholder="Team name (e.g. Product Design)"
+                        style={{
+                          padding: '0.55rem 0.9rem',
+                          borderRadius: '999px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-card)',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '16px',
+                          minWidth: '220px',
+                        }}
+                      />
+                      <button
+                        type="submit"
+                        style={{
+                          border: 0,
+                          borderRadius: '999px',
+                          background: '#108a00',
+                          color: '#ffffff',
+                          padding: '0.58rem 1.25rem',
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Create
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCreatingTeamInline(false)}
+                        style={{
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '999px',
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          padding: '0.58rem 1.1rem',
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCreatingTeamInline(true)}
+                      style={{
+                        border: 0,
+                        borderRadius: '999px',
+                        background: '#108a00',
+                        color: '#ffffff',
+                        padding: '0.62rem 1.4rem',
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.45rem',
+                        cursor: 'pointer',
+                        marginTop: '0.35rem',
+                      }}
+                    >
+                      <Plus size={17} />
+                      <span>Create a team</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                  {teamsList.map(team => (
+                    <div
+                      key={team.id}
+                      style={{
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '14px',
+                        padding: '1.25rem 1.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '1rem',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--rf-cream)' }}>{team.name}</div>
+                        <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>{team.members} member</div>
+                      </div>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#108a00' }}>Active</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : teamsSubTab === 'MEMBERS' ? (
+            <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
+              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Members</h2>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+                You are currently the owner and sole member of this workspace.
+              </p>
+            </div>
+          ) : teamsSubTab === 'INVITATIONS' ? (
+            <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
+              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Invitations</h2>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+                No pending team invitations.
+              </p>
+            </div>
+          ) : (
+            <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
+              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Company settings</h2>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+                Manage team permissions and approval workflows for {companyName}.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY') {
     const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
       { label: 'My info', section: 'MY_INFO' },
       { label: 'Billing & Payments', section: 'BILLING' },
       { label: 'Password & Security', section: 'PASSWORD_SECURITY' },
-      { label: 'Teams & Members', section: 'ALL' },
+      { label: 'Teams & Members', section: 'TEAMS' },
       { label: 'Membership', section: 'ALL' },
       { label: 'My Referrals', path: '/scout-links' },
       { label: 'Identity Verification', section: 'VERIFICATION' },
