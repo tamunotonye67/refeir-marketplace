@@ -6,6 +6,7 @@ import '../styles/client-referrals.css';
 import {
   ArrowLeft,
   BookOpen,
+  Building2,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -42,7 +43,7 @@ type ChartMetric = 'EARNED' | 'AVAILABLE' | 'PENDING';
 type ChartMode = 'PER_PERIOD' | 'CUMULATIVE';
 type ChartInterval = 'DAILY' | 'WEEKLY' | 'MONTHLY';
 type ChartDropdownKey = 'METRIC' | 'MODE' | 'INTERVAL';
-type ResourceTopicId = 'overview' | 'payments' | 'subscriptions' | 'payouts' | 'fees';
+type ResourceTopicId = 'overview' | 'payments' | 'subscriptions' | 'payouts' | 'fees' | 'supported_businesses';
 
 interface ClientReferralRecord {
   id: string;
@@ -149,6 +150,17 @@ const RESOURCE_TOPICS: Record<
       'Zero platform fee when applying referral rewards toward your own Refeir hiring balance.',
       'No cap on the number of paying businesses you can refer.',
     ],
+  },
+  supported_businesses: {
+    title: 'Supported businesses',
+    subtitle: 'Who qualifies to be referred and onboarded on Refeir.',
+    bullets: [
+      'Startups, SMEs, fintechs, agencies, and enterprise hiring teams across Africa and globally.',
+      'Businesses hiring vetted African software engineers, product designers, AI specialists, and operations talent.',
+      'Registered companies or sole proprietors able to fund milestone escrows via USD card, bank transfer, or corporate wallet.',
+    ],
+    actionLabel: 'Invite a business',
+    actionPath: '/client-referrals',
   },
 };
 
@@ -1256,6 +1268,14 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
               >
                 <Percent size={16} className="rf-cr-res-icon" />
                 <span>Fees</span>
+              </button>
+              <button
+                type="button"
+                className="rf-cr-res-item"
+                onClick={() => setActiveResource('supported_businesses')}
+              >
+                <Building2 size={16} className="rf-cr-res-icon" />
+                <span>Supported businesses</span>
               </button>
             </div>
           </div>
