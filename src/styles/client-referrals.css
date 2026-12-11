@@ -1742,69 +1742,70 @@
   filter: drop-shadow(0 0 3px rgba(34, 197, 94, 0.55));
 }
 
-/* 7.5s Sequential Loop: Step 1 glint -> fill -> drop 1->2 -> Step 2 glint -> fill -> drop 2->3 -> Step 3 glint -> fill -> reloop */
+/* 12s Sequential Loop: Step 1 glint -> fill -> drop 1->2 -> Step 2 glint -> fill -> drop 2->3 -> Step 3 glint -> fill -> reloop */
 .rf-cr-hiw-step.is-step-1 .rf-cr-hiw-glint {
-  animation: rfCrHiwGlint1 7.5s linear infinite;
+  animation: rfCrHiwGlint1 12s linear infinite;
 }
 
 .rf-cr-hiw-step.is-step-1 .rf-cr-hiw-badge {
-  animation: rfCrHiwFill1 7.5s ease-in-out infinite;
+  animation: rfCrHiwFill1 12s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-1 .rf-cr-hiw-line-fill {
-  animation: rfCrHiwDrop1 7.5s ease-in-out infinite;
+  animation: rfCrHiwDrop1 12s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-2 .rf-cr-hiw-glint {
-  animation: rfCrHiwGlint2 7.5s linear infinite;
+  animation: rfCrHiwGlint2 12s linear infinite;
 }
 
 .rf-cr-hiw-step.is-step-2 .rf-cr-hiw-badge {
-  animation: rfCrHiwFill2 7.5s ease-in-out infinite;
+  animation: rfCrHiwFill2 12s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-2 .rf-cr-hiw-line-fill {
-  animation: rfCrHiwDrop2 7.5s ease-in-out infinite;
+  animation: rfCrHiwDrop2 12s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-3 .rf-cr-hiw-glint {
-  animation: rfCrHiwGlint3 7.5s linear infinite;
+  animation: rfCrHiwGlint3 12s linear infinite;
 }
 
 .rf-cr-hiw-step.is-step-3 .rf-cr-hiw-badge {
-  animation: rfCrHiwFill3 7.5s ease-in-out infinite;
+  animation: rfCrHiwFill3 12s ease-in-out infinite;
 }
 
 @keyframes rfCrHiwGlint1 {
-  0%, 100% { opacity: 0; transform: rotate(0deg); }
-  2% { opacity: 1; transform: rotate(25deg); }
-  15% { opacity: 1; transform: rotate(370deg); }
-  18%, 99% { opacity: 0; transform: rotate(410deg); }
+  0% { opacity: 0; transform: rotate(0deg); }
+  2.5% { opacity: 1; transform: rotate(50deg); }
+  15.5% { opacity: 1; transform: rotate(310deg); }
+  18% { opacity: 0; transform: rotate(360deg); }
+  18.1%, 100% { opacity: 0; transform: rotate(0deg); }
 }
 
 @keyframes rfCrHiwFill1 {
-  0%, 14% {
+  0%, 16% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
     transform: scale(1);
     box-shadow: none;
   }
-  18% {
+  19% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
-    transform: scale(1.08);
-    box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.16);
+    transform: scale(1.07);
+    box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.14);
   }
-  23%, 92% {
+  23%, 93% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
     transform: scale(1);
     box-shadow: none;
   }
-  97%, 100% {
+  98%, 100% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
@@ -1814,42 +1815,43 @@
 }
 
 @keyframes rfCrHiwDrop1 {
-  0%, 21% { transform: scaleY(0); opacity: 0; }
-  22% { transform: scaleY(0); opacity: 1; }
-  32%, 92% { transform: scaleY(1); opacity: 1; }
-  97%, 100% { transform: scaleY(1); opacity: 0; }
+  0%, 21.5% { transform: scaleY(0); opacity: 0; }
+  22.5% { transform: scaleY(0); opacity: 1; }
+  31%, 93% { transform: scaleY(1); opacity: 1; }
+  98%, 100% { transform: scaleY(1); opacity: 0; }
 }
 
 @keyframes rfCrHiwGlint2 {
   0%, 31% { opacity: 0; transform: rotate(0deg); }
-  33% { opacity: 1; transform: rotate(25deg); }
-  46% { opacity: 1; transform: rotate(370deg); }
-  49%, 100% { opacity: 0; transform: rotate(410deg); }
+  33.5% { opacity: 1; transform: rotate(50deg); }
+  46.5% { opacity: 1; transform: rotate(310deg); }
+  49% { opacity: 0; transform: rotate(360deg); }
+  49.1%, 100% { opacity: 0; transform: rotate(0deg); }
 }
 
 @keyframes rfCrHiwFill2 {
-  0%, 45% {
+  0%, 47% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
     transform: scale(1);
     box-shadow: none;
   }
-  49% {
+  50% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
-    transform: scale(1.08);
-    box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.16);
+    transform: scale(1.07);
+    box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.14);
   }
-  54%, 92% {
+  54%, 93% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
     transform: scale(1);
     box-shadow: none;
   }
-  97%, 100% {
+  98%, 100% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
@@ -1859,42 +1861,43 @@
 }
 
 @keyframes rfCrHiwDrop2 {
-  0%, 52% { transform: scaleY(0); opacity: 0; }
-  53% { transform: scaleY(0); opacity: 1; }
-  63%, 92% { transform: scaleY(1); opacity: 1; }
-  97%, 100% { transform: scaleY(1); opacity: 0; }
+  0%, 52.5% { transform: scaleY(0); opacity: 0; }
+  53.5% { transform: scaleY(0); opacity: 1; }
+  62%, 93% { transform: scaleY(1); opacity: 1; }
+  98%, 100% { transform: scaleY(1); opacity: 0; }
 }
 
 @keyframes rfCrHiwGlint3 {
   0%, 62% { opacity: 0; transform: rotate(0deg); }
-  64% { opacity: 1; transform: rotate(25deg); }
-  77% { opacity: 1; transform: rotate(370deg); }
-  80%, 100% { opacity: 0; transform: rotate(410deg); }
+  64.5% { opacity: 1; transform: rotate(50deg); }
+  77.5% { opacity: 1; transform: rotate(310deg); }
+  80% { opacity: 0; transform: rotate(360deg); }
+  80.1%, 100% { opacity: 0; transform: rotate(0deg); }
 }
 
 @keyframes rfCrHiwFill3 {
-  0%, 76% {
+  0%, 78% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
     transform: scale(1);
     box-shadow: none;
   }
-  80% {
+  81% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
-    transform: scale(1.08);
-    box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.16);
+    transform: scale(1.07);
+    box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.14);
   }
-  85%, 92% {
+  85%, 93% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
     transform: scale(1);
     box-shadow: none;
   }
-  97%, 100% {
+  98%, 100% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
