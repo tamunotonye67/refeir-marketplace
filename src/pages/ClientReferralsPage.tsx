@@ -1792,90 +1792,130 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
         );
       })()}
 
-      {/* Modal 3: How It Works */}
+      {/* Modal 3: How It Works (2-Column Split) */}
       {showHowItWorksModal && (
         <div
-          className="rf-cr-modal-backdrop"
+          className="rf-cr-modal-backdrop is-blurred"
           role="dialog"
           aria-modal="true"
-          aria-label="How client referrals work"
+          aria-label="How partner earnings work"
           onClick={e => {
             if (e.target === e.currentTarget) setShowHowItWorksModal(false);
           }}
         >
-          <div className="rf-cr-modal">
-            <div className="rf-cr-modal-head">
-              <div>
-                <h3 className="rf-cr-modal-title">How Client Referrals work</h3>
-                <p className="rf-cr-modal-sub">
-                  Built for Refeir clients who introduce other paying businesses and hiring teams.
-                </p>
+          <div className="rf-cr-hiw-modal">
+            {/* Left Column */}
+            <div className="rf-cr-hiw-left">
+              <h3 className="rf-cr-hiw-title">
+                Earn from every business you bring to Refeir
+              </h3>
+              <p className="rf-cr-hiw-desc">
+                Know a business that hires talent? Refer it to Refeir and earn 15% of the fees we make on every milestone.
+              </p>
+
+              <div className="rf-cr-field">
+                <label>Your referral link</label>
+                <div className="rf-cr-hiw-link-box">
+                  <span className="rf-cr-hiw-link-val">{primaryLinkUrl}</span>
+                  <button
+                    type="button"
+                    className="rf-cr-links-icon-btn"
+                    aria-label="Copy your referral link"
+                    title="Copy link"
+                    onClick={() => handleCopyText(primaryLinkUrl, 'hiw-copy', 'Referral link')}
+                  >
+                    {copiedId === 'hiw-copy' ? (
+                      <Check size={15} color="#108a00" />
+                    ) : (
+                      <Copy size={15} />
+                    )}
+                  </button>
+                </div>
+                <span className="rf-cr-wizard-helper">
+                  Signups through it count as your referrals.
+                </span>
               </div>
-              <button
-                type="button"
-                className="rf-cr-modal-close"
-                aria-label="Close how it works modal"
-                onClick={() => setShowHowItWorksModal(false)}
-              >
-                <X size={18} />
-              </button>
+
+              <p className="rf-cr-hiw-desc">
+                Follow every referral and what you earn from it on your Partners dashboard.
+              </p>
+
+              <div className="rf-cr-hiw-actions">
+                <button
+                  type="button"
+                  className="rf-cr-btn-primary"
+                  style={{ width: '100%' }}
+                  onClick={() => {
+                    setShowHowItWorksModal(false);
+                    openEmailInviteWizard();
+                  }}
+                >
+                  Refer a business
+                </button>
+                <button
+                  type="button"
+                  className="rf-cr-btn-secondary"
+                  style={{ width: '100%' }}
+                  onClick={() => setShowHowItWorksModal(false)}
+                >
+                  Close
+                </button>
+              </div>
             </div>
 
-            <div className="rf-cr-info-list">
-              <div className="rf-cr-info-step">
-                <span className="rf-cr-step-num">1</span>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
-                    Invite a business or share your link
-                  </div>
-                  <div style={{ fontSize: '0.83rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
-                    Send a direct email invite or copy your personal Client Partner link. Attribution stays locked for 90 days.
-                  </div>
-                </div>
+            {/* Right Column */}
+            <div className="rf-cr-hiw-right">
+              <div className="rf-cr-hiw-right-top">
+                <button
+                  type="button"
+                  className="rf-cr-modal-close"
+                  aria-label="Close how it works modal"
+                  onClick={() => setShowHowItWorksModal(false)}
+                >
+                  <X size={18} />
+                </button>
               </div>
-              <div className="rf-cr-info-step">
-                <span className="rf-cr-step-num">2</span>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
-                    They hire &amp; fund paid milestones
-                  </div>
-                  <div style={{ fontSize: '0.83rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
-                    Once the referred client signs up, hires talent, and releases escrow milestones, your referral progresses automatically here.
-                  </div>
-                </div>
-              </div>
-              <div className="rf-cr-info-step">
-                <span className="rf-cr-step-num">3</span>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
-                    Earn 5% in referral rewards
-                  </div>
-                  <div style={{ fontSize: '0.83rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
-                    Receive 5% of their first $5,000 in paid milestones (up to $250 per business), credited directly to your Refeir Wallet.
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div className="rf-cr-modal-foot">
-              <button
-                type="button"
-                className="rf-cr-btn-secondary"
-                onClick={() => setShowHowItWorksModal(false)}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                className="rf-cr-btn-primary"
-                onClick={() => {
-                  setShowHowItWorksModal(false);
-                  openEmailInviteWizard();
-                }}
-              >
-                <Mail size={15} />
-                <span>Send an invite</span>
-              </button>
+              <div className="rf-cr-hiw-eyebrow">How partner earnings work</div>
+
+              <div className="rf-cr-hiw-steps-card">
+                <div className="rf-cr-hiw-step">
+                  <span className="rf-cr-hiw-badge">1</span>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                      Refer a business
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
+                      Invite a business by email, or share your referral link wherever you like.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rf-cr-hiw-step">
+                  <span className="rf-cr-hiw-badge">2</span>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                      They join Refeir
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
+                      The business accepts your invite, or signs up through your link.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rf-cr-hiw-step">
+                  <span className="rf-cr-hiw-badge is-highlight">3</span>
+                  <div>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--rf-cream)' }}>
+                      <span>You earn 15% of what we make</span>
+                      <Info size={13} color="var(--rf-slate-400)" aria-hidden="true" />
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem', lineHeight: 1.45 }}>
+                      On every milestone that business funds, in each currency you earn in.
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
