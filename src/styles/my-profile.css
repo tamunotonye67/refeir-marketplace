@@ -682,6 +682,13 @@
   }
 }
 
+.rf-prof-full-card > .rf-prof-sec-head {
+  margin-bottom: 0.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rf-navy-border);
+  min-height: 3.4rem;
+}
+
 .rf-prof-full-row {
   display: flex;
   align-items: flex-start;
@@ -691,8 +698,24 @@
   border-top: 1px solid var(--rf-navy-border);
 }
 
-.rf-prof-full-row:first-of-type {
-  margin-top: 0.5rem;
+/* The heading already carries the divider; avoid a doubled / tight line */
+.rf-prof-full-card > .rf-prof-sec-head + .rf-prof-full-row,
+.rf-prof-full-card > .rf-prof-sec-head + .rf-prof-empty {
+  border-top: 0;
+}
+
+.rf-prof-full-row:last-child {
+  padding-bottom: 0.25rem;
+}
+
+.rf-prof-full-row > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rf-prof-full-row > .rf-prof-icon-circle {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
 }
 
 .rf-prof-full-row-title {
