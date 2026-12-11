@@ -494,7 +494,7 @@ export const App: React.FC = () => {
         if (!currentUser) {
           return <AuthGateWall pageName="Account Settings" onNavigate={navigate} />;
         }
-        return <AccountSettingsPage onNavigate={navigate} />;
+        return <AccountSettingsPage onNavigate={navigate} currentPath={currentPath} />;
       case '/register':
       case '/signup': {
         const roleParam = getQueryParam(currentPath, 'role').toUpperCase();

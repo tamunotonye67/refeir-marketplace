@@ -924,8 +924,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
             <button
               type="button"
               onClick={() => {
-                setClientView('overview');
-                onNavigate('/wallet?tab=overview');
+                window.open('/settings?tab=billing', '_blank', 'noopener,noreferrer');
               }}
               style={{
                 border: '1px solid var(--rf-navy-border)',

@@ -39,16 +39,21 @@ import {
 
 interface AccountSettingsPageProps {
   onNavigate?: (path: string) => void;
+  currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
-export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {} }) => {
+export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
   const { getUserWallet, setDefaultPayoutMethod, deletePayoutMethod } = useMarketplace();
   const { showToast, addAppNotification } = useNotification();
 
-  const [activeSection, setActiveSection] = useState<SettingsSection>('ALL');
+  const [activeSection, setActiveSection] = useState<SettingsSection>(() => {
+    const query = (currentPath || window.location.search || '').toLowerCase();
+    if (query.includes('tab=billing')) return 'BILLING';
+    return 'ALL';
+  });
   const [showStatementModal, setShowStatementModal] = useState(false);
   const [showAddPayoutModal, setShowAddPayoutModal] = useState(false);
 
@@ -161,6 +166,212 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const handleSaveNotifications = () => {
     showToast('Notification Preferences Saved', 'Your real-time alert preferences have been applied.', 'SUCCESS');
   };
+
+  if (activeSection === 'BILLING') {
+    const billingNavItems: { label: string; section?: SettingsSection; active?: boolean; path?: string }[] = [
+      { label: 'My info', section: 'PERSONAL' },
+      { label: 'Billing & Payments', section: 'BILLING', active: true },
+      { label: 'Password & Security', section: 'SECURITY' },
+      { label: 'Teams & Members', section: 'ALL' },
+      { label: 'Membership', section: 'ALL' },
+      { label: 'My Referrals', path: '/scout-links' },
+      { label: 'Identity Verification', section: 'VERIFICATION' },
+      { label: 'Notification Settings', section: 'NOTIFICATIONS' },
+      { label: 'Tax Information', section: 'TAX' },
+      { label: 'Connected Services', section: 'PAYOUT' },
+    ];
+
+    return (
+      <div style={{ minHeight: '100vh', background: 'var(--rf-bg-base)', padding: '2.25rem 1.25rem 4rem' }}>
+        <div style={{ maxWidth: '1160px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          <h1 style={{ margin: 0, fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            Settings
+          </h1>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '2.25rem' }}>
+            {/* Left Settings Navigation */}
+            <nav
+              aria-label="Settings sections"
+              style={{
+                flex: '0 0 210px',
+                maxWidth: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                borderLeft: '1px solid var(--rf-navy-border)',
+              }}
+            >
+              {billingNavItems.map(item => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => {
+                    if (item.path) {
+                      onNavigate(item.path);
+                    } else if (item.section) {
+                      setActiveSection(item.section);
+                    }
+                  }}
+                  style={{
+                    border: 0,
+                    borderLeft: item.active ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                    marginLeft: '-1.5px',
+                    background: 'transparent',
+                    color: item.active ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                    fontFamily: 'inherit',
+                    fontSize: '0.9rem',
+                    fontWeight: item.active ? 600 : 500,
+                    textAlign: 'left',
+                    padding: '0.58rem 0 0.58rem 1rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
+            {/* Right Billing & payments content */}
+            <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Billing &amp; payments
+              </h2>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                  gap: '1.25rem',
+                }}
+              >
+                {/* Outstanding balance card */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '1.35rem',
+                    minHeight: '190px',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Outstanding balance
+                    </h3>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      $0.00
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      disabled
+                      style={{
+                        border: 0,
+                        borderRadius: '999px',
+                        padding: '0.55rem 1.35rem',
+                        background: 'rgba(148, 163, 184, 0.22)',
+                        color: 'var(--rf-slate-400)',
+                        fontFamily: 'inherit',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        cursor: 'not-allowed',
+                      }}
+                    >
+                      Pay now
+                    </button>
+                  </div>
+                </div>
+
+                {/* Company billing cycle card */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '1.35rem',
+                    minHeight: '190px',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Company billing cycle
+                    </h3>
+                    <div style={{ fontSize: '0.92rem', color: 'var(--rf-slate-400)' }}>
+                      Weekly
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.92rem', color: 'var(--rf-cream)' }}>
+                    Terms: <strong>Standard</strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Billing methods card */}
+              <div
+                style={{
+                  background: 'var(--rf-bg-card)',
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: '16px',
+                  padding: '1.75rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '2rem',
+                  minHeight: '190px',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Billing methods
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                    You haven&apos;t set up any billing methods yet. Set up your billing methods so you&apos;ll be able to hire and pay on Refeir.
+                  </p>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPayoutModal(true)}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: '#108a00',
+                      padding: 0,
+                      fontFamily: 'inherit',
+                      fontSize: '0.94rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Plus size={18} />
+                    <span>Add a billing method</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <AddPayoutMethodModal
+          userId={userId}
+          isOpen={showAddPayoutModal}
+          onClose={() => setShowAddPayoutModal(false)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--rf-dark-green)', padding: '2.5rem 1rem 5rem' }}>
