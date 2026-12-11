@@ -31,7 +31,6 @@ import { OrdersPage } from './pages/OrdersPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { DisputesPage } from './pages/DisputesPage';
 import { VerificationPage } from './pages/VerificationPage';
-import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 import { MyProfilePage } from './pages/MyProfilePage';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
 import { AdminPortalPage } from './pages/AdminPortalPage';
