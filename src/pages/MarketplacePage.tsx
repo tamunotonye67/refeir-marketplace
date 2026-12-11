@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useAuth } from '../context/AuthContext';
-import { TalentCard } from '../components/marketplace/TalentCard';
 import { ServiceCard } from '../components/marketplace/ServiceCard';
 import { ReferModal } from '../components/referral/ReferModal';
 import { CountryFlag } from '../components/common/CountryFlag';
@@ -19,8 +18,6 @@ import {
   ChevronUp,
   Clock,
   Heart,
-  LayoutGrid,
-  List,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -81,7 +78,6 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
   const [verifiedOnly, setVerifiedOnly] = useState(false);
 
   // Faceted Refeir Sidebar Filters
-  const [viewMode, setViewMode] = useState<'LIST' | 'GRID'>('LIST');
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [selectedBadges, setSelectedBadges] = useState<string[]>([]);
   const [maxRateBucket, setMaxRateBucket] = useState<number>(10);
@@ -947,107 +943,9 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
 
           {/* Right Results Column */}
           <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {/* Top Controls Row */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '0.75rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                  {filteredTalent.length} vetted talent found
-                </span>
-                {selectedCountry !== 'ALL' && (
-                  <span
-                    style={{
-                      fontSize: '0.76rem',
-                      padding: '0.2rem 0.6rem',
-                      borderRadius: '999px',
-                      background: 'rgba(16, 138, 0, 0.12)',
-                      color: '#108a00',
-                      fontWeight: 600,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                    }}
-                  >
-                    {selectedCountry}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCountry('ALL')}
-                      style={{ border: 0, background: 'transparent', padding: 0, color: 'inherit', cursor: 'pointer', display: 'inline-flex' }}
-                    >
-                      <X size={12} />
-                    </button>
-                  </span>
-                )}
-              </div>
-
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '10px', padding: '0.2rem' }}>
-                <button
-                  type="button"
-                  aria-label="List view"
-                  onClick={() => setViewMode('LIST')}
-                  style={{
-                    border: 0,
-                    borderRadius: '7px',
-                    background: viewMode === 'LIST' ? 'var(--rf-bg-deep)' : 'transparent',
-                    color: viewMode === 'LIST' ? '#108a00' : 'var(--rf-slate-400)',
-                    padding: '0.35rem 0.55rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.3rem',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <List size={15} />
-                  <span>List</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Grid view"
-                  onClick={() => setViewMode('GRID')}
-                  style={{
-                    border: 0,
-                    borderRadius: '7px',
-                    background: viewMode === 'GRID' ? 'var(--rf-bg-deep)' : 'transparent',
-                    color: viewMode === 'GRID' ? '#108a00' : 'var(--rf-slate-400)',
-                    padding: '0.35rem 0.55rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.3rem',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <LayoutGrid size={15} />
-                  <span>Grid</span>
-                </button>
-              </div>
-            </div>
-
             {pagedTalent.length > 0 ? (
-              viewMode === 'GRID' ? (
-                <div className="rf-grid-cards">
-                  {pagedTalent.map(talent => (
-                    <TalentCard
-                      key={talent.id}
-                      talent={talent}
-                      onSelect={onSelectTalent}
-                      onRefer={handleReferTalent}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                  {pagedTalent.map(talent => {
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                {pagedTalent.map(talent => {
                     const badge = getTalentBadge(talent);
                     const badgeColor =
                       badge === 'Top Rated Plus' ? '#f472b6' : badge === 'Top Rated' ? '#2563eb' : '#16a34a';
@@ -1359,7 +1257,6 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                     );
                   })}
                 </div>
-              )
             ) : (
               <div className="rf-mp-empty">
                 <h3>No talent matches your filters</h3>
