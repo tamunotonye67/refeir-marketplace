@@ -7,10 +7,14 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  LayoutGrid,
+  List,
+  MailCheck,
   MessageSquare,
   Plus,
   Rocket,
   ShieldCheck,
+  Smartphone,
   Star,
   UserCheck,
   Users,
@@ -108,6 +112,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
   const { jobsList } = useMarketplace();
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const [invitedIds, setInvitedIds] = useState<string[]>([]);
+  const [overviewMode, setOverviewMode] = useState<'GRID' | 'LIST'>('GRID');
 
   const firstJob = jobsList.find(j => j.client_id === currentUser?.id) || jobsList[0];
   const jobTitle = firstJob?.title || 'Graphic Designer for Brand Identity & Social Assets';
@@ -131,15 +136,226 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
         color: 'var(--rf-cream)',
       }}
     >
-      {/* Top Row: Latest Job Post Summary + Post a Job Card */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-          gap: '1.15rem',
-          alignItems: 'stretch',
-        }}
-      >
+      {/* Welcome Header + Last steps before you can hire */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.85rem',
+          }}
+        >
+          <h1 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.6rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            Welcome back, {currentUser?.first_name || 'Tamunotonye'}
+          </h1>
+          <button
+            type="button"
+            onClick={() => onNavigate('/post-job')}
+            style={{
+              border: 0,
+              borderRadius: '999px',
+              background: '#108a00',
+              color: '#ffffff',
+              padding: '0.55rem 1.15rem',
+              fontFamily: 'inherit',
+              fontSize: '0.88rem',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              cursor: 'pointer',
+            }}
+          >
+            <Plus size={16} />
+            <span>Post a job</span>
+          </button>
+        </div>
+
+        <section style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          <h2 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            Last steps before you can hire
+          </h2>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+              gap: '1rem',
+            }}
+          >
+            {/* Card 1: Add a billing method */}
+            <div
+              style={{
+                background: 'var(--rf-bg-card)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '1.15rem 1.25rem',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '0.85rem',
+                minWidth: 0,
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
+                  Required to hire
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/wallet')}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    padding: 0,
+                    textAlign: 'left',
+                    fontFamily: 'inherit',
+                    fontSize: '1.05rem',
+                    fontWeight: 600,
+                    color: 'var(--rf-cream)',
+                    textDecoration: 'underline',
+                    textUnderlineOffset: '3px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Add a billing method
+                </button>
+                <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', lineHeight: 1.4, color: 'var(--rf-slate-400)' }}>
+                  This can increase your hiring speed by up to 3x. There&apos;s no cost until you hire.
+                </p>
+              </div>
+              <ShieldCheck size={32} strokeWidth={1.5} color="var(--rf-cream)" style={{ flexShrink: 0, opacity: 0.85 }} />
+            </div>
+
+            {/* Card 2: Email address verified */}
+            <div
+              style={{
+                background: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '1.15rem 1.25rem',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '0.85rem',
+                minWidth: 0,
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
+                  Required to hire
+                </span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '1rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
+                  <CheckCircle2 size={17} color="#108a00" />
+                  <span>Email address verified</span>
+                </div>
+              </div>
+              <MailCheck size={32} strokeWidth={1.5} color="var(--rf-cream)" style={{ flexShrink: 0, opacity: 0.75 }} />
+            </div>
+
+            {/* Card 3: Phone number verified */}
+            <div
+              style={{
+                background: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '14px',
+                padding: '1.15rem 1.25rem',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '0.85rem',
+                minWidth: 0,
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
+                  Required to publish a job
+                </span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '1rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
+                  <CheckCircle2 size={17} color="#108a00" />
+                  <span>Phone number verified</span>
+                </div>
+              </div>
+              <Smartphone size={32} strokeWidth={1.5} color="var(--rf-cream)" style={{ flexShrink: 0, opacity: 0.75 }} />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Overview Header + Latest Job Post Summary + Post a Job Card */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.55rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            Overview
+          </h2>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              background: 'var(--rf-bg-deep)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '999px',
+              padding: '0.2rem',
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Overview grid view"
+              onClick={() => setOverviewMode('GRID')}
+              style={{
+                border: 0,
+                borderRadius: '999px',
+                background: overviewMode === 'GRID' ? 'var(--rf-bg-card)' : 'transparent',
+                color: overviewMode === 'GRID' ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                padding: '0.35rem 0.9rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              aria-label="Overview list view"
+              onClick={() => setOverviewMode('LIST')}
+              style={{
+                border: 0,
+                borderRadius: '999px',
+                background: overviewMode === 'LIST' ? 'var(--rf-bg-card)' : 'transparent',
+                color: overviewMode === 'LIST' ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                padding: '0.35rem 0.9rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <List size={16} />
+            </button>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns:
+              overviewMode === 'LIST' ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+            gap: '1.15rem',
+            alignItems: 'stretch',
+          }}
+        >
         {/* Active Job Summary Card */}
         <div
           style={{
@@ -278,6 +494,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
           <Plus size={18} />
           <span>Post a job</span>
         </button>
+        </div>
       </div>
 
       {/* Invite these talent to get 2x faster responses */}
