@@ -459,6 +459,7 @@
 
 /* ---------- Sidebar: Partner Resources Card ---------- */
 .rf-cr-res-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -470,6 +471,41 @@
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--rf-cream);
+}
+
+.rf-cr-res-info-btn {
+  border: 0;
+  background: transparent;
+  color: var(--rf-slate-400);
+  padding: 0.15rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.rf-cr-res-info-btn:hover,
+.rf-cr-res-info-btn.is-active {
+  color: var(--rf-cream);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.rf-cr-res-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: min(296px, calc(100vw - 2.5rem));
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+  padding: 0.9rem 1rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--rf-slate-300);
+  z-index: 45;
 }
 
 .rf-cr-res-list {

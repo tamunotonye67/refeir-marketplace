@@ -243,11 +243,13 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Modals
+  // Modals & Popovers
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showLinksModal, setShowLinksModal] = useState(false);
   const [showHowItWorksModal, setShowHowItWorksModal] = useState(false);
   const [activeResource, setActiveResource] = useState<ResourceTopicId | null>(null);
+  const [showResourcesInfo, setShowResourcesInfo] = useState(false);
+  const resourcesInfoRef = useRef<HTMLDivElement | null>(null);
 
   // 3-step Email Invite wizard state
   const [inviteStep, setInviteStep] = useState<1 | 2 | 3>(1);
@@ -291,6 +293,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       setOpenChartDropdown(null);
       setOpenRevenueDropdown(false);
       setOpenLinkMenuId(null);
+      setShowResourcesInfo(false);
       setShowInviteModal(false);
       setShowLinksModal(false);
       setShowHowItWorksModal(false);
@@ -299,6 +302,21 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
+
+  useEffect(() => {
+    if (!showResourcesInfo) return;
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (target && resourcesInfoRef.current?.contains(target)) return;
+      setShowResourcesInfo(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [showResourcesInfo]);
 
   useEffect(() => {
     if (!openRevenueDropdown) return;
@@ -1177,24 +1195,25 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
 
           {/* Partner Resources Card */}
           <div className="rf-cr-card">
-            <div className="rf-cr-res-head">
+            <div className="rf-cr-res-head" ref={resourcesInfoRef}>
               <h2 className="rf-cr-res-title">Partner resources</h2>
               <button
                 type="button"
                 aria-label="About partner resources"
-                onClick={() => setShowHowItWorksModal(true)}
-                style={{
-                  border: 0,
-                  background: 'transparent',
-                  color: 'var(--rf-slate-400)',
-                  padding: '0.1rem',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                }}
+                aria-expanded={showResourcesInfo}
+                className={`rf-cr-res-info-btn ${showResourcesInfo ? 'is-active' : ''}`}
+                onClick={() => setShowResourcesInfo(prev => !prev)}
               >
                 <Info size={14} />
               </button>
+
+              {showResourcesInfo && (
+                <div className="rf-cr-res-popover" role="status">
+                  Guides from our docs on what the businesses you refer will ask about: payments,
+                  subscriptions, payouts, fees and more. Share them to help a business get set up.
+                  Each one opens in a new tab.
+                </div>
+              )}
             </div>
 
             <div className="rf-cr-res-list">
