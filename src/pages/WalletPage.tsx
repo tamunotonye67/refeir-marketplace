@@ -17,6 +17,7 @@ import {
   Building,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -26,12 +27,14 @@ import {
   Percent,
   Plus,
   ShieldCheck,
+  SlidersHorizontal,
   Smartphone,
   Star,
   Ticket,
   Trash2,
   UserCheck,
-  Wallet
+  Wallet,
+  X
 } from 'lucide-react';
 
 interface WalletPageProps {
@@ -115,18 +118,26 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
     payoutsActive: false
   });
   const isClient = currentUser?.active_role === 'CLIENT';
-  const [clientView, setClientView] = useState<'weekly-summary' | 'overview'>(() => {
+  const [clientView, setClientView] = useState<'weekly-summary' | 'transactions' | 'overview'>(() => {
     const query = currentPath?.includes('?')
       ? currentPath.slice(currentPath.indexOf('?'))
       : typeof window !== 'undefined'
         ? window.location.search
         : '';
     const tab = new URLSearchParams(query).get('tab');
-    if (currentUser?.active_role === 'CLIENT' && (!tab || tab === 'weekly-summary' || tab === 'reports')) {
-      return 'weekly-summary';
+    if (currentUser?.active_role === 'CLIENT') {
+      if (tab === 'transactions') return 'transactions';
+      if (!tab || tab === 'weekly-summary' || tab === 'reports') return 'weekly-summary';
     }
     return 'overview';
   });
+  const [txHistoryTab, setTxHistoryTab] = useState<'PAYMENTS' | 'CHARGES'>('PAYMENTS');
+  const [showChargesBanner, setShowChargesBanner] = useState(true);
+  const [txDateRange, setTxDateRange] = useState('All time');
+  const [txTypeFilter, setTxTypeFilter] = useState('All types');
+  const [txMethodFilter, setTxMethodFilter] = useState('All methods');
+  const [txTalentFilter, setTxTalentFilter] = useState('All talents');
+  const [txContractFilter, setTxContractFilter] = useState('All contracts');
   const [weekOffset, setWeekOffset] = useState(0);
 
   const weekLabel = useMemo(() => {
@@ -187,9 +198,14 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       setClientView('weekly-summary');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (tab === 'transactions') {
-      setClientView('overview');
-      setTxFilter('ALL');
-      setTimeout(() => document.getElementById('wallet-transactions')?.scrollIntoView({ behavior: 'smooth' }), 60);
+      if (isClient) {
+        setClientView('transactions');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setClientView('overview');
+        setTxFilter('ALL');
+        setTimeout(() => document.getElementById('wallet-transactions')?.scrollIntoView({ behavior: 'smooth' }), 60);
+      }
     } else if (tab === 'billing') {
       setClientView('overview');
       setTxFilter('EARNINGS');
@@ -314,10 +330,10 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
           <button
             type="button"
             onClick={() => {
-              setClientView('overview');
+              setClientView('transactions');
               onNavigate('/wallet?tab=transactions');
             }}
-            className="rf-wl-tab"
+            className={`rf-wl-tab ${clientView === 'transactions' ? 'is-active' : ''}`}
           >
             Transactions
           </button>
@@ -338,7 +354,357 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
         </div>
       )}
 
-      {isClient && clientView === 'weekly-summary' ? (
+      {isClient && clientView === 'transactions' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
+            <h1 style={{ margin: 0, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              Transaction history
+            </h1>
+            <button
+              type="button"
+              onClick={() => {
+                setClientView('overview');
+                onNavigate('/wallet?tab=overview');
+              }}
+              style={{
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '10px',
+                background: 'var(--rf-bg-deep)',
+                color: 'var(--rf-cream)',
+                padding: '0.55rem 0.95rem',
+                fontSize: '0.84rem',
+                fontWeight: 500,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                cursor: 'pointer',
+              }}
+            >
+              <span>Outstanding balance: $0.00</span>
+              <ChevronRight size={15} />
+            </button>
+          </div>
+
+          {/* Payments | Charges Sub-tabs */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1.5rem',
+              borderBottom: '1px solid var(--rf-navy-border)',
+            }}
+          >
+            {(
+              [
+                { id: 'PAYMENTS', label: 'Payments' },
+                { id: 'CHARGES', label: 'Charges' },
+              ] as const
+            ).map(tab => {
+              const active = txHistoryTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTxHistoryTab(tab.id)}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    padding: '0.65rem 0.15rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.95rem',
+                    fontWeight: active ? 600 : 500,
+                    color: active ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                    borderBottom: active ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {txHistoryTab === 'PAYMENTS' && showChargesBanner && (
+            <div
+              style={{
+                background: 'rgba(59, 130, 246, 0.08)',
+                border: '1px solid rgba(59, 130, 246, 0.22)',
+                borderRadius: '10px',
+                padding: '0.8rem 1rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.75rem',
+                fontSize: '0.86rem',
+                color: 'var(--rf-cream)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setTxHistoryTab('CHARGES')}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  padding: 0,
+                  color: 'inherit',
+                  fontFamily: 'inherit',
+                  fontSize: 'inherit',
+                  fontWeight: 500,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+              >
+                <SlidersHorizontal size={16} color="#3b82f6" />
+                <span>Looking for filtered totals? Go to the &ldquo;Charges&rdquo; tab</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Dismiss banner"
+                onClick={() => setShowChargesBanner(false)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: 'var(--rf-slate-400)',
+                  padding: '0.2rem',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          )}
+
+          {/* Filter Bar */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.9rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.9rem', flex: 1, minWidth: 0 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                <span>Date range</span>
+                <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                  <select
+                    value={txDateRange}
+                    onChange={e => setTxDateRange(e.target.value)}
+                    style={{
+                      appearance: 'none',
+                      padding: '0.52rem 2.2rem 0.52rem 0.85rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      fontFamily: 'inherit',
+                      fontSize: '0.86rem',
+                      minWidth: '155px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <option value="All time">All time</option>
+                    <option value="Last 30 days">Last 30 days</option>
+                    <option value="Last 90 days">Last 90 days</option>
+                    <option value="This year">This year</option>
+                  </select>
+                  <Calendar size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
+                </div>
+              </label>
+
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                <span>Transaction type</span>
+                <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                  <select
+                    value={txTypeFilter}
+                    onChange={e => setTxTypeFilter(e.target.value)}
+                    style={{
+                      appearance: 'none',
+                      padding: '0.52rem 2.2rem 0.52rem 0.85rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      color: 'var(--rf-cream)',
+                      fontFamily: 'inherit',
+                      fontSize: '0.86rem',
+                      minWidth: '140px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <option value="All types">All types</option>
+                    <option value="Escrow funding">Escrow funding</option>
+                    <option value="Milestone release">Milestone release</option>
+                    <option value="Refund">Refund</option>
+                  </select>
+                  <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
+                </div>
+              </label>
+
+              {txHistoryTab === 'PAYMENTS' ? (
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  <span>Payment method</span>
+                  <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                    <select
+                      value={txMethodFilter}
+                      onChange={e => setTxMethodFilter(e.target.value)}
+                      style={{
+                        appearance: 'none',
+                        padding: '0.52rem 2.2rem 0.52rem 0.85rem',
+                        borderRadius: '10px',
+                        border: '1px solid var(--rf-navy-border)',
+                        background: 'var(--rf-bg-card)',
+                        color: 'var(--rf-cream)',
+                        fontFamily: 'inherit',
+                        fontSize: '0.86rem',
+                        minWidth: '145px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <option value="All methods">All methods</option>
+                      <option value="Card">Card</option>
+                      <option value="Bank transfer">Bank transfer</option>
+                      <option value="Mobile money">Mobile money</option>
+                    </select>
+                    <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
+                  </div>
+                </label>
+              ) : (
+                <>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <span>Talent</span>
+                    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                      <select
+                        value={txTalentFilter}
+                        onChange={e => setTxTalentFilter(e.target.value)}
+                        style={{
+                          appearance: 'none',
+                          padding: '0.52rem 2.2rem 0.52rem 0.85rem',
+                          borderRadius: '10px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-card)',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '0.86rem',
+                          minWidth: '140px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <option value="All talents">All talents</option>
+                      </select>
+                      <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
+                    </div>
+                  </label>
+
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <span>Contract</span>
+                    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                      <select
+                        value={txContractFilter}
+                        onChange={e => setTxContractFilter(e.target.value)}
+                        style={{
+                          appearance: 'none',
+                          padding: '0.52rem 2.2rem 0.52rem 0.85rem',
+                          borderRadius: '10px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-card)',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '0.86rem',
+                          minWidth: '140px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <option value="All contracts">All contracts</option>
+                      </select>
+                      <ChevronDown size={15} color="var(--rf-slate-400)" style={{ position: 'absolute', right: '0.7rem', pointerEvents: 'none' }} />
+                    </div>
+                  </label>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowStatementModal(true)}
+              style={{
+                border: 0,
+                background: 'transparent',
+                color: 'var(--rf-slate-400)',
+                fontFamily: 'inherit',
+                fontSize: '0.86rem',
+                fontWeight: 500,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                padding: '0.5rem 0.25rem',
+                cursor: 'pointer',
+              }}
+            >
+              <span>Select download</span>
+              <ChevronDown size={15} />
+            </button>
+          </div>
+
+          {txHistoryTab === 'CHARGES' && (
+            <div
+              style={{
+                background: 'var(--rf-bg-card)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '12px',
+                padding: '0.85rem 1.1rem',
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '1rem',
+                fontSize: '0.85rem',
+              }}
+            >
+              <span style={{ fontWeight: 600, color: 'var(--rf-cream)', paddingRight: '1rem', borderRight: '1px solid var(--rf-navy-border)' }}>
+                Filtered totals
+              </span>
+              <span style={{ color: 'var(--rf-slate-400)' }}>
+                Select a filter to get a breakdown of your spending, fees, and taxes.
+              </span>
+            </div>
+          )}
+
+          {/* Empty State Card */}
+          <div
+            style={{
+              background: 'var(--rf-bg-deep)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '14px',
+              padding: '4.5rem 1.25rem',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              gap: '0.9rem',
+            }}
+          >
+            <svg width="78" height="64" viewBox="0 0 84 68" fill="none" aria-hidden="true">
+              <path
+                d="M8 14C8 10.6863 10.6863 8 14 8H32L38 15H70C73.3137 15 76 17.6863 76 21V54C76 57.3137 73.3137 60 70 60H14C10.6863 60 8 57.3137 8 54V14Z"
+                fill="#15803d"
+              />
+              <path
+                d="M8 22C8 19.7909 9.79086 18 12 18H72C74.2091 18 76 19.7909 76 22V54C76 57.3137 73.3137 60 70 60H14C10.6863 60 8 57.3137 8 54V22Z"
+                fill="#16a34a"
+              />
+            </svg>
+            <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              No transactions yet.
+            </div>
+          </div>
+        </div>
+      ) : isClient && clientView === 'weekly-summary' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
           <div>
             <h1 style={{ margin: '0 0 1.25rem', fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
