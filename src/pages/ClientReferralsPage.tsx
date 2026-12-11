@@ -2023,7 +2023,14 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   <span className="rf-cr-hiw-badge">
                     <span className="rf-cr-hiw-num">1</span>
                     <svg className="rf-cr-hiw-glint" viewBox="0 0 30 30" aria-hidden="true">
-                      <circle cx="15" cy="15" r="13" fill="none" stroke="#108a00" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="22 60" />
+                      <defs>
+                        <linearGradient id="rfCrGlintGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#108a00" stopOpacity="0.2" />
+                          <stop offset="50%" stopColor="#22c55e" stopOpacity="1" />
+                          <stop offset="100%" stopColor="#bbf7d0" stopOpacity="1" />
+                        </linearGradient>
+                      </defs>
+                      <circle cx="15" cy="15" r="12.5" fill="none" stroke="url(#rfCrGlintGrad1)" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="24 58" />
                     </svg>
                   </span>
                   <div>
@@ -2041,7 +2048,14 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   <span className="rf-cr-hiw-badge">
                     <span className="rf-cr-hiw-num">2</span>
                     <svg className="rf-cr-hiw-glint" viewBox="0 0 30 30" aria-hidden="true">
-                      <circle cx="15" cy="15" r="13" fill="none" stroke="#108a00" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="22 60" />
+                      <defs>
+                        <linearGradient id="rfCrGlintGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#108a00" stopOpacity="0.2" />
+                          <stop offset="50%" stopColor="#22c55e" stopOpacity="1" />
+                          <stop offset="100%" stopColor="#bbf7d0" stopOpacity="1" />
+                        </linearGradient>
+                      </defs>
+                      <circle cx="15" cy="15" r="12.5" fill="none" stroke="url(#rfCrGlintGrad2)" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="24 58" />
                     </svg>
                   </span>
                   <div>
@@ -2058,7 +2072,14 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   <span className="rf-cr-hiw-badge">
                     <span className="rf-cr-hiw-num">3</span>
                     <svg className="rf-cr-hiw-glint" viewBox="0 0 30 30" aria-hidden="true">
-                      <circle cx="15" cy="15" r="13" fill="none" stroke="#108a00" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="22 60" />
+                      <defs>
+                        <linearGradient id="rfCrGlintGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#108a00" stopOpacity="0.2" />
+                          <stop offset="50%" stopColor="#22c55e" stopOpacity="1" />
+                          <stop offset="100%" stopColor="#bbf7d0" stopOpacity="1" />
+                        </linearGradient>
+                      </defs>
+                      <circle cx="15" cy="15" r="12.5" fill="none" stroke="url(#rfCrGlintGrad3)" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="24 58" />
                     </svg>
                   </span>
                   <div>

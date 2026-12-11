@@ -1686,19 +1686,21 @@
   content: '';
   position: absolute;
   left: 12px;
-  top: 28px;
-  bottom: -16px;
-  width: 1.5px;
-  background: rgba(16, 138, 0, 0.25);
+  top: 26px;
+  bottom: -18.5px;
+  width: 2px;
+  background: rgba(16, 138, 0, 0.2);
+  border-radius: 999px;
 }
 
 .rf-cr-hiw-line-fill {
   position: absolute;
   left: 12px;
-  top: 28px;
-  bottom: -16px;
+  top: 26px;
+  bottom: -18.5px;
   width: 2px;
   background: #108a00;
+  border-radius: 999px;
   transform-origin: top center;
   transform: scaleY(0);
   opacity: 0;
@@ -1729,51 +1731,55 @@
 
 .rf-cr-hiw-glint {
   position: absolute;
-  inset: -3px;
-  width: calc(100% + 6px);
-  height: calc(100% + 6px);
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
   pointer-events: none;
   opacity: 0;
+  filter: drop-shadow(0 0 3px rgba(34, 197, 94, 0.55));
 }
 
-/* 6s Sequential Loop: Step 1 glint -> fill -> drop 1->2 -> Step 2 glint -> fill -> drop 2->3 -> Step 3 glint -> fill -> reloop */
+/* 7.5s Sequential Loop: Step 1 glint -> fill -> drop 1->2 -> Step 2 glint -> fill -> drop 2->3 -> Step 3 glint -> fill -> reloop */
 .rf-cr-hiw-step.is-step-1 .rf-cr-hiw-glint {
-  animation: rfCrHiwGlint1 6s linear infinite;
+  animation: rfCrHiwGlint1 7.5s linear infinite;
 }
 
 .rf-cr-hiw-step.is-step-1 .rf-cr-hiw-badge {
-  animation: rfCrHiwFill1 6s ease-in-out infinite;
+  animation: rfCrHiwFill1 7.5s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-1 .rf-cr-hiw-line-fill {
-  animation: rfCrHiwDrop1 6s ease-in-out infinite;
+  animation: rfCrHiwDrop1 7.5s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-2 .rf-cr-hiw-glint {
-  animation: rfCrHiwGlint2 6s linear infinite;
+  animation: rfCrHiwGlint2 7.5s linear infinite;
 }
 
 .rf-cr-hiw-step.is-step-2 .rf-cr-hiw-badge {
-  animation: rfCrHiwFill2 6s ease-in-out infinite;
+  animation: rfCrHiwFill2 7.5s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-2 .rf-cr-hiw-line-fill {
-  animation: rfCrHiwDrop2 6s ease-in-out infinite;
+  animation: rfCrHiwDrop2 7.5s ease-in-out infinite;
 }
 
 .rf-cr-hiw-step.is-step-3 .rf-cr-hiw-glint {
-  animation: rfCrHiwGlint3 6s linear infinite;
+  animation: rfCrHiwGlint3 7.5s linear infinite;
 }
 
 .rf-cr-hiw-step.is-step-3 .rf-cr-hiw-badge {
-  animation: rfCrHiwFill3 6s ease-in-out infinite;
+  animation: rfCrHiwFill3 7.5s ease-in-out infinite;
 }
 
 @keyframes rfCrHiwGlint1 {
   0%, 100% { opacity: 0; transform: rotate(0deg); }
   2% { opacity: 1; transform: rotate(25deg); }
-  16% { opacity: 1; transform: rotate(360deg); }
-  20%, 99% { opacity: 0; transform: rotate(410deg); }
+  15% { opacity: 1; transform: rotate(370deg); }
+  18%, 99% { opacity: 0; transform: rotate(410deg); }
 }
 
 @keyframes rfCrHiwFill1 {
@@ -1791,14 +1797,14 @@
     transform: scale(1.08);
     box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.16);
   }
-  24%, 90% {
+  23%, 92% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
     transform: scale(1);
     box-shadow: none;
   }
-  96%, 100% {
+  97%, 100% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
@@ -1808,17 +1814,17 @@
 }
 
 @keyframes rfCrHiwDrop1 {
-  0%, 20% { transform: scaleY(0); opacity: 0; }
-  22% { transform: scaleY(0.15); opacity: 1; }
-  32%, 90% { transform: scaleY(1); opacity: 1; }
-  96%, 100% { transform: scaleY(1); opacity: 0; }
+  0%, 21% { transform: scaleY(0); opacity: 0; }
+  22% { transform: scaleY(0); opacity: 1; }
+  32%, 92% { transform: scaleY(1); opacity: 1; }
+  97%, 100% { transform: scaleY(1); opacity: 0; }
 }
 
 @keyframes rfCrHiwGlint2 {
   0%, 31% { opacity: 0; transform: rotate(0deg); }
   33% { opacity: 1; transform: rotate(25deg); }
-  47% { opacity: 1; transform: rotate(360deg); }
-  51%, 100% { opacity: 0; transform: rotate(410deg); }
+  46% { opacity: 1; transform: rotate(370deg); }
+  49%, 100% { opacity: 0; transform: rotate(410deg); }
 }
 
 @keyframes rfCrHiwFill2 {
@@ -1836,14 +1842,14 @@
     transform: scale(1.08);
     box-shadow: 0 0 0 4px rgba(16, 138, 0, 0.16);
   }
-  55%, 90% {
+  54%, 92% {
     background: #108a00;
     border-color: #108a00;
     color: #ffffff;
     transform: scale(1);
     box-shadow: none;
   }
-  96%, 100% {
+  97%, 100% {
     background: var(--rf-bg-card);
     border-color: rgba(16, 138, 0, 0.32);
     color: var(--rf-slate-300);
@@ -1853,17 +1859,17 @@
 }
 
 @keyframes rfCrHiwDrop2 {
-  0%, 51% { transform: scaleY(0); opacity: 0; }
-  53% { transform: scaleY(0.15); opacity: 1; }
-  63%, 90% { transform: scaleY(1); opacity: 1; }
-  96%, 100% { transform: scaleY(1); opacity: 0; }
+  0%, 52% { transform: scaleY(0); opacity: 0; }
+  53% { transform: scaleY(0); opacity: 1; }
+  63%, 92% { transform: scaleY(1); opacity: 1; }
+  97%, 100% { transform: scaleY(1); opacity: 0; }
 }
 
 @keyframes rfCrHiwGlint3 {
   0%, 62% { opacity: 0; transform: rotate(0deg); }
   64% { opacity: 1; transform: rotate(25deg); }
-  78% { opacity: 1; transform: rotate(360deg); }
-  82%, 100% { opacity: 0; transform: rotate(410deg); }
+  77% { opacity: 1; transform: rotate(370deg); }
+  80%, 100% { opacity: 0; transform: rotate(410deg); }
 }
 
 @keyframes rfCrHiwFill3 {
