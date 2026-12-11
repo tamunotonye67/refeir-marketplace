@@ -856,31 +856,33 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
         </div>
         )}
 
-        {/* + Post a job Card */}
-        <button
-          type="button"
-          onClick={() => onNavigate('/post-job')}
-          style={{
-            flex: '1 1 280px',
-            background: 'var(--rf-bg-card)',
-            border: '1px solid var(--rf-navy-border)',
-            borderRadius: '20px',
-            padding: '2rem 1.25rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '0.55rem',
-            color: 'var(--rf-cream)',
-            fontFamily: 'inherit',
-            fontSize: '1rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-            minHeight: overviewMode === 'LIST' ? '140px' : '340px',
-          }}
-        >
-          <Plus size={18} />
-          <span>Post a job</span>
-        </button>
+        {/* + Post a job Card (Grid view only) */}
+        {overviewMode === 'GRID' && (
+          <button
+            type="button"
+            onClick={() => onNavigate('/post-job')}
+            style={{
+              flex: '1 1 280px',
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '20px',
+              padding: '2rem 1.25rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.55rem',
+              color: 'var(--rf-cream)',
+              fontFamily: 'inherit',
+              fontSize: '1rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              minHeight: '340px',
+            }}
+          >
+            <Plus size={18} />
+            <span>Post a job</span>
+          </button>
+        )}
         </div>
       </div>
 
