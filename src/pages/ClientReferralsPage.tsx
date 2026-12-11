@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import '../styles/client-referrals.css';
@@ -24,6 +25,7 @@ import {
   Send,
   Share2,
   ShieldCheck,
+  Store,
   Unplug,
   Wallet,
   X
@@ -45,6 +47,8 @@ interface ClientReferralRecord {
   id: string;
   businessName: string;
   contactEmail: string;
+  website?: string;
+  estimatedRevenue?: string;
   status: ReferralStatus;
   invitedAt: string;
   earnedUsd: number;
@@ -52,6 +56,15 @@ interface ClientReferralRecord {
   commissionEvents: number;
   note?: string;
 }
+
+const ESTIMATED_REVENUE_OPTIONS = [
+  'Just getting started',
+  '$0 - $10,000 / year',
+  '$10,000 - $100,000 / year',
+  '$100,000 - $1,000,000 / year',
+  '$1,000,000 - $10,000,000 / year',
+  '$10,000,000+ / year',
+] as const;
 
 interface ClientReferralLink {
   id: string;
@@ -232,19 +245,36 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const [showHowItWorksModal, setShowHowItWorksModal] = useState(false);
   const [activeResource, setActiveResource] = useState<ResourceTopicId | null>(null);
 
-  // Invite form state
+  // 3-step Email Invite wizard state
+  const [inviteStep, setInviteStep] = useState<1 | 2 | 3>(1);
+  const [inviteWebsite, setInviteWebsite] = useState('');
   const [inviteBusinessName, setInviteBusinessName] = useState('');
+  const [inviteEstimatedRevenue, setInviteEstimatedRevenue] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteNote, setInviteNote] = useState('');
+  const [openRevenueDropdown, setOpenRevenueDropdown] = useState(false);
+  const [lastInvitedBusiness, setLastInvitedBusiness] = useState('');
+  const revenueDropdownRef = useRef<HTMLDivElement | null>(null);
+  const referralsSectionRef = useRef<HTMLElement | null>(null);
 
   // Links modal state
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [newLinkLabel, setNewLinkLabel] = useState('');
 
+  const openEmailInviteWizard = () => {
+    setInviteStep(1);
+    setInviteWebsite('');
+    setInviteBusinessName('');
+    setInviteEstimatedRevenue('');
+    setInviteEmail('');
+    setOpenRevenueDropdown(false);
+    setShowInviteModal(true);
+  };
+
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       setOpenChartDropdown(null);
+      setOpenRevenueDropdown(false);
       setShowInviteModal(false);
       setShowLinksModal(false);
       setShowHowItWorksModal(false);
@@ -253,6 +283,21 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
+
+  useEffect(() => {
+    if (!openRevenueDropdown) return;
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (target && revenueDropdownRef.current?.contains(target)) return;
+      setOpenRevenueDropdown(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [openRevenueDropdown]);
 
   useEffect(() => {
     if (!openChartDropdown) return;
@@ -492,22 +537,21 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       id: `cref-${Date.now()}`,
       businessName: derivedName,
       contactEmail: email,
+      website: inviteWebsite.trim() || undefined,
+      estimatedRevenue: inviteEstimatedRevenue || undefined,
       status: 'INVITED',
       invitedAt: new Date().toISOString().split('T')[0],
       earnedUsd: 0,
       pendingUsd: 0,
       commissionEvents: 0,
-      note: inviteNote.trim() || undefined,
     };
 
     setReferrals(prev => [created, ...prev]);
-    setInviteBusinessName('');
-    setInviteEmail('');
-    setInviteNote('');
-    setShowInviteModal(false);
+    setLastInvitedBusiness(derivedName);
+    setInviteStep(3);
     showToast(
-      'Referral Invite Sent',
-      `Invitation sent to ${created.businessName} (${email}).`,
+      'Invitation Sent',
+      `${derivedName} is now Pending (${email}).`,
       'SUCCESS'
     );
   };
@@ -860,7 +904,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
           </section>
 
           {/* Your Referrals List Section */}
-          <section aria-label="Your referrals">
+          <section ref={referralsSectionRef} aria-label="Your referrals">
             <div className="rf-cr-section-head">
               <div className="rf-cr-section-title-wrap">
                 <h2 className="rf-cr-section-title">Your referrals</h2>
@@ -992,7 +1036,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                       <button
                         type="button"
                         className="rf-cr-btn-primary"
-                        onClick={() => setShowInviteModal(true)}
+                        onClick={() => openEmailInviteWizard()}
                       >
                         <Mail size={15} />
                         <span>Email invite</span>
@@ -1073,7 +1117,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
               <button
                 type="button"
                 className="rf-cr-btn-primary"
-                onClick={() => setShowInviteModal(true)}
+                onClick={() => openEmailInviteWizard()}
               >
                 Email invite
               </button>
@@ -1155,87 +1199,234 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
         </aside>
       </div>
 
-      {/* Modal 1: Email Invite */}
-      {showInviteModal && (
-        <div
-          className="rf-cr-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Refer a business by email"
-          onClick={e => {
-            if (e.target === e.currentTarget) setShowInviteModal(false);
-          }}
-        >
-          <form className="rf-cr-modal" onSubmit={handleSendEmailInvite}>
-            <div className="rf-cr-modal-head">
+      {/* Full-Screen 3-Step Email Invite Wizard */}
+      {showInviteModal && typeof document !== 'undefined' && (() => {
+        const trimmedName = inviteBusinessName.trim();
+        const bizInitial = trimmedName ? trimmedName.charAt(0).toUpperCase() : '';
+        const canContinueStep1 = Boolean(trimmedName && inviteEstimatedRevenue);
+        const canSubmitStep2 = Boolean(inviteEmail.trim());
+
+        return createPortal(
+          <div
+            className="rf-cr-wizard-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Refer a business"
+          >
+            {/* Top Bar */}
+            <div className="rf-cr-wizard-topbar">
               <div>
-                <h3 className="rf-cr-modal-title">Refer a business by email</h3>
-                <p className="rf-cr-modal-sub">
-                  Send a direct introduction to a hiring team or founder. Your referral attribution locks for 90 days.
-                </p>
+                {inviteStep === 2 && (
+                  <button
+                    type="button"
+                    className="rf-cr-wizard-icon-btn"
+                    aria-label="Back to business details"
+                    onClick={() => setInviteStep(1)}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                )}
               </div>
               <button
                 type="button"
-                className="rf-cr-modal-close"
-                aria-label="Close invite modal"
+                className="rf-cr-wizard-icon-btn"
+                aria-label="Close referral wizard"
                 onClick={() => setShowInviteModal(false)}
               >
-                <X size={18} />
+                <X size={20} />
               </button>
             </div>
 
-            <div className="rf-cr-field">
-              <label htmlFor="rf-cr-biz-name">Business or company name</label>
-              <input
-                id="rf-cr-biz-name"
-                type="text"
-                className="rf-cr-input"
-                value={inviteBusinessName}
-                onChange={e => setInviteBusinessName(e.target.value)}
-                placeholder="e.g. Paystack Labs, Kuda Studio"
-              />
-            </div>
+            {/* Centered Content */}
+            <div className="rf-cr-wizard-body">
+              {inviteStep === 1 && (
+                <div className="rf-cr-wizard-card">
+                  <h2 className="rf-cr-wizard-title">Refer a business</h2>
+                  <p className="rf-cr-wizard-sub">
+                    Earn a share of Refeir&apos;s fees from any business you refer.
+                  </p>
 
-            <div className="rf-cr-field">
-              <label htmlFor="rf-cr-biz-email">Contact email *</label>
-              <input
-                id="rf-cr-biz-email"
-                type="email"
-                required
-                className="rf-cr-input"
-                value={inviteEmail}
-                onChange={e => setInviteEmail(e.target.value)}
-                placeholder="founder@company.com"
-              />
-            </div>
+                  <div className={`rf-cr-wizard-tile ${bizInitial ? 'has-initial' : ''}`} aria-hidden="true">
+                    {bizInitial || <Store size={22} strokeWidth={1.75} />}
+                  </div>
 
-            <div className="rf-cr-field">
-              <label htmlFor="rf-cr-biz-note">Personal note (optional)</label>
-              <textarea
-                id="rf-cr-biz-note"
-                className="rf-cr-textarea"
-                value={inviteNote}
-                onChange={e => setInviteNote(e.target.value)}
-                placeholder="We hire vetted African engineers and designers on Refeir — thought you'd find it useful for your upcoming projects."
-              />
-            </div>
+                  <form
+                    className="rf-cr-wizard-form"
+                    onSubmit={e => {
+                      e.preventDefault();
+                      if (!canContinueStep1) return;
+                      setOpenRevenueDropdown(false);
+                      setInviteStep(2);
+                    }}
+                  >
+                    <div className="rf-cr-field">
+                      <label htmlFor="rf-cr-biz-website">Business website</label>
+                      <input
+                        id="rf-cr-biz-website"
+                        type="text"
+                        className="rf-cr-input"
+                        value={inviteWebsite}
+                        onChange={e => setInviteWebsite(e.target.value)}
+                        placeholder="https://www.example.com"
+                      />
+                    </div>
 
-            <div className="rf-cr-modal-foot">
-              <button
-                type="button"
-                className="rf-cr-btn-secondary"
-                onClick={() => setShowInviteModal(false)}
-              >
-                Cancel
-              </button>
-              <button type="submit" className="rf-cr-btn-primary">
-                <Send size={15} />
-                <span>Send invite</span>
-              </button>
+                    <div className="rf-cr-field">
+                      <label htmlFor="rf-cr-biz-name">Business name</label>
+                      <input
+                        id="rf-cr-biz-name"
+                        type="text"
+                        required
+                        className="rf-cr-input"
+                        value={inviteBusinessName}
+                        onChange={e => setInviteBusinessName(e.target.value)}
+                        placeholder="Random Corp"
+                      />
+                    </div>
+
+                    <div className="rf-cr-field">
+                      <label id="rf-cr-rev-label">Estimated revenue</label>
+                      <div className="rf-cr-rev-wrap" ref={revenueDropdownRef}>
+                        <button
+                          type="button"
+                          aria-labelledby="rf-cr-rev-label"
+                          aria-haspopup="listbox"
+                          aria-expanded={openRevenueDropdown}
+                          className={`rf-cr-rev-trigger ${!inviteEstimatedRevenue ? 'is-placeholder' : ''} ${
+                            openRevenueDropdown ? 'is-open' : ''
+                          }`}
+                          onClick={() => setOpenRevenueDropdown(prev => !prev)}
+                        >
+                          <span>{inviteEstimatedRevenue || 'Select estimated revenue'}</span>
+                          {openRevenueDropdown ? (
+                            <ChevronUp size={15} aria-hidden="true" />
+                          ) : (
+                            <ChevronDown size={15} aria-hidden="true" />
+                          )}
+                        </button>
+
+                        {openRevenueDropdown && (
+                          <div className="rf-cr-rev-menu" role="listbox" aria-label="Estimated revenue options">
+                            {ESTIMATED_REVENUE_OPTIONS.map(opt => {
+                              const selected = inviteEstimatedRevenue === opt;
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={selected}
+                                  className={`rf-cr-dd-item ${selected ? 'is-selected' : ''}`}
+                                  onClick={() => {
+                                    setInviteEstimatedRevenue(opt);
+                                    setOpenRevenueDropdown(false);
+                                  }}
+                                >
+                                  <span>{opt}</span>
+                                  {selected && <Check size={14} aria-hidden="true" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="rf-cr-wizard-submit"
+                      disabled={!canContinueStep1}
+                    >
+                      Continue
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {inviteStep === 2 && (
+                <div className="rf-cr-wizard-card">
+                  <div className="rf-cr-wizard-tile has-initial" aria-hidden="true" style={{ marginTop: 0 }}>
+                    {bizInitial || 'R'}
+                  </div>
+
+                  <h2 className="rf-cr-wizard-title">Invite {trimmedName} to Refeir</h2>
+                  <p className="rf-cr-wizard-sub">
+                    We&apos;ll create their referral and email the owner an invite to join Refeir.
+                  </p>
+
+                  <form
+                    className="rf-cr-wizard-form"
+                    style={{ marginTop: '1.5rem' }}
+                    onSubmit={handleSendEmailInvite}
+                  >
+                    <div className="rf-cr-field">
+                      <label htmlFor="rf-cr-biz-email">Owner&apos;s email</label>
+                      <input
+                        id="rf-cr-biz-email"
+                        type="email"
+                        required
+                        autoFocus
+                        className="rf-cr-input"
+                        value={inviteEmail}
+                        onChange={e => setInviteEmail(e.target.value)}
+                        placeholder="email@example.com"
+                      />
+                      <span className="rf-cr-wizard-helper">
+                        The owner must use this email address to accept the invite.
+                      </span>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="rf-cr-wizard-submit"
+                      disabled={!canSubmitStep2}
+                    >
+                      Create &amp; invite
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {inviteStep === 3 && (
+                <div className="rf-cr-wizard-card">
+                  <div className="rf-cr-wizard-tile has-initial" aria-hidden="true" style={{ marginTop: 0 }}>
+                    {lastInvitedBusiness ? lastInvitedBusiness.charAt(0).toUpperCase() : 'R'}
+                  </div>
+
+                  <h2 className="rf-cr-wizard-title">Invitation sent</h2>
+                  <p className="rf-cr-wizard-sub">
+                    {lastInvitedBusiness || 'This business'} is now Pending. The owner can accept from the invitation sent to their email address.
+                  </p>
+
+                  <div className="rf-cr-wizard-done-actions">
+                    <button
+                      type="button"
+                      className="rf-cr-btn-secondary"
+                      onClick={openEmailInviteWizard}
+                    >
+                      Refer another business
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-cr-btn-primary"
+                      onClick={() => {
+                        setShowInviteModal(false);
+                        setStatusFilter('ALL');
+                        setCurrentPage(1);
+                        setTimeout(() => {
+                          referralsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 60);
+                      }}
+                    >
+                      View referral activity
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          </form>
-        </div>
-      )}
+          </div>,
+          document.body
+        );
+      })()}
 
       {/* Modal 2: Client Referral Links */}
       {showLinksModal && (
@@ -1464,7 +1655,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                 className="rf-cr-btn-primary"
                 onClick={() => {
                   setShowHowItWorksModal(false);
-                  setShowInviteModal(true);
+                  openEmailInviteWizard();
                 }}
               >
                 <Mail size={15} />
