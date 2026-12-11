@@ -149,8 +149,11 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
   const [showAddActivityModal, setShowAddActivityModal] = useState(false);
   const [newActivityCode, setNewActivityCode] = useState('');
   const [newActivityDesc, setNewActivityDesc] = useState('');
-  const [exportFormat, setExportFormat] = useState<'CSV' | 'PDF'>('CSV');
-  const [exportDateRange, setExportDateRange] = useState('Last 30 days');
+  const [exportDataType, setExportDataType] = useState('Timesheet (CSV)');
+  const [exportIncludeActivity, setExportIncludeActivity] = useState(true);
+  const [exportIncludeMemo, setExportIncludeMemo] = useState(true);
+  const [exportGroupBy, setExportGroupBy] = useState<'days' | 'weeks' | 'months'>('days');
+  const [recentExports, setRecentExports] = useState<{ id: string; name: string; createdAt: string }[]>([]);
   const [weekOffset, setWeekOffset] = useState(0);
 
   const weekLabel = useMemo(() => {
@@ -320,90 +323,208 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
   return (
     <div className="rf-wl">
       {isClient && clientView === 'custom-export' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <div>
-            <h1 style={{ margin: '0 0 0.45rem', fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
-              Custom export
-            </h1>
-            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
-              Configure a custom report of your weekly summaries, transactions, and contract spend.
-            </p>
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+          <h1 style={{ margin: 0, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            Custom export
+          </h1>
 
           <div
             style={{
-              background: 'var(--rf-bg-card)',
-              border: '1px solid var(--rf-navy-border)',
-              borderRadius: '14px',
-              padding: '1.5rem',
               display: 'flex',
-              flexDirection: 'column',
-              gap: '1.25rem',
-              maxWidth: '680px',
+              flexWrap: 'wrap',
+              alignItems: 'flex-start',
+              gap: '1.5rem',
             }}
           >
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                <span>Date range</span>
-                <select
-                  value={exportDateRange}
-                  onChange={e => setExportDateRange(e.target.value)}
-                  style={{
-                    padding: '0.58rem 0.85rem',
-                    borderRadius: '10px',
-                    border: '1px solid var(--rf-navy-border)',
-                    background: 'var(--rf-bg-deep)',
-                    color: 'var(--rf-cream)',
-                    fontFamily: 'inherit',
-                    fontSize: '0.9rem',
-                  }}
-                >
-                  <option value="Last 7 days">Last 7 days</option>
-                  <option value="Last 30 days">Last 30 days</option>
-                  <option value="Last 90 days">Last 90 days</option>
-                  <option value="Year to date">Year to date</option>
-                </select>
-              </label>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                <span>Format</span>
-                <select
-                  value={exportFormat}
-                  onChange={e => setExportFormat(e.target.value as 'CSV' | 'PDF')}
-                  style={{
-                    padding: '0.58rem 0.85rem',
-                    borderRadius: '10px',
-                    border: '1px solid var(--rf-navy-border)',
-                    background: 'var(--rf-bg-deep)',
-                    color: 'var(--rf-cream)',
-                    fontFamily: 'inherit',
-                    fontSize: '0.9rem',
-                  }}
-                >
-                  <option value="CSV">CSV spreadsheet (.csv)</option>
-                  <option value="PDF">PDF statement (.pdf)</option>
-                </select>
-              </label>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => setShowStatementModal(true)}
+            {/* Left Export Configuration Card */}
+            <div
+              style={{
+                flex: '2 1 460px',
+                minWidth: 0,
+                background: 'var(--rf-bg-card)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '16px',
+                padding: '1.75rem',
+                minHeight: '330px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: '2rem',
+              }}
+            >
+              <div
                 style={{
-                  border: 0,
-                  borderRadius: '999px',
-                  background: '#108a00',
-                  color: '#ffffff',
-                  padding: '0.6rem 1.35rem',
-                  fontFamily: 'inherit',
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+                  gap: '1.75rem 2.25rem',
+                  alignItems: 'start',
                 }}
               >
-                Generate {exportFormat} export
-              </button>
+                {/* Data to export */}
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+                  <span style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                    Data to export
+                  </span>
+                  <select
+                    value={exportDataType}
+                    onChange={e => setExportDataType(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '0.62rem 0.9rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-deep)',
+                      color: 'var(--rf-cream)',
+                      fontFamily: 'inherit',
+                      fontSize: '0.94rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <option value="Timesheet (CSV)">Timesheet (CSV)</option>
+                    <option value="Transactions (CSV)">Transactions (CSV)</option>
+                    <option value="Weekly summary (CSV)">Weekly summary (CSV)</option>
+                    <option value="Contract spend (PDF)">Contract spend (PDF)</option>
+                  </select>
+                </label>
+
+                {/* Optional columns & Group data */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.45rem', minWidth: 0 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.88rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      <span>Optional columns</span>
+                      <span title="Include activity codes and work memos in your export" style={{ display: 'inline-flex', color: 'var(--rf-slate-400)' }}>
+                        <HelpCircle size={16} />
+                      </span>
+                    </div>
+
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', fontWeight: 500, color: 'var(--rf-cream)', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={exportIncludeActivity}
+                        onChange={e => setExportIncludeActivity(e.target.checked)}
+                        style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                      />
+                      <span>Activity</span>
+                    </label>
+
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', fontWeight: 500, color: 'var(--rf-cream)', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={exportIncludeMemo}
+                        onChange={e => setExportIncludeMemo(e.target.checked)}
+                        style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                      />
+                      <span>Memo</span>
+                    </label>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <span style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      Group data
+                    </span>
+
+                    {[
+                      { id: 'days' as const, label: 'In days' },
+                      { id: 'weeks' as const, label: 'In weeks' },
+                      { id: 'months' as const, label: 'In months' },
+                    ].map(opt => (
+                      <label
+                        key={opt.id}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', fontWeight: 500, color: 'var(--rf-cream)', cursor: 'pointer' }}
+                      >
+                        <input
+                          type="radio"
+                          name="exportGroupBy"
+                          checked={exportGroupBy === opt.id}
+                          onChange={() => setExportGroupBy(opt.id)}
+                          style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                        />
+                        <span>{opt.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ext = exportDataType.includes('PDF') ? 'pdf' : 'csv';
+                    const base = exportDataType.split(' (')[0].toLowerCase().replace(/\s+/g, '-');
+                    setRecentExports(prev => [
+                      {
+                        id: `${Date.now()}`,
+                        name: `${base}-${exportGroupBy}.${ext}`,
+                        createdAt: 'Just now',
+                      },
+                      ...prev,
+                    ]);
+                  }}
+                  style={{
+                    border: 0,
+                    borderRadius: '999px',
+                    background: '#108a00',
+                    color: '#ffffff',
+                    padding: '0.62rem 1.45rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.9rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Export data
+                </button>
+              </div>
+            </div>
+
+            {/* Right Recently Created Panel */}
+            <div
+              style={{
+                flex: '1 1 250px',
+                minWidth: 0,
+                background: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-navy-border)',
+                borderRadius: '16px',
+                padding: '1.5rem',
+                minHeight: '220px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.45rem',
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: '1.18rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Recently created
+              </h2>
+              <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                Files are removed after 30 days.
+              </p>
+
+              {recentExports.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.85rem' }}>
+                  {recentExports.map(file => (
+                    <div
+                      key={file.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        padding: '0.55rem 0.75rem',
+                        borderRadius: '10px',
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        fontSize: '0.82rem',
+                      }}
+                    >
+                      <span style={{ color: 'var(--rf-cream)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {file.name}
+                      </span>
+                      <span style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }}>{file.createdAt}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
