@@ -505,6 +505,10 @@ export const App: React.FC = () => {
         if (!currentUser) {
           return <AuthGateWall pageName="My Profile" onNavigate={navigate} />;
         }
+        if (currentUser.active_role === 'CLIENT') {
+          navigate('/settings');
+          return null;
+        }
         return <MyProfilePage onNavigate={navigate} />;
       case '/settings':
       case '/account-settings':
