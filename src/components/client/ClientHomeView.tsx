@@ -675,7 +675,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
           }}
         >
           <div>
-            <h2 style={{ margin: '0 0 0.3rem', fontSize: 'clamp(1.25rem, 2.5vw, 1.55rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            <h2 style={{ margin: '0 0 0.3rem', fontSize: 'clamp(1.35rem, 2.8vw, 1.82rem)', fontWeight: 650, color: 'var(--rf-cream)' }}>
               Invite these talent to get 2x faster responses
             </h2>
             <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
