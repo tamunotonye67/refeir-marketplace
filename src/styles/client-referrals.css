@@ -1731,15 +1731,14 @@
 
 .rf-cr-hiw-glint {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 30px;
-  height: 30px;
-  margin-left: -15px;
-  margin-top: -15px;
+  left: -1.5px;
+  top: -1.5px;
+  width: 26px;
+  height: 26px;
+  transform-origin: center center;
   pointer-events: none;
   opacity: 0;
-  filter: drop-shadow(0 0 3px rgba(34, 197, 94, 0.55));
+  filter: drop-shadow(0 0 2.5px rgba(16, 138, 0, 0.4));
 }
 
 /* 12s Sequential Loop: Step 1 glint -> fill -> drop 1->2 -> Step 2 glint -> fill -> drop 2->3 -> Step 3 glint -> fill -> reloop */
