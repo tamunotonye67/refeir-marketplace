@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
@@ -132,6 +132,17 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
 
   const userId = currentUser ? currentUser.id : 'user-sarah';
   const wallet = getUserWallet(userId);
+  const activeRole = (currentUser?.active_role || 'CLIENT').toUpperCase();
+  const isClient = activeRole === 'CLIENT';
+  const isTalent = activeRole === 'TALENT';
+  const isScout = activeRole === 'SCOUT';
+  const isAgency = activeRole === 'AGENCY';
+
+  useEffect(() => {
+    if (activeSection === 'TEAMS' && !isClient && !isAgency) {
+      setActiveSection('MY_INFO');
+    }
+  }, [activeSection, isClient, isAgency]);
 
   // Personal Information State
   const [personalForm, setPersonalForm] = useState({
@@ -240,12 +251,12 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     showToast('Notification Preferences Saved', 'Your real-time alert preferences have been applied.', 'SUCCESS');
   };
 
-  if (activeSection === 'TEAMS') {
+  if (activeSection === 'TEAMS' && (isClient || isAgency)) {
     const teamTabs: { id: 'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'; label: string }[] = [
       { id: 'TEAMS', label: 'Teams' },
       { id: 'MEMBERS', label: 'Members' },
       { id: 'INVITATIONS', label: 'Invitations' },
-      { id: 'COMPANY', label: 'Company settings' },
+      { id: 'COMPANY', label: isAgency ? 'Agency settings' : 'Company settings' },
     ];
 
     return (
@@ -1306,11 +1317,13 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    Unlock Business Plus
+                    {isAgency ? 'Unlock Agency Plus' : 'Unlock Business Plus'}
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
-                  Connect your company email domain so new teammates automatically join your company on Refeir. This feature is included in your Business Plus membership.{' '}
+                  {isAgency
+                    ? 'Connect your agency email domain so new teammates automatically join your agency on Refeir. This feature is included in your Agency Plus membership.'
+                    : 'Connect your company email domain so new teammates automatically join your company on Refeir. This feature is included in your Business Plus membership.'}{' '}
                   <button
                     type="button"
                     onClick={() => onNavigate('/pricing')}
@@ -1357,17 +1370,27 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   }
 
   const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
-      { label: 'My info', section: 'MY_INFO' },
-      { label: 'Billing & Payments', section: 'BILLING' },
-      { label: 'Password & Security', section: 'PASSWORD_SECURITY' },
-      { label: 'Teams & Members', section: 'TEAMS' },
-      { label: 'Membership', section: 'MEMBERSHIP' },
-      { label: 'My Referrals', path: '/scout-links' },
-      { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
-      { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
-      { label: 'Tax Information', section: 'TAX_INFO' },
-      { label: 'Connected Services', section: 'CONNECTED_SERVICES' },
-    ];
+    { label: 'My info', section: 'MY_INFO' },
+    {
+      label: isTalent
+        ? 'Get Paid & Payouts'
+        : isScout
+          ? 'Payouts & Commissions'
+          : isAgency
+            ? 'Billing & Payouts'
+            : 'Billing & Payments',
+      section: 'BILLING',
+    },
+    { label: 'Password & Security', section: 'PASSWORD_SECURITY' },
+    ...(isClient || isAgency ? [{ label: 'Teams & Members', section: 'TEAMS' as SettingsSection }] : []),
+    { label: 'Membership', section: 'MEMBERSHIP' },
+    ...(isTalent ? [{ label: 'Profile Settings', path: '/profile-settings' }] : []),
+    { label: 'My Referrals', path: '/scout-links' },
+    { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
+    { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
+    { label: 'Tax Information', section: 'TAX_INFO' },
+    { label: 'Connected Services', section: 'CONNECTED_SERVICES' },
+  ];
 
     const fullName = `${personalForm.first_name} ${personalForm.last_name}`.trim() || 'Taylor Tamunotonye';
     const maskToken = (val: string, lead = 1, tail = 0) => {
@@ -2162,21 +2185,53 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     </p>
 
                     {[
-                      {
-                        title: 'Recruiting',
-                        selectLabel: 'Receive recruiting emails for:',
-                        selectValue: emailUpdateRecruitingScope,
-                        onSelectChange: setEmailUpdateRecruitingScope,
-                        selectOptions: ['Only jobs I post', 'All company jobs', 'None'],
-                        items: [
-                          { id: 'rec_proposal', label: 'A proposal is received' },
-                          { id: 'rec_interview_mod', label: 'An interview is accepted or offer terms are modified' },
-                          { id: 'rec_declined', label: 'An interview or offer is declined or withdrawn' },
-                          { id: 'rec_offer_acc', label: 'An offer is accepted' },
-                          { id: 'rec_expiring', label: 'A job posting will expire soon' },
-                          { id: 'rec_no_interviews', label: 'No interviews have been initiated' },
-                        ],
-                      },
+                      isTalent
+                        ? {
+                            title: 'Job alerts',
+                            selectLabel: 'Receive job alerts for:',
+                            selectValue: emailUpdateRecruitingScope,
+                            onSelectChange: setEmailUpdateRecruitingScope,
+                            selectOptions: ['Only jobs matching my skills', 'All recommended jobs', 'None'],
+                            items: [
+                              { id: 'rec_proposal', label: 'A client invites me to a job' },
+                              { id: 'rec_interview_mod', label: 'My proposal is viewed or shortlisted' },
+                              { id: 'rec_declined', label: 'An interview or offer is declined or withdrawn' },
+                              { id: 'rec_offer_acc', label: 'A new job matches my saved skills' },
+                              { id: 'rec_expiring', label: 'A saved job is closing soon' },
+                              { id: 'rec_no_interviews', label: 'Weekly job matches summary' },
+                            ],
+                          }
+                        : isScout
+                          ? {
+                              title: 'Referrals & deals',
+                              selectLabel: 'Receive referral emails for:',
+                              selectValue: emailUpdateRecruitingScope,
+                              onSelectChange: setEmailUpdateRecruitingScope,
+                              selectOptions: ['Only deals I refer', 'All scout opportunities', 'None'],
+                              items: [
+                                { id: 'rec_proposal', label: 'A referred talent or client signs up' },
+                                { id: 'rec_interview_mod', label: 'A referred deal enters escrow' },
+                                { id: 'rec_declined', label: 'A referral or offer is declined' },
+                                { id: 'rec_offer_acc', label: 'A scout commission is approved' },
+                                { id: 'rec_expiring', label: 'A referral link milestone is reached' },
+                                { id: 'rec_no_interviews', label: 'Weekly scout commission summary' },
+                              ],
+                            }
+                          : {
+                              title: 'Recruiting',
+                              selectLabel: 'Receive recruiting emails for:',
+                              selectValue: emailUpdateRecruitingScope,
+                              onSelectChange: setEmailUpdateRecruitingScope,
+                              selectOptions: ['Only jobs I post', 'All company jobs', 'None'],
+                              items: [
+                                { id: 'rec_proposal', label: 'A proposal is received' },
+                                { id: 'rec_interview_mod', label: 'An interview is accepted or offer terms are modified' },
+                                { id: 'rec_declined', label: 'An interview or offer is declined or withdrawn' },
+                                { id: 'rec_offer_acc', label: 'An offer is accepted' },
+                                { id: 'rec_expiring', label: 'A job posting will expire soon' },
+                                { id: 'rec_no_interviews', label: 'No interviews have been initiated' },
+                              ],
+                            },
                       {
                         title: 'Talent and agency proposals',
                         items: [
@@ -2189,11 +2244,15 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         ],
                       },
                       {
-                        title: 'Contracts',
+                        title: isScout ? 'Commissions & contracts' : 'Contracts',
                         selectLabel: 'Receive contract emails for:',
                         selectValue: emailUpdateContractsScope,
                         onSelectChange: setEmailUpdateContractsScope,
-                        selectOptions: ['Only talents I hire', 'All company contracts', 'None'],
+                        selectOptions: isTalent
+                          ? ['Only my contracts', 'All contracts', 'None']
+                          : isScout
+                            ? ['Only deals I refer', 'All scout deals', 'None']
+                            : ['Only talents I hire', 'All company contracts', 'None'],
                         items: [
                           { id: 'con_hire', label: 'A hire is made or a contract begins' },
                           { id: 'con_time_start', label: 'Time logging begins' },
@@ -2401,7 +2460,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       CURRENT PLAN
                     </span>
                     <div style={{ fontSize: '1.5rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
-                      Basic
+                      {isTalent ? 'Talent Free' : isScout ? 'Scout Standard' : isAgency ? 'Agency Basic' : 'Basic'}
                     </div>
                     <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)', marginTop: '0.35rem' }}>
                       Plan start date: 8/24/2026{' '}
@@ -3013,7 +3072,8 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   )}
                 </div>
 
-                {/* Card 2: Company details */}
+                {/* Card 2: Company / Agency details (Client & Agency only) */}
+                {(isClient || isAgency) && (
                 <div
                   style={{
                     background: 'var(--rf-bg-card)',
@@ -3027,11 +3087,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
                     <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                      Company details
+                      {isAgency ? 'Agency details' : 'Company details'}
                     </h3>
                     <button
                       type="button"
-                      aria-label="Edit company details"
+                      aria-label={isAgency ? 'Edit agency details' : 'Edit company details'}
                       onClick={() => setEditingInfoBlock(prev => (prev === 'COMPANY' ? null : 'COMPANY'))}
                       style={{
                         width: '36px',
@@ -3055,13 +3115,17 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     <form
                       onSubmit={e => {
                         e.preventDefault();
-                        showToast('Company Details Updated', 'Your company name has been saved.', 'SUCCESS');
+                        showToast(
+                          isAgency ? 'Agency Details Updated' : 'Company Details Updated',
+                          isAgency ? 'Your agency name has been saved.' : 'Your company name has been saved.',
+                          'SUCCESS'
+                        );
                         setEditingInfoBlock(null);
                       }}
                       style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}
                     >
                       <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)', maxWidth: '360px' }}>
-                        <span>Company name</span>
+                        <span>{isAgency ? 'Agency name' : 'Company name'}</span>
                         <input
                           type="text"
                           value={companyName}
@@ -3108,8 +3172,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     </div>
                   )}
                 </div>
+                )}
 
-                {/* Card 3: Company contacts */}
+                {/* Card 3: Company contacts / Contact & location */}
                 <div
                   style={{
                     background: 'var(--rf-bg-card)',
@@ -3123,7 +3188,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
                     <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                      Company contacts
+                      {isAgency ? 'Agency contacts' : isClient ? 'Company contacts' : 'Contact & location'}
                     </h3>
                     <button
                       type="button"
@@ -3283,22 +3348,24 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     >
                       Close account
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => showToast('Transfer Ownership', 'Ownership transfer requests require 2FA confirmation.', 'INFO')}
-                      style={{
-                        border: 0,
-                        background: 'transparent',
-                        color: '#108a00',
-                        padding: '0.35rem 0',
-                        fontFamily: 'inherit',
-                        fontSize: '0.9rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Transfer Ownership
-                    </button>
+                    {(isClient || isAgency) && (
+                      <button
+                        type="button"
+                        onClick={() => showToast('Transfer Ownership', 'Ownership transfer requests require 2FA confirmation.', 'INFO')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: '#108a00',
+                          padding: '0.35rem 0',
+                          fontFamily: 'inherit',
+                          fontSize: '0.9rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Transfer Ownership
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -3376,6 +3443,203 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   </div>
                 </div>
               </div>
+            ) : !isClient ? (
+            <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                {isTalent ? 'Get paid & payouts' : isScout ? 'Payouts & commissions' : 'Billing & payouts'}
+              </h2>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                  gap: '1.25rem',
+                }}
+              >
+                {/* Available balance card */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '1.35rem',
+                    minHeight: '190px',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Available balance
+                    </h3>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      ${((wallet?.balances?.USD?.available_minor ?? 0) / 100).toFixed(2)}
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/wallet')}
+                      style={{
+                        border: 0,
+                        borderRadius: '999px',
+                        padding: '0.55rem 1.35rem',
+                        background: '#108a00',
+                        color: '#ffffff',
+                        fontFamily: 'inherit',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Get paid now
+                    </button>
+                  </div>
+                </div>
+
+                {/* Payout schedule card */}
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '1.35rem',
+                    minHeight: '190px',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Payout schedule
+                    </h3>
+                    <div style={{ fontSize: '0.92rem', color: 'var(--rf-slate-400)' }}>
+                      {isScout ? 'On milestone release' : 'Weekly'}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.92rem', color: 'var(--rf-cream)' }}>
+                    Terms: <strong>Standard escrow</strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Withdrawal methods card */}
+              <div
+                style={{
+                  background: 'var(--rf-bg-card)',
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: '16px',
+                  padding: '1.75rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '1.5rem',
+                  minHeight: '190px',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Withdrawal methods
+                  </h3>
+                  {wallet?.payout_methods && wallet.payout_methods.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.35rem' }}>
+                      {wallet.payout_methods.map(method => (
+                        <div
+                          key={method.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            flexWrap: 'wrap',
+                            gap: '0.75rem',
+                            padding: '0.85rem 1rem',
+                            borderRadius: '12px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-deep)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', minWidth: 0 }}>
+                            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              {method.institution_name} ({method.currency}) {method.is_default ? '• Default' : ''}
+                            </div>
+                            <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                              {method.masked_identifier} • {method.account_holder_name}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                            {!method.is_default && (
+                              <button
+                                type="button"
+                                onClick={() => setDefaultPayoutMethod(userId, method.id)}
+                                style={{
+                                  border: 0,
+                                  background: 'transparent',
+                                  color: '#108a00',
+                                  padding: 0,
+                                  fontFamily: 'inherit',
+                                  fontSize: '0.84rem',
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Set default
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => deletePayoutMethod(userId, method.id)}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                color: 'var(--rf-slate-400)',
+                                padding: 0,
+                                fontFamily: 'inherit',
+                                fontSize: '0.84rem',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                      You haven&apos;t set up any withdrawal methods yet. Add a bank account or mobile money wallet to withdraw your earnings on Refeir.
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPayoutModal(true)}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: '#108a00',
+                      padding: 0,
+                      fontFamily: 'inherit',
+                      fontSize: '0.94rem',
+                      fontWeight: 600,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Plus size={18} />
+                    <span>Add a payout method</span>
+                  </button>
+                </div>
+              </div>
+            </div>
             ) : (
             <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
