@@ -46,7 +46,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -62,7 +62,17 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=membership')) return 'MEMBERSHIP';
     if (query.includes('tab=identity') || query.includes('tab=verification')) return 'IDENTITY_VERIFICATION';
     if (query.includes('tab=notifications')) return 'NOTIFICATION_SETTINGS';
+    if (query.includes('tab=tax')) return 'TAX_INFO';
     return 'ALL';
+  });
+  const [taxInfoUnlocked, setTaxInfoUnlocked] = useState(false);
+  const [taxPasswordInput, setTaxPasswordInput] = useState('');
+  const [taxResidenceForm, setTaxResidenceForm] = useState({
+    country: '',
+    address1: '',
+    address2: '',
+    city: '',
+    postalCode: '',
   });
   const [notifTab, setNotifTab] = useState<'MESSAGES' | 'EMAIL_UPDATES'>('MESSAGES');
   const [msgNotifSettings, setMsgNotifSettings] = useState({
@@ -475,7 +485,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     );
   }
 
-  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP' || activeSection === 'IDENTITY_VERIFICATION' || activeSection === 'NOTIFICATION_SETTINGS') {
+  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP' || activeSection === 'IDENTITY_VERIFICATION' || activeSection === 'NOTIFICATION_SETTINGS' || activeSection === 'TAX_INFO') {
     const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
       { label: 'My info', section: 'MY_INFO' },
       { label: 'Billing & Payments', section: 'BILLING' },
@@ -485,7 +495,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
       { label: 'My Referrals', path: '/scout-links' },
       { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
       { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
-      { label: 'Tax Information', section: 'TAX' },
+      { label: 'Tax Information', section: 'TAX_INFO' },
       { label: 'Connected Services', section: 'PAYOUT' },
     ];
 
@@ -588,7 +598,400 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               })}
             </nav>
 
-            {activeSection === 'NOTIFICATION_SETTINGS' ? (
+            {activeSection === 'TAX_INFO' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.75rem', position: 'relative' }}>
+                <div>
+                  <h2 style={{ margin: '0 0 0.55rem', fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Tax information
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
+                    We&apos;re required to comply with the tax laws of the countries where we do business. Providing your tax information helps ensure accurate tax reporting and support payment processing. Learn more in our{' '}
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/help')}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: 'var(--rf-cream)',
+                        textDecoration: 'underline',
+                        padding: 0,
+                        fontFamily: 'inherit',
+                        fontSize: 'inherit',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      help article
+                    </button>
+                    .
+                  </p>
+                </div>
+
+                {!taxInfoUnlocked ? (
+                  <>
+                    {/* Skeleton background while locked */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }} aria-hidden="true">
+                      <div style={{ height: '18px', borderRadius: '8px', background: 'rgba(148, 163, 184, 0.16)' }} />
+                      <div style={{ height: '110px', borderRadius: '14px', background: 'rgba(148, 163, 184, 0.14)' }} />
+                      <div style={{ height: '18px', borderRadius: '8px', background: 'rgba(148, 163, 184, 0.16)' }} />
+                      <div style={{ height: '110px', borderRadius: '14px', background: 'rgba(148, 163, 184, 0.14)' }} />
+                    </div>
+
+                    {/* Re-enter password modal */}
+                    <div
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Re-enter password"
+                      style={{
+                        position: 'fixed',
+                        inset: 0,
+                        zIndex: 80,
+                        background: 'rgba(15, 23, 42, 0.45)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '1rem',
+                      }}
+                    >
+                      <form
+                        onSubmit={e => {
+                          e.preventDefault();
+                          setTaxInfoUnlocked(true);
+                          setTaxPasswordInput('');
+                        }}
+                        style={{
+                          width: '100%',
+                          maxWidth: 'min(calc(100vw - 1rem), 490px)',
+                          background: 'var(--rf-bg-card)',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '18px',
+                          padding: '1.75rem',
+                          boxShadow: '0 22px 48px rgba(15, 23, 42, 0.25)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '1.15rem',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            Re-enter password
+                          </h3>
+                          <button
+                            type="button"
+                            aria-label="Close password prompt"
+                            onClick={() => setActiveSection('MY_INFO')}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              color: 'var(--rf-slate-400)',
+                              fontSize: '1.5rem',
+                              lineHeight: 1,
+                              cursor: 'pointer',
+                              padding: '0.15rem 0.35rem',
+                            }}
+                          >
+                            &times;
+                          </button>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Email</span>
+                          <span style={{ fontSize: '0.88rem', color: 'var(--rf-cream)' }}>{maskedEmail}</span>
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate('/login')}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                color: 'var(--rf-cream)',
+                                textDecoration: 'underline',
+                                padding: 0,
+                                fontFamily: 'inherit',
+                                fontSize: '0.82rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Not you?
+                            </button>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            Password
+                          </label>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.55rem',
+                              border: '1px solid var(--rf-navy-border)',
+                              borderRadius: '10px',
+                              padding: '0.55rem 0.85rem',
+                              background: 'var(--rf-bg-deep)',
+                            }}
+                          >
+                            <Lock size={16} color="var(--rf-slate-400)" style={{ flexShrink: 0 }} />
+                            <input
+                              type="password"
+                              required
+                              value={taxPasswordInput}
+                              onChange={e => setTaxPasswordInput(e.target.value)}
+                              placeholder="Enter your password"
+                              style={{
+                                border: 0,
+                                outline: 'none',
+                                background: 'transparent',
+                                color: 'var(--rf-cream)',
+                                fontFamily: 'inherit',
+                                fontSize: '16px',
+                                width: '100%',
+                                minWidth: 0,
+                              }}
+                            />
+                          </div>
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => setActiveSection('PASSWORD_SECURITY')}
+                              style={{
+                                border: 0,
+                                background: 'transparent',
+                                color: 'var(--rf-cream)',
+                                textDecoration: 'underline',
+                                padding: 0,
+                                fontFamily: 'inherit',
+                                fontSize: '0.82rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Forgot password?
+                            </button>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '1rem', marginTop: '0.5rem' }}>
+                          <button
+                            type="button"
+                            onClick={() => setActiveSection('MY_INFO')}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              color: 'var(--rf-cream)',
+                              padding: '0.55rem 0.75rem',
+                              fontFamily: 'inherit',
+                              fontSize: '0.9rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            style={{
+                              border: 0,
+                              borderRadius: '999px',
+                              background: '#108a00',
+                              color: '#ffffff',
+                              padding: '0.6rem 1.45rem',
+                              fontFamily: 'inherit',
+                              fontSize: '0.9rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Continue
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </>
+                ) : (
+                  <form
+                    onSubmit={e => {
+                      e.preventDefault();
+                      showToast('Tax Information Saved', 'Your tax residence address has been updated for invoices.', 'SUCCESS');
+                    }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
+                  >
+                    <div>
+                      <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.25rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                        Tax residence
+                      </h3>
+                      <p style={{ margin: '0 0 0.65rem', fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                        This address will be displayed on invoices.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTaxResidenceForm(prev => ({
+                            ...prev,
+                            country: personalForm.country || 'Nigeria',
+                            city: personalForm.city || 'Lagos',
+                            address1: prev.address1 || '14 Adeola Odeku Street',
+                          }));
+                          showToast('Profile Address Applied', 'Populated tax residence from your profile.', 'INFO');
+                        }}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: '#108a00',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.9rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Use my profile address
+                      </button>
+                    </div>
+
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', maxWidth: '340px' }}>
+                      <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Country</span>
+                      <select
+                        value={taxResidenceForm.country}
+                        onChange={e => setTaxResidenceForm(p => ({ ...p, country: e.target.value }))}
+                        style={{
+                          width: '100%',
+                          padding: '0.62rem 0.9rem',
+                          borderRadius: '10px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-card)',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '0.9rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <option value="">Select country</option>
+                        <option value="Nigeria">Nigeria</option>
+                        <option value="Ghana">Ghana</option>
+                        <option value="Kenya">Kenya</option>
+                        <option value="South Africa">South Africa</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="United States">United States</option>
+                        <option value="Canada">Canada</option>
+                      </select>
+                    </label>
+
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Address line 1</span>
+                      <input
+                        type="text"
+                        value={taxResidenceForm.address1}
+                        onChange={e => setTaxResidenceForm(p => ({ ...p, address1: e.target.value }))}
+                        style={{
+                          width: '100%',
+                          padding: '0.62rem 0.9rem',
+                          borderRadius: '10px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-card)',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '16px',
+                        }}
+                      />
+                    </label>
+
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Address line 2 - optional</span>
+                      <input
+                        type="text"
+                        value={taxResidenceForm.address2}
+                        onChange={e => setTaxResidenceForm(p => ({ ...p, address2: e.target.value }))}
+                        style={{
+                          width: '100%',
+                          padding: '0.62rem 0.9rem',
+                          borderRadius: '10px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-card)',
+                          color: 'var(--rf-cream)',
+                          fontFamily: 'inherit',
+                          fontSize: '16px',
+                        }}
+                      />
+                    </label>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>City</span>
+                        <input
+                          type="text"
+                          value={taxResidenceForm.city}
+                          onChange={e => setTaxResidenceForm(p => ({ ...p, city: e.target.value }))}
+                          style={{
+                            width: '100%',
+                            padding: '0.62rem 0.9rem',
+                            borderRadius: '10px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-card)',
+                            color: 'var(--rf-cream)',
+                            fontFamily: 'inherit',
+                            fontSize: '16px',
+                          }}
+                        />
+                      </label>
+
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Postal code</span>
+                        <input
+                          type="text"
+                          value={taxResidenceForm.postalCode}
+                          onChange={e => setTaxResidenceForm(p => ({ ...p, postalCode: e.target.value }))}
+                          style={{
+                            width: '100%',
+                            padding: '0.62rem 0.9rem',
+                            borderRadius: '10px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-card)',
+                            color: 'var(--rf-cream)',
+                            fontFamily: 'inherit',
+                            fontSize: '16px',
+                          }}
+                        />
+                      </label>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '1rem', marginTop: '0.75rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => setTaxInfoUnlocked(false)}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          padding: '0.55rem 0.75rem',
+                          fontFamily: 'inherit',
+                          fontSize: '0.9rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        style={{
+                          border: 0,
+                          borderRadius: '999px',
+                          background: '#108a00',
+                          color: '#ffffff',
+                          padding: '0.6rem 1.45rem',
+                          fontFamily: 'inherit',
+                          fontSize: '0.9rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            ) : activeSection === 'NOTIFICATION_SETTINGS' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
                 <div>
                   <h2 style={{ margin: '0 0 1rem', fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
