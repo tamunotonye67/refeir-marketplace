@@ -1082,7 +1082,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                 Everything you need to know about payments
               </span>
             </div>
-            <svg width="88" height="78" viewBox="0 0 88 78" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <svg width="106" height="94" viewBox="0 0 88 78" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
               <rect x="24" y="16" width="38" height="24" rx="4" transform="rotate(-14 24 16)" fill="#ec4899" opacity="0.85" />
               <path d="M54 34V25C54 18.9249 58.9249 14 65 14C71.0751 14 76 18.9249 76 25V34" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
               <rect x="48" y="34" width="34" height="32" rx="6" fill="#d97706" />
@@ -1122,7 +1122,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                 How to set up your preferred billing method
               </span>
             </div>
-            <svg width="88" height="78" viewBox="0 0 88 78" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <svg width="106" height="94" viewBox="0 0 88 78" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
               <rect x="24" y="18" width="46" height="30" rx="5" transform="rotate(14 24 18)" fill="#a78bfa" />
               <rect x="12" y="32" width="48" height="32" rx="5" fill="#22c55e" />
               <rect x="12" y="40" width="48" height="7" fill="#15803d" />
@@ -1158,7 +1158,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                 Keep yourself and others safe on Refeir
               </span>
             </div>
-            <svg width="96" height="84" viewBox="0 0 96 84" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <svg width="114" height="100" viewBox="0 0 96 84" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
               <circle cx="48" cy="42" r="22" fill="#86efac" />
               <path d="M36 30C42 26 54 28 58 36C62 44 54 56 44 56C36 56 30 48 32 38Z" fill="#22c55e" />
               <circle cx="24" cy="44" r="10" fill="#ec4899" />
