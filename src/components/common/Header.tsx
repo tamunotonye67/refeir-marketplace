@@ -965,30 +965,20 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                     </div>
                   </>
                 ) : currentUser.active_role === 'CLIENT' ? (
-                  /* --- 3. CLIENT NAVIGATION --- */
+                  /* --- 3. CLIENT NAVIGATION (matches New main menu) --- */
                   <>
-                    {/* Direct Dashboard */}
-                    <button
-                      className={`rf-nav-dropdown-trigger ${currentPath === '/dashboard/client' ? 'active' : ''}`}
-                      onClick={() => handleLinkClick('/dashboard/client')}
-                      style={{ fontWeight: 700 }}
-                    >
-                      <LayoutDashboard size={14} style={{ marginRight: '0.2rem' }} />
-                      <span>Dashboard</span>
-                    </button>
-
-                    {/* My Projects (Flyout) */}
+                    {/* Jobs (Flyout) */}
                     <div
                       className="rf-nav-dropdown-wrapper"
                       onMouseEnter={() => handleMouseEnter('projects')}
                       onMouseLeave={handleMouseLeave}
                     >
                       <button
-                        className={`rf-nav-dropdown-trigger ${activeDropdown === 'projects' ? 'active' : ''}`}
+                        className={`rf-nav-dropdown-trigger ${activeDropdown === 'projects' || currentPath.startsWith('/post-job') || currentPath.startsWith('/hiring') || currentPath.startsWith('/timesheets') || currentPath.startsWith('/work-diaries') ? 'active' : ''}`}
                         onClick={() => handleDropdownClick('projects')}
                         aria-expanded={activeDropdown === 'projects'}
                       >
-                        <span>My Projects</span>
+                        <span>Jobs</span>
                         <ChevronDown size={13} className="chevron" />
                       </button>
 
@@ -999,74 +989,84 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           onMouseEnter={() => handleMouseEnter('projects')}
                           onMouseLeave={handleMouseLeave}
                         >
-                          {renderNavFlyoutItem(<FileText size={15} />, 'Post a Job', 'Launch 6-step job brief or Refrica AI', () => handleLinkClick('/post-job'))}
-                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Hiring & Job Posts', 'Manage active posts, proposals & hires', () => handleLinkClick('/hiring'))}
-                          {renderNavFlyoutItem(<FolderKanban size={15} />, 'Contracts & Deals', 'Live milestone protected contracts', () => handleLinkClick('/orders'))}
-                          {renderNavFlyoutItem(<Wallet size={15} />, 'Escrow & Invoices', 'Trust Vault & tax-compliant receipts', () => handleLinkClick('/wallet'))}
+                          {renderNavFlyoutItem(<FileText size={15} />, 'Post a job', 'Launch 6-step job brief', () => handleLinkClick('/post-job'))}
+                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Hiring', 'Manage active posts, proposals & hires', () => handleLinkClick('/hiring'))}
+                          {renderNavFlyoutItem(<FolderKanban size={15} />, 'Contracts', 'Live milestone protected contracts', () => handleLinkClick('/hiring?tab=contracts'))}
+                          {renderNavFlyoutItem(<Clock size={15} />, 'Timesheets', 'Review hourly logs and approvals', () => handleLinkClick('/timesheets'))}
+                          {renderNavFlyoutItem(<FileText size={15} />, 'Work diaries', 'Inspect verified work diary snapshots', () => handleLinkClick('/work-diaries'))}
                         </div>
                       )}
                     </div>
 
-                    {/* Talent Pipeline (Flyout) */}
+                    {/* Talents (Flyout) */}
                     <div
                       className="rf-nav-dropdown-wrapper"
                       onMouseEnter={() => handleMouseEnter('talent-pipeline')}
                       onMouseLeave={handleMouseLeave}
                     >
                       <button
-                        className={`rf-nav-dropdown-trigger ${activeDropdown === 'talent-pipeline' ? 'active' : ''}`}
+                        className={`rf-nav-dropdown-trigger ${activeDropdown === 'talent-pipeline' || currentPath.startsWith('/talents') || currentPath.startsWith('/marketplace') ? 'active' : ''}`}
                         onClick={() => handleDropdownClick('talent-pipeline')}
                         aria-expanded={activeDropdown === 'talent-pipeline'}
                       >
-                        <span>Talent Pipeline</span>
+                        <span>Talents</span>
                         <ChevronDown size={13} className="chevron" />
                       </button>
 
                       {activeDropdown === 'talent-pipeline' && (
                         <div
                           className={`rf-nav-flyout-panel ${switchDirection === 'right' ? 'is-switch-right' : switchDirection === 'left' ? 'is-switch-left' : ''}`}
-                          style={{ minWidth: '285px' }}
+                          style={{ minWidth: '275px' }}
                           onMouseEnter={() => handleMouseEnter('talent-pipeline')}
                           onMouseLeave={handleMouseLeave}
                         >
-                          {renderNavFlyoutItem(<UserCheck size={15} />, 'Find Freelancers', 'Search vetted talent & agencies', () => handleLinkClick('/marketplace'))}
-                          {renderNavFlyoutItem(<Star size={15} />, 'Saved Shortlists', 'Curated talent bookmarks in 54 nations', () => handleLinkClick('/marketplace?tab=saved'))}
-                          {renderNavFlyoutItem(<MessageSquare size={15} />, 'Contacts & Chats', 'Real-time scoping & negotiation chat', () => handleLinkClick('/messages'))}
-                          {renderNavFlyoutHeading('Refrica Intelligence', true)}
-                          {renderNavFlyoutItem(<RefeirAiIcon size={15} />, 'Refrica AI', 'Guided hiring assistant & smart matching', () => handleLinkClick('/ai-wizards'), 'AI', true)}
+                          {renderNavFlyoutItem(<UserCheck size={15} />, 'Hired talents', 'Active & past hires across teams', () => handleLinkClick('/talents?tab=hired'))}
+                          {renderNavFlyoutItem(<Star size={15} />, 'Saved talents', 'Your saved talent shortlists', () => handleLinkClick('/talents'))}
+                          {renderNavFlyoutItem(<Search size={15} />, 'Search for talents', 'Discover vetted talent across 54 nations', () => handleLinkClick('/marketplace'))}
+                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Direct contracts', 'Invite and contract talent directly', () => handleLinkClick('/talents?tab=direct'))}
                         </div>
                       )}
                     </div>
 
-                    {/* Hiring Analytics (Flyout) */}
+                    {/* Payments (Flyout) */}
                     <div
                       className="rf-nav-dropdown-wrapper"
                       onMouseEnter={() => handleMouseEnter('hiring-analytics')}
                       onMouseLeave={handleMouseLeave}
                     >
                       <button
-                        className={`rf-nav-dropdown-trigger ${activeDropdown === 'hiring-analytics' ? 'active' : ''}`}
+                        className={`rf-nav-dropdown-trigger ${activeDropdown === 'hiring-analytics' || currentPath.startsWith('/wallet') ? 'active' : ''}`}
                         onClick={() => handleDropdownClick('hiring-analytics')}
                         aria-expanded={activeDropdown === 'hiring-analytics'}
                       >
-                        <span>Hiring Analytics</span>
+                        <span>Payments</span>
                         <ChevronDown size={13} className="chevron" />
                       </button>
 
                       {activeDropdown === 'hiring-analytics' && (
                         <div
                           className={`rf-nav-flyout-panel ${switchDirection === 'right' ? 'is-switch-right' : switchDirection === 'left' ? 'is-switch-left' : ''}`}
-                          style={{ minWidth: '280px' }}
+                          style={{ minWidth: '275px' }}
                           onMouseEnter={() => handleMouseEnter('hiring-analytics')}
                           onMouseLeave={handleMouseLeave}
                         >
-                          {renderNavFlyoutItem(<BarChart3 size={15} />, 'Spend & Escrow Overview', 'Budget utilization & escrow balances', () => handleLinkClick('/dashboard/client'))}
-                          {renderNavFlyoutItem(<Zap size={15} />, 'Delivery Velocity', 'Contract turnaround & acceptance rate', () => handleLinkClick('/dashboard/client'))}
-                          {renderNavFlyoutHeading('Talent Sourcing')}
-                          {renderNavFlyoutItem(<TrendingUp size={15} />, 'Market Rate Benchmark', 'Pan-African talent pricing index', () => handleLinkClick('/pricing'))}
+                          {renderNavFlyoutItem(<BarChart3 size={15} />, 'Weekly summary', 'Hourly & fixed-price weekly breakdown', () => handleLinkClick('/wallet?tab=weekly-summary'))}
+                          {renderNavFlyoutItem(<Wallet size={15} />, 'Transactions', 'Payments & charges history', () => handleLinkClick('/wallet?tab=transactions'))}
+                          {renderNavFlyoutItem(<TrendingUp size={15} />, 'Budgets', 'Budgets & activity codes', () => handleLinkClick('/wallet?tab=budgets'))}
+                          {renderNavFlyoutItem(<FileText size={15} />, 'Custom export', 'Generate CSV & PDF spend exports', () => handleLinkClick('/wallet?tab=custom-export'))}
                         </div>
                       )}
                     </div>
+
+                    {/* Direct Chats */}
+                    <button
+                      className={`rf-nav-dropdown-trigger ${currentPath.startsWith('/messages') ? 'active' : ''}`}
+                      onClick={() => handleLinkClick('/messages')}
+                      style={{ fontWeight: 700 }}
+                    >
+                      <MessageSquare size={14} style={{ marginRight: '0.2rem' }} />
+                      <span>Chats</span>
+                    </button>
                   </>
                 ) : (
                   /* --- 4. ADMIN NAVIGATION --- */
