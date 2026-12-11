@@ -1278,3 +1278,112 @@
   }
 }
 
+/* ---------- Referral Links 3-Step Modal ---------- */
+.rf-cr-modal-backdrop.is-blurred {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.rf-cr-links-empty-box {
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rf-cr-links-empty-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+.rf-cr-links-empty-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--rf-slate-400);
+  max-width: 360px;
+}
+
+.rf-cr-links-preview-box {
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 10px;
+  padding: 0.78rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.rf-cr-links-preview-label {
+  font-size: 0.78rem;
+  color: var(--rf-slate-400);
+}
+
+.rf-cr-links-preview-url {
+  font-size: 0.85rem;
+  color: var(--rf-cream);
+  word-break: break-all;
+}
+
+.rf-cr-links-ready-card {
+  width: 100%;
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  padding: 1.15rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rf-cr-links-ready-code {
+  font-family: var(--rf-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  letter-spacing: 0.02em;
+}
+
+.rf-cr-links-ready-url {
+  font-size: 0.84rem;
+  color: var(--rf-slate-400);
+  word-break: break-all;
+}
+
+.rf-cr-links-make-btn {
+  border: 0;
+  background: transparent;
+  color: #108a00;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.rf-cr-links-make-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rf-cr-links-item {
+  border: 1px solid var(--rf-navy-border);
+  background: var(--rf-bg-deep);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+

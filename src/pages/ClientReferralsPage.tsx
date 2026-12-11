@@ -201,17 +201,10 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       const saved = localStorage.getItem(storageKeyLinks);
       if (saved) {
         const parsed = JSON.parse(saved) as ClientReferralLink[];
-        if (parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch {}
-    return [
-      {
-        id: 'default-link',
-        label: 'Primary client referral link',
-        code: defaultCode,
-        createdAt: new Date().toISOString().split('T')[0],
-      },
-    ];
+    return [];
   });
 
   useEffect(() => {
@@ -256,9 +249,11 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const revenueDropdownRef = useRef<HTMLDivElement | null>(null);
   const referralsSectionRef = useRef<HTMLElement | null>(null);
 
-  // Links modal state
+  // 3-step Links modal state
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [newLinkLabel, setNewLinkLabel] = useState('');
+  const [linksStep, setLinksStep] = useState<'LIST' | 'CREATE' | 'READY'>('LIST');
+  const [linkCodeInput, setLinkCodeInput] = useState('');
+  const [createdReadyLink, setCreatedReadyLink] = useState<ClientReferralLink | null>(null);
 
   const openEmailInviteWizard = () => {
     setInviteStep(1);
@@ -268,6 +263,13 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     setInviteEmail('');
     setOpenRevenueDropdown(false);
     setShowInviteModal(true);
+  };
+
+  const openLinksModal = () => {
+    setLinksStep('LIST');
+    setLinkCodeInput('');
+    setCreatedReadyLink(null);
+    setShowLinksModal(true);
   };
 
   useEffect(() => {
@@ -320,16 +322,8 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
         ? window.location.origin
         : 'https://refeir-marketplace.vercel.app';
     const primaryCode = links[0]?.code || defaultCode;
-    return `${origin}/r/${primaryCode}`;
+    return `${origin}/signup?ref=${encodeURIComponent(primaryCode)}`;
   }, [links, defaultCode]);
-
-  const buildUrlForCode = (code: string) => {
-    const origin =
-      typeof window !== 'undefined' && window.location.origin
-        ? window.location.origin
-        : 'https://refeir-marketplace.vercel.app';
-    return `${origin}/r/${code}`;
-  };
 
   // Totals
   const totalEarned = useMemo(
@@ -556,20 +550,55 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     );
   };
 
-  const handleCreateCustomLink = (e: React.FormEvent) => {
+  const displayLinkHost = useMemo(() => {
+    if (typeof window !== 'undefined' && window.location.host) {
+      return window.location.host;
+    }
+    return 'refeir.africa';
+  }, []);
+
+  const buildUrlForCode = (code: string) => {
+    const origin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : 'https://refeir-marketplace.vercel.app';
+    return `${origin}/signup?ref=${encodeURIComponent(code)}`;
+  };
+
+  const handleGenerateSuggestedCode = () => {
+    const baseRaw = (currentUser?.first_name || partnerDisplayName || 'REFEIR')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase()
+      .slice(0, 10);
+    const base = baseRaw.length >= 4 ? baseRaw : `${baseRaw}REF`.slice(0, 6);
+    const suffix = String(Math.floor(10 + Math.random() * 89));
+    const candidate = `${base}${suffix}`.slice(0, 20);
+    setLinkCodeInput(candidate);
+  };
+
+  const handleCreateLinkCode = (e: React.FormEvent) => {
     e.preventDefault();
-    const label = newLinkLabel.trim();
-    if (!label) return;
-    const code = buildClientCode(`${defaultCode}-${label}-${Date.now()}`);
+    const cleaned = linkCodeInput.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    if (cleaned.length < 4 || cleaned.length > 20) return;
+
+    const existing = links.find(l => l.code.toUpperCase() === cleaned);
+    if (existing) {
+      setCreatedReadyLink(existing);
+      setLinksStep('READY');
+      return;
+    }
+
     const next: ClientReferralLink = {
       id: `link-${Date.now()}`,
-      label,
-      code,
+      label: cleaned,
+      code: cleaned,
       createdAt: new Date().toISOString().split('T')[0],
     };
     setLinks(prev => [next, ...prev]);
-    setNewLinkLabel('');
-    showToast('Link Created', `"${label}" referral link is ready to share.`, 'SUCCESS');
+    setCreatedReadyLink(next);
+    setLinkCodeInput('');
+    setLinksStep('READY');
+    showToast('Link Created', `Your referral code ${cleaned} is ready to share.`, 'SUCCESS');
   };
 
   const hoveredPoint = hoveredPointIdx !== null ? plottedPoints[hoveredPointIdx] : null;
@@ -1124,7 +1153,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
               <button
                 type="button"
                 className="rf-cr-btn-secondary"
-                onClick={() => setShowLinksModal(true)}
+                onClick={openLinksModal}
               >
                 Links
               </button>
@@ -1428,154 +1457,234 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
         );
       })()}
 
-      {/* Modal 2: Client Referral Links */}
-      {showLinksModal && (
-        <div
-          className="rf-cr-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Your client referral links"
-          onClick={e => {
-            if (e.target === e.currentTarget) setShowLinksModal(false);
-          }}
-        >
-          <div className="rf-cr-modal">
-            <div className="rf-cr-modal-head">
-              <div>
-                <h3 className="rf-cr-modal-title">Client referral links</h3>
-                <p className="rf-cr-modal-sub">
-                  Share your link with other businesses looking to hire vetted talent on Refeir.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="rf-cr-modal-close"
-                aria-label="Close links modal"
-                onClick={() => setShowLinksModal(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
+      {/* Modal 2: Referral links (3-Step Flow) */}
+      {showLinksModal && (() => {
+        const sanitizedCode = linkCodeInput.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 20);
+        const isCodeValid = sanitizedCode.length >= 4 && sanitizedCode.length <= 20;
+        const previewCode = sanitizedCode || 'YOURNAME';
+        const readyTarget = createdReadyLink || links[0] || null;
+        const readyUrl = readyTarget ? buildUrlForCode(readyTarget.code) : '';
+        const readyDisplayUrl = readyTarget ? `${displayLinkHost}/signup?ref=${readyTarget.code}` : '';
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              {links.map(link => {
-                const url = buildUrlForCode(link.code);
-                return (
-                  <div key={link.id} className="rf-cr-field">
-                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                      <span>{link.label}</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
-                        {link.code}
-                      </span>
-                    </label>
-                    <div className="rf-cr-link-row">
-                      <span className="rf-cr-link-text">{url}</span>
-                      <button
-                        type="button"
-                        className="rf-cr-btn-primary"
-                        style={{ padding: '0.42rem 0.78rem', fontSize: '0.8rem', flexShrink: 0 }}
-                        onClick={() => handleCopyText(url, link.id, link.label)}
-                      >
-                        {copiedId === link.id ? <Check size={14} /> : <Copy size={14} />}
-                        <span>{copiedId === link.id ? 'Copied' : 'Copy'}</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Quick Share */}
-            <div className="rf-cr-field">
-              <label>Quick share</label>
-              <div className="rf-cr-share-row">
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(
-                    `We hire vetted African talent on Refeir. Join through my client invite link: ${primaryLinkUrl}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rf-cr-btn-secondary"
-                  style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.48rem 0.85rem' }}
+        return (
+          <div
+            className="rf-cr-modal-backdrop is-blurred"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Referral links"
+            onClick={e => {
+              if (e.target === e.currentTarget) setShowLinksModal(false);
+            }}
+          >
+            <div className="rf-cr-modal">
+              <div className="rf-cr-modal-head">
+                <h3 className="rf-cr-modal-title">Referral links</h3>
+                <button
+                  type="button"
+                  className="rf-cr-modal-close"
+                  aria-label="Close links modal"
+                  onClick={() => setShowLinksModal(false)}
                 >
-                  <Share2 size={14} />
-                  <span>WhatsApp</span>
-                </a>
-                <a
-                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(primaryLinkUrl)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rf-cr-btn-secondary"
-                  style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.48rem 0.85rem' }}
-                >
-                  <Link2 size={14} />
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href={`mailto:?subject=${encodeURIComponent(
-                    'Hire vetted talent on Refeir'
-                  )}&body=${encodeURIComponent(
-                    `Hi,\n\nWe use Refeir to hire vetted African talent safely with milestone escrow. You can sign up with my client invite link:\n${primaryLinkUrl}`
-                  )}`}
-                  className="rf-cr-btn-secondary"
-                  style={{ textDecoration: 'none', fontSize: '0.82rem', padding: '0.48rem 0.85rem' }}
-                >
-                  <Mail size={14} />
-                  <span>Email</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Optional Custom Campaign Link */}
-            <form
-              onSubmit={handleCreateCustomLink}
-              style={{
-                borderTop: '1px solid var(--rf-navy-border)',
-                paddingTop: '0.9rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.55rem',
-              }}
-            >
-              <label htmlFor="rf-cr-new-link" style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                Create labeled tracking link
-              </label>
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <input
-                  id="rf-cr-new-link"
-                  type="text"
-                  className="rf-cr-input"
-                  style={{ flex: '1 1 180px' }}
-                  value={newLinkLabel}
-                  onChange={e => setNewLinkLabel(e.target.value)}
-                  placeholder="e.g. Founder Slack, Newsletter"
-                />
-                <button type="submit" className="rf-cr-btn-secondary" style={{ flexShrink: 0 }}>
-                  <Plus size={15} />
-                  <span>Add link</span>
+                  <X size={18} />
                 </button>
               </div>
-            </form>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.55rem',
-                fontSize: '0.8rem',
-                color: 'var(--rf-slate-400)',
-                background: 'var(--rf-bg-deep)',
-                border: '1px solid var(--rf-navy-border)',
-                borderRadius: '10px',
-                padding: '0.65rem 0.8rem',
-              }}
-            >
-              <ShieldCheck size={16} color="#108a00" style={{ flexShrink: 0 }} />
-              <span>90-day client attribution: rewards track automatically when referred businesses fund paid milestones.</span>
+              {linksStep === 'LIST' && (
+                <>
+                  {links.length === 0 ? (
+                    <>
+                      <div className="rf-cr-links-empty-box">
+                        <h4 className="rf-cr-links-empty-title">You do not have a link yet</h4>
+                        <p className="rf-cr-links-empty-sub">
+                          Create one and share it with businesses you know. When they sign up through it, they count as your referral.
+                        </p>
+                      </div>
+
+                      <div className="rf-cr-modal-foot">
+                        <button
+                          type="button"
+                          className="rf-cr-btn-primary"
+                          onClick={() => {
+                            setLinkCodeInput('');
+                            setLinksStep('CREATE');
+                          }}
+                        >
+                          Create my link
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                        {links.map(link => {
+                          const url = buildUrlForCode(link.code);
+                          return (
+                            <div key={link.id} className="rf-cr-links-item">
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--rf-cream)' }}>
+                                  {link.code}
+                                </div>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)', wordBreak: 'break-all' }}>
+                                  {displayLinkHost}/signup?ref={link.code}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className="rf-cr-btn-secondary"
+                                style={{ padding: '0.42rem 0.78rem', fontSize: '0.8rem', flexShrink: 0 }}
+                                onClick={() => handleCopyText(url, link.id, `Referral link (${link.code})`)}
+                              >
+                                {copiedId === link.id ? <Check size={14} /> : <Copy size={14} />}
+                                <span>{copiedId === link.id ? 'Copied' : 'Copy link'}</span>
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="rf-cr-modal-foot">
+                        <button
+                          type="button"
+                          className="rf-cr-btn-primary"
+                          onClick={() => {
+                            setLinkCodeInput('');
+                            setLinksStep('CREATE');
+                          }}
+                        >
+                          <Plus size={15} />
+                          <span>Create new link</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+
+              {linksStep === 'CREATE' && (
+                <form
+                  onSubmit={handleCreateLinkCode}
+                  style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
+                >
+                  <div>
+                    <button
+                      type="button"
+                      className="rf-cr-btn-secondary"
+                      style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}
+                      onClick={() => setLinksStep('LIST')}
+                    >
+                      Back
+                    </button>
+                  </div>
+
+                  <div>
+                    <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                      Create a new link
+                    </h4>
+                    <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                      Pick a code people will remember, like your name or your brand.
+                    </p>
+                  </div>
+
+                  <div className="rf-cr-field">
+                    <label htmlFor="rf-cr-link-code">Code</label>
+                    <input
+                      id="rf-cr-link-code"
+                      type="text"
+                      autoFocus
+                      maxLength={20}
+                      className="rf-cr-input"
+                      value={linkCodeInput}
+                      onChange={e =>
+                        setLinkCodeInput(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 20))
+                      }
+                      placeholder="YOURNAME"
+                    />
+                    <span className="rf-cr-wizard-helper">
+                      Letters and numbers only, 4 to 20 characters.
+                    </span>
+                  </div>
+
+                  <div className="rf-cr-links-preview-box">
+                    <span className="rf-cr-links-preview-label">Your link will be</span>
+                    <span className="rf-cr-links-preview-url">
+                      {displayLinkHost}/signup?ref=<strong>{previewCode}</strong>
+                    </span>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '0.75rem',
+                      marginTop: '0.25rem',
+                    }}
+                  >
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.83rem', color: 'var(--rf-slate-400)' }}>
+                      <span>No code in mind?</span>
+                      <button
+                        type="button"
+                        className="rf-cr-links-make-btn"
+                        onClick={handleGenerateSuggestedCode}
+                      >
+                        Make one for me
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="rf-cr-btn-primary"
+                      disabled={!isCodeValid}
+                      style={!isCodeValid ? { background: 'rgba(148, 163, 184, 0.22)', borderColor: 'transparent', color: 'var(--rf-slate-400)', cursor: 'not-allowed' } : undefined}
+                    >
+                      Create link
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {linksStep === 'READY' && readyTarget && (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', textAlign: 'center' }}>
+                  <CheckCircle2 size={38} color="#108a00" strokeWidth={1.75} aria-hidden="true" />
+
+                  <div>
+                    <h4 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                      Your link is ready
+                    </h4>
+                    <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                      Share it anywhere. Signups through it count as your referrals.
+                    </p>
+                  </div>
+
+                  <div className="rf-cr-links-ready-card">
+                    <div className="rf-cr-links-ready-code">{readyTarget.code}</div>
+                    <div className="rf-cr-links-ready-url">{readyDisplayUrl}</div>
+                  </div>
+
+                  <div className="rf-cr-modal-foot" style={{ width: '100%' }}>
+                    <button
+                      type="button"
+                      className="rf-cr-btn-secondary"
+                      onClick={() => setLinksStep('LIST')}
+                    >
+                      Back to links
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-cr-btn-primary"
+                      onClick={() => handleCopyText(readyUrl, `ready-${readyTarget.id}`, `Referral link (${readyTarget.code})`)}
+                    >
+                      {copiedId === `ready-${readyTarget.id}` ? <Check size={15} /> : <Copy size={15} />}
+                      <span>{copiedId === `ready-${readyTarget.id}` ? 'Copied' : 'Copy link'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Modal 3: How It Works */}
       {showHowItWorksModal && (
