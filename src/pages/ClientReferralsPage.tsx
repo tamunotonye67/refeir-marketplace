@@ -1297,7 +1297,11 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
             role="dialog"
             aria-modal="true"
             aria-label="Refer a business"
+            onClick={e => {
+              if (e.target === e.currentTarget) setShowInviteModal(false);
+            }}
           >
+            <div className="rf-cr-wizard-sheet">
             {/* Top Bar */}
             <div className="rf-cr-wizard-topbar">
               <div>
@@ -1507,6 +1511,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                   </div>
                 </div>
               )}
+            </div>
             </div>
           </div>,
           document.body
