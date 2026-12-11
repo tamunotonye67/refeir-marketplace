@@ -17,7 +17,6 @@ import { ScoutProfilePage } from './pages/ScoutProfilePage';
 import { JobBoardPage } from './pages/JobBoardPage';
 import { ScoutDashboard } from './pages/ScoutDashboard';
 import { TalentDashboard } from './pages/TalentDashboard';
-import { ClientDashboard } from './pages/ClientDashboard';
 import { ClientHomeView } from './components/client/ClientHomeView';
 import { ProjectWorkspace } from './pages/ProjectWorkspace';
 import { ReferralLandingPage } from './pages/ReferralLandingPage';
@@ -281,7 +280,7 @@ export const App: React.FC = () => {
       return (
         <ProjectWorkspace
           projectId={pId}
-          onBack={() => navigate('/dashboard/client')}
+          onBack={() => navigate('/dashboards')}
           onNavigate={navigate}
         />
       );
@@ -327,15 +326,10 @@ export const App: React.FC = () => {
           if (!currentUser.client_onboarding_completed) {
             return <RoleOnboardingGate targetRole="CLIENT" onNavigate={navigate} />;
           }
-          return (
-            <ClientDashboard
-              onNavigate={navigate}
-              onOpenProject={id => {
-                setSelectedProjectId(id);
-                navigate(`/projects/${id}`);
-              }}
-            />
-          );
+          if (window.location.pathname !== '/dashboards') {
+            window.history.replaceState({}, '', '/dashboards');
+          }
+          return <ClientHomeView onNavigate={navigate} />;
         }
         if (currentUser.active_role === 'TALENT' || currentUser.active_role === 'AGENCY') {
           if (currentUser.active_role === 'TALENT' && !currentUser.talent_onboarding_completed) {
@@ -448,20 +442,15 @@ export const App: React.FC = () => {
         return <ClientTalentsPage onNavigate={navigate} />;
       case '/dashboard/client':
         if (!currentUser) {
-          return <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />;
+          return <AuthGateWall pageName="Client Home" roleRequired="Client" onNavigate={navigate} />;
         }
         if (!currentUser.client_onboarding_completed) {
           return <ClientJobPostFlow onNavigate={navigate} />;
         }
-        return (
-          <ClientDashboard
-            onNavigate={navigate}
-            onOpenProject={id => {
-              setSelectedProjectId(id);
-              navigate(`/projects/${id}`);
-            }}
-          />
-        );
+        if (window.location.pathname !== '/dashboards') {
+          window.history.replaceState({}, '', '/dashboards');
+        }
+        return <ClientHomeView onNavigate={navigate} />;
       case '/wallet':
         if (!currentUser) {
           return <AuthGateWall pageName="Wallet" onNavigate={navigate} />;
@@ -523,7 +512,7 @@ export const App: React.FC = () => {
             navigate(`/talent/${targetTalent.id}`);
             return null;
           }
-          navigate('/dashboard/client');
+          navigate('/dashboards');
           return null;
         }
 

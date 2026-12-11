@@ -630,7 +630,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
     {
       title: 'Client Project Dashboard',
       role: 'CLIENT ESCROWS',
-      path: '/dashboard/client',
+      path: '/dashboards',
       icon: Briefcase,
       color: '#38BDF8',
       desc: 'Monitor milestone fundings, candidate shortlists, and approvals.'
@@ -759,7 +759,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
           <button
             onClick={() => {
               switchRole('CLIENT');
-              onNavigate('/dashboard/client');
+              onNavigate('/dashboards');
             }}
             className="rf-btn rf-admin-topbar-desktop-only"
             style={{

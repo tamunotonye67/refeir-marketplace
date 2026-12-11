@@ -1671,7 +1671,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
                 onClick={() =>
                   onNavigate(
                     isClient
-                      ? '/dashboard/client'
+                      ? '/dashboards'
                       : isScout
                         ? '/dashboard/scout'
                         : '/pricing'

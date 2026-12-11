@@ -598,7 +598,7 @@ export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }
                             type="button"
                             onClick={() => {
                               setOpenMenuId(null);
-                              onNavigate('/dashboard/client');
+                              onNavigate('/dashboards');
                             }}
                             style={{
                               border: 0,

@@ -167,7 +167,7 @@ export const HelpCenterHeader: React.FC<HelpCenterHeaderProps> = ({
 
                   <div className="rf-tsr-dd-section">
                     <div className="rf-tsr-dd-heading">Client</div>
-                    <button type="button" role="menuitem" className="rf-tsr-dd-item" onClick={() => go('/dashboard/client')}>
+                    <button type="button" role="menuitem" className="rf-tsr-dd-item" onClick={() => go('/dashboards')}>
                       How to post a job
                     </button>
                     <button type="button" role="menuitem" className="rf-tsr-dd-item" onClick={() => go('/orders')}>

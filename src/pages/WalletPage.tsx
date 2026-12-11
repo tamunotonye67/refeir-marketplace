@@ -2158,7 +2158,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
           </div>
           <button
             type="button"
-            onClick={() => onNavigate('/dashboard/client')}
+            onClick={() => onNavigate('/dashboards')}
             className="rf-wl-btn rf-wl-btn-outline rf-wl-btn-sm"
           >
             Dashboard

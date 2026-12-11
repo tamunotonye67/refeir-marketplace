@@ -54,7 +54,7 @@ export const ProfileSwitchGate: React.FC<ProfileSwitchGateProps> = ({
           color: '#38BDF8',
           bgColor: 'rgba(56, 189, 248, 0.12)',
           icon: Building2,
-          dashboardPath: '/dashboard/client'
+          dashboardPath: '/dashboards'
         };
       case 'ADMIN':
         return {

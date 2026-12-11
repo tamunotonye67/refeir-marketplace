@@ -312,7 +312,7 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
       title: 'Make a Hire',
       icon: <UserCheck size={22} />,
       description: 'Evaluate Proposals, Interview Specialists, Send an Offer',
-      path: '/dashboard/client'
+      path: '/dashboards'
     },
     {
       id: 'manage-contracts',

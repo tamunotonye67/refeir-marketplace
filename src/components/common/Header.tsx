@@ -160,7 +160,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
   const getRoleDashboardPath = (role?: string) => {
     const r = role || currentUser?.active_role;
     if (r === 'TALENT') return '/dashboard/talent';
-    if (r === 'CLIENT') return '/dashboard/client';
+    if (r === 'CLIENT') return '/dashboards';
     if (r === 'ADMIN') return '/admin';
     return '/dashboard/scout';
   };
@@ -3667,7 +3667,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                     <div className="rf-mobile-nav-section">
                       <button
                         className="rf-mobile-nav-trigger"
-                        onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/client'); }}
+                        onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboards'); }}
                       >
                         <span>Dashboard</span>
                       </button>
@@ -3692,7 +3692,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       {mobileExpandedSection === 'talent-escrow' && (
                         <div className="rf-mobile-nav-subitems">
                           <button onClick={() => { setShowMobileDrawer(false); onNavigate('/marketplace'); }} className="rf-mobile-nav-sublink">Browse Marketplace</button>
-                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/client'); }} className="rf-mobile-nav-sublink">Active Milestones</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboards'); }} className="rf-mobile-nav-sublink">Active Milestones</button>
                           <button onClick={() => { setShowMobileDrawer(false); onNavigate('/marketplace'); }} className="rf-mobile-nav-sublink">Saved Shortlists</button>
                         </div>
                       )}
@@ -3716,8 +3716,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       </button>
                       {mobileExpandedSection === 'pulse' && (
                         <div className="rf-mobile-nav-subitems">
-                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/client'); }} className="rf-mobile-nav-sublink">Milestone Approvals</button>
-                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/client'); }} className="rf-mobile-nav-sublink">Delivery Tracker</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboards'); }} className="rf-mobile-nav-sublink">Milestone Approvals</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboards'); }} className="rf-mobile-nav-sublink">Delivery Tracker</button>
                         </div>
                       )}
                     </div>
@@ -3741,7 +3741,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       {mobileExpandedSection === 'financials' && (
                         <div className="rf-mobile-nav-subitems">
                           <button onClick={() => { setShowMobileDrawer(false); onNavigate('/wallet'); }} className="rf-mobile-nav-sublink">Trust Vault Escrow</button>
-                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/client'); }} className="rf-mobile-nav-sublink">Invoices & Receipts</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboards'); }} className="rf-mobile-nav-sublink">Invoices & Receipts</button>
                           <button onClick={() => { setShowMobileDrawer(false); onNavigate('/settings'); }} className="rf-mobile-nav-sublink">Billing Methods</button>
                         </div>
                       )}
