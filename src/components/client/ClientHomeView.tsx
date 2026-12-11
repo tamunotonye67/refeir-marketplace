@@ -12,7 +12,6 @@ import {
   MailCheck,
   MessageSquare,
   Plus,
-  Rocket,
   ShieldCheck,
   Smartphone,
   Star,
@@ -820,22 +819,23 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             background: 'var(--rf-bg-card)',
             border: '1px solid var(--rf-navy-border)',
             borderRadius: '16px',
-            padding: '1.65rem 1.75rem',
+            padding: '2.35rem 2.25rem',
+            minHeight: '190px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '1.25rem',
+            gap: '1.5rem',
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', maxWidth: '58ch', flex: '1 1 260px' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', maxWidth: '58ch', flex: '1 1 260px' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
               Get started
             </span>
-            <h3 style={{ margin: 0, fontSize: 'clamp(1.1rem, 2.2vw, 1.35rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2.4vw, 1.45rem)', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.3 }}>
               Get started and connect with talent to get work done
             </h3>
-            <div style={{ marginTop: '0.35rem' }}>
+            <div style={{ marginTop: '0.45rem' }}>
               <button
                 type="button"
                 onClick={() => onNavigate('/help')}
@@ -844,9 +844,9 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                   borderRadius: '999px',
                   background: 'transparent',
                   color: '#108a00',
-                  padding: '0.48rem 1.05rem',
+                  padding: '0.52rem 1.2rem',
                   fontFamily: 'inherit',
-                  fontSize: '0.84rem',
+                  fontSize: '0.86rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -856,104 +856,156 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
             </div>
           </div>
 
-          <div
-            style={{
-              width: '84px',
-              height: '84px',
-              borderRadius: '20px',
-              background: 'rgba(16, 138, 0, 0.1)',
-              color: '#108a00',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Rocket size={38} strokeWidth={1.7} />
-          </div>
+          {/* Rocket Launch Illustration */}
+          <svg width="118" height="118" viewBox="0 0 120 120" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <defs>
+              <linearGradient id="rfRocketBody" x1="50" y1="20" x2="96" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#ec4899" />
+                <stop offset="55%" stopColor="#a855f7" />
+                <stop offset="100%" stopColor="#6366f1" />
+              </linearGradient>
+              <linearGradient id="rfHand" x1="40" y1="55" x2="80" y2="105" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#fdba74" />
+                <stop offset="100%" stopColor="#ea580c" />
+              </linearGradient>
+            </defs>
+            <circle cx="42" cy="86" r="14" fill="#f1f5f9" />
+            <circle cx="32" cy="76" r="10" fill="#e2e8f0" />
+            <circle cx="52" cy="95" r="11" fill="#e2e8f0" />
+            <path d="M54 68C58 58 76 32 98 22C90 44 64 62 54 68Z" fill="url(#rfRocketBody)" />
+            <path d="M52 54L40 50L50 64Z" fill="#db2777" />
+            <path d="M68 70L72 82L58 72Z" fill="#7c3aed" />
+            <circle cx="75" cy="45" r="6" fill="#fef08a" stroke="#ffffff" strokeWidth="2" />
+            <path d="M56 72C52 84 56 98 68 102C78 105 84 96 82 82C80 72 72 64 64 66Z" fill="url(#rfHand)" />
+          </svg>
         </div>
 
         {/* 3 Resource Cards */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
-            gap: '1rem',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+            gap: '1.15rem',
           }}
         >
-          {[
-            {
-              category: 'Payments',
-              title: 'Everything you need to know about payments',
-              path: '/wallet',
-              icon: ShieldCheck,
-              accent: '#108a00',
-              bg: 'rgba(16, 138, 0, 0.1)',
-            },
-            {
-              category: 'Payments',
-              title: 'How to set up your preferred billing method',
-              path: '/wallet?tab=transactions',
-              icon: Zap,
-              accent: '#2563eb',
-              bg: 'rgba(37, 99, 235, 0.1)',
-            },
-            {
-              category: 'Trust & safety',
-              title: 'Keep yourself and others safe on Refeir',
-              path: '/help',
-              icon: Users,
-              accent: '#d97706',
-              bg: 'rgba(217, 119, 6, 0.1)',
-            },
-          ].map(res => {
-            const Icon = res.icon;
-            return (
-              <button
-                key={res.title}
-                type="button"
-                onClick={() => onNavigate(res.path)}
-                style={{
-                  background: 'var(--rf-bg-card)',
-                  border: '1px solid var(--rf-navy-border)',
-                  borderRadius: '16px',
-                  padding: '1.35rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '1rem',
-                  textAlign: 'left',
-                  fontFamily: 'inherit',
-                  cursor: 'pointer',
-                  minWidth: 0,
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0 }}>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
-                    {res.category}
-                  </span>
-                  <span style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.35 }}>
-                    {res.title}
-                  </span>
-                </div>
-                <div
-                  style={{
-                    width: '60px',
-                    height: '60px',
-                    borderRadius: '14px',
-                    background: res.bg,
-                    color: res.accent,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Icon size={28} strokeWidth={1.8} />
-                </div>
-              </button>
-            );
-          })}
+          {/* Resource Card 1 */}
+          <button
+            type="button"
+            onClick={() => onNavigate('/wallet')}
+            style={{
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '16px',
+              padding: '1.75rem 1.5rem',
+              minHeight: '168px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              textAlign: 'left',
+              fontFamily: 'inherit',
+              cursor: 'pointer',
+              minWidth: 0,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+                Payments
+              </span>
+              <span style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.38 }}>
+                Everything you need to know about payments
+              </span>
+            </div>
+            <svg width="88" height="78" viewBox="0 0 88 78" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <rect x="24" y="16" width="38" height="24" rx="4" transform="rotate(-14 24 16)" fill="#ec4899" opacity="0.85" />
+              <path d="M54 34V25C54 18.9249 58.9249 14 65 14C71.0751 14 76 18.9249 76 25V34" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" />
+              <rect x="48" y="34" width="34" height="32" rx="6" fill="#d97706" />
+              <circle cx="65" cy="48" r="3.5" fill="#1e293b" />
+              <rect x="63.5" y="50" width="3" height="8" rx="1.5" fill="#1e293b" />
+              <rect x="10" y="38" width="44" height="28" rx="5" fill="#10b981" />
+              <rect x="10" y="45" width="44" height="6" fill="#047857" />
+              <rect x="15" y="56" width="12" height="4" rx="2" fill="#bef264" />
+            </svg>
+          </button>
+
+          {/* Resource Card 2 */}
+          <button
+            type="button"
+            onClick={() => onNavigate('/wallet?tab=transactions')}
+            style={{
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '16px',
+              padding: '1.75rem 1.5rem',
+              minHeight: '168px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              textAlign: 'left',
+              fontFamily: 'inherit',
+              cursor: 'pointer',
+              minWidth: 0,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+                Payments
+              </span>
+              <span style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.38 }}>
+                How to set up your preferred billing method
+              </span>
+            </div>
+            <svg width="88" height="78" viewBox="0 0 88 78" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <rect x="24" y="18" width="46" height="30" rx="5" transform="rotate(14 24 18)" fill="#a78bfa" />
+              <rect x="12" y="32" width="48" height="32" rx="5" fill="#22c55e" />
+              <rect x="12" y="40" width="48" height="7" fill="#15803d" />
+              <rect x="18" y="53" width="14" height="5" rx="2" fill="#bbf7d0" />
+            </svg>
+          </button>
+
+          {/* Resource Card 3 */}
+          <button
+            type="button"
+            onClick={() => onNavigate('/help')}
+            style={{
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '16px',
+              padding: '1.75rem 1.5rem',
+              minHeight: '168px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              textAlign: 'left',
+              fontFamily: 'inherit',
+              cursor: 'pointer',
+              minWidth: 0,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--rf-slate-400)' }}>
+                Trust &amp; safety
+              </span>
+              <span style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)', lineHeight: 1.38 }}>
+                Keep yourself and others safe on Refeir
+              </span>
+            </div>
+            <svg width="96" height="84" viewBox="0 0 96 84" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <circle cx="48" cy="42" r="22" fill="#86efac" />
+              <path d="M36 30C42 26 54 28 58 36C62 44 54 56 44 56C36 56 30 48 32 38Z" fill="#22c55e" />
+              <circle cx="24" cy="44" r="10" fill="#ec4899" />
+              <circle cx="24" cy="33" r="6" fill="#facc15" />
+              <rect x="28" y="42" width="18" height="12" rx="2" fill="#e2e8f0" />
+              <circle cx="68" cy="24" r="7" fill="#ef4444" />
+              <circle cx="68" cy="23" r="3" fill="#fde047" />
+              <circle cx="76" cy="46" r="7" fill="#ef4444" />
+              <circle cx="76" cy="45" r="3" fill="#fde047" />
+              <circle cx="48" cy="68" r="7" fill="#ef4444" />
+              <circle cx="48" cy="67" r="3" fill="#fde047" />
+            </svg>
+          </button>
         </div>
       </section>
     </div>
