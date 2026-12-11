@@ -5,7 +5,7 @@
    ============================================================================== */
 
 .rf-cr {
-  max-width: 1380px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 1.35rem 1rem 4rem;
   color: var(--rf-cream);
@@ -100,12 +100,12 @@
 
 @media (min-width: 960px) {
   .rf-cr {
-    padding: 1.75rem 2rem 4.5rem;
+    padding: 1.75rem 1.5rem 4.5rem;
   }
 
   .rf-cr-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-    gap: 1.75rem;
+    grid-template-columns: minmax(0, 1.85fr) minmax(290px, 340px);
+    gap: 1.5rem;
   }
 }
 
