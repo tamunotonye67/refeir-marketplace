@@ -75,6 +75,16 @@ interface ClientReferralLink {
   createdAt: string;
 }
 
+interface IncomingPartnerInvite {
+  id: string;
+  businessName: string;
+  invitedEmail: string;
+  status: 'PENDING' | 'DECLINED' | 'ACTIVE';
+  createdAt: string;
+}
+
+const SHARED_ORG_INVITES_KEY = 'refeir_partner_org_invitations';
+
 const STATUS_LABELS: Record<ReferralStatus, string> = {
   INVITED: 'Pending',
   SIGNED_UP: 'Signed up',
@@ -230,6 +240,18 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     return [];
   });
 
+  const [incomingInvites, setIncomingInvites] = useState<IncomingPartnerInvite[]>(() => {
+    try {
+      const saved = localStorage.getItem(SHARED_ORG_INVITES_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as IncomingPartnerInvite[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  });
+  const [reviewingInvite, setReviewingInvite] = useState<IncomingPartnerInvite | null>(null);
+
   useEffect(() => {
     try {
       localStorage.setItem(storageKeyReferrals, JSON.stringify(referrals));
@@ -241,6 +263,12 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       localStorage.setItem(storageKeyLinks, JSON.stringify(links));
     } catch {}
   }, [links, storageKeyLinks]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SHARED_ORG_INVITES_KEY, JSON.stringify(incomingInvites));
+    } catch {}
+  }, [incomingInvites]);
 
   // Chart filter controls
   const [chartMetric, setChartMetric] = useState<ChartMetric>('EARNED');
@@ -306,6 +334,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       setOpenRevenueDropdown(false);
       setOpenLinkMenuId(null);
       setShowResourcesInfo(false);
+      setReviewingInvite(null);
       setShowInviteModal(false);
       setShowLinksModal(false);
       setShowHowItWorksModal(false);
@@ -585,6 +614,22 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     };
 
     setReferrals(prev => [created, ...prev]);
+    setIncomingInvites(prev => {
+      const exists = prev.some(
+        inv => inv.invitedEmail.toLowerCase() === email && inv.businessName.toLowerCase() === derivedName.toLowerCase()
+      );
+      if (exists) return prev;
+      return [
+        {
+          id: `org-inv-${Date.now()}`,
+          businessName: derivedName,
+          invitedEmail: email,
+          status: 'PENDING',
+          createdAt: created.invitedAt,
+        },
+        ...prev,
+      ];
+    });
     setLastInvitedBusiness(derivedName);
     setInviteStep(3);
     showToast(
@@ -592,6 +637,39 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       `${derivedName} is now Pending (${email}).`,
       'SUCCESS'
     );
+  };
+
+  const pendingIncomingInvites = useMemo(() => {
+    const userEmail = (currentUser?.email || '').trim().toLowerCase();
+    if (!userEmail) return [];
+    return incomingInvites.filter(
+      inv => inv.status === 'PENDING' && inv.invitedEmail.toLowerCase() === userEmail
+    );
+  }, [incomingInvites, currentUser?.email]);
+
+  const handleDeclineIncomingInvite = (inv: IncomingPartnerInvite) => {
+    const updated: IncomingPartnerInvite = { ...inv, status: 'DECLINED' };
+    setIncomingInvites(prev => prev.map(item => (item.id === inv.id ? updated : item)));
+    setReviewingInvite(updated);
+    showToast('Invitation Declined', `You declined the referral for ${inv.businessName}.`, 'INFO');
+  };
+
+  const handleAcceptIncomingInvite = (inv: IncomingPartnerInvite) => {
+    const updated: IncomingPartnerInvite = { ...inv, status: 'ACTIVE' };
+    setIncomingInvites(prev => prev.map(item => (item.id === inv.id ? updated : item)));
+    setReferrals(prev =>
+      prev.map(r =>
+        r.contactEmail.toLowerCase() === inv.invitedEmail.toLowerCase()
+          ? { ...r, status: 'SIGNED_UP' }
+          : r
+      )
+    );
+    setReviewingInvite(updated);
+    showToast('Organization Ready', `${inv.businessName} is now Active on Refeir.`, 'SUCCESS');
+    setTimeout(() => {
+      setReviewingInvite(null);
+      onNavigate('/dashboards');
+    }, 1800);
   };
 
   const displayLinkHost = useMemo(() => {
@@ -691,6 +769,49 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
           How it works
         </button>
       </header>
+
+      {/* Invitations for you (incoming partner/org invites for registered users) */}
+      {pendingIncomingInvites.length > 0 && (
+        <section className="rf-cr-inv-card" aria-label="Invitations for you">
+          <div className="rf-cr-inv-head">
+            <div>
+              <h2 className="rf-cr-inv-title">Invitations for you</h2>
+              <p className="rf-cr-inv-sub">
+                A business owner invited you to finish setting up an organization.
+              </p>
+            </div>
+            <span className="rf-cr-inv-badge">
+              {pendingIncomingInvites.length} PENDING
+            </span>
+          </div>
+
+          <div className="rf-cr-inv-list">
+            {pendingIncomingInvites.map(inv => (
+              <div key={inv.id} className="rf-cr-inv-item">
+                <div>
+                  <div className="rf-cr-inv-biz">{inv.businessName}</div>
+                  <div className="rf-cr-inv-email">{inv.invitedEmail}</div>
+                </div>
+                <div className="rf-cr-inv-actions">
+                  <span className="rf-cr-pending-wrap" tabIndex={0}>
+                    <span className="rf-cr-status-pill is-invited">Pending</span>
+                    <span className="rf-cr-pending-tooltip" role="tooltip">
+                      The referral was created and the invited owner has not accepted or declined it yet.
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="rf-cr-inv-review-btn"
+                    onClick={() => setReviewingInvite(inv)}
+                  >
+                    Review
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Main 2-Column Layout */}
       <div className="rf-cr-grid">
@@ -1077,9 +1198,20 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                             </span>
                           </td>
                           <td>
-                            <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
-                              {STATUS_LABELS[item.status]}
-                            </span>
+                            {item.status === 'INVITED' ? (
+                              <span className="rf-cr-pending-wrap" tabIndex={0}>
+                                <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
+                                  {STATUS_LABELS[item.status]}
+                                </span>
+                                <span className="rf-cr-pending-tooltip" role="tooltip">
+                                  The referral was created and the invited owner has not accepted or declined it yet.
+                                </span>
+                              </span>
+                            ) : (
+                              <span className={`rf-cr-status-pill is-${item.status.toLowerCase()}`}>
+                                {STATUS_LABELS[item.status]}
+                              </span>
+                            )}
                           </td>
                           <td style={{ whiteSpace: 'nowrap', color: 'var(--rf-slate-400)', fontSize: '0.84rem' }}>
                             {formatJoinedDate(item.invitedAt)}
@@ -2014,6 +2146,95 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                 </button>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 5: Review Incoming Partner Invitation */}
+      {reviewingInvite && (
+        <div
+          className="rf-cr-modal-backdrop is-blurred"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Review invitation for ${reviewingInvite.businessName}`}
+          onClick={e => {
+            if (e.target === e.currentTarget) setReviewingInvite(null);
+          }}
+        >
+          <div className="rf-cr-modal rf-cr-review-modal">
+            <div className="rf-cr-review-top">
+              <div className="rf-cr-review-brand">
+                <span className="rf-cr-review-mark" aria-hidden="true">Re</span>
+                <span className="rf-cr-review-wordmark">REFEIR</span>
+              </div>
+              <button
+                type="button"
+                className="rf-cr-modal-close"
+                aria-label="Close invitation review"
+                onClick={() => setReviewingInvite(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="rf-cr-review-eyebrow">REFEIR PARTNERS</div>
+
+            <div className="rf-cr-review-biz-row">
+              <h3 className="rf-cr-review-biz-name">{reviewingInvite.businessName}</h3>
+              <span
+                className={`rf-cr-status-pill ${
+                  reviewingInvite.status === 'PENDING'
+                    ? 'is-invited'
+                    : reviewingInvite.status === 'DECLINED'
+                      ? 'is-declined'
+                      : 'is-active'
+                }`}
+              >
+                {reviewingInvite.status === 'PENDING'
+                  ? 'Pending'
+                  : reviewingInvite.status === 'DECLINED'
+                    ? 'Declined'
+                    : 'Active'}
+              </span>
+            </div>
+
+            <div className="rf-cr-review-email-block">
+              <span className="rf-cr-review-email-label">INVITED EMAIL</span>
+              <span className="rf-cr-review-email-val">{reviewingInvite.invitedEmail}</span>
+            </div>
+
+            <div className="rf-cr-review-divider" />
+
+            {reviewingInvite.status === 'PENDING' && (
+              <div className="rf-cr-review-actions">
+                <button
+                  type="button"
+                  className="rf-cr-btn-secondary"
+                  onClick={() => handleDeclineIncomingInvite(reviewingInvite)}
+                >
+                  Decline
+                </button>
+                <button
+                  type="button"
+                  className="rf-cr-btn-primary"
+                  onClick={() => handleAcceptIncomingInvite(reviewingInvite)}
+                >
+                  Accept invitation
+                </button>
+              </div>
+            )}
+
+            {reviewingInvite.status === 'DECLINED' && (
+              <div className="rf-cr-review-notice-neutral">
+                You declined this referral. No Refeir organization was created.
+              </div>
+            )}
+
+            {reviewingInvite.status === 'ACTIVE' && (
+              <div className="rf-cr-review-notice-success">
+                Your Refeir organization is ready. Redirecting you to the organization dashboard.
+              </div>
+            )}
           </div>
         </div>
       )}

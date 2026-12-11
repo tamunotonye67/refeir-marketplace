@@ -1927,6 +1927,274 @@
   }
 }
 
+/* ---------- Invitations For You & Pending Tooltip ---------- */
+.rf-cr-inv-card {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.35rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rf-cr-inv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+
+.rf-cr-inv-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-cr-inv-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--rf-slate-400);
+}
+
+.rf-cr-inv-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #108a00;
+  white-space: nowrap;
+}
+
+.rf-cr-inv-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.rf-cr-inv-item {
+  flex: 1 1 340px;
+  max-width: 460px;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  background: var(--rf-bg-card);
+  padding: 0.9rem 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.rf-cr-inv-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.rf-cr-inv-review-btn {
+  border: 0;
+  background: transparent;
+  color: #108a00;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.2rem 0.25rem;
+  cursor: pointer;
+}
+
+.rf-cr-inv-review-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rf-cr-pending-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rf-cr-pending-wrap .rf-cr-status-pill.is-invited {
+  cursor: default;
+}
+
+.rf-cr-pending-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(260px, calc(100vw - 2rem));
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  padding: 0.65rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--rf-cream);
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 140ms ease, visibility 140ms ease;
+  z-index: 60;
+}
+
+.rf-cr-pending-wrap:hover .rf-cr-pending-tooltip,
+.rf-cr-pending-wrap:focus-within .rf-cr-pending-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Review Invitation Modal ---------- */
+.rf-cr-review-modal {
+  width: 100%;
+  max-width: min(calc(100vw - 1.25rem), 460px);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 16px;
+  padding: 1.65rem 1.7rem;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rf-cr-review-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rf-cr-review-brand-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.rf-cr-review-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #108a00;
+  color: #ffffff;
+  font-family: var(--rf-font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-cr-review-wordmark {
+  font-family: var(--rf-font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rf-cream);
+}
+
+.rf-cr-review-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rf-slate-400);
+}
+
+.rf-cr-review-biz-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.rf-cr-review-biz-name {
+  margin: 0;
+  font-family: var(--rf-font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-cr-status-pill.is-declined {
+  background: rgba(220, 38, 38, 0.12);
+  color: #dc2626;
+}
+
+.rf-cr-status-pill.is-active {
+  background: rgba(16, 138, 0, 0.12);
+  color: #108a00;
+}
+
+.rf-cr-review-email-block {
+  border-bottom: 1px solid var(--rf-navy-border);
+  padding-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.rf-cr-review-email-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rf-slate-400);
+}
+
+.rf-cr-review-email-val {
+  font-size: 0.9rem;
+  color: var(--rf-cream);
+  word-break: break-all;
+}
+
+.rf-cr-review-notice-neutral {
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--rf-cream);
+}
+
+.rf-cr-review-notice-success {
+  background: rgba(16, 138, 0, 0.09);
+  border: 1px solid rgba(16, 138, 0, 0.25);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #15803d;
+}
+
+@media (max-width: 640px) {
+  .rf-cr-inv-card {
+    padding: 1rem;
+  }
+
+  .rf-cr-inv-item {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+
+  .rf-cr-review-modal {
+    padding: 1.25rem 1.1rem;
+  }
+}
+
+
 
 
 
