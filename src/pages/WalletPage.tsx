@@ -119,7 +119,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
     payoutsActive: false
   });
   const isClient = currentUser?.active_role === 'CLIENT';
-  const [clientView, setClientView] = useState<'weekly-summary' | 'transactions' | 'budgets' | 'activities' | 'overview'>(() => {
+  const [clientView, setClientView] = useState<'weekly-summary' | 'transactions' | 'budgets' | 'activities' | 'custom-export' | 'overview'>(() => {
     const query = currentPath?.includes('?')
       ? currentPath.slice(currentPath.indexOf('?'))
       : typeof window !== 'undefined'
@@ -130,6 +130,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       if (tab === 'transactions') return 'transactions';
       if (tab === 'budgets') return 'budgets';
       if (tab === 'activities') return 'activities';
+      if (tab === 'custom-export') return 'custom-export';
       if (!tab || tab === 'weekly-summary' || tab === 'reports') return 'weekly-summary';
     }
     return 'overview';
@@ -148,6 +149,8 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
   const [showAddActivityModal, setShowAddActivityModal] = useState(false);
   const [newActivityCode, setNewActivityCode] = useState('');
   const [newActivityDesc, setNewActivityDesc] = useState('');
+  const [exportFormat, setExportFormat] = useState<'CSV' | 'PDF'>('CSV');
+  const [exportDateRange, setExportDateRange] = useState('Last 30 days');
   const [weekOffset, setWeekOffset] = useState(0);
 
   const weekLabel = useMemo(() => {
@@ -212,6 +215,9 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (tab === 'activities') {
       setClientView('activities');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (tab === 'custom-export') {
+      setClientView('custom-export');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (tab === 'transactions') {
       if (isClient) {
@@ -336,16 +342,6 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
           <button
             type="button"
             onClick={() => {
-              setClientView('overview');
-              onNavigate('/wallet?tab=overview');
-            }}
-            className={`rf-wl-tab ${clientView === 'overview' ? 'is-active' : ''}`}
-          >
-            Billing overview
-          </button>
-          <button
-            type="button"
-            onClick={() => {
               setClientView('transactions');
               onNavigate('/wallet?tab=transactions');
             }}
@@ -365,22 +361,106 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
           </button>
           <button
             type="button"
-            onClick={() => setShowStatementModal(true)}
-            className="rf-wl-tab"
+            onClick={() => {
+              setClientView('custom-export');
+              onNavigate('/wallet?tab=custom-export');
+            }}
+            className={`rf-wl-tab ${clientView === 'custom-export' ? 'is-active' : ''}`}
           >
-            Spend reports
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowTaxModal(true)}
-            className="rf-wl-tab"
-          >
-            Tax documents
+            Custom export
           </button>
         </div>
       )}
 
-      {isClient && clientView === 'budgets' ? (
+      {isClient && clientView === 'custom-export' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div>
+            <h1 style={{ margin: '0 0 0.45rem', fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              Custom export
+            </h1>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+              Configure a custom report of your weekly summaries, transactions, and contract spend.
+            </p>
+          </div>
+
+          <div
+            style={{
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '14px',
+              padding: '1.5rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1.25rem',
+              maxWidth: '680px',
+            }}
+          >
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                <span>Date range</span>
+                <select
+                  value={exportDateRange}
+                  onChange={e => setExportDateRange(e.target.value)}
+                  style={{
+                    padding: '0.58rem 0.85rem',
+                    borderRadius: '10px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-deep)',
+                    color: 'var(--rf-cream)',
+                    fontFamily: 'inherit',
+                    fontSize: '0.9rem',
+                  }}
+                >
+                  <option value="Last 7 days">Last 7 days</option>
+                  <option value="Last 30 days">Last 30 days</option>
+                  <option value="Last 90 days">Last 90 days</option>
+                  <option value="Year to date">Year to date</option>
+                </select>
+              </label>
+
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                <span>Format</span>
+                <select
+                  value={exportFormat}
+                  onChange={e => setExportFormat(e.target.value as 'CSV' | 'PDF')}
+                  style={{
+                    padding: '0.58rem 0.85rem',
+                    borderRadius: '10px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-deep)',
+                    color: 'var(--rf-cream)',
+                    fontFamily: 'inherit',
+                    fontSize: '0.9rem',
+                  }}
+                >
+                  <option value="CSV">CSV spreadsheet (.csv)</option>
+                  <option value="PDF">PDF statement (.pdf)</option>
+                </select>
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setShowStatementModal(true)}
+                style={{
+                  border: 0,
+                  borderRadius: '999px',
+                  background: '#108a00',
+                  color: '#ffffff',
+                  padding: '0.6rem 1.35rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.88rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Generate {exportFormat} export
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : isClient && clientView === 'budgets' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
             <h1 style={{ margin: 0, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>

@@ -180,13 +180,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
     activeRole === 'CLIENT'
       ? [
           { label: 'Weekly summary', path: '/wallet?tab=weekly-summary' },
-          { label: 'Billing overview', path: '/wallet?tab=overview' },
           { label: 'Transactions', path: '/wallet?tab=transactions' },
           { label: 'Budgets', path: '/wallet?tab=budgets' },
-          { label: 'Fund escrow', path: '/wallet?tab=overview' },
-          { label: 'Invoices & receipts', path: '/wallet?tab=billing' },
-          { label: 'Spend reports', path: '/wallet?tab=reports' },
-          { label: 'Tax documents', path: '/wallet?tab=taxes' }
+          { label: 'Custom export', path: '/wallet?tab=custom-export' }
         ]
       : activeRole === 'SCOUT'
         ? [
