@@ -46,7 +46,7 @@ interface AccountSettingsPageProps {
   currentPath?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile } = useAuth();
@@ -61,7 +61,19 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=teams')) return 'TEAMS';
     if (query.includes('tab=membership')) return 'MEMBERSHIP';
     if (query.includes('tab=identity') || query.includes('tab=verification')) return 'IDENTITY_VERIFICATION';
+    if (query.includes('tab=notifications')) return 'NOTIFICATION_SETTINGS';
     return 'ALL';
+  });
+  const [notifTab, setNotifTab] = useState<'MESSAGES' | 'EMAIL_UPDATES'>('MESSAGES');
+  const [msgNotifSettings, setMsgNotifSettings] = useState({
+    desktopShow: 'All activity',
+    desktopSound: true,
+    desktopCounter: 'All activity',
+    mobileShow: 'All activity',
+    mobileCounter: 'All activity',
+    emailActivity: 'All activity',
+    emailFrequency: 'Every 15 minutes',
+    emailOnlyOffline: false,
   });
   const [teamsSubTab, setTeamsSubTab] = useState<'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'>('TEAMS');
   const [teamsList, setTeamsList] = useState<{ id: string; name: string; members: number }[]>([]);
@@ -460,7 +472,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     );
   }
 
-  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP' || activeSection === 'IDENTITY_VERIFICATION') {
+  if (activeSection === 'BILLING' || activeSection === 'MY_INFO' || activeSection === 'PASSWORD_SECURITY' || activeSection === 'MEMBERSHIP' || activeSection === 'IDENTITY_VERIFICATION' || activeSection === 'NOTIFICATION_SETTINGS') {
     const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
       { label: 'My info', section: 'MY_INFO' },
       { label: 'Billing & Payments', section: 'BILLING' },
@@ -469,7 +481,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
       { label: 'Membership', section: 'MEMBERSHIP' },
       { label: 'My Referrals', path: '/scout-links' },
       { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
-      { label: 'Notification Settings', section: 'NOTIFICATIONS' },
+      { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
       { label: 'Tax Information', section: 'TAX' },
       { label: 'Connected Services', section: 'PAYOUT' },
     ];
@@ -573,7 +585,288 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               })}
             </nav>
 
-            {activeSection === 'IDENTITY_VERIFICATION' ? (
+            {activeSection === 'NOTIFICATION_SETTINGS' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+                <div>
+                  <h2 style={{ margin: '0 0 1rem', fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Notification settings
+                  </h2>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '1.75rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
+                    }}
+                  >
+                    {(
+                      [
+                        { id: 'MESSAGES', label: 'Messages' },
+                        { id: 'EMAIL_UPDATES', label: 'Email updates' },
+                      ] as const
+                    ).map(tab => {
+                      const active = notifTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setNotifTab(tab.id)}
+                          style={{
+                            border: 0,
+                            borderBottom: active ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                            background: 'transparent',
+                            color: active ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                            padding: '0.45rem 0 0.7rem',
+                            fontFamily: 'inherit',
+                            fontSize: '0.95rem',
+                            fontWeight: active ? 600 : 500,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {notifTab === 'MESSAGES' ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+                    {/* Desktop */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', paddingBottom: '2rem', borderBottom: '1px solid var(--rf-navy-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                        Desktop
+                      </h3>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Show notifications for:
+                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem' }}>
+                          <select
+                            value={msgNotifSettings.desktopShow}
+                            onChange={e => setMsgNotifSettings(s => ({ ...s, desktopShow: e.target.value }))}
+                            style={{
+                              width: '100%',
+                              maxWidth: '340px',
+                              padding: '0.58rem 0.9rem',
+                              borderRadius: '10px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-card)',
+                              color: 'var(--rf-cream)',
+                              fontFamily: 'inherit',
+                              fontSize: '0.9rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <option value="All activity">All activity</option>
+                            <option value="Important activity only">Important activity only</option>
+                            <option value="Nothing">Nothing</option>
+                          </select>
+
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)', cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={msgNotifSettings.desktopSound}
+                              onChange={e => setMsgNotifSettings(s => ({ ...s, desktopSound: e.target.checked }))}
+                              style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                            />
+                            <span>Also play a sound</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Increment message counter for:
+                        </span>
+                        <select
+                          value={msgNotifSettings.desktopCounter}
+                          onChange={e => setMsgNotifSettings(s => ({ ...s, desktopCounter: e.target.value }))}
+                          style={{
+                            width: '100%',
+                            maxWidth: '340px',
+                            padding: '0.58rem 0.9rem',
+                            borderRadius: '10px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-card)',
+                            color: 'var(--rf-cream)',
+                            fontFamily: 'inherit',
+                            fontSize: '0.9rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <option value="All activity">All activity</option>
+                          <option value="Mentions & direct messages">Mentions &amp; direct messages</option>
+                          <option value="Nothing">Nothing</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Mobile */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', paddingBottom: '2rem', borderBottom: '1px solid var(--rf-navy-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                        Mobile
+                      </h3>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Show notifications for:
+                        </span>
+                        <select
+                          value={msgNotifSettings.mobileShow}
+                          onChange={e => setMsgNotifSettings(s => ({ ...s, mobileShow: e.target.value }))}
+                          style={{
+                            width: '100%',
+                            maxWidth: '340px',
+                            padding: '0.58rem 0.9rem',
+                            borderRadius: '10px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-card)',
+                            color: 'var(--rf-cream)',
+                            fontFamily: 'inherit',
+                            fontSize: '0.9rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <option value="All activity">All activity</option>
+                          <option value="Important activity only">Important activity only</option>
+                          <option value="Nothing">Nothing</option>
+                        </select>
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Increment message counter for:
+                        </span>
+                        <select
+                          value={msgNotifSettings.mobileCounter}
+                          onChange={e => setMsgNotifSettings(s => ({ ...s, mobileCounter: e.target.value }))}
+                          style={{
+                            width: '100%',
+                            maxWidth: '340px',
+                            padding: '0.58rem 0.9rem',
+                            borderRadius: '10px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-card)',
+                            color: 'var(--rf-cream)',
+                            fontFamily: 'inherit',
+                            fontSize: '0.9rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <option value="All activity">All activity</option>
+                          <option value="Mentions & direct messages">Mentions &amp; direct messages</option>
+                          <option value="Nothing">Nothing</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Email */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+                      <div>
+                        <h3 style={{ margin: '0 0 0.25rem', fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                          Email
+                        </h3>
+                        <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                          (Sending to {maskedEmail})
+                        </p>
+                      </div>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Send an email with unread activity for:
+                        </span>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '0.9rem', maxWidth: '700px' }}>
+                          <select
+                            value={msgNotifSettings.emailActivity}
+                            onChange={e => setMsgNotifSettings(s => ({ ...s, emailActivity: e.target.value }))}
+                            style={{
+                              width: '100%',
+                              padding: '0.58rem 0.9rem',
+                              borderRadius: '10px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-card)',
+                              color: 'var(--rf-cream)',
+                              fontFamily: 'inherit',
+                              fontSize: '0.9rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <option value="All activity">All activity</option>
+                            <option value="Mentions & direct messages">Mentions &amp; direct messages</option>
+                            <option value="Never">Never</option>
+                          </select>
+
+                          <select
+                            value={msgNotifSettings.emailFrequency}
+                            onChange={e => setMsgNotifSettings(s => ({ ...s, emailFrequency: e.target.value }))}
+                            style={{
+                              width: '100%',
+                              padding: '0.58rem 0.9rem',
+                              borderRadius: '10px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-card)',
+                              color: 'var(--rf-cream)',
+                              fontFamily: 'inherit',
+                              fontSize: '0.9rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <option value="Every 15 minutes">Every 15 minutes</option>
+                            <option value="Once an hour">Once an hour</option>
+                            <option value="Once a day">Once a day</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={msgNotifSettings.emailOnlyOffline}
+                          onChange={e => setMsgNotifSettings(s => ({ ...s, emailOnlyOffline: e.target.checked }))}
+                          style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                        />
+                        <span>Only send when offline or idle</span>
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: '16px',
+                      padding: '1.65rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '1rem',
+                    }}
+                  >
+                    {[
+                      { key: 'escrowAlerts' as const, label: 'Escrow funding & milestone releases' },
+                      { key: 'messagePush' as const, label: 'Direct messages & proposal replies' },
+                      { key: 'scoutCommissionAlerts' as const, label: 'Scout referrals & commission updates' },
+                      { key: 'securityEmails' as const, label: 'Security alerts & sign-in activity' },
+                      { key: 'weeklyDigest' as const, label: 'Weekly marketplace digest' },
+                    ].map(item => (
+                      <label key={item.key} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.92rem', color: 'var(--rf-cream)', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={notifPrefs[item.key]}
+                          onChange={e => {
+                            setNotifPrefs(p => ({ ...p, [item.key]: e.target.checked }));
+                            handleSaveNotifications();
+                          }}
+                          style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: 'pointer' }}
+                        />
+                        <span>{item.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : activeSection === 'IDENTITY_VERIFICATION' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                   Identity verification
