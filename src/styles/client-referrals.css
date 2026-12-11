@@ -2034,7 +2034,7 @@
 
 .rf-cr-pending-tooltip,
 .rf-cr-status-tooltip-fixed {
-  width: min(260px, calc(100vw - 2rem));
+  width: min(225px, calc(100vw - 2rem));
   background: var(--rf-bg-card);
   border: 1px solid var(--rf-navy-border);
   border-radius: 10px;

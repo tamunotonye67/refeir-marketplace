@@ -1225,7 +1225,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                               onMouseEnter={e => {
                                 const rect = e.currentTarget.getBoundingClientRect();
                                 const clampedX = typeof window !== 'undefined'
-                                  ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                                  ? Math.max(124, Math.min(window.innerWidth - 124, rect.left + rect.width / 2))
                                   : rect.left + rect.width / 2;
                                 setStatusTooltip({
                                   text: STATUS_TOOLTIPS[item.status],
@@ -1237,7 +1237,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                               onFocus={e => {
                                 const rect = e.currentTarget.getBoundingClientRect();
                                 const clampedX = typeof window !== 'undefined'
-                                  ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                                  ? Math.max(124, Math.min(window.innerWidth - 124, rect.left + rect.width / 2))
                                   : rect.left + rect.width / 2;
                                 setStatusTooltip({
                                   text: STATUS_TOOLTIPS[item.status],
@@ -2132,7 +2132,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                         onMouseEnter={e => {
                           const rect = e.currentTarget.getBoundingClientRect();
                           const clampedX = typeof window !== 'undefined'
-                            ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                            ? Math.max(124, Math.min(window.innerWidth - 124, rect.left + rect.width / 2))
                             : rect.left + rect.width / 2;
                           setStatusTooltip({
                             text: "You earn 15% of the fees Refeir earns on that business's payments, not 15% of the payments themselves.",
@@ -2144,7 +2144,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                         onFocus={e => {
                           const rect = e.currentTarget.getBoundingClientRect();
                           const clampedX = typeof window !== 'undefined'
-                            ? Math.max(142, Math.min(window.innerWidth - 142, rect.left + rect.width / 2))
+                            ? Math.max(124, Math.min(window.innerWidth - 124, rect.left + rect.width / 2))
                             : rect.left + rect.width / 2;
                           setStatusTooltip({
                             text: "You earn 15% of the fees Refeir earns on that business's payments, not 15% of the payments themselves.",
