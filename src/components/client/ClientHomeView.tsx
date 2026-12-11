@@ -115,6 +115,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
   const [invitedIds, setInvitedIds] = useState<string[]>([]);
   const [overviewMode, setOverviewMode] = useState<'GRID' | 'LIST'>('GRID');
   const [overviewMenuOpen, setOverviewMenuOpen] = useState(false);
+  const [isPrivatePost, setIsPrivatePost] = useState(false);
 
   const firstJob = jobsList.find(j => j.client_id === currentUser?.id) || jobsList[0];
   const jobTitle = firstJob?.title || 'Graphic Designer for Brand Identity & Social Assets';
@@ -466,10 +467,10 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                 <h2
                   style={{
                     margin: '0.15rem 0 0',
-                    fontSize: '1.02rem',
+                    fontSize: '0.9rem',
                     fontWeight: 500,
                     color: 'var(--rf-cream)',
-                    lineHeight: 1.38,
+                    lineHeight: 1.4,
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
@@ -486,15 +487,17 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                   aria-label="Job post actions"
                   onClick={() => setOverviewMenuOpen(v => !v)}
                   style={{
+                    width: '36px',
+                    height: '36px',
                     border: 0,
-                    background: 'transparent',
+                    background: overviewMenuOpen ? 'rgba(148, 163, 184, 0.16)' : 'transparent',
                     color: 'var(--rf-cream)',
-                    padding: '0.25rem',
-                    borderRadius: '8px',
+                    borderRadius: '50%',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    transition: 'background 0.15s ease',
                   }}
                 >
                   <MoreHorizontal size={20} />
@@ -503,41 +506,45 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                   <div
                     style={{
                       position: 'absolute',
-                      top: 'calc(100% + 4px)',
+                      top: 'calc(100% + 6px)',
                       right: 0,
-                      width: '175px',
+                      width: '215px',
+                      maxWidth: 'calc(100vw - 2rem)',
                       background: 'var(--rf-bg-card)',
                       border: '1px solid var(--rf-navy-border)',
-                      borderRadius: '12px',
-                      boxShadow: '0 10px 28px rgba(15, 23, 42, 0.14)',
-                      padding: '0.35rem',
-                      zIndex: 20,
+                      borderRadius: '14px',
+                      boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+                      padding: '0.55rem 0.45rem',
+                      zIndex: 25,
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '0.15rem',
+                      gap: '0.1rem',
                     }}
                   >
                     {[
-                      { label: 'Review proposals', path: '/hiring' },
-                      { label: 'View job post', path: '/hiring' },
-                      { label: 'Edit posting', path: '/post-job' },
-                      { label: 'Invite talent', path: '/marketplace' },
+                      { label: 'View proposals', action: () => onNavigate('/hiring') },
+                      { label: isPrivatePost ? 'Make public' : 'Make private', action: () => setIsPrivatePost(v => !v) },
+                      { label: 'Upgrade to Featured', action: () => onNavigate('/hiring') },
+                      { label: 'View job posting', action: () => onNavigate('/hiring') },
+                      { label: 'Reuse posting', action: () => onNavigate('/post-job') },
+                      { label: 'Edit posting', action: () => onNavigate('/post-job') },
+                      { label: 'Close posting', action: () => onNavigate('/hiring') },
                     ].map(item => (
                       <button
                         key={item.label}
                         type="button"
                         onClick={() => {
                           setOverviewMenuOpen(false);
-                          onNavigate(item.path);
+                          item.action();
                         }}
                         style={{
                           border: 0,
                           background: 'transparent',
                           color: 'var(--rf-cream)',
-                          padding: '0.45rem 0.65rem',
+                          padding: '0.6rem 0.85rem',
                           borderRadius: '8px',
                           fontFamily: 'inherit',
-                          fontSize: '0.82rem',
+                          fontSize: '0.92rem',
                           fontWeight: 500,
                           textAlign: 'left',
                           cursor: 'pointer',
