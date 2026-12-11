@@ -9,6 +9,7 @@ import { TalentCard } from '../components/marketplace/TalentCard';
 import { ClientReputationScorecard } from '../components/marketplace/ClientReputationScorecard';
 import { SpotlightTour, SpotlightStep } from '../components/common/SpotlightTour';
 import { CountryFlag } from '../components/common/CountryFlag';
+import { ClientHomeView } from '../components/client/ClientHomeView';
 import {
   formatMoney,
   createMoney,
@@ -889,6 +890,10 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
     ],
     [isClient, isScout, isAgency]
   );
+
+  if (isClient) {
+    return <ClientHomeView onNavigate={onNavigate} />;
+  }
 
   return (
     <div className="rf-jb">
@@ -1911,7 +1916,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
             >
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: isDark ? '#FFFFFF' : '#122B1A', margin: 0, lineHeight: 1.35 }}>
-                  {activeRole === 'CLIENT' || activeRole === 'SCOUT'
+                  {activeRole === 'SCOUT'
                     ? selectedJobForProposal.title
                     : `Submit Proposal for ${selectedJobForProposal.title}`}
                 </h3>
@@ -1949,7 +1954,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
               </button>
             </div>
 
-            {activeRole === 'CLIENT' || activeRole === 'SCOUT' ? (
+            {activeRole === 'SCOUT' ? (
               <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
                 <div className="rp-sleek-scroll" style={{ padding: '1.5rem 1.75rem', overflowY: 'auto', flex: 1 }}>
                   <div style={{ marginBottom: '1.25rem' }}>
