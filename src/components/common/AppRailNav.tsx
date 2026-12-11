@@ -120,7 +120,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const contractsPath = '/orders';
 
-  const homePath = '/jobs';
+  const homePath = activeRole === 'CLIENT' ? '/dashboards' : '/jobs';
 
   const prospectsLabel =
     activeRole === 'CLIENT' ? 'Jobs' : activeRole === 'SCOUT' ? 'Network' : 'Gigs';
@@ -204,7 +204,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const navItems = [
     { id: 'search', label: 'Search', icon: Search, path: '/marketplace', match: ['/marketplace'] },
-    { id: 'home', label: 'Home', icon: Home, path: homePath, match: ['/jobs', '/job-board'] },
+    { id: 'home', label: 'Home', icon: Home, path: homePath, match: activeRole === 'CLIENT' ? ['/dashboards'] : ['/jobs', '/job-board'] },
     {
       id: 'messages',
       label: 'Chats',
@@ -379,7 +379,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
         <button
           type="button"
           className="rf-rail-brand"
-          onClick={() => go('/jobs')}
+          onClick={() => go(homePath)}
           aria-label="Refeir Open Jobs"
         >
           Re
@@ -418,7 +418,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             <button
               type="button"
               className="rf-rail-brand"
-              onClick={() => go('/jobs')}
+              onClick={() => go(homePath)}
               aria-label="Refeir Open Jobs"
             >
               Re
@@ -903,7 +903,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               <button
                 type="button"
                 className="rf-rail-drawer-logo"
-                onClick={() => go('/jobs')}
+                onClick={() => go(homePath)}
                 aria-label="Refeir Open Jobs"
               >
                 <RefeirLogo size="sm" isLight={theme === 'dark'} showTagline={false} />
@@ -960,7 +960,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
                   <button
                     type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(activeRole === 'CLIENT' ? ['/dashboard/client'] : ['/jobs']) ? 'is-active' : ''}`}
+                    className={`rf-rail-drawer-item ${isItemActive(activeRole === 'CLIENT' ? ['/dashboards'] : ['/jobs', '/job-board']) ? 'is-active' : ''}`}
                     onClick={() => go(homePath)}
                   >
                     <span className="rf-rail-drawer-item-left">
@@ -1148,7 +1148,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
           <button
             type="button"
             className="rf-rail-brand"
-            onClick={() => go('/jobs')}
+            onClick={() => go(homePath)}
             aria-label="Refeir Open Jobs"
             title="Refeir"
           >

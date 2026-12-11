@@ -18,6 +18,7 @@ import { JobBoardPage } from './pages/JobBoardPage';
 import { ScoutDashboard } from './pages/ScoutDashboard';
 import { TalentDashboard } from './pages/TalentDashboard';
 import { ClientDashboard } from './pages/ClientDashboard';
+import { ClientHomeView } from './components/client/ClientHomeView';
 import { ProjectWorkspace } from './pages/ProjectWorkspace';
 import { ReferralLandingPage } from './pages/ReferralLandingPage';
 import { WalletPage } from './pages/WalletPage';
@@ -297,10 +298,24 @@ export const App: React.FC = () => {
             initialType={getQueryParam(currentPath, 'type')}
           />
         );
+      case '/dashboards':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Client Dashboard" roleRequired="Client" onNavigate={navigate} />;
+        }
+        if (currentUser.active_role === 'CLIENT') {
+          return <ClientHomeView onNavigate={navigate} />;
+        }
+        return <JobBoardPage onNavigate={navigate} />;
       case '/jobs':
       case '/job-board':
         if (!currentUser) {
           return <AuthGateWall pageName="Open Jobs" roleRequired="Talent" onNavigate={navigate} />;
+        }
+        if (currentUser.active_role === 'CLIENT') {
+          if (window.location.pathname !== '/dashboards') {
+            window.history.replaceState({}, '', '/dashboards');
+          }
+          return <ClientHomeView onNavigate={navigate} />;
         }
         return <JobBoardPage onNavigate={navigate} />;
       case '/dashboard':
@@ -510,7 +525,7 @@ export const App: React.FC = () => {
               if (targetTalent) {
                 navigate(`/talent/${targetTalent.id}`);
               } else {
-                navigate('/jobs');
+                navigate(initialRole === 'CLIENT' ? '/dashboards' : '/jobs');
               }
             }}
           />
@@ -518,6 +533,12 @@ export const App: React.FC = () => {
       }
       case '/login':
         if (currentUser) {
+          if (currentUser.active_role === 'CLIENT') {
+            if (window.location.pathname !== '/dashboards') {
+              window.history.replaceState({}, '', '/dashboards');
+            }
+            return <ClientHomeView onNavigate={navigate} />;
+          }
           return <JobBoardPage onNavigate={navigate} />;
         }
         return (
@@ -637,6 +658,12 @@ export const App: React.FC = () => {
       case '/':
       default:
         if (currentUser) {
+          if (currentUser.active_role === 'CLIENT') {
+            if (window.location.pathname === '/' || window.location.pathname === '/jobs') {
+              window.history.replaceState({}, '', '/dashboards');
+            }
+            return <ClientHomeView onNavigate={navigate} />;
+          }
           return <JobBoardPage onNavigate={navigate} />;
         }
         return (
