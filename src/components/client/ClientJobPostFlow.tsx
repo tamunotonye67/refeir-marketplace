@@ -198,6 +198,13 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
     }
   }, []);
 
+  const [mode, setMode] = useState<FlowMode>(() => savedDraft?.mode || 'WELCOME');
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(() => savedDraft?.step || 1);
+  const [aiPrompt, setAiPrompt] = useState(() => savedDraft?.aiPrompt || '');
+
+  // Step 1: Title
+  const [title, setTitle] = useState(() => savedDraft?.title || '');
+
   useEffect(() => {
     try {
       if (sessionStorage.getItem('refeir_cjp_flow_state')) {
@@ -207,13 +214,6 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
       /* storage unavailable */
     }
   }, [title]);
-
-  const [mode, setMode] = useState<FlowMode>(() => savedDraft?.mode || 'WELCOME');
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(() => savedDraft?.step || 1);
-  const [aiPrompt, setAiPrompt] = useState(() => savedDraft?.aiPrompt || '');
-
-  // Step 1: Title
-  const [title, setTitle] = useState(() => savedDraft?.title || '');
 
   // Step 2: Skills
   const [skillQuery, setSkillQuery] = useState('');
