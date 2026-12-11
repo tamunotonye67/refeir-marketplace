@@ -26,6 +26,7 @@ import {
   HelpCircle,
   Percent,
   Plus,
+  Search,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
@@ -118,7 +119,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
     payoutsActive: false
   });
   const isClient = currentUser?.active_role === 'CLIENT';
-  const [clientView, setClientView] = useState<'weekly-summary' | 'transactions' | 'overview'>(() => {
+  const [clientView, setClientView] = useState<'weekly-summary' | 'transactions' | 'budgets' | 'activities' | 'overview'>(() => {
     const query = currentPath?.includes('?')
       ? currentPath.slice(currentPath.indexOf('?'))
       : typeof window !== 'undefined'
@@ -127,6 +128,8 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
     const tab = new URLSearchParams(query).get('tab');
     if (currentUser?.active_role === 'CLIENT') {
       if (tab === 'transactions') return 'transactions';
+      if (tab === 'budgets') return 'budgets';
+      if (tab === 'activities') return 'activities';
       if (!tab || tab === 'weekly-summary' || tab === 'reports') return 'weekly-summary';
     }
     return 'overview';
@@ -138,6 +141,13 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
   const [txMethodFilter, setTxMethodFilter] = useState('All methods');
   const [txTalentFilter, setTxTalentFilter] = useState('All talents');
   const [txContractFilter, setTxContractFilter] = useState('All contracts');
+  const [activityTab, setActivityTab] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
+  const [activitySearchInput, setActivitySearchInput] = useState('');
+  const [activitySearchQuery, setActivitySearchQuery] = useState('');
+  const [activitiesList, setActivitiesList] = useState<{ id: string; code: string; description: string; archived?: boolean }[]>([]);
+  const [showAddActivityModal, setShowAddActivityModal] = useState(false);
+  const [newActivityCode, setNewActivityCode] = useState('');
+  const [newActivityDesc, setNewActivityDesc] = useState('');
   const [weekOffset, setWeekOffset] = useState(0);
 
   const weekLabel = useMemo(() => {
@@ -196,6 +206,12 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
 
     if (tab === 'weekly-summary') {
       setClientView('weekly-summary');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (tab === 'budgets') {
+      setClientView('budgets');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (tab === 'activities') {
+      setClientView('activities');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (tab === 'transactions') {
       if (isClient) {
@@ -339,6 +355,16 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
           </button>
           <button
             type="button"
+            onClick={() => {
+              setClientView('budgets');
+              onNavigate('/wallet?tab=budgets');
+            }}
+            className={`rf-wl-tab ${clientView === 'budgets' || clientView === 'activities' ? 'is-active' : ''}`}
+          >
+            Budgets
+          </button>
+          <button
+            type="button"
             onClick={() => setShowStatementModal(true)}
             className="rf-wl-tab"
           >
@@ -354,7 +380,368 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
         </div>
       )}
 
-      {isClient && clientView === 'transactions' ? (
+      {isClient && clientView === 'budgets' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
+            <h1 style={{ margin: 0, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              Budgets
+            </h1>
+            <button
+              type="button"
+              onClick={() => {
+                setClientView('activities');
+                onNavigate('/wallet?tab=activities');
+              }}
+              style={{
+                border: '1.5px solid #108a00',
+                borderRadius: '10px',
+                background: 'transparent',
+                color: '#108a00',
+                padding: '0.52rem 1.05rem',
+                fontFamily: 'inherit',
+                fontSize: '0.86rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Manage activity codes
+            </button>
+          </div>
+
+          <div
+            style={{
+              background: 'var(--rf-bg-deep)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '14px',
+              padding: '4.5rem 1.25rem',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              gap: '0.75rem',
+            }}
+          >
+            <svg width="78" height="78" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+              <rect x="20" y="10" width="32" height="42" rx="3" fill="#e2e8f0" />
+              <rect x="26" y="14" width="32" height="42" rx="3" fill="#f1f5f9" />
+              <circle cx="46" cy="40" r="13" fill="#4ade80" stroke="#15803d" strokeWidth="2.5" />
+              <path d="M56 50L66 60" stroke="#9a3412" strokeWidth="5" strokeLinecap="round" />
+              <path d="M41.5 35.5L50.5 44.5M50.5 35.5L41.5 44.5" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+            <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              There are no budgets
+            </div>
+          </div>
+        </div>
+      ) : isClient && clientView === 'activities' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
+            <h1 style={{ margin: 0, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              Activities
+            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setClientView('budgets');
+                  onNavigate('/wallet?tab=budgets');
+                }}
+                style={{
+                  border: '1.5px solid #108a00',
+                  borderRadius: '999px',
+                  background: 'transparent',
+                  color: '#108a00',
+                  padding: '0.48rem 1rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Advanced options
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAddActivityModal(true)}
+                style={{
+                  border: 0,
+                  borderRadius: '999px',
+                  background: '#108a00',
+                  color: '#ffffff',
+                  padding: '0.5rem 1.1rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Add activities
+              </button>
+            </div>
+          </div>
+
+          {/* Search activities */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', maxWidth: '580px' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+              Search activities
+            </span>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.55rem',
+                padding: '0.5rem 0.9rem',
+                borderRadius: '999px',
+                border: '1px solid var(--rf-navy-border)',
+                background: 'var(--rf-bg-deep)',
+              }}
+            >
+              <Search size={16} color="var(--rf-slate-400)" />
+              <input
+                type="text"
+                value={activitySearchInput}
+                onChange={e => setActivitySearchInput(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    setActivitySearchQuery(activitySearchInput.trim());
+                  }
+                }}
+                placeholder="Search by ID or description"
+                style={{
+                  border: 0,
+                  outline: 'none',
+                  background: 'transparent',
+                  color: 'var(--rf-cream)',
+                  fontFamily: 'inherit',
+                  fontSize: '0.95rem',
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              />
+              {activitySearchInput && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setActivitySearchInput('');
+                    setActivitySearchQuery('');
+                  }}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    color: 'var(--rf-slate-400)',
+                    padding: '0.15rem',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Active | Archived Sub-tabs */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1.5rem',
+              borderBottom: '1px solid var(--rf-navy-border)',
+            }}
+          >
+            {(
+              [
+                { id: 'ACTIVE', label: 'Active' },
+                { id: 'ARCHIVED', label: 'Archived' },
+              ] as const
+            ).map(tab => {
+              const active = activityTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActivityTab(tab.id)}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    padding: '0.65rem 0.15rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.95rem',
+                    fontWeight: active ? 600 : 500,
+                    color: active ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                    borderBottom: active ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {(() => {
+            const visibleActivities = activitiesList.filter(a => {
+              const matchesTab = activityTab === 'ARCHIVED' ? Boolean(a.archived) : !a.archived;
+              if (!matchesTab) return false;
+              if (!activitySearchQuery) return true;
+              const q = activitySearchQuery.toLowerCase();
+              return a.code.toLowerCase().includes(q) || a.description.toLowerCase().includes(q);
+            });
+
+            if (visibleActivities.length > 0) {
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  {visibleActivities.map(act => (
+                    <div
+                      key={act.id}
+                      style={{
+                        background: 'var(--rf-bg-card)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '12px',
+                        padding: '1rem 1.15rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '1rem',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>{act.code}</div>
+                        <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>{act.description}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActivitiesList(prev =>
+                            prev.map(item => (item.id === act.id ? { ...item, archived: !item.archived } : item))
+                          )
+                        }
+                        style={{
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '999px',
+                          background: 'transparent',
+                          color: 'var(--rf-cream)',
+                          padding: '0.38rem 0.85rem',
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {act.archived ? 'Restore' : 'Archive'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              );
+            }
+
+            if (activityTab === 'ARCHIVED') {
+              return (
+                <div
+                  style={{
+                    background: 'var(--rf-bg-deep)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '14px',
+                    padding: '4.5rem 1.25rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    gap: '0.75rem',
+                  }}
+                >
+                  <svg width="78" height="78" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                    <rect x="20" y="10" width="32" height="42" rx="3" fill="#e2e8f0" />
+                    <rect x="26" y="14" width="32" height="42" rx="3" fill="#f1f5f9" />
+                    <circle cx="46" cy="40" r="13" fill="#4ade80" stroke="#15803d" strokeWidth="2.5" />
+                    <path d="M56 50L66 60" stroke="#9a3412" strokeWidth="5" strokeLinecap="round" />
+                    <path d="M41.5 35.5L50.5 44.5M50.5 35.5L41.5 44.5" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                  </svg>
+                  <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    No archived activities
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                style={{
+                  background: 'var(--rf-bg-deep)',
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: '14px',
+                  padding: '4rem 1.25rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  gap: '0.85rem',
+                }}
+              >
+                <svg width="84" height="84" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+                  <rect x="18" y="12" width="38" height="52" rx="5" fill="#b45309" />
+                  <rect x="22" y="16" width="30" height="44" rx="2" fill="#ffffff" />
+                  <rect x="30" y="8" width="14" height="8" rx="3" fill="#94a3b8" />
+                  <circle cx="29" cy="27" r="3" fill="#16a34a" />
+                  <rect x="35" y="25.5" width="12" height="3" rx="1.5" fill="#cbd5e1" />
+                  <circle cx="29" cy="37" r="3" fill="#16a34a" />
+                  <rect x="35" y="35.5" width="12" height="3" rx="1.5" fill="#cbd5e1" />
+                  <circle cx="29" cy="47" r="3" fill="#16a34a" />
+                  <rect x="35" y="45.5" width="10" height="3" rx="1.5" fill="#cbd5e1" />
+                  <circle cx="56" cy="54" r="14" fill="#ffffff" stroke="#d97706" strokeWidth="2.5" />
+                  <path d="M56 46V54L61 57" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <div style={{ fontSize: '1.22rem', fontWeight: 600, color: 'var(--rf-cream)', maxWidth: '34ch', lineHeight: 1.35 }}>
+                  Track talent time based on activities to create better reports
+                </div>
+                <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)', maxWidth: '38ch' }}>
+                  You can also create your activities from your Jira tasks.{' '}
+                  <button
+                    type="button"
+                    onClick={() => setShowAddActivityModal(true)}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      padding: 0,
+                      color: 'var(--rf-cream)',
+                      textDecoration: 'underline',
+                      fontFamily: 'inherit',
+                      fontSize: 'inherit',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Connect to Jira
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddActivityModal(true)}
+                  style={{
+                    border: 0,
+                    borderRadius: '999px',
+                    background: '#108a00',
+                    color: '#ffffff',
+                    padding: '0.58rem 1.35rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.88rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    marginTop: '0.25rem',
+                  }}
+                >
+                  Add activities
+                </button>
+              </div>
+            );
+          })()}
+        </div>
+      ) : isClient && clientView === 'transactions' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
             <h1 style={{ margin: 0, fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
@@ -1528,6 +1915,146 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
         isOpen={showAddPayoutModal}
         onClose={() => setShowAddPayoutModal(false)}
       />
+
+      {/* Add Activity Code Modal */}
+      {showAddActivityModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add activity code"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1200,
+            background: 'rgba(15, 23, 42, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+          }}
+          onClick={() => setShowAddActivityModal(false)}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              width: 'min(440px, calc(100vw - 1rem))',
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-navy-border)',
+              borderRadius: '16px',
+              padding: '1.35rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Add activity code
+              </h3>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setShowAddActivityModal(false)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: 'var(--rf-slate-400)',
+                  cursor: 'pointer',
+                  padding: '0.2rem',
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              <span>Activity ID / Code</span>
+              <input
+                type="text"
+                value={newActivityCode}
+                onChange={e => setNewActivityCode(e.target.value)}
+                placeholder="e.g. ENG-104"
+                style={{
+                  padding: '0.6rem 0.85rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--rf-navy-border)',
+                  background: 'var(--rf-bg-deep)',
+                  color: 'var(--rf-cream)',
+                  fontFamily: 'inherit',
+                  fontSize: '16px',
+                }}
+              />
+            </label>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+              <span>Description</span>
+              <input
+                type="text"
+                value={newActivityDesc}
+                onChange={e => setNewActivityDesc(e.target.value)}
+                placeholder="e.g. Frontend design & sprint delivery"
+                style={{
+                  padding: '0.6rem 0.85rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--rf-navy-border)',
+                  background: 'var(--rf-bg-deep)',
+                  color: 'var(--rf-cream)',
+                  fontFamily: 'inherit',
+                  fontSize: '16px',
+                }}
+              />
+            </label>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '0.25rem' }}>
+              <button
+                type="button"
+                onClick={() => setShowAddActivityModal(false)}
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: '999px',
+                  background: 'transparent',
+                  color: 'var(--rf-cream)',
+                  padding: '0.5rem 1rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const code = newActivityCode.trim();
+                  const desc = newActivityDesc.trim();
+                  if (!code && !desc) return;
+                  setActivitiesList(prev => [
+                    ...prev,
+                    { id: `act-${Date.now()}`, code: code || 'ACT-01', description: desc || 'General activity' },
+                  ]);
+                  setNewActivityCode('');
+                  setNewActivityDesc('');
+                  setShowAddActivityModal(false);
+                }}
+                style={{
+                  border: 0,
+                  borderRadius: '999px',
+                  background: '#108a00',
+                  color: '#ffffff',
+                  padding: '0.5rem 1.15rem',
+                  fontFamily: 'inherit',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Save activity
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
