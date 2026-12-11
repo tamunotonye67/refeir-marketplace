@@ -155,7 +155,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
       }}
     >
       {/* Welcome Header + Last steps before you can hire */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '2.1rem' }}>
         <div
           style={{
             display: 'flex',
