@@ -18,6 +18,7 @@ import {
   Info,
   Link2,
   Mail,
+  MoreHorizontal,
   Percent,
   Plus,
   RefreshCw,
@@ -254,6 +255,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
   const [linksStep, setLinksStep] = useState<'LIST' | 'CREATE' | 'READY'>('LIST');
   const [linkCodeInput, setLinkCodeInput] = useState('');
   const [createdReadyLink, setCreatedReadyLink] = useState<ClientReferralLink | null>(null);
+  const [openLinkMenuId, setOpenLinkMenuId] = useState<string | null>(null);
 
   const openEmailInviteWizard = () => {
     setInviteStep(1);
@@ -269,6 +271,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     setLinksStep('LIST');
     setLinkCodeInput('');
     setCreatedReadyLink(null);
+    setOpenLinkMenuId(null);
     setShowLinksModal(true);
   };
 
@@ -277,6 +280,7 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
       if (e.key !== 'Escape') return;
       setOpenChartDropdown(null);
       setOpenRevenueDropdown(false);
+      setOpenLinkMenuId(null);
       setShowInviteModal(false);
       setShowLinksModal(false);
       setShowHowItWorksModal(false);
@@ -599,6 +603,20 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
     setLinkCodeInput('');
     setLinksStep('READY');
     showToast('Link Created', `Your referral code ${cleaned} is ready to share.`, 'SUCCESS');
+  };
+
+  const handleDisableLink = (linkId: string, code: string) => {
+    setLinks(prev => prev.filter(l => l.id !== linkId));
+    setOpenLinkMenuId(null);
+    showToast('Link Disabled', `Referral link ${code} has been disabled.`, 'INFO');
+  };
+
+  const formatLinkCreatedLabel = (createdAt: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    if (createdAt === today) return 'Created today';
+    const dt = new Date(createdAt);
+    if (Number.isNaN(dt.getTime())) return `Created ${createdAt}`;
+    return `Created ${formatShortDate(dt)}`;
   };
 
   const hoveredPoint = hoveredPointIdx !== null ? plottedPoints[hoveredPointIdx] : null;
@@ -1155,7 +1173,10 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                 className="rf-cr-btn-secondary"
                 onClick={openLinksModal}
               >
-                Links
+                <span>Links</span>
+                {links.length > 0 && (
+                  <span className="rf-cr-links-count-pill">{links.length}</span>
+                )}
               </button>
             </div>
           </div>
@@ -1514,48 +1535,100 @@ export const ClientReferralsPage: React.FC<ClientReferralsPageProps> = ({ onNavi
                       </div>
                     </>
                   ) : (
-                    <>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <div
+                      style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+                      onClick={() => {
+                        if (openLinkMenuId) setOpenLinkMenuId(null);
+                      }}
+                    >
+                      <div>
+                        <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Share your links
+                        </h4>
+                        <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                          Every signup through an active link counts as your referral.
+                        </p>
+                      </div>
+
+                      <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>
+                        {links.length} of 10 links
+                      </div>
+
+                      <div className="rf-cr-links-group">
                         {links.map(link => {
                           const url = buildUrlForCode(link.code);
+                          const isMenuOpen = openLinkMenuId === link.id;
                           return (
-                            <div key={link.id} className="rf-cr-links-item">
+                            <div key={link.id} className="rf-cr-links-row">
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--rf-cream)' }}>
+                                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--rf-cream)', letterSpacing: '0.01em' }}>
                                   {link.code}
                                 </div>
-                                <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)', wordBreak: 'break-all' }}>
-                                  {displayLinkHost}/signup?ref={link.code}
+                                <div style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)', marginTop: '0.1rem' }}>
+                                  {formatLinkCreatedLabel(link.createdAt)}
                                 </div>
                               </div>
-                              <button
-                                type="button"
-                                className="rf-cr-btn-secondary"
-                                style={{ padding: '0.42rem 0.78rem', fontSize: '0.8rem', flexShrink: 0 }}
-                                onClick={() => handleCopyText(url, link.id, `Referral link (${link.code})`)}
+
+                              <div
+                                className="rf-cr-links-row-actions"
+                                onClick={e => e.stopPropagation()}
                               >
-                                {copiedId === link.id ? <Check size={14} /> : <Copy size={14} />}
-                                <span>{copiedId === link.id ? 'Copied' : 'Copy link'}</span>
-                              </button>
+                                <button
+                                  type="button"
+                                  className="rf-cr-links-icon-btn"
+                                  aria-label={`Copy link for ${link.code}`}
+                                  title="Copy link"
+                                  onClick={() => handleCopyText(url, link.id, `Referral link (${link.code})`)}
+                                >
+                                  {copiedId === link.id ? (
+                                    <Check size={16} color="#108a00" />
+                                  ) : (
+                                    <Copy size={16} />
+                                  )}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  className="rf-cr-links-icon-btn"
+                                  aria-label={`More actions for ${link.code}`}
+                                  aria-haspopup="menu"
+                                  aria-expanded={isMenuOpen}
+                                  onClick={() => setOpenLinkMenuId(prev => (prev === link.id ? null : link.id))}
+                                >
+                                  <MoreHorizontal size={16} />
+                                </button>
+
+                                {isMenuOpen && (
+                                  <div className="rf-cr-links-menu" role="menu" aria-label={`Actions for ${link.code}`}>
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      className="rf-cr-links-menu-danger"
+                                      onClick={() => handleDisableLink(link.id, link.code)}
+                                    >
+                                      Disable link...
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           );
                         })}
                       </div>
 
-                      <div className="rf-cr-modal-foot">
-                        <button
-                          type="button"
-                          className="rf-cr-btn-primary"
-                          onClick={() => {
-                            setLinkCodeInput('');
-                            setLinksStep('CREATE');
-                          }}
-                        >
-                          <Plus size={15} />
-                          <span>Create new link</span>
-                        </button>
-                      </div>
-                    </>
+                      <button
+                        type="button"
+                        className="rf-cr-links-create-dashed"
+                        disabled={links.length >= 10}
+                        onClick={() => {
+                          setOpenLinkMenuId(null);
+                          setLinkCodeInput('');
+                          setLinksStep('CREATE');
+                        }}
+                      >
+                        Create another link
+                      </button>
+                    </div>
                   )}
                 </>
               )}

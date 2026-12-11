@@ -1386,4 +1386,124 @@
   gap: 0.75rem;
 }
 
+.rf-cr-links-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.42rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--rf-cream);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.rf-cr-links-group {
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  background: var(--rf-bg-card);
+  overflow: visible;
+}
+
+.rf-cr-links-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  position: relative;
+}
+
+.rf-cr-links-row + .rf-cr-links-row {
+  border-top: 1px solid var(--rf-navy-border);
+}
+
+.rf-cr-links-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.rf-cr-links-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--rf-slate-400);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rf-cr-links-icon-btn:hover {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--rf-cream);
+}
+
+.rf-cr-links-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 158px;
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  padding: 0.35rem;
+  z-index: 40;
+}
+
+.rf-cr-links-menu-danger {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #dc2626;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 0.52rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.rf-cr-links-menu-danger:hover {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.rf-cr-links-create-dashed {
+  width: 100%;
+  border: 1px dashed var(--rf-navy-border);
+  border-radius: 10px;
+  background: transparent;
+  color: #108a00;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.68rem 1rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.rf-cr-links-create-dashed:hover:not(:disabled) {
+  border-color: #108a00;
+  background: rgba(16, 138, 0, 0.05);
+}
+
+.rf-cr-links-create-dashed:disabled {
+  color: var(--rf-slate-400);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
 
