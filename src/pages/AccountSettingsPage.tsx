@@ -1279,11 +1279,76 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               )}
             </div>
           ) : (
-            <div style={{ background: 'var(--rf-bg-card)', border: '1px solid var(--rf-navy-border)', borderRadius: '16px', padding: '1.75rem' }}>
-              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Company settings</h2>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
-                Manage team permissions and approval workflows for {companyName}.
-              </p>
+            <div
+              style={{
+                background: 'var(--rf-bg-card)',
+                border: '1px solid rgba(16, 138, 0, 0.45)',
+                borderRadius: '16px',
+                padding: '1.65rem 1.75rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.15rem',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem' }}>
+                  <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Link your email domain to easily add teammates
+                  </h2>
+                  <span
+                    style={{
+                      background: 'rgba(134, 239, 172, 0.35)',
+                      color: '#15803d',
+                      padding: '0.2rem 0.55rem',
+                      borderRadius: '6px',
+                      fontSize: '0.76rem',
+                      fontWeight: 600,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Unlock Business Plus
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                  Connect your company email domain so new teammates automatically join your company on Refeir. This feature is included in your Business Plus membership.{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/pricing')}
+                    style={{
+                      border: 0,
+                      background: 'transparent',
+                      color: '#108a00',
+                      padding: 0,
+                      fontFamily: 'inherit',
+                      fontSize: 'inherit',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Learn more
+                  </button>
+                </p>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/pricing')}
+                  style={{
+                    border: '1.5px solid #108a00',
+                    borderRadius: '999px',
+                    background: 'transparent',
+                    color: '#108a00',
+                    padding: '0.48rem 1.35rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.88rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Upgrade
+                </button>
+              </div>
             </div>
           )}
         </div>
