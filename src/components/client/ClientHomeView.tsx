@@ -192,17 +192,18 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               style={{
                 background: 'var(--rf-bg-card)',
                 border: '1px solid var(--rf-navy-border)',
-                borderRadius: '14px',
-                padding: '1.15rem 1.25rem',
+                borderRadius: '16px',
+                padding: '1.45rem 1.55rem',
+                minHeight: '152px',
                 display: 'flex',
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
-                gap: '0.85rem',
+                gap: '1rem',
                 minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
                   Required to hire
                 </span>
                 <button
@@ -214,7 +215,7 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                     padding: 0,
                     textAlign: 'left',
                     fontFamily: 'inherit',
-                    fontSize: '1.05rem',
+                    fontSize: '1.16rem',
                     fontWeight: 600,
                     color: 'var(--rf-cream)',
                     textDecoration: 'underline',
@@ -224,11 +225,41 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
                 >
                   Add a billing method
                 </button>
-                <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', lineHeight: 1.4, color: 'var(--rf-slate-400)' }}>
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.86rem', lineHeight: 1.45, color: 'var(--rf-slate-400)' }}>
                   This can increase your hiring speed by up to 3x. There&apos;s no cost until you hire.
                 </p>
               </div>
-              <ShieldCheck size={32} strokeWidth={1.5} color="var(--rf-cream)" style={{ flexShrink: 0, opacity: 0.85 }} />
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  background: 'rgba(16, 138, 0, 0.1)',
+                  border: '1px solid rgba(16, 138, 0, 0.2)',
+                  color: '#108a00',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 2.5L4.5 5.8V11.4C4.5 16.3 7.7 20.8 12 22C16.3 20.8 19.5 16.3 19.5 11.4V5.8L12 2.5Z"
+                    fill="rgba(16, 138, 0, 0.12)"
+                    stroke="#108a00"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M12 7.2V16.8M14.3 9.4C14.3 8.4 13.3 7.8 12 7.8C10.7 7.8 9.7 8.4 9.7 9.4C9.7 10.4 10.7 10.9 12 11.2C13.3 11.5 14.3 12 14.3 13.1C14.3 14.1 13.3 14.8 12 14.8C10.7 14.8 9.7 14.1 9.7 13.1"
+                    stroke="#108a00"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
             </div>
 
             {/* Card 2: Email address verified */}
@@ -236,25 +267,41 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               style={{
                 background: 'var(--rf-bg-deep)',
                 border: '1px solid var(--rf-navy-border)',
-                borderRadius: '14px',
-                padding: '1.15rem 1.25rem',
+                borderRadius: '16px',
+                padding: '1.45rem 1.55rem',
+                minHeight: '152px',
                 display: 'flex',
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
-                gap: '0.85rem',
+                gap: '1rem',
                 minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
                   Required to hire
                 </span>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '1rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
-                  <CheckCircle2 size={17} color="#108a00" />
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.12rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
+                  <CheckCircle2 size={19} color="#108a00" />
                   <span>Email address verified</span>
                 </div>
               </div>
-              <MailCheck size={32} strokeWidth={1.5} color="var(--rf-cream)" style={{ flexShrink: 0, opacity: 0.75 }} />
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  background: 'rgba(16, 138, 0, 0.08)',
+                  border: '1px solid rgba(16, 138, 0, 0.16)',
+                  color: '#108a00',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <MailCheck size={24} strokeWidth={1.85} />
+              </div>
             </div>
 
             {/* Card 3: Phone number verified */}
@@ -262,25 +309,41 @@ export const ClientHomeView: React.FC<ClientHomeViewProps> = ({ onNavigate }) =>
               style={{
                 background: 'var(--rf-bg-deep)',
                 border: '1px solid var(--rf-navy-border)',
-                borderRadius: '14px',
-                padding: '1.15rem 1.25rem',
+                borderRadius: '16px',
+                padding: '1.45rem 1.55rem',
+                minHeight: '152px',
                 display: 'flex',
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
-                gap: '0.85rem',
+                gap: '1rem',
                 minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)', fontWeight: 500 }}>
                   Required to publish a job
                 </span>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '1rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
-                  <CheckCircle2 size={17} color="#108a00" />
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.12rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
+                  <CheckCircle2 size={19} color="#108a00" />
                   <span>Phone number verified</span>
                 </div>
               </div>
-              <Smartphone size={32} strokeWidth={1.5} color="var(--rf-cream)" style={{ flexShrink: 0, opacity: 0.75 }} />
+              <div
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '14px',
+                  background: 'rgba(16, 138, 0, 0.08)',
+                  border: '1px solid rgba(16, 138, 0, 0.16)',
+                  color: '#108a00',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Smartphone size={24} strokeWidth={1.85} />
+              </div>
             </div>
           </div>
         </section>
