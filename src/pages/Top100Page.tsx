@@ -469,7 +469,20 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         </span>
         {typeof entry.delta === 'number' && (
           <span className={`rf-t100-delta ${entry.delta < 0 ? 'is-down' : 'is-up'}`}>
-            {entry.delta < 0 ? `▼ ${Math.abs(entry.delta)}` : `▲ ${entry.delta}`}
+            <svg
+              className="rf-t100-delta-tri"
+              width="7"
+              height="5"
+              viewBox="0 0 8 6"
+              aria-hidden="true"
+            >
+              {entry.delta < 0 ? (
+                <polygon points="0,0 8,0 4,6" fill="currentColor" />
+              ) : (
+                <polygon points="4,0 8,6 0,6" fill="currentColor" />
+              )}
+            </svg>
+            <span>{Math.abs(entry.delta)}</span>
           </span>
         )}
       </div>
