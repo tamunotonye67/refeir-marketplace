@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Briefcase,
   ShieldCheck,
   Users,
   Globe2,
@@ -612,6 +613,187 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
               </button>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Results That Speak for Themselves */}
+      <section className="rf-bz-results-section" aria-label="Results that speak for themselves">
+        <div className="rf-bz-results-banner">
+          <div className="rf-bz-results-copy">
+            <h2>
+              Results That Speak{' '}
+              <span className="is-accent">for Themselves</span>
+            </h2>
+            <p>Real numbers from teams hiring engineers on Refeir.</p>
+            <button
+              type="button"
+              className="rf-bz-results-btn"
+              onClick={() => onNavigate('/marketplace')}
+            >
+              <span>Browse talent</span>
+              <ArrowRight size={15} strokeWidth={2.4} />
+            </button>
+          </div>
+
+          <div className="rf-bz-results-stats">
+            <div className="rf-bz-result-stat">
+              <span className="rf-bz-result-icon" aria-hidden="true">
+                <Users size={18} strokeWidth={2.2} />
+              </span>
+              <strong>150+</strong>
+              <span>Happy Teams</span>
+            </div>
+            <div className="rf-bz-result-stat">
+              <span className="rf-bz-result-icon" aria-hidden="true">
+                <Briefcase size={18} strokeWidth={2.2} />
+              </span>
+              <strong>320+</strong>
+              <span>Projects Done</span>
+            </div>
+            <div className="rf-bz-result-stat">
+              <span className="rf-bz-result-icon" aria-hidden="true">
+                <TrendingUp size={18} strokeWidth={2.2} />
+              </span>
+              <strong>95%</strong>
+              <span>Success Rate</span>
+            </div>
+            <div className="rf-bz-result-stat">
+              <span className="rf-bz-result-icon" aria-hidden="true">
+                <Star size={18} fill="currentColor" strokeWidth={2} />
+              </span>
+              <strong>48h</strong>
+              <span>Match Speed</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Our Process: A Simple 4-Step Process */}
+      <section className="rf-bz-process-section">
+        <div className="rf-bz-section-head">
+          <div className="rf-bz-kicker">Our Process</div>
+          <h2 className="rf-bz-h2">A Simple 4-Step Process</h2>
+          <div className="rf-bz-section-sub">
+            Go from job brief to working with vetted engineers in four quick steps.
+          </div>
+        </div>
+
+        <div className="rf-bz-process-grid">
+          <div className="rf-bz-process-step">
+            <div className="rf-bz-step-tile">
+              <span className="rf-bz-step-num">01</span>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                <circle cx="24" cy="24" r="13" fill="#FFFFFF" stroke="#475569" strokeWidth="2.5" />
+                <rect x="17" y="25" width="3.5" height="6" rx="1" fill="#22C55E" />
+                <rect x="22.2" y="21" width="3.5" height="10" rx="1" fill="#16A34A" />
+                <rect x="27.4" y="17" width="3.5" height="14" rx="1" fill="#15803D" />
+                <path d="M33.5 33.5 L44 44" stroke="#334155" strokeWidth="4" strokeLinecap="round" />
+              </svg>
+            </div>
+            <h3>Tell us what you need</h3>
+            <p>Share your role, tech stack, and timeline in two minutes.</p>
+          </div>
+
+          <div className="rf-bz-process-arrow" aria-hidden="true">
+            <span className="rf-bz-process-dash" />
+            <ArrowRight size={16} />
+          </div>
+
+          <div className="rf-bz-process-step">
+            <div className="rf-bz-step-tile">
+              <span className="rf-bz-step-num">02</span>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                <rect x="12" y="12" width="32" height="22" rx="3" fill="#FFFFFF" stroke="#334155" strokeWidth="2.2" />
+                <path d="M9 12 H47" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M28 34 V43 M20 43 L28 37 L36 43" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="21" cy="20" r="2.2" fill="#22C55E" />
+                <circle cx="34" cy="20" r="2.2" fill="#3B82F6" />
+                <circle cx="28" cy="27" r="2.2" fill="#F59E0B" />
+                <path d="M21 20 L28 27 L34 20" stroke="#64748B" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </div>
+            <h3>Meet your shortlist</h3>
+            <p>Review hand-picked engineers matched to your team.</p>
+          </div>
+
+          <div className="rf-bz-process-arrow" aria-hidden="true">
+            <span className="rf-bz-process-dash" />
+            <ArrowRight size={16} />
+          </div>
+
+          <div className="rf-bz-process-step">
+            <div className="rf-bz-step-tile">
+              <span className="rf-bz-step-num">03</span>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                <path d="M38 14 C30 14 22 21 19 30 L26 37 C35 34 42 26 42 18 Z" fill="#FFFFFF" stroke="#334155" strokeWidth="2.2" strokeLinejoin="round" />
+                <path d="M19 30 L13 31 L16 37 L20 35" fill="#22C55E" stroke="#334155" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M26 37 L25 43 L19 40 L21 36" fill="#22C55E" stroke="#334155" strokeWidth="1.8" strokeLinejoin="round" />
+                <circle cx="32" cy="24" r="3.5" fill="#818CF8" stroke="#334155" strokeWidth="1.8" />
+                <path d="M15 39 L10 44" stroke="#F59E0B" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
+            </div>
+            <h3>Start working</h3>
+            <p>Kick off within 48 hours with safe milestone payments.</p>
+          </div>
+
+          <div className="rf-bz-process-arrow" aria-hidden="true">
+            <span className="rf-bz-process-dash" />
+            <ArrowRight size={16} />
+          </div>
+
+          <div className="rf-bz-process-step">
+            <div className="rf-bz-step-tile">
+              <span className="rf-bz-step-num">04</span>
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                <rect x="13" y="33" width="5.5" height="10" rx="1.5" fill="#3B82F6" />
+                <rect x="21.5" y="28" width="5.5" height="15" rx="1.5" fill="#22C55E" />
+                <rect x="30" y="23" width="5.5" height="20" rx="1.5" fill="#3B82F6" />
+                <rect x="38.5" y="17" width="5.5" height="26" rx="1.5" fill="#16A34A" />
+                <path d="M13 28 L25 21 L33 23 L44 12" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M39 12 H44 V17" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h3>Scale with ease</h3>
+            <p>Add more talent anytime with one simple monthly bill.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Split Testimonial + CTA Banner */}
+      <section className="rf-bz-quote-cta-section">
+        <div className="rf-bz-quote-cta-banner">
+          <div className="rf-bz-quote-side">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=240&q=80"
+              alt="David Osei, CTO at PayFlow"
+              className="rf-bz-quote-avatar"
+            />
+            <div className="rf-bz-quote-body">
+              <span className="rf-bz-quote-mark" aria-hidden="true">&ldquo;</span>
+              <blockquote>
+                Refeir matched us with two senior engineers in two days. They shipped our new release ahead of schedule.
+              </blockquote>
+              <div className="rf-bz-quote-author">
+                <strong>&ndash; David Osei</strong>
+                <span>CTO, PayFlow Africa</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="rf-bz-cta-side">
+            <h3>Ready to Build Your Team?</h3>
+            <p>Let&rsquo;s get your first shortlist ready today.</p>
+            <button type="button" className="rf-bz-cta-side-btn" onClick={scrollToIntake}>
+              <span>Get your free shortlist</span>
+              <span className="rf-bz-btn-circle" aria-hidden="true">
+                <ArrowRight size={14} strokeWidth={2.5} />
+              </span>
+            </button>
+            <svg className="rf-bz-cta-doodle" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+              <path d="M52 10 C56 22, 40 34, 14 34" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M21 28 L12 34 L20 40" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
         </div>
       </section>
 
