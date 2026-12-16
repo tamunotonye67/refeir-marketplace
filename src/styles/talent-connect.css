@@ -609,9 +609,9 @@
 .rf-cn-feature-hint {
   display: flex;
   flex-direction: column;
-  gap: 0.08rem;
-  font-size: 0.78rem;
-  line-height: 1.25;
+  gap: 0.12rem;
+  font-size: 0.88rem;
+  line-height: 1.32;
   color: var(--rf-slate-400);
 }
 
@@ -628,7 +628,7 @@
   background: transparent;
   padding: 0;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--rf-slate-400);
   cursor: pointer;
