@@ -20,6 +20,7 @@ import {
   Monitor,
   Moon,
   MoreHorizontal,
+  PanelLeft,
   Pencil,
   Search,
   Send,
@@ -44,9 +45,16 @@ import '../../styles/app-rail.css';
 interface AppRailNavProps {
   currentPath: string;
   onNavigate: (path: string) => void;
+  railExpanded?: boolean;
+  onToggleRailExpanded?: () => void;
 }
 
-export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate }) => {
+export const AppRailNav: React.FC<AppRailNavProps> = ({
+  currentPath,
+  onNavigate,
+  railExpanded,
+  onToggleRailExpanded
+}) => {
   const { currentUser, logout, switchRole } = useAuth();
   const { theme, themePreference, setThemePreference } = useTheme();
   const {
@@ -60,6 +68,24 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   } = useNotification();
 
   const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | null>(null);
+  const [internalExpanded, setInternalExpanded] = useState(false);
+  const isExpanded = railExpanded ?? internalExpanded;
+  const toggleExpand = () => {
+    setOpenMenu(null);
+    if (onToggleRailExpanded) {
+      onToggleRailExpanded();
+    } else {
+      setInternalExpanded(v => !v);
+    }
+  };
+  const [expandedGroups, setExpandedGroups] = useState<Record<'prospects' | 'deals' | 'payments', boolean>>({
+    prospects: true,
+    deals: false,
+    payments: false
+  });
+  const toggleGroup = (key: 'prospects' | 'deals' | 'payments') => {
+    setExpandedGroups(prev => ({ ...prev, [key]: !prev[key] }));
+  };
   const [searchOpen, setSearchOpen] = useState(false);
   const [railSearchQuery, setRailSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -396,7 +422,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
   return (
     <>
       <div className="rf-rail-frame" aria-hidden="true" />
-      <aside className="rf-rail" ref={railRef} data-tour="rail-nav" aria-label="Workspace navigation">
+      <aside className={`rf-rail${isExpanded ? ' is-expanded' : ''}`} ref={railRef} data-tour="rail-nav" aria-label="Workspace navigation">
       {/* Mobile Top Bar (< 768px) */}
       <div className="rf-rail-mobile-left">
         <button
@@ -1167,105 +1193,300 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
       {/* Desktop Left Vertical Rail (>= 768px) */}
       <div className="rf-rail-desktop">
-        <div className="rf-rail-top">
-          <button
-            type="button"
-            className="rf-rail-brand"
-            onClick={() => go(homePath)}
-            aria-label="Refeir Open Jobs"
-            title="Refeir"
-          >
-            Re
-          </button>
+        {!isExpanded ? (
+          <>
+            <div className="rf-rail-top">
+              <button
+                type="button"
+                className="rf-rail-logo-toggle"
+                onClick={toggleExpand}
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
+              >
+                <span className="rf-rail-logo-mark" aria-hidden="true">
+                  <RefeirLogo variant="symbol" size="sm" isLight={theme === 'dark'} />
+                </span>
+                <span className="rf-rail-logo-panel" aria-hidden="true">
+                  <PanelLeft size={19} strokeWidth={1.8} />
+                </span>
+              </button>
 
-          <div
-            className="rf-rail-avatar-wrap"
-            onMouseEnter={() => openOnHover('account')}
-            onMouseLeave={() => scheduleClose('account')}
-          >
-            <button
-              type="button"
-              className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
-              onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
-              aria-label="Account menu"
-              aria-expanded={openMenu === 'account'}
-            >
-              {currentUser?.avatar_url ? (
-                <img src={currentUser.avatar_url} alt={displayName} />
-              ) : (
-                <span>{initials}</span>
-              )}
-            </button>
-          </div>
-
-          <nav className="rf-rail-nav" aria-label="Primary">
-            {navItems.map(item => {
-              const Icon = item.icon;
-              const active = item.id === 'search' ? searchOpen || isItemActive(item.match) : isItemActive(item.match);
-              const hoverMenu =
-                item.id === 'prospects'
-                  ? 'prospects'
-                  : item.id === 'deals'
-                    ? 'deals'
-                    : item.id === 'payments'
-                      ? 'payments'
-                      : null;
-              return (
+              <div
+                className="rf-rail-avatar-wrap"
+                onMouseEnter={() => openOnHover('account')}
+                onMouseLeave={() => scheduleClose('account')}
+              >
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => {
-                    if (item.id === 'search') {
-                      setOpenMenu(null);
-                      setSearchOpen(v => !v);
-                    } else {
-                      go(item.path);
-                    }
-                  }}
-                  onMouseEnter={hoverMenu ? () => openOnHover(hoverMenu) : undefined}
-                  onMouseLeave={hoverMenu ? () => scheduleClose(hoverMenu) : undefined}
-                  className={`rf-rail-item ${active || (hoverMenu && openMenu === hoverMenu) ? 'is-active' : ''}`}
-                  aria-current={active ? 'page' : undefined}
+                  className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
+                  onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
+                  aria-label="Account menu"
+                  aria-expanded={openMenu === 'account'}
+                  title={displayName}
                 >
-                  <span className="rf-rail-item-icon">
-                    <Icon size={16} strokeWidth={active ? 2.2 : 1.75} />
-                    {typeof item.badge === 'number' && item.badge > 0 && (
-                      <span className="rf-rail-dot" />
-                    )}
-                  </span>
-                  <span>{item.label}</span>
+                  {currentUser?.avatar_url ? (
+                    <img src={currentUser.avatar_url} alt={displayName} />
+                  ) : (
+                    <span>{initials}</span>
+                  )}
                 </button>
-              );
-            })}
-          </nav>
-        </div>
+              </div>
 
-        <div className="rf-rail-bottom">
-          <button
-            type="button"
-            className={`rf-rail-icon-btn ${openMenu === 'notifications' ? 'is-active' : ''}`}
-            onClick={() => setOpenMenu(v => (v === 'notifications' ? null : 'notifications'))}
-            onMouseEnter={() => openOnHover('notifications')}
-            onMouseLeave={() => scheduleClose('notifications')}
-            aria-label="Notifications"
-            title="Notifications"
-          >
-            <Bell size={17} />
-            {unreadCount > 0 && <span className="rf-rail-dot" />}
-          </button>
+              <button
+                type="button"
+                className={`rf-rail-icon-btn ${openMenu === 'notifications' ? 'is-active' : ''}`}
+                onClick={() => setOpenMenu(v => (v === 'notifications' ? null : 'notifications'))}
+                onMouseEnter={() => openOnHover('notifications')}
+                onMouseLeave={() => scheduleClose('notifications')}
+                aria-label="Notifications"
+                title="Notifications"
+              >
+                <Bell size={17} />
+                {unreadCount > 0 && <span className="rf-rail-dot" />}
+              </button>
 
-          <button
-            type="button"
-            className={`rf-rail-icon-btn ${openMenu === 'help' ? 'is-active' : ''}`}
-            onClick={() => setOpenMenu(v => (v === 'help' ? null : 'help'))}
-            onMouseEnter={() => openOnHover('help')}
-            onMouseLeave={() => scheduleClose('help')}
-            aria-label="Help center"
-            title="Help"
-          >
-            <HelpCircle size={17} />
-          </button>
-        </div>
+              <nav className="rf-rail-nav" aria-label="Primary">
+                {navItems.map(item => {
+                  const Icon = item.icon;
+                  const active = item.id === 'search' ? searchOpen || isItemActive(item.match) : isItemActive(item.match);
+                  const hoverMenu =
+                    item.id === 'prospects'
+                      ? 'prospects'
+                      : item.id === 'deals'
+                        ? 'deals'
+                        : item.id === 'payments'
+                          ? 'payments'
+                          : null;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        if (item.id === 'search') {
+                          setOpenMenu(null);
+                          setSearchOpen(v => !v);
+                        } else {
+                          go(item.path);
+                        }
+                      }}
+                      onMouseEnter={hoverMenu ? () => openOnHover(hoverMenu) : undefined}
+                      onMouseLeave={hoverMenu ? () => scheduleClose(hoverMenu) : undefined}
+                      className={`rf-rail-item ${active || (hoverMenu && openMenu === hoverMenu) ? 'is-active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      aria-label={item.label}
+                      title={item.label}
+                    >
+                      <span className="rf-rail-item-icon">
+                        <Icon size={17} strokeWidth={active ? 2.15 : 1.75} />
+                        {typeof item.badge === 'number' && item.badge > 0 && (
+                          <span className="rf-rail-dot" />
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="rf-rail-bottom">
+              <div className="rf-rail-icon-divider" aria-hidden="true" />
+              <button
+                type="button"
+                className={`rf-rail-item ${basePath.startsWith('/account/profile') ? 'is-active' : ''}`}
+                onClick={() => go('/account/profile')}
+                aria-label="My profile"
+                title="My profile"
+              >
+                <span className="rf-rail-item-icon">
+                  <User size={17} strokeWidth={basePath.startsWith('/account/profile') ? 2.15 : 1.75} />
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`rf-rail-icon-btn ${openMenu === 'help' ? 'is-active' : ''}`}
+                onClick={() => setOpenMenu(v => (v === 'help' ? null : 'help'))}
+                onMouseEnter={() => openOnHover('help')}
+                onMouseLeave={() => scheduleClose('help')}
+                aria-label="Help center"
+                title="Help"
+              >
+                <HelpCircle size={17} />
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="rf-rail-top" style={{ alignItems: 'stretch', gap: 0 }}>
+              <div className="rf-rail-exp-head">
+                <button
+                  type="button"
+                  className="rf-rail-exp-brand"
+                  onClick={() => go(homePath)}
+                  aria-label="Refeir Home"
+                >
+                  <RefeirLogo variant="full" size="sm" isLight={theme === 'dark'} />
+                </button>
+
+                <div className="rf-rail-exp-top-actions">
+                  <button
+                    type="button"
+                    className="rf-rail-icon-btn"
+                    onClick={toggleExpand}
+                    aria-label="Collapse sidebar"
+                    title="Collapse sidebar"
+                  >
+                    <PanelLeft size={16} strokeWidth={1.85} />
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`rf-rail-icon-btn ${openMenu === 'notifications' ? 'is-active' : ''}`}
+                    onClick={() => setOpenMenu(v => (v === 'notifications' ? null : 'notifications'))}
+                    onMouseEnter={() => openOnHover('notifications')}
+                    onMouseLeave={() => scheduleClose('notifications')}
+                    aria-label="Notifications"
+                    title="Notifications"
+                  >
+                    <Bell size={16} />
+                    {unreadCount > 0 && <span className="rf-rail-dot" />}
+                  </button>
+
+                  <div
+                    className="rf-rail-avatar-wrap"
+                    onMouseEnter={() => openOnHover('account')}
+                    onMouseLeave={() => scheduleClose('account')}
+                  >
+                    <button
+                      type="button"
+                      className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
+                      onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
+                      aria-label="Account menu"
+                      aria-expanded={openMenu === 'account'}
+                      title={displayName}
+                    >
+                      {currentUser?.avatar_url ? (
+                        <img src={currentUser.avatar_url} alt={displayName} />
+                      ) : (
+                        <span>{initials}</span>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <nav className="rf-rail-exp-nav" aria-label="Primary">
+                {navItems
+                  .filter(item => item.id !== 'prospects' && item.id !== 'deals' && item.id !== 'payments')
+                  .map(item => {
+                    const Icon = item.icon;
+                    const active = item.id === 'search' ? searchOpen || isItemActive(item.match) : isItemActive(item.match);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          if (item.id === 'search') {
+                            setOpenMenu(null);
+                            setSearchOpen(v => !v);
+                          } else {
+                            go(item.path);
+                          }
+                        }}
+                        className={`rf-rail-exp-row ${active ? 'is-active' : ''}`}
+                        aria-current={active ? 'page' : undefined}
+                      >
+                        <span className="rf-rail-exp-row-left">
+                          <Icon size={17} strokeWidth={active ? 2.15 : 1.75} />
+                          <span>{item.label}</span>
+                        </span>
+                        {typeof item.badge === 'number' && item.badge > 0 && (
+                          <span className="rf-rail-exp-badge">{item.badge}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+
+                <div className="rf-rail-exp-section">Workspace</div>
+
+                <button
+                  type="button"
+                  onClick={() => go('/account/profile')}
+                  className={`rf-rail-exp-row ${basePath.startsWith('/account/profile') ? 'is-active' : ''}`}
+                  aria-current={basePath.startsWith('/account/profile') ? 'page' : undefined}
+                >
+                  <span className="rf-rail-exp-row-left">
+                    <User size={17} strokeWidth={basePath.startsWith('/account/profile') ? 2.15 : 1.75} />
+                    <span>My profile</span>
+                  </span>
+                </button>
+
+                {([
+                  { key: 'prospects' as const, links: prospectsLinks },
+                  { key: 'deals' as const, links: dealsLinks },
+                  { key: 'payments' as const, links: paymentsLinks }
+                ]).map(group => {
+                  const item = navItems.find(n => n.id === group.key);
+                  if (!item) return null;
+                  const Icon = item.icon;
+                  const active = isItemActive(item.match);
+                  const open = expandedGroups[group.key];
+                  return (
+                    <div key={group.key}>
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(group.key)}
+                        className={`rf-rail-exp-row ${active ? 'is-active' : ''}`}
+                        aria-expanded={open}
+                      >
+                        <span className="rf-rail-exp-row-left">
+                          <Icon size={17} strokeWidth={active ? 2.15 : 1.75} />
+                          <span>{item.label}</span>
+                        </span>
+                        {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                      </button>
+
+                      {open && (
+                        <div className="rf-rail-exp-sub">
+                          {group.links.map(link => {
+                            const linkActive =
+                              currentPath === link.path ||
+                              (!link.path.includes('?') && basePath === link.path);
+                            return (
+                              <button
+                                key={link.label}
+                                type="button"
+                                className={`rf-rail-exp-sub-item ${linkActive ? 'is-active' : ''}`}
+                                onClick={() => go(link.path)}
+                              >
+                                {link.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="rf-rail-bottom" style={{ alignItems: 'stretch' }}>
+              <button
+                type="button"
+                className={`rf-rail-exp-row ${openMenu === 'help' ? 'is-active' : ''}`}
+                onClick={() => setOpenMenu(v => (v === 'help' ? null : 'help'))}
+                onMouseEnter={() => openOnHover('help')}
+                onMouseLeave={() => scheduleClose('help')}
+                aria-label="Help center"
+              >
+                <span className="rf-rail-exp-row-left">
+                  <HelpCircle size={17} />
+                  <span>Help</span>
+                </span>
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Rich Account Popover (Hover on Desktop, Tap on Mobile) */}
@@ -1899,7 +2120,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       {/* Notifications Popover */}
       {openMenu === 'notifications' && (
         <div
-          className="rf-rail-popover is-bottom is-notif"
+          className="rf-rail-popover is-notif"
           role="dialog"
           aria-label="Notifications"
           onMouseEnter={() => openOnHover('notifications')}

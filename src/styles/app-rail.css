@@ -1033,10 +1033,16 @@
     display: none;
   }
   .rf-shell.rf-has-rail {
+    --rf-rail-w: 72px;
     background-color: #f5f6f7;
     padding-top: 10px;
-    padding-left: 80px;
+    padding-left: var(--rf-rail-w);
     padding-right: 10px;
+    transition: padding-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .rf-shell.rf-has-rail.is-rail-expanded {
+    --rf-rail-w: 252px;
   }
 
   [data-theme="dark"] .rf-shell.rf-has-rail {
@@ -1062,12 +1068,13 @@
     display: block;
     position: fixed;
     top: 0;
-    left: 80px;
+    left: var(--rf-rail-w, 72px);
     right: 0;
     height: 30px;
     pointer-events: none;
     z-index: 940;
     overflow: hidden;
+    transition: left 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .rf-rail-frame::before {
@@ -1100,17 +1107,23 @@
     bottom: 0;
     left: 0;
     right: auto;
-    width: 80px;
+    width: var(--rf-rail-w, 72px);
     height: 100vh;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 0.75rem 0.4rem;
+    padding: 0.8rem 0.45rem;
     border-bottom: 0;
     border-right: 0;
     background: #f5f6f7;
     overflow-y: auto;
     scrollbar-width: none;
+    transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .rf-rail.is-expanded {
+    padding: 0.85rem 0.75rem 1.25rem;
+    align-items: stretch;
   }
 
   .rf-rail::-webkit-scrollbar {
@@ -1137,12 +1150,114 @@
     height: 100%;
   }
 
+  .rf-rail.is-expanded .rf-rail-desktop {
+    align-items: stretch;
+  }
+
   .rf-rail-top {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.5rem;
+    gap: 0.65rem;
     width: 100%;
+  }
+
+  /* Collapsed Logo -> Expand Hover Button */
+  .rf-rail-logo-toggle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 0;
+    background: transparent;
+    color: var(--rf-cream);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 140ms ease;
+  }
+
+  .rf-rail-logo-toggle:hover,
+  .rf-rail-logo-toggle:focus-visible {
+    background: rgba(148, 163, 184, 0.16);
+    outline: none;
+  }
+
+  .rf-rail-logo-mark,
+  .rf-rail-logo-panel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .rf-rail-logo-panel {
+    position: absolute;
+    opacity: 0;
+    transform: scale(0.85);
+    color: var(--rf-slate-300);
+  }
+
+  .rf-rail-logo-toggle:hover .rf-rail-logo-mark,
+  .rf-rail-logo-toggle:focus-visible .rf-rail-logo-mark {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  .rf-rail-logo-toggle:hover .rf-rail-logo-panel,
+  .rf-rail-logo-toggle:focus-visible .rf-rail-logo-panel {
+    opacity: 1;
+    transform: scale(1);
+    color: var(--rf-cream);
+  }
+
+  /* Expanded Top Row: Full Logo + Collapse + Bell + Profile on ONE line */
+  .rf-rail-exp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    width: 100%;
+    margin-bottom: 0.85rem;
+  }
+
+  .rf-rail-exp-brand {
+    border: 0;
+    background: transparent;
+    padding: 0.15rem 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .rf-rail-exp-brand img {
+    height: 22px !important;
+    width: auto !important;
+    max-width: 108px;
+    object-fit: contain;
+  }
+
+  .rf-rail-exp-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    flex-shrink: 0;
+  }
+
+  .rf-rail-exp-top-actions .rf-rail-icon-btn {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .rf-rail-exp-top-actions .rf-rail-avatar-btn,
+  .rf-rail-exp-top-actions .rf-rail-avatar-btn img {
+    width: 30px !important;
+    height: 30px !important;
   }
 
   .rf-rail-brand {
@@ -1165,75 +1280,193 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.38rem;
     width: 100%;
     margin-top: 0.35rem;
   }
 
+  /* Collapsed icon-only nav item */
   .rf-rail-item {
-    width: 100%;
-    border: 0;
+    width: 40px;
+    height: 38px;
+    border: 1px solid transparent;
+    border-radius: 11px;
     background: transparent;
-    padding: 0.25rem 0.15rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.28rem;
-    color: var(--rf-slate-300);
+    padding: 0;
+    display: grid;
+    place-items: center;
+    color: var(--rf-slate-400);
     font-family: inherit;
-    font-size: 0.65rem;
-    font-weight: 500;
     cursor: pointer;
-    transition: color 140ms ease;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
   }
 
   .rf-rail-item-icon {
     position: relative;
-    width: 36px;
-    height: 30px;
-    border-radius: 9px;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
     display: grid;
     place-items: center;
-    transition: background-color 140ms ease, color 140ms ease;
   }
 
-  .rf-rail-item:hover .rf-rail-item-icon {
-    background: rgba(148, 163, 184, 0.16);
+  .rf-rail-item:hover {
+    background: rgba(148, 163, 184, 0.14);
     color: var(--rf-cream);
   }
 
   .rf-rail-item.is-active {
-    color: var(--rf-cream);
-    font-weight: 700;
-  }
-
-  .rf-rail-item.is-active .rf-rail-item-icon {
-    background: rgba(148, 163, 184, 0.26);
+    background: var(--rf-bg-card);
+    border-color: var(--rf-navy-border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
     color: var(--rf-cream);
   }
 
-  [data-theme="dark"] .rf-rail-item.is-active .rf-rail-item-icon {
-    background: rgba(163, 245, 91, 0.16);
+  [data-theme="dark"] .rf-rail-item.is-active {
+    background: rgba(163, 245, 91, 0.14);
+    border-color: rgba(163, 245, 91, 0.28);
     color: var(--rf-green);
+  }
+
+  .rf-rail-icon-divider {
+    width: 26px;
+    height: 1px;
+    background: var(--rf-navy-border);
+    margin: 0.35rem auto;
+  }
+
+  /* Expanded Sidebar Nav */
+  .rf-rail-exp-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    width: 100%;
+  }
+
+  .rf-rail-exp-row {
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    padding: 0.52rem 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    color: var(--rf-slate-300);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+  }
+
+  .rf-rail-exp-row-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+
+  .rf-rail-exp-row:hover {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--rf-cream);
+  }
+
+  .rf-rail-exp-row.is-active {
+    background: var(--rf-bg-card);
+    border-color: var(--rf-navy-border);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    color: var(--rf-cream);
+    font-weight: 600;
+  }
+
+  [data-theme="dark"] .rf-rail-exp-row.is-active {
+    background: rgba(163, 245, 91, 0.14);
+    border-color: rgba(163, 245, 91, 0.28);
+    color: var(--rf-green);
+  }
+
+  .rf-rail-exp-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+  }
+
+  .rf-rail-exp-section {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0.65rem 0 0.35rem;
+    padding: 0 0.35rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--rf-slate-400);
+  }
+
+  .rf-rail-exp-section::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rf-navy-border);
+  }
+
+  .rf-rail-exp-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.2rem 0 0.35rem 2.2rem;
+  }
+
+  .rf-rail-exp-sub-item {
+    width: 100%;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    padding: 0.42rem 0.6rem;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--rf-slate-300);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .rf-rail-exp-sub-item:hover,
+  .rf-rail-exp-sub-item.is-active {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--rf-cream);
+  }
+
+  .rf-rail-exp-sub-item.is-active {
+    font-weight: 600;
+    color: #108a00;
   }
 
   .rf-rail-bottom {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.25rem;
     padding-top: 0.35rem;
     width: 100%;
   }
 
   .rf-rail-icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 36px;
   }
 
   .rf-rail-popover {
     top: 1rem;
-    left: 92px;
+    left: calc(var(--rf-rail-w, 72px) + 12px);
     right: auto;
   }
 
@@ -1483,7 +1716,7 @@
 
 @media (min-width: 768px) {
   .rf-rail-search-backdrop {
-    left: 84px;
+    left: calc(var(--rf-rail-w, 72px) + 4px);
     z-index: 945;
     padding: 1.5rem 2rem;
     justify-content: center;

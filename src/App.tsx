@@ -100,6 +100,23 @@ export const App: React.FC = () => {
       return true;
     }
   });
+  const [railExpanded, setRailExpanded] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_rail_expanded') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleRailExpanded = () => {
+    setRailExpanded(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem('refeir_rail_expanded', next ? '1' : '0');
+      } catch {}
+      return next;
+    });
+  };
 
   // Selected entities for deep view
   const [selectedTalent, setSelectedTalent] = useState<TalentProfile | null>(null);
@@ -815,11 +832,22 @@ export const App: React.FC = () => {
     !isHelpCenterPage;
 
   return (
-    <div className={useRailNav ? 'rf-shell rf-has-rail' : 'rf-shell'}>
+    <div
+      className={
+        useRailNav
+          ? `rf-shell rf-has-rail${railExpanded ? ' is-rail-expanded' : ''}`
+          : 'rf-shell'
+      }
+    >
       {/* Global Navigation */}
       {!isChromelessPage && !isHelpCenterPage && (
         useRailNav ? (
-          <AppRailNav currentPath={currentPath} onNavigate={navigate} />
+          <AppRailNav
+            currentPath={currentPath}
+            onNavigate={navigate}
+            railExpanded={railExpanded}
+            onToggleRailExpanded={toggleRailExpanded}
+          />
         ) : (
           <Header
             onNavigate={navigate}
