@@ -1364,9 +1364,9 @@
   }
 
   .rf-rail-item.is-active {
-    background: var(--rf-bg-card);
-    border-color: var(--rf-navy-border);
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    background: rgba(148, 163, 184, 0.16);
+    border-color: transparent;
+    box-shadow: none;
     color: var(--rf-cream);
   }
 
@@ -1423,9 +1423,9 @@
   }
 
   .rf-rail-exp-row.is-active {
-    background: var(--rf-bg-card);
-    border-color: var(--rf-navy-border);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    background: rgba(148, 163, 184, 0.16);
+    border-color: transparent;
+    box-shadow: none;
     color: var(--rf-cream);
     font-weight: 600;
   }
@@ -1982,33 +1982,7 @@
   }
 }
 
-/* ---------- Refeir Top 100 Rail Item Accent ---------- */
-.rf-rail-top100-icon {
-  color: #15803d;
-}
 
-.rf-rail-top100-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-.rf-rail-top100-label .is-brand {
-  color: #b91c1c;
-}
-
-.rf-rail-top100-label .is-num {
-  color: #15803d;
-}
-
-[data-theme="dark"] .rf-rail-top100-label .is-brand {
-  color: #f87171;
-}
-
-[data-theme="dark"] .rf-rail-top100-label .is-num {
-  color: #4ade80;
-}
 
 
 

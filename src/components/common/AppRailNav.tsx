@@ -1354,11 +1354,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       onClick={() => go('/top-100')}
                     >
                       <span className="rf-rail-drawer-item-left">
-                        <Trophy size={18} className="rf-rail-top100-icon" />
-                        <span className="rf-rail-top100-label">
-                          <span className="is-brand">Refeir</span>
-                          <span className="is-num">Top 100</span>
-                        </span>
+                        <Trophy size={18} />
+                        <span>Refeir Top 100</span>
                       </span>
                     </button>
                   )}
@@ -1626,7 +1623,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                         <Icon
                           size={17}
                           strokeWidth={active ? 2.15 : 1.75}
-                          className={item.id === 'top100' ? 'rf-rail-top100-icon' : undefined}
                         />
                         {typeof item.badge === 'number' && item.badge > 0 && (
                           <span className="rf-rail-dot" />
@@ -1766,16 +1762,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                           <Icon
                             size={17}
                             strokeWidth={active ? 2.15 : 1.75}
-                            className={item.id === 'top100' ? 'rf-rail-top100-icon' : undefined}
                           />
-                          {item.id === 'top100' ? (
-                            <span className="rf-rail-top100-label">
-                              <span className="is-brand">Refeir</span>
-                              <span className="is-num">Top 100</span>
-                            </span>
-                          ) : (
-                            <span>{item.label}</span>
-                          )}
+                          <span>{item.label}</span>
                         </span>
                         {typeof item.badge === 'number' && item.badge > 0 && (
                           <span className="rf-rail-exp-badge">{item.badge}</span>
