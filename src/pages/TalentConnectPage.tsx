@@ -2,8 +2,10 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   BarChart2,
   Bookmark,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -15,6 +17,7 @@ import {
   Heart,
   Image as ImageIcon,
   Layers,
+  Lock,
   MessageCircle,
   MoreHorizontal,
   Pause,
@@ -186,6 +189,276 @@ const CHALLENGES_LIST = [
     avatars: [AVATARS.polina, AVATARS.chhavi, AVATARS.nazar],
   },
 ];
+
+interface ChallengeJudge {
+  id: string;
+  name: string;
+  role: string;
+  avatar: string;
+}
+
+interface ChallengePostItem {
+  id: string;
+  author: string;
+  avatar?: string;
+  badgeText?: string;
+  date: string;
+  isSubmission?: boolean;
+  isSocial?: boolean;
+  body: string;
+  chips: { label: string; isTag?: boolean }[];
+  media?: string;
+  mediaDuration?: string;
+  spooks: number;
+  reposts: number;
+  likes: number;
+  views: string;
+}
+
+interface ChallengeDetail {
+  id: string;
+  code: string;
+  title: string;
+  desc: string;
+  prize: string;
+  prizeLabel: string;
+  timing: string;
+  timingLabel: string;
+  isEnded: boolean;
+  cover: string;
+  hashtag: string;
+  participants: string[];
+  judges: ChallengeJudge[];
+  posts: ChallengePostItem[];
+  guidelines: {
+    overview: string;
+    rules: string[];
+    criteria: string[];
+  };
+}
+
+const CHALLENGE_DETAILS: Record<string, ChallengeDetail> = {
+  'topic-figma': {
+    id: 'topic-figma',
+    code: 'W',
+    title: 'Figma Weave Challenge',
+    desc: '$25k in prizes for ideas built in Figma Weave',
+    prize: '$25K',
+    prizeLabel: 'Cash prize',
+    timing: '2 days ago',
+    timingLabel: 'Ended',
+    isEnded: true,
+    cover: '/images/project-motion-design.jpg',
+    hashtag: 'figmaweavechallenge',
+    participants: [AVATARS.nazar, AVATARS.sofiia, AVATARS.sabrina, AVATARS.mariia, AVATARS.ansh],
+    judges: [
+      { id: 'j-lior', name: 'Lior Albeck', role: 'Co-founder and VP of Product, Figma Weave', avatar: AVATARS.nazar },
+      { id: 'j-itay', name: 'Itay Schiff', role: 'Co-founder and Chief Creative Officer, Figma Weave', avatar: AVATARS.ansh },
+      { id: 'j-chad', name: 'Chad Colby', role: 'Director of Motion Design, Figma', avatar: AVATARS.ihor },
+      { id: 'j-ashley', name: 'Ashley McGetrick', role: 'Designer Advocate, Figma Weave', avatar: AVATARS.sofiia },
+      { id: 'j-mara', name: 'Mara Dilts', role: 'Community Manager, Figma Weave', avatar: AVATARS.mariia },
+      { id: 'j-andrew', name: 'Andrew Forbes', role: 'Director, Growth Marketing, Figma', avatar: AVATARS.chhavi },
+    ],
+    posts: [
+      {
+        id: 'fw-1',
+        author: 'Figma Weave',
+        badgeText: 'W',
+        date: 'Nov 30',
+        isSocial: true,
+        body: "We can't wait for the first Figma Weave Challenge to launch!\n\nCheck back in on December 7th at 12pm ET to join and review the guidelines.",
+        chips: [{ label: 'Figma Weave' }, { label: '# figmaweavechallenge', isTag: true }],
+        media: '/images/project-motion-design.jpg',
+        mediaDuration: '0:01 / 0:12',
+        spooks: 77,
+        reposts: 14,
+        likes: 196,
+        views: '62.5K',
+      },
+      {
+        id: 'fw-2',
+        author: 'Andrew Forbes',
+        avatar: AVATARS.nazar,
+        date: 'Dec 9',
+        isSocial: true,
+        body: 'Need some inspiration for your submission?',
+        chips: [{ label: '# figmaweavechallenge', isTag: true }],
+        media: '/images/project-3d-product.jpg',
+        mediaDuration: '0:02 / 0:29',
+        spooks: 17,
+        reposts: 11,
+        likes: 54,
+        views: '10.4K',
+      },
+      {
+        id: 'fw-3',
+        author: 'Andrew Forbes',
+        avatar: AVATARS.nazar,
+        date: 'Dec 8',
+        isSocial: true,
+        body: "Loving all the submissions so far!! Keep them coming. We can't wait to judge them.",
+        chips: [{ label: '# figmaweavechallenge', isTag: true }],
+        spooks: 14,
+        reposts: 10,
+        likes: 53,
+        views: '11.3K',
+      },
+      {
+        id: 'fw-4',
+        author: 'Aleksei Kolychev',
+        avatar: AVATARS.ansh,
+        date: 'Dec 12',
+        isSubmission: true,
+        body: "With the world feeling a little heavy lately, I wanted to make something light and fun.\n\nMeet Captain Fuzz and Clayscope!\nIt's an absurd adventure through handmade clay worlds, fueled by strange technology, pure curiosity, and a hunger for discovery.",
+        chips: [{ label: 'View project' }, { label: '# figmaweavechallenge', isTag: true }],
+        media: '/images/project-2d-animation.jpg',
+        mediaDuration: '0:00 / 1:59',
+        spooks: 29,
+        reposts: 6,
+        likes: 88,
+        views: '14.8K',
+      },
+    ],
+    guidelines: {
+      overview: 'Build an original interactive experience, short motion story, or creative workflow inside Figma Weave and share a breakdown on Refeir Connect.',
+      rules: [
+        'All entries must be original work created for the Figma Weave Challenge.',
+        'Include #figmaweavechallenge and attach a live preview video or project link.',
+        'Individual creators and teams of up to 3 are welcome.',
+      ],
+      criteria: [
+        'Creative originality & visual craft (40%)',
+        'Use of Figma Weave interactive & node workflows (35%)',
+        'Storytelling & clarity of presentation (25%)',
+      ],
+    },
+  },
+  'topic-build': {
+    id: 'topic-build',
+    code: 'R',
+    title: 'Refeir Build the Future',
+    desc: 'Show us your vision for the future of web design',
+    prize: '$20K',
+    prizeLabel: 'Cash prize',
+    timing: '1 day ago',
+    timingLabel: 'Ended',
+    isEnded: true,
+    cover: '/images/project-2d-animation.jpg',
+    hashtag: 'refeirbuildthefuture',
+    participants: [AVATARS.mariia, AVATARS.ansh, AVATARS.ihor, AVATARS.sofiia, AVATARS.polina],
+    judges: [
+      { id: 'j-tunde', name: 'Tunde Adeyemi', role: 'Principal Design Engineer, Refeir', avatar: AVATARS.ansh },
+      { id: 'j-amara', name: 'Amara Nwosu', role: 'Head of Product Design, Refeir', avatar: AVATARS.sofiia },
+      { id: 'j-kofi', name: 'Kofi Mensah', role: 'Staff Frontend Architect, Accra', avatar: AVATARS.nazar },
+      { id: 'j-zainab', name: 'Zainab Bello', role: 'Design Systems Lead, Lagos', avatar: AVATARS.mariia },
+      { id: 'j-chidi', name: 'Chidi Okafor', role: 'Creative Director, Studio Kora', avatar: AVATARS.ihor },
+    ],
+    posts: [
+      {
+        id: 'rb-1',
+        author: 'Refeir Design Team',
+        badgeText: 'R',
+        date: 'Dec 1',
+        isSocial: true,
+        body: 'Refeir Build the Future is officially live!\n\nShow us how independent designers and engineers across Africa and the world are reimagining modern web experiences.',
+        chips: [{ label: 'Refeir' }, { label: '# refeirbuildthefuture', isTag: true }],
+        media: '/images/project-2d-animation.jpg',
+        mediaDuration: '0:01 / 0:18',
+        spooks: 64,
+        reposts: 19,
+        likes: 214,
+        views: '54.2K',
+      },
+      {
+        id: 'rb-2',
+        author: 'Zainab Bello',
+        avatar: AVATARS.mariia,
+        date: 'Dec 10',
+        isSubmission: true,
+        body: 'Built an adaptive fintech checkout & escrow workspace designed for low-bandwidth mobile connections across West & East Africa.',
+        chips: [{ label: 'View project' }, { label: '# refeirbuildthefuture', isTag: true }],
+        media: '/images/project-brand-identity.jpg',
+        spooks: 33,
+        reposts: 9,
+        likes: 112,
+        views: '18.1K',
+      },
+    ],
+    guidelines: {
+      overview: 'Design and ship a forward-looking web experience, portfolio system, or interactive product concept that elevates client and creator collaboration.',
+      rules: [
+        'Submissions must include a live demo, walkthrough video, or interactive prototype.',
+        'Tag your post with #refeirbuildthefuture to qualify for judging.',
+        'Open to solo creators, studios, and engineering pairs globally.',
+      ],
+      criteria: [
+        'Interaction quality & responsiveness (35%)',
+        'Real-world usability & accessibility (35%)',
+        'Visual polish & originality (30%)',
+      ],
+    },
+  },
+  'topic-2027': {
+    id: 'topic-2027',
+    code: '27',
+    title: '2027goals Challenge',
+    desc: 'Share what creative milestones you are going after in 2027',
+    prize: '$5K',
+    prizeLabel: 'Prize pool',
+    timing: '14 days left',
+    timingLabel: 'Active',
+    isEnded: false,
+    cover: '/images/project-brand-identity.jpg',
+    hashtag: '2027goals',
+    participants: [AVATARS.polina, AVATARS.chhavi, AVATARS.sabrina, AVATARS.nazar],
+    judges: [
+      { id: 'j-polina', name: 'Polina K.', role: 'Community Lead, Refeir Connect', avatar: AVATARS.polina },
+      { id: 'j-chhavi', name: 'Chhavi S.', role: 'Creator Partnerships, Refeir', avatar: AVATARS.chhavi },
+      { id: 'j-sabrina', name: 'Sabrina M.', role: 'Brand Strategist & Mentor', avatar: AVATARS.sabrina },
+    ],
+    posts: [
+      {
+        id: 'g27-1',
+        author: 'Refeir Connect',
+        badgeText: '27',
+        date: 'Dec 14',
+        isSocial: true,
+        body: 'What are you shipping, learning, or building in 2027?\n\nShare your roadmap with #2027goals for a chance at the $5K creator grant pool.',
+        chips: [{ label: 'Refeir Connect' }, { label: '# 2027goals', isTag: true }],
+        media: '/images/project-brand-identity.jpg',
+        spooks: 41,
+        reposts: 12,
+        likes: 148,
+        views: '29.4K',
+      },
+      {
+        id: 'g27-2',
+        author: 'Kelechi Okafor',
+        avatar: AVATARS.ansh,
+        date: 'Dec 15',
+        isSubmission: true,
+        body: 'My 2027 goal: ship 4 open-source Pan-African UI kits and mentor 15 junior product designers into their first global remote contracts.',
+        chips: [{ label: 'View project' }, { label: '# 2027goals', isTag: true }],
+        spooks: 22,
+        reposts: 7,
+        likes: 91,
+        views: '9.8K',
+      },
+    ],
+    guidelines: {
+      overview: 'Publish your 2027 creative or engineering milestone plan and attach a moodboard, prototype, or portfolio goal.',
+      rules: [
+        'Post must include #2027goals before the submission window closes.',
+        'At least one visual, prototype, or milestone breakdown is required.',
+      ],
+      criteria: [
+        'Clarity & ambition of milestones (40%)',
+        'Community engagement & helpfulness (30%)',
+        'Visual presentation (30%)',
+      ],
+    },
+  },
+};
 
 const TRENDING_TOPICS = [
   {
@@ -532,6 +805,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
   const [mutedVideo, setMutedVideo] = useState(true);
   const [showChallengesModal, setShowChallengesModal] = useState(false);
+  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
+  const [challengeTab, setChallengeTab] = useState<'TRENDING' | 'RECENT' | 'SOCIAL' | 'GUIDELINES'>('TRENDING');
+  const [rsvpedChallenges, setRsvpedChallenges] = useState<string[]>([]);
+  const [followedJudges, setFollowedJudges] = useState<string[]>([]);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [carouselCanScrollLeft, setCarouselCanScrollLeft] = useState(false);
   const [carouselCanScrollRight, setCarouselCanScrollRight] = useState(true);
@@ -1211,6 +1488,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
         className={`rf-cn-util-pill ${viewFilter === 'YOUR_POSTS' ? 'is-active' : ''}`}
         onClick={() => {
           setShowTopicsModal(false);
+          setSelectedChallengeId(null);
           setViewFilter(prev => (prev === 'YOUR_POSTS' ? 'ALL' : 'YOUR_POSTS'));
         }}
       >
@@ -1223,6 +1501,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
         className={`rf-cn-util-pill rf-cn-util-icon ${viewFilter === 'SAVED' ? 'is-active' : ''}`}
         onClick={() => {
           setShowTopicsModal(false);
+          setSelectedChallengeId(null);
           setViewFilter(prev => (prev === 'SAVED' ? 'ALL' : 'SAVED'));
         }}
         aria-label="Saved Connect posts"
@@ -1233,11 +1512,268 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     </div>
   );
 
+  const selectedChallenge = selectedChallengeId
+    ? CHALLENGE_DETAILS[selectedChallengeId] || null
+    : null;
+
+  const challengePosts = useMemo(() => {
+    if (!selectedChallenge) return [];
+    if (challengeTab === 'SOCIAL') {
+      return selectedChallenge.posts.filter(p => p.isSocial || !p.isSubmission);
+    }
+    if (challengeTab === 'RECENT') {
+      return [...selectedChallenge.posts].reverse();
+    }
+    return selectedChallenge.posts;
+  }, [selectedChallenge, challengeTab]);
+
   return (
     <div className="rf-cn">
       <div className="rf-cn-layout">
         {/* Main Feed Column */}
         <div className="rf-cn-main">
+          {selectedChallenge ? (
+            <div className="rf-cn-ch-shell">
+              <div
+                className="rf-cn-ch-hero"
+                style={{ backgroundImage: `url(${selectedChallenge.cover})` }}
+              >
+                <div className="rf-cn-ch-hero-top">
+                  <button
+                    type="button"
+                    className="rf-cn-ch-back"
+                    aria-label="Back to Connect feed"
+                    onClick={() => setSelectedChallengeId(null)}
+                  >
+                    <ArrowLeft size={18} />
+                  </button>
+                  <div className="rf-cn-ch-hero-title">
+                    <span className="rf-cn-ch-hero-badge">{selectedChallenge.code}</span>
+                    <span># {selectedChallenge.title}</span>
+                  </div>
+                </div>
+
+                <p className="rf-cn-ch-hero-desc">{selectedChallenge.desc}</p>
+
+                <div className="rf-cn-ch-stats-wrap">
+                  <div className="rf-cn-ch-stats-box">
+                    <div className="rf-cn-ch-stat">
+                      <span className="rf-cn-ch-stat-val">{selectedChallenge.prize}</span>
+                      <span className="rf-cn-ch-stat-lbl">{selectedChallenge.prizeLabel}</span>
+                    </div>
+                    <span className="rf-cn-ch-stat-div" aria-hidden="true" />
+                    <div className="rf-cn-ch-stat">
+                      <span className="rf-cn-ch-stat-val">{selectedChallenge.timing}</span>
+                      <span className="rf-cn-ch-stat-lbl">{selectedChallenge.timingLabel}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rf-cn-ch-status-banner">
+                  <div className="rf-cn-ch-status-head">
+                    {selectedChallenge.isEnded ? <Lock size={14} /> : <CheckCircle2 size={14} />}
+                    <span>
+                      {selectedChallenge.isEnded
+                        ? 'Submissions are now closed'
+                        : 'Submissions are open'}
+                    </span>
+                  </div>
+                  <div className="rf-cn-ch-status-sub">
+                    <span className="rf-cn-avatar-stack">
+                      {selectedChallenge.participants.map((av, idx) => (
+                        <img key={idx} src={av} alt="" />
+                      ))}
+                    </span>
+                    <span>
+                      {selectedChallenge.isEnded
+                        ? 'Thank you to everyone who participated.'
+                        : `Tag your post with #${selectedChallenge.hashtag} to enter.`}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rf-cn-ch-tabs" role="tablist" aria-label="Challenge sections">
+                {(['TRENDING', 'RECENT', 'SOCIAL', 'GUIDELINES'] as const).map(tab => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={challengeTab === tab}
+                    className={`rf-cn-ch-tab ${challengeTab === tab ? 'is-active' : ''}`}
+                    onClick={() => setChallengeTab(tab)}
+                  >
+                    {tab === 'TRENDING'
+                      ? 'Trending'
+                      : tab === 'RECENT'
+                        ? 'Recent'
+                        : tab === 'SOCIAL'
+                          ? 'Social'
+                          : 'Guidelines'}
+                  </button>
+                ))}
+              </div>
+
+              {challengeTab === 'GUIDELINES' ? (
+                <div className="rf-cn-ch-guidelines">
+                  <div className="rf-cn-ch-guide-block">
+                    <h3>Challenge Overview</h3>
+                    <p>{selectedChallenge.guidelines.overview}</p>
+                  </div>
+                  <div className="rf-cn-ch-guide-block">
+                    <h3>Submission Rules</h3>
+                    <ul>
+                      {selectedChallenge.guidelines.rules.map((r, idx) => (
+                        <li key={idx}>{r}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rf-cn-ch-guide-block">
+                    <h3>Judging Criteria</h3>
+                    <ul>
+                      {selectedChallenge.guidelines.criteria.map((c, idx) => (
+                        <li key={idx}>{c}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  {challengePosts.map(cpost => {
+                    const isLiked = likedIds.includes(cpost.id);
+                    const isReposted = repostedIds.includes(cpost.id);
+                    const isSaved = savedIds.includes(cpost.id);
+                    const isFollowingAuthor = followedAuthors.includes(cpost.author);
+                    return (
+                      <article key={cpost.id} className="rf-cn-ch-post">
+                        <div className="rf-cn-ch-post-head">
+                          <div className="rf-cn-ch-post-author">
+                            {cpost.avatar ? (
+                              <img
+                                src={cpost.avatar}
+                                alt={cpost.author}
+                                className="rf-cn-ch-post-avatar"
+                              />
+                            ) : (
+                              <span className="rf-cn-ch-post-avatar-badge">
+                                {cpost.badgeText || cpost.author.charAt(0)}
+                              </span>
+                            )}
+                            <div className="rf-cn-ch-post-meta">
+                              <span className="rf-cn-ch-post-name">{cpost.author}</span>
+                              <span className="rf-cn-ch-post-date">· {cpost.date}</span>
+                            </div>
+                          </div>
+
+                          <div className="rf-cn-ch-post-right">
+                            {cpost.isSubmission && (
+                              <span className="rf-cn-ch-sub-pill">Submission</span>
+                            )}
+                            <button
+                              type="button"
+                              className={`rf-cn-ch-judge-follow ${isFollowingAuthor ? 'is-following' : ''}`}
+                              onClick={() => toggleFollow(cpost.author)}
+                            >
+                              {isFollowingAuthor ? 'Following' : 'Follow'}
+                            </button>
+                            <MoreHorizontal size={16} color="var(--rf-slate-500)" />
+                          </div>
+                        </div>
+
+                        <p className="rf-cn-ch-post-body">{cpost.body}</p>
+
+                        {cpost.chips.length > 0 && (
+                          <div className="rf-cn-ch-chips">
+                            {cpost.chips.map((chip, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                className="rf-cn-ch-chip"
+                                onClick={() => {
+                                  if (chip.isTag) {
+                                    setSelectedChallengeId(null);
+                                    selectTopic(chip.label.replace(/^#\s*/, ''));
+                                  } else {
+                                    showToast(chip.label, `Viewing ${cpost.author}'s showcase`, 'INFO');
+                                  }
+                                }}
+                              >
+                                {chip.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {cpost.media && (
+                          <div className="rf-cn-ch-media">
+                            <img src={cpost.media} alt={cpost.author} />
+                            {cpost.mediaDuration && (
+                              <span className="rf-cn-ch-media-badge">
+                                <Play size={11} fill="currentColor" />
+                                <span>{cpost.mediaDuration}</span>
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="rf-cn-actions">
+                          <div className="rf-cn-actions-left">
+                            <button
+                              type="button"
+                              className="rf-cn-act-btn"
+                              onClick={() => toggleBoost(cpost.id)}
+                            >
+                              <Ghost size={15} />
+                              <span>{cpost.spooks}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className={`rf-cn-act-btn ${isReposted ? 'is-reposted' : ''}`}
+                              onClick={() => toggleRepost(cpost.id)}
+                            >
+                              <Repeat2 size={15} />
+                              <span>{cpost.reposts + (isReposted ? 1 : 0)}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className={`rf-cn-act-btn ${isLiked ? 'is-liked' : ''}`}
+                              onClick={() => toggleLike(cpost.id)}
+                            >
+                              <Heart size={15} fill={isLiked ? 'currentColor' : 'none'} />
+                              <span>{cpost.likes + (isLiked ? 1 : 0)}</span>
+                            </button>
+                            <span className="rf-cn-act-btn">
+                              <BarChart2 size={15} />
+                              <span>{cpost.views}</span>
+                            </span>
+                          </div>
+                          <div className="rf-cn-actions-right">
+                            <button
+                              type="button"
+                              className={`rf-cn-act-btn ${isSaved ? 'is-saved' : ''}`}
+                              aria-label="Bookmark post"
+                              onClick={() => toggleSave(cpost.id)}
+                            >
+                              <Bookmark size={15} fill={isSaved ? 'currentColor' : 'none'} />
+                            </button>
+                            <button
+                              type="button"
+                              className="rf-cn-act-btn"
+                              aria-label="Share post"
+                              onClick={() => showToast('Link copied', 'Challenge post link copied.', 'SUCCESS')}
+                            >
+                              <Share size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
           {viewFilter !== 'SAVED' && !selectedTag && (
             <div className="rf-cn-topbar">
               <div className="rf-cn-tabs" role="tablist" aria-label="Connect feed views">
@@ -1801,7 +2337,12 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                       type="button"
                       className="rf-cn-topic-card"
                       style={{ backgroundImage: `url(${topic.cover})` }}
-                      onClick={() => selectTopic(topic.tag)}
+                      onClick={() => {
+                        setSelectedChallengeId(topic.id);
+                        setChallengeTab('TRENDING');
+                        setSelectedTag(null);
+                        setViewFilter('ALL');
+                      }}
                     >
                       <div>
                         <div className="rf-cn-topic-top">
@@ -2570,12 +3111,95 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               </div>
             )}
           </div>
+            </>
+          )}
         </div>
 
         {/* Right Sidebar */}
         <aside className="rf-cn-side" aria-label="Challenges and trending topics">
           {renderUtilityRow('rf-cn-utils-desktop')}
 
+          {selectedChallenge ? (
+            <div className="rf-cn-ch-side-stack">
+              <button
+                type="button"
+                className="rf-cn-ch-side-link"
+                onClick={() => setShowChallengesModal(true)}
+              >
+                <span className="rf-cn-ch-side-link-left">
+                  <Layers size={16} />
+                  <span>View all challenges</span>
+                </span>
+                <ArrowUpRight size={16} />
+              </button>
+
+              <button
+                type="button"
+                className={`rf-cn-ch-side-link ${rsvpedChallenges.includes(selectedChallenge.id) ? 'is-rsvped' : ''}`}
+                onClick={() => {
+                  const isAlready = rsvpedChallenges.includes(selectedChallenge.id);
+                  setRsvpedChallenges(prev =>
+                    isAlready ? prev.filter(id => id !== selectedChallenge.id) : [...prev, selectedChallenge.id]
+                  );
+                  showToast(
+                    isAlready ? 'RSVP removed' : 'RSVP confirmed',
+                    isAlready
+                      ? `Removed livestream RSVP for ${selectedChallenge.title}.`
+                      : `You're on the list for the ${selectedChallenge.title} winners livestream.`,
+                    'SUCCESS'
+                  );
+                }}
+              >
+                <span className="rf-cn-ch-side-link-left">
+                  <Calendar size={16} />
+                  <span>
+                    {rsvpedChallenges.includes(selectedChallenge.id)
+                      ? 'RSVPed to winners livestream'
+                      : 'RSVP to the winners livestream'}
+                  </span>
+                </span>
+                {rsvpedChallenges.includes(selectedChallenge.id) ? (
+                  <Check size={16} />
+                ) : (
+                  <ArrowUpRight size={16} />
+                )}
+              </button>
+
+              <section className="rf-cn-trending-box" aria-label="Challenge judges">
+                <div className="rf-cn-kicker">
+                  <span>JUDGES</span>
+                </div>
+                <div className="rf-cn-ch-judges">
+                  {selectedChallenge.judges.map(judge => {
+                    const isFollowing = followedJudges.includes(judge.id);
+                    return (
+                      <div key={judge.id} className="rf-cn-ch-judge-row">
+                        <div className="rf-cn-ch-judge-left">
+                          <img src={judge.avatar} alt={judge.name} />
+                          <div style={{ minWidth: 0 }}>
+                            <div className="rf-cn-ch-judge-name">{judge.name}</div>
+                            <div className="rf-cn-ch-judge-role">{judge.role}</div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className={`rf-cn-ch-judge-follow ${isFollowing ? 'is-following' : ''}`}
+                          onClick={() =>
+                            setFollowedJudges(prev =>
+                              isFollowing ? prev.filter(id => id !== judge.id) : [...prev, judge.id]
+                            )
+                          }
+                        >
+                          {isFollowing ? 'Following' : 'Follow'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+          ) : (
+            <>
           <section className="rf-cn-challenges-card">
             <div className="rf-cn-section-head">
               <span className="rf-cn-kicker">CHALLENGES</span>
@@ -2634,6 +3258,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               );
             })}
           </section>
+            </>
+          )}
         </aside>
       </div>
 
