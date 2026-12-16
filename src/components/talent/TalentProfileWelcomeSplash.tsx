@@ -193,15 +193,14 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
 
         <ul className="rf-tws-perks">
           <li className="rf-tws-perk">
-            <span className="rf-tws-slash" aria-hidden="true">/</span>
             <span>Free profile</span>
           </li>
+          <li className="rf-tws-perk-sep" aria-hidden="true" />
           <li className="rf-tws-perk">
-            <span className="rf-tws-slash" aria-hidden="true">/</span>
             <span>0% commission fees</span>
           </li>
+          <li className="rf-tws-perk-sep" aria-hidden="true" />
           <li className="rf-tws-perk">
-            <span className="rf-tws-slash" aria-hidden="true">/</span>
             <span>User-friendly interface</span>
           </li>
         </ul>
