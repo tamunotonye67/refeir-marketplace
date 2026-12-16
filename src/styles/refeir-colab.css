@@ -415,3 +415,548 @@
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   Full-Screen 2-Step Colab Wizard (.rf-colab-wiz*)
+   ========================================================================== */
+.rf-colab-wiz {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background-color: #fbfaf7;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #0f172a;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-theme='dark'] .rf-colab-wiz {
+  background-color: #09110d;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  color: #f8fafc;
+}
+
+.rf-colab-wiz-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--rf-bg-card, #ffffff);
+  border-bottom: 1px solid var(--rf-navy-border);
+  padding: 0.75rem clamp(0.875rem, 3vw, 1.75rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rf-colab-wiz-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.rf-colab-wiz-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rf-colab-wiz-close:hover {
+  background: var(--rf-bg-deep);
+}
+
+.rf-colab-wiz-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 1rem;
+  color: var(--rf-cream);
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--rf-navy-border);
+}
+
+.rf-colab-wiz-logo strong {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.rf-colab-wiz-logo span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--rf-slate-500);
+}
+
+.rf-colab-wiz-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.rf-colab-wiz-save-exit {
+  border: 0;
+  background: transparent;
+  color: var(--rf-cream);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.45rem 0.65rem;
+  border-radius: 9999px;
+}
+
+.rf-colab-wiz-save-exit:hover {
+  background: var(--rf-bg-deep);
+}
+
+.rf-colab-wiz-primary {
+  border: 0;
+  border-radius: 9999px;
+  padding: 0.58rem 1.25rem;
+  background: #141a24;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 140ms ease, background-color 140ms ease;
+}
+
+[data-theme='dark'] .rf-colab-wiz-primary {
+  background: #108a00;
+}
+
+.rf-colab-wiz-primary:hover:not(:disabled) {
+  background: #108a00;
+}
+
+.rf-colab-wiz-primary:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.rf-colab-wiz-stepper {
+  background: var(--rf-bg-card, #ffffff);
+  border-bottom: 1px solid var(--rf-navy-border);
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.rf-colab-wiz-step {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--rf-slate-500);
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+}
+
+.rf-colab-wiz-step.is-active {
+  color: var(--rf-cream);
+}
+
+.rf-colab-wiz-step-line {
+  width: 36px;
+  height: 1px;
+  background: var(--rf-navy-border);
+}
+
+.rf-colab-wiz-body {
+  width: min(560px, calc(100vw - 1.5rem));
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem) 0 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.rf-colab-wiz-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-colab-wiz-card {
+  background: var(--rf-bg-card, #ffffff);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 8px 24px -18px rgba(15, 23, 42, 0.14);
+}
+
+.rf-colab-wiz-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rf-colab-wiz-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+.rf-colab-wiz-hint {
+  font-size: 0.76rem;
+  color: var(--rf-slate-500);
+}
+
+.rf-colab-wiz-link {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--rf-slate-500);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rf-colab-wiz-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  color: var(--rf-cream);
+  cursor: pointer;
+}
+
+.rf-colab-wiz-check input {
+  margin-top: 2px;
+  accent-color: #141a24;
+}
+
+.rf-colab-wiz-divider {
+  height: 1px;
+  background: var(--rf-navy-border);
+  margin: 0.35rem 0;
+}
+
+.rf-colab-wiz-row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.rf-colab-wiz-hours-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 10px;
+  background: var(--rf-bg-card, #ffffff);
+  padding: 0 0.75rem;
+  height: 44px;
+}
+
+.rf-colab-wiz-hours-wrap input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  color: var(--rf-cream);
+}
+
+.rf-colab-wiz-hours-suffix {
+  font-size: 0.84rem;
+  color: var(--rf-slate-500);
+}
+
+/* Rate Dropdown + Info Tooltip */
+.rf-colab-rate-wrap {
+  position: relative;
+}
+
+.rf-colab-rate-trigger {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 10px;
+  background: var(--rf-bg-card, #ffffff);
+  color: var(--rf-cream);
+  padding: 0 0.85rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.rf-colab-rate-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.rf-colab-rate-placeholder {
+  color: var(--rf-slate-500);
+}
+
+.rf-colab-info-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--rf-slate-500);
+  cursor: help;
+}
+
+.rf-colab-info-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  width: min(260px, calc(100vw - 2rem));
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: #141a24;
+  color: #ffffff;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.rf-colab-info-trigger:hover .rf-colab-info-tip,
+.rf-colab-info-trigger:focus-within .rf-colab-info-tip {
+  opacity: 1;
+}
+
+.rf-colab-rate-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  background: var(--rf-bg-card, #ffffff);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+  padding: 0.35rem;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-colab-rate-opt {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--rf-cream);
+  font-family: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.rf-colab-rate-opt:hover,
+.rf-colab-rate-opt.is-selected {
+  background: var(--rf-bg-deep);
+  font-weight: 600;
+}
+
+/* ---------- Step 2: Video Intro ---------- */
+.rf-colab-vid-wrap {
+  width: min(640px, calc(100vw - 1.5rem));
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem) 0 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.1rem;
+}
+
+.rf-colab-vid-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-colab-vid-sub {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--rf-slate-500);
+}
+
+.rf-colab-vid-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 260px;
+  border-radius: 18px;
+  background: #232323;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 20px 44px -20px rgba(15, 23, 42, 0.45);
+}
+
+.rf-colab-vid-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rf-colab-vid-timer {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.rf-colab-vid-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: rfColabPulse 1s ease-in-out infinite;
+}
+
+@keyframes rfColabPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.rf-colab-vid-controls {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  z-index: 2;
+}
+
+.rf-colab-rec-start {
+  border: 2px solid rgba(15, 23, 42, 0.7);
+  border-radius: 9999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 0.62rem 1.35rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.42);
+}
+
+.rf-colab-rec-start:hover {
+  background: #b91c1c;
+}
+
+.rf-colab-rec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.rf-colab-rec-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rf-colab-rec-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.rf-colab-rec-stop {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: #ef4444;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rf-colab-question-card {
+  width: min(500px, 100%);
+  background: var(--rf-bg-card, #ffffff);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rf-colab-question-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--rf-slate-500);
+  text-transform: uppercase;
+}
+
+.rf-colab-question-text {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+@media (max-width: 640px) {
+  .rf-colab-wiz-row2 {
+    grid-template-columns: 1fr;
+  }
+}
+
