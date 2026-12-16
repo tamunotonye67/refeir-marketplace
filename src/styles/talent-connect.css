@@ -393,10 +393,15 @@
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-.rf-cn-tool-btn:hover,
+.rf-cn-tool-btn:hover:not(:disabled),
 .rf-cn-tool-btn.is-active {
   background: var(--rf-bg-deep);
   color: var(--rf-cream);
+}
+
+.rf-cn-tool-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
 }
 
 .rf-cn-post-btn {
@@ -690,7 +695,7 @@
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--rf-slate-400);
-  background: var(--rf-bg-deep);
+  background: var(--rf-bg-card);
   cursor: pointer;
   padding: 0;
   transition: border-color 140ms ease, background-color 140ms ease;
@@ -703,7 +708,8 @@
 }
 
 .rf-cn-taste-drop:hover {
-  border-color: #108a00;
+  border-color: var(--rf-slate-400);
+  background: var(--rf-bg-deep);
 }
 
 .rf-cn-taste-drop img {
@@ -2254,5 +2260,169 @@
 
   .rf-cn-tags-save-btn {
     width: 100%;
+  }
+}
+
+/* ---------- Media Upload / My Gallery Modal ---------- */
+.rf-cn-media-modal {
+  width: min(740px, calc(100vw - 1rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  padding: 1.35rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.rf-cn-media-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rf-cn-media-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.rf-cn-media-tab {
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--rf-slate-400);
+  cursor: pointer;
+  transition: color 130ms ease;
+}
+
+.rf-cn-media-tab.is-active {
+  color: var(--rf-cream);
+  font-weight: 600;
+}
+
+.rf-cn-media-upload-box {
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 14px;
+  background: var(--rf-bg-card);
+  min-height: 290px;
+  padding: 2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.55rem;
+  color: var(--rf-slate-400);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.rf-cn-media-upload-box:hover,
+.rf-cn-media-upload-box.is-dragover {
+  border-color: var(--rf-slate-400);
+  background: var(--rf-bg-deep);
+}
+
+.rf-cn-media-upload-title {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+}
+
+.rf-cn-media-upload-sub {
+  margin: 0;
+  max-width: 440px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--rf-slate-400);
+}
+
+.rf-cn-media-upload-limit {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  color: var(--rf-slate-400);
+}
+
+.rf-cn-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.85rem;
+  min-height: 210px;
+  align-content: start;
+}
+
+.rf-cn-gallery-card {
+  position: relative;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  background: var(--rf-bg-deep);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  transition: border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.rf-cn-gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rf-cn-gallery-card.is-selected {
+  border-color: #111827;
+  box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.25);
+}
+
+[data-theme="dark"] .rf-cn-gallery-card.is-selected {
+  border-color: #f8fafc;
+  box-shadow: 0 0 0 2px rgba(248, 250, 252, 0.3);
+}
+
+.rf-cn-gallery-check {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.rf-cn-gallery-card.is-selected .rf-cn-gallery-check {
+  background: #111827;
+  border-color: #111827;
+}
+
+.rf-cn-media-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.35rem;
+}
+
+@media (max-width: 520px) {
+  .rf-cn-media-modal {
+    padding: 1.1rem 1rem 1.2rem;
+    border-radius: 18px;
+  }
+
+  .rf-cn-media-upload-box {
+    min-height: 220px;
+    padding: 1.35rem 0.9rem;
   }
 }

@@ -438,6 +438,20 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [draftImage, setDraftImage] = useState<string | null>(null);
   const [draftVideo, setDraftVideo] = useState<string | null>(null);
   const [draftLottieName, setDraftLottieName] = useState<string | null>(null);
+  const [mediaModalTarget, setMediaModalTarget] = useState<
+    null | 'COMPOSER' | 'TASTE_A' | 'TASTE_B'
+  >(null);
+  const [mediaModalTab, setMediaModalTab] = useState<'UPLOAD' | 'GALLERY'>('UPLOAD');
+  const [mediaModalDragging, setMediaModalDragging] = useState(false);
+  const [selectedGalleryUrl, setSelectedGalleryUrl] = useState<string | null>(null);
+  const [savedGallery, setSavedGallery] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(`refeir_connect_gallery_${userKey}`);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Per-post UI states
   const [expandedPosts, setExpandedPosts] = useState<Record<string, boolean>>({});
@@ -468,6 +482,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       draftLottieName ||
       showPollBuilder ||
       showTagsModal ||
+      mediaModalTarget ||
       draftTags.length > 0
   );
 
@@ -492,6 +507,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
         setShowTopicsModal(false);
         setShowChallengesModal(false);
         setShowTagsModal(false);
+        setMediaModalTarget(null);
         setTagDropdownOpen(false);
         setLightboxImage(null);
         setShowEmojiPicker(false);
@@ -528,25 +544,76 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     }
   };
 
-  const processMediaFile = (file: File) => {
-    if (file.name.endsWith('.json') || file.name.endsWith('.lottie')) {
+  const myGalleryItems = useMemo(() => {
+    const list: string[] = [];
+    if (currentUser?.avatar_url) list.push(currentUser.avatar_url);
+    savedGallery.forEach(src => {
+      if (src && !list.includes(src)) list.push(src);
+    });
+    if (list.length === 0) {
+      list.push('/images/project-brand-identity.jpg');
+    }
+    return list;
+  }, [currentUser?.avatar_url, savedGallery]);
+
+  const addToSavedGallery = (src: string) => {
+    if (!src || src === currentUser?.avatar_url) return;
+    setSavedGallery(prev => {
+      if (prev.includes(src)) return prev;
+      const next = [src, ...prev].slice(0, 12);
+      persist(`refeir_connect_gallery_${userKey}`, next);
+      return next;
+    });
+  };
+
+  const openMediaModal = (target: 'COMPOSER' | 'TASTE_A' | 'TASTE_B') => {
+    setMediaModalTarget(target);
+    setMediaModalTab('UPLOAD');
+    setMediaModalDragging(false);
+    setSelectedGalleryUrl(null);
+  };
+
+  const applyMediaUrlToTarget = (
+    target: 'COMPOSER' | 'TASTE_A' | 'TASTE_B',
+    url: string,
+    isVideo = false
+  ) => {
+    if (target === 'TASTE_A') {
+      setTasteVisualA(url);
+    } else if (target === 'TASTE_B') {
+      setTasteVisualB(url);
+    } else if (isVideo) {
+      setDraftVideo(url);
+      setDraftImage(null);
+      setDraftLottieName(null);
+    } else {
+      setDraftImage(url);
+      setDraftVideo(null);
+      setDraftLottieName(null);
+    }
+    setMediaModalTarget(null);
+    setSelectedGalleryUrl(null);
+  };
+
+  const processMediaFile = (
+    file: File,
+    target: 'COMPOSER' | 'TASTE_A' | 'TASTE_B' = 'COMPOSER'
+  ) => {
+    if (target === 'COMPOSER' && (file.name.endsWith('.json') || file.name.endsWith('.lottie'))) {
       setDraftLottieName(file.name);
       setDraftImage(null);
       setDraftVideo(null);
+      setMediaModalTarget(null);
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        if (file.type.startsWith('video/')) {
-          setDraftVideo(reader.result);
-          setDraftImage(null);
-          setDraftLottieName(null);
-        } else {
-          setDraftImage(reader.result);
-          setDraftVideo(null);
-          setDraftLottieName(null);
+        const isVid = file.type.startsWith('video/');
+        if (!isVid) {
+          addToSavedGallery(reader.result);
         }
+        applyMediaUrlToTarget(target, reader.result, isVid);
       }
     };
     reader.readAsDataURL(file);
@@ -555,7 +622,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const handleMediaPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    processMediaFile(file);
+    processMediaFile(file, mediaModalTarget || 'COMPOSER');
     e.target.value = '';
   };
 
@@ -565,14 +632,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        if (slot === 'A') setTasteVisualA(reader.result);
-        else setTasteVisualB(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    processMediaFile(file, slot === 'A' ? 'TASTE_A' : 'TASTE_B');
     e.target.value = '';
   };
 
@@ -1015,7 +1075,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   !showPollBuilder && (
                     <div
                       className={`rf-cn-dropzone ${isDraggingMedia ? 'is-dragover' : ''}`}
-                      onClick={() => fileInputRef.current?.click()}
+                      onClick={() => openMediaModal('COMPOSER')}
                       onDragOver={e => {
                         e.preventDefault();
                         setIsDraggingMedia(true);
@@ -1025,7 +1085,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         e.preventDefault();
                         setIsDraggingMedia(false);
                         const f = e.dataTransfer.files?.[0];
-                        if (f) processMediaFile(f);
+                        if (f) processMediaFile(f, 'COMPOSER');
                       }}
                     >
                       <ImageIcon size={22} />
@@ -1039,7 +1099,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                           className="rf-cn-dropzone-browse"
                           onClick={e => {
                             e.stopPropagation();
-                            fileInputRef.current?.click();
+                            openMediaModal('COMPOSER');
                           }}
                         >
                           Browse
@@ -1113,9 +1173,15 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                           role="button"
                           tabIndex={0}
                           className="rf-cn-taste-drop"
-                          onClick={() => tasteInputARef.current?.click()}
+                          onClick={() => openMediaModal('TASTE_A')}
                           onKeyDown={e => {
-                            if (e.key === 'Enter' || e.key === ' ') tasteInputARef.current?.click();
+                            if (e.key === 'Enter' || e.key === ' ') openMediaModal('TASTE_A');
+                          }}
+                          onDragOver={e => e.preventDefault()}
+                          onDrop={e => {
+                            e.preventDefault();
+                            const f = e.dataTransfer.files?.[0];
+                            if (f) processMediaFile(f, 'TASTE_A');
                           }}
                         >
                           {tasteVisualA ? (
@@ -1157,9 +1223,15 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                           role="button"
                           tabIndex={0}
                           className="rf-cn-taste-drop"
-                          onClick={() => tasteInputBRef.current?.click()}
+                          onClick={() => openMediaModal('TASTE_B')}
                           onKeyDown={e => {
-                            if (e.key === 'Enter' || e.key === ' ') tasteInputBRef.current?.click();
+                            if (e.key === 'Enter' || e.key === ' ') openMediaModal('TASTE_B');
+                          }}
+                          onDragOver={e => e.preventDefault()}
+                          onDrop={e => {
+                            e.preventDefault();
+                            const f = e.dataTransfer.files?.[0];
+                            if (f) processMediaFile(f, 'TASTE_B');
                           }}
                         >
                           {tasteVisualB ? (
@@ -1280,40 +1352,46 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 <div className="rf-cn-tool-wrap">
                   <button
                     type="button"
-                    className={`rf-cn-tool-btn ${draftImage || draftVideo || draftLottieName ? 'is-active' : ''}`}
+                    className={`rf-cn-tool-btn ${!showPollBuilder && (draftImage || draftVideo || draftLottieName) ? 'is-active' : ''}`}
+                    disabled={showPollBuilder}
                     onClick={() => {
                       setComposerExpanded(true);
-                      fileInputRef.current?.click();
+                      openMediaModal('COMPOSER');
                     }}
                     aria-label="Add an image/GIF, video, or Lottie file"
                   >
                     <ImageIcon size={17} />
                   </button>
-                  <div className="rf-cn-tooltip" role="tooltip">
-                    <span className="rf-cn-tooltip-desc">
-                      Add an image/GIF, video, or Lottie file
-                    </span>
-                  </div>
+                  {!showPollBuilder && (
+                    <div className="rf-cn-tooltip" role="tooltip">
+                      <span className="rf-cn-tooltip-desc">
+                        Add an image/GIF, video, or Lottie file
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="rf-cn-tool-wrap">
                   <button
                     type="button"
-                    className={`rf-cn-tool-btn ${showPollBuilder ? 'is-active' : ''}`}
+                    className="rf-cn-tool-btn"
+                    disabled={showPollBuilder}
                     onClick={() => {
                       setComposerExpanded(true);
-                      setShowPollBuilder(v => !v);
+                      setShowPollBuilder(true);
                     }}
                     aria-label="Taste Test: Share two visuals and let the community vote"
                   >
                     <TasteTestIcon />
                   </button>
-                  <div className="rf-cn-tooltip" role="tooltip">
-                    <span className="rf-cn-tooltip-title">Taste Test</span>
-                    <span className="rf-cn-tooltip-desc">
-                      Share two visuals and let the community vote for their favorite.
-                    </span>
-                  </div>
+                  {!showPollBuilder && (
+                    <div className="rf-cn-tooltip" role="tooltip">
+                      <span className="rf-cn-tooltip-title">Taste Test</span>
+                      <span className="rf-cn-tooltip-desc">
+                        Share two visuals and let the community vote for their favorite.
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="rf-cn-tool-wrap" ref={emojiWrapRef}>
@@ -2488,6 +2566,128 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 display: 'block',
               }}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Upload / My Gallery Media Picker Modal */}
+      {mediaModalTarget && (
+        <div
+          className="rf-cn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Upload or select media"
+          onClick={() => setMediaModalTarget(null)}
+        >
+          <div className="rf-cn-media-modal" onClick={e => e.stopPropagation()}>
+            <div className="rf-cn-media-modal-head">
+              <div className="rf-cn-media-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mediaModalTab === 'UPLOAD'}
+                  className={`rf-cn-media-tab ${mediaModalTab === 'UPLOAD' ? 'is-active' : ''}`}
+                  onClick={() => setMediaModalTab('UPLOAD')}
+                >
+                  Upload
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mediaModalTab === 'GALLERY'}
+                  className={`rf-cn-media-tab ${mediaModalTab === 'GALLERY' ? 'is-active' : ''}`}
+                  onClick={() => setMediaModalTab('GALLERY')}
+                >
+                  My gallery
+                </button>
+              </div>
+              <button
+                type="button"
+                className="rf-cn-tags-close"
+                aria-label="Close media dialog"
+                onClick={() => setMediaModalTarget(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {mediaModalTab === 'UPLOAD' ? (
+              <div
+                role="button"
+                tabIndex={0}
+                className={`rf-cn-media-upload-box ${mediaModalDragging ? 'is-dragover' : ''}`}
+                onClick={() => {
+                  if (mediaModalTarget === 'TASTE_A') tasteInputARef.current?.click();
+                  else if (mediaModalTarget === 'TASTE_B') tasteInputBRef.current?.click();
+                  else fileInputRef.current?.click();
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    if (mediaModalTarget === 'TASTE_A') tasteInputARef.current?.click();
+                    else if (mediaModalTarget === 'TASTE_B') tasteInputBRef.current?.click();
+                    else fileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={e => {
+                  e.preventDefault();
+                  setMediaModalDragging(true);
+                }}
+                onDragLeave={() => setMediaModalDragging(false)}
+                onDrop={e => {
+                  e.preventDefault();
+                  setMediaModalDragging(false);
+                  const f = e.dataTransfer.files?.[0];
+                  if (f && mediaModalTarget) processMediaFile(f, mediaModalTarget);
+                }}
+              >
+                <ImageIcon size={24} />
+                <p className="rf-cn-media-upload-title">
+                  Upload a new image, video, or{' '}
+                  <span style={{ textDecoration: 'underline', fontWeight: 600 }}>browse</span>
+                </p>
+                <p className="rf-cn-media-upload-sub">
+                  Choose an image (png, jpg, gif) or video (mp4) in a 4:3, 5:4, 9:16, or 16:9
+                  aspect ratio.
+                </p>
+                <p className="rf-cn-media-upload-limit">Max 500MB.</p>
+              </div>
+            ) : (
+              <>
+                <div className="rf-cn-gallery-grid">
+                  {myGalleryItems.map((src, idx) => {
+                    const checked = selectedGalleryUrl === src;
+                    return (
+                      <button
+                        key={`${src}-${idx}`}
+                        type="button"
+                        className={`rf-cn-gallery-card ${checked ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedGalleryUrl(prev => (prev === src ? null : src))}
+                        aria-pressed={checked}
+                      >
+                        <img src={src} alt={`Gallery item ${idx + 1}`} />
+                        <span className="rf-cn-gallery-check" aria-hidden="true">
+                          {checked && <Check size={13} strokeWidth={2.5} />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="rf-cn-media-modal-foot">
+                  <button
+                    type="button"
+                    className="rf-cn-tags-save-btn"
+                    disabled={!selectedGalleryUrl}
+                    onClick={() => {
+                      if (selectedGalleryUrl && mediaModalTarget) {
+                        applyMediaUrlToTarget(mediaModalTarget, selectedGalleryUrl, false);
+                      }
+                    }}
+                  >
+                    Add
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
