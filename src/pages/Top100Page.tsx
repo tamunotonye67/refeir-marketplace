@@ -152,6 +152,8 @@ const makeInitials = (name: string) =>
     .map(w => w[0]?.toUpperCase() || '')
     .join('') || 'R';
 
+type Top100Status = 'active' | 'opted_out' | 'rejoining';
+
 export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   const { currentUser } = useAuth();
   const { wallets } = useMarketplace();
@@ -162,11 +164,18 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   const [selectedMonthId, setSelectedMonthId] = useState<MonthOption['id']>('dec-2026');
   const [monthOpen, setMonthOpen] = useState(false);
   const [showHowModal, setShowHowModal] = useState(false);
-  const [optedOut, setOptedOut] = useState<boolean>(() => {
+  const [status, setStatus] = useState<Top100Status>(() => {
     try {
-      return localStorage.getItem(`refeir_top100_optout_${userKey}`) === '1';
+      const saved = localStorage.getItem(`refeir_top100_status_${userKey}`);
+      if (saved === 'opted_out' || saved === 'rejoining' || saved === 'active') {
+        return saved;
+      }
+      if (localStorage.getItem(`refeir_top100_optout_${userKey}`) === '1') {
+        return 'opted_out';
+      }
+      return 'active';
     } catch {
-      return false;
+      return 'active';
     }
   });
 
@@ -261,19 +270,25 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   const top100 = useMemo(() => entries.slice(0, 100), [entries]);
   const runnersUp = useMemo(() => entries.slice(100, 200), [entries]);
 
-  const handleToggleOptOut = () => {
-    const next = !optedOut;
-    setOptedOut(next);
+  const updateParticipationStatus = (next: Top100Status) => {
+    setStatus(next);
     try {
-      localStorage.setItem(`refeir_top100_optout_${userKey}`, next ? '1' : '0');
+      localStorage.setItem(`refeir_top100_status_${userKey}`, next);
+      localStorage.setItem(`refeir_top100_optout_${userKey}`, next === 'opted_out' ? '1' : '0');
     } catch {}
+  };
+
+  const handleOptOut = () => {
+    updateParticipationStatus('opted_out');
     showToast(
-      next
-        ? "We've received your opt-out request. We're updating the list in the background."
-        : "You're back on the Top 100 list. Standings are updating in the background.",
+      "We've received your opt-out request. We're updating the list in the background.",
       '',
       'SUCCESS'
     );
+  };
+
+  const handleRejoin = () => {
+    updateParticipationStatus('rejoining');
   };
 
   const renderEntryRow = (entry: Top100Entry) => (
@@ -382,10 +397,10 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
             <button type="button" className="rf-t100-text-link" onClick={() => setShowHowModal(true)}>
               How it works
             </button>
-            {!optedOut && (
+            {status === 'active' && (
               <>
                 <span aria-hidden="true">·</span>
-                <button type="button" className="rf-t100-text-link" onClick={handleToggleOptOut}>
+                <button type="button" className="rf-t100-text-link" onClick={handleOptOut}>
                   Opt out
                 </button>
               </>
@@ -407,8 +422,8 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Current User Earnings / Opted Out Status */}
-      {optedOut ? (
+      {/* Current User Earnings / Opted Out / Updating Rank Status */}
+      {status === 'opted_out' ? (
         <section className="rf-t100-user-card" aria-label="Top 100 opt-out status">
           <div>
             <h2 className="rf-t100-opted-title">Opted out</h2>
@@ -419,10 +434,19 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
           <button
             type="button"
             className="rf-t100-rejoin-btn"
-            onClick={handleToggleOptOut}
+            onClick={handleRejoin}
           >
             Rejoin list
           </button>
+        </section>
+      ) : status === 'rejoining' ? (
+        <section className="rf-t100-user-card" aria-label="Updating your rank status">
+          <div>
+            <h2 className="rf-t100-opted-title">Updating your rank</h2>
+            <p className="rf-t100-user-note">
+              You&apos;ve rejoined. Your position will appear after the rankings update.
+            </p>
+          </div>
         </section>
       ) : (
         <section className="rf-t100-user-card" aria-label="Your monthly standing">
