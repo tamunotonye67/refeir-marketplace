@@ -11,7 +11,6 @@ import {
   Heart,
   Image as ImageIcon,
   Layers,
-  ListChecks,
   MessageCircle,
   MoreHorizontal,
   Pause,
@@ -29,11 +28,20 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
+import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
 import '../styles/talent-connect.css';
 
 interface TalentConnectPageProps {
   onNavigate: (path: string) => void;
 }
+
+const TasteTestIcon: React.FC = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="3" y="6" width="13" height="14" rx="3" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M8.5 3.5H17.5C19.16 3.5 20.5 4.84 20.5 6.5V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M6.8 13L8.8 15L12.5 11.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 interface ConnectReply {
   id: string;
@@ -67,6 +75,7 @@ interface ConnectPost {
   hasProjectButton?: boolean;
   mediaType?: 'collage3' | 'video' | 'compare' | 'milestone' | 'story4' | 'single';
   images?: string[];
+  lottieName?: string;
   videoSrc?: string;
   videoDuration?: string;
   poll?: {
@@ -406,9 +415,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [tagInputVal, setTagInputVal] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showPollBuilder, setShowPollBuilder] = useState(false);
+  const [showAiStarters, setShowAiStarters] = useState(false);
   const [pollOptA, setPollOptA] = useState('');
   const [pollOptB, setPollOptB] = useState('');
+  const [tasteVisualA, setTasteVisualA] = useState<string | null>(null);
+  const [tasteVisualB, setTasteVisualB] = useState<string | null>(null);
   const [draftImage, setDraftImage] = useState<string | null>(null);
+  const [draftVideo, setDraftVideo] = useState<string | null>(null);
+  const [draftLottieName, setDraftLottieName] = useState<string | null>(null);
 
   // Per-post UI states
   const [expandedPosts, setExpandedPosts] = useState<Record<string, boolean>>({});
@@ -422,6 +436,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const tasteInputARef = useRef<HTMLInputElement | null>(null);
+  const tasteInputBRef = useRef<HTMLInputElement | null>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   const dailyBoostLimit = 2;
@@ -435,13 +451,45 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     }
   };
 
-  const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.name.endsWith('.json') || file.name.endsWith('.lottie')) {
+      setDraftLottieName(file.name);
+      setDraftImage(null);
+      setDraftVideo(null);
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        if (file.type.startsWith('video/')) {
+          setDraftVideo(reader.result);
+          setDraftImage(null);
+          setDraftLottieName(null);
+        } else {
+          setDraftImage(reader.result);
+          setDraftVideo(null);
+          setDraftLottieName(null);
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleTasteImagePick = (
+    slot: 'A' | 'B',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setDraftImage(reader.result);
+        if (slot === 'A') setTasteVisualA(reader.result);
+        else setTasteVisualB(reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -459,17 +507,26 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   const handleCreatePost = () => {
     const trimmed = draftText.trim();
-    if (!trimmed && !draftImage) return;
+    const hasTasteTest = showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim()));
+    if (!trimmed && !draftImage && !draftVideo && !draftLottieName && !hasTasteTest) return;
 
     const validPoll =
-      showPollBuilder && pollOptA.trim() && pollOptB.trim()
+      showPollBuilder && (pollOptA.trim() || pollOptB.trim() || tasteVisualA || tasteVisualB)
         ? {
             endsText: 'Ends in 24h',
             options: [
-              { id: 'opt-a', label: pollOptA.trim(), votes: 1 },
-              { id: 'opt-b', label: pollOptB.trim(), votes: 0 },
+              { id: 'opt-a', label: pollOptA.trim() || 'Option A', votes: 1 },
+              { id: 'opt-b', label: pollOptB.trim() || 'Option B', votes: 0 },
             ],
           }
+        : undefined;
+
+    const compareImages =
+      hasTasteTest && (tasteVisualA || tasteVisualB)
+        ? [
+            tasteVisualA || '/images/project-brand-identity.jpg',
+            tasteVisualB || '/images/project-motion-design.jpg',
+          ]
         : undefined;
 
     const newPost: ConnectPost = {
@@ -481,8 +538,16 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       isOwn: true,
       text: trimmed,
       tags: draftTags,
-      mediaType: draftImage ? 'single' : undefined,
-      images: draftImage ? [draftImage] : undefined,
+      mediaType: compareImages
+        ? 'compare'
+        : draftVideo
+          ? 'video'
+          : draftImage
+            ? 'single'
+            : undefined,
+      images: compareImages || (draftImage ? [draftImage] : undefined),
+      videoSrc: draftVideo || undefined,
+      lottieName: draftLottieName || undefined,
       poll: validPoll,
       boosts: 0,
       commentsCount: 0,
@@ -501,9 +566,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setShowTagInput(false);
     setShowEmojiPicker(false);
     setShowPollBuilder(false);
+    setShowAiStarters(false);
     setPollOptA('');
     setPollOptB('');
+    setTasteVisualA(null);
+    setTasteVisualB(null);
     setDraftImage(null);
+    setDraftVideo(null);
+    setDraftLottieName(null);
     setViewFilter('ALL');
     setSelectedTag(null);
     showToast('Published to Connect', 'Your post is now live in the feed.', 'SUCCESS');
@@ -757,10 +827,59 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 onChange={e => setDraftText(e.target.value)}
                 rows={2}
               />
+              <button
+                type="button"
+                className={`rf-cn-ai-btn ${showAiStarters ? 'is-active' : ''}`}
+                aria-label="Draft ideas with Refrica"
+                title="Draft ideas with Refrica"
+                onClick={() => setShowAiStarters(v => !v)}
+              >
+                <RefeirAiIcon size={16} />
+              </button>
             </div>
 
-            {(draftImage || showPollBuilder || showEmojiPicker || showTagInput || draftTags.length > 0) && (
+            {(showAiStarters ||
+              draftImage ||
+              draftVideo ||
+              draftLottieName ||
+              showPollBuilder ||
+              showEmojiPicker ||
+              showTagInput ||
+              draftTags.length > 0) && (
               <div className="rf-cn-composer-extras">
+                {showAiStarters && (
+                  <div className="rf-cn-ai-prompts">
+                    {[
+                      {
+                        label: 'Work in progress',
+                        text: 'Shipping a fresh iteration today — here is what changed between V1 and V2:',
+                      },
+                      {
+                        label: 'Milestone win',
+                        text: 'Wrapped a major client milestone on Refeir this week. Key takeaway from the build:',
+                      },
+                      {
+                        label: 'Taste Test',
+                        text: 'Exploring two visual directions for this brief. Which one lands stronger — Option A or Option B?',
+                        openTaste: true,
+                      },
+                    ].map(starter => (
+                      <button
+                        key={starter.label}
+                        type="button"
+                        className="rf-cn-chip"
+                        onClick={() => {
+                          setDraftText(starter.text);
+                          if (starter.openTaste) setShowPollBuilder(true);
+                          setShowAiStarters(false);
+                        }}
+                      >
+                        {starter.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {draftImage && (
                   <div className="rf-cn-media-preview">
                     <img src={draftImage} alt="Upload preview" />
@@ -775,30 +894,111 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   </div>
                 )}
 
+                {draftVideo && (
+                  <div className="rf-cn-media-preview">
+                    <video src={draftVideo} controls muted playsInline />
+                    <button
+                      type="button"
+                      className="rf-cn-media-remove"
+                      aria-label="Remove video"
+                      onClick={() => setDraftVideo(null)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+
+                {draftLottieName && (
+                  <div className="rf-cn-lottie-chip">
+                    <Layers size={15} color="#108a00" />
+                    <span>Lottie attached: {draftLottieName}</span>
+                    <button
+                      type="button"
+                      className="rf-cn-icon-ghost"
+                      aria-label="Remove Lottie"
+                      onClick={() => setDraftLottieName(null)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+
                 {showPollBuilder && (
                   <div className="rf-cn-poll-builder">
                     <div className="rf-cn-section-head">
-                      <span className="rf-cn-kicker">Poll options</span>
+                      <span className="rf-cn-kicker">Taste Test · Visual A vs Visual B</span>
                       <button
                         type="button"
                         className="rf-cn-clear-btn"
-                        onClick={() => setShowPollBuilder(false)}
+                        onClick={() => {
+                          setShowPollBuilder(false);
+                          setTasteVisualA(null);
+                          setTasteVisualB(null);
+                        }}
                       >
                         Remove
                       </button>
                     </div>
                     <input
-                      type="text"
-                      placeholder="Option A (e.g. Swiss)"
-                      value={pollOptA}
-                      onChange={e => setPollOptA(e.target.value)}
+                      ref={tasteInputARef}
+                      type="file"
+                      accept="image/*,image/gif"
+                      hidden
+                      onChange={e => handleTasteImagePick('A', e)}
                     />
                     <input
-                      type="text"
-                      placeholder="Option B (e.g. Brutal)"
-                      value={pollOptB}
-                      onChange={e => setPollOptB(e.target.value)}
+                      ref={tasteInputBRef}
+                      type="file"
+                      accept="image/*,image/gif"
+                      hidden
+                      onChange={e => handleTasteImagePick('B', e)}
                     />
+                    <div className="rf-cn-taste-grid">
+                      <div className="rf-cn-taste-slot">
+                        <button
+                          type="button"
+                          className="rf-cn-taste-drop"
+                          onClick={() => tasteInputARef.current?.click()}
+                        >
+                          {tasteVisualA ? (
+                            <img src={tasteVisualA} alt="Visual A" />
+                          ) : (
+                            <>
+                              <ImageIcon size={18} />
+                              <span>Upload Visual A</span>
+                            </>
+                          )}
+                        </button>
+                        <input
+                          type="text"
+                          placeholder="Label A (e.g. Swiss)"
+                          value={pollOptA}
+                          onChange={e => setPollOptA(e.target.value)}
+                        />
+                      </div>
+                      <div className="rf-cn-taste-slot">
+                        <button
+                          type="button"
+                          className="rf-cn-taste-drop"
+                          onClick={() => tasteInputBRef.current?.click()}
+                        >
+                          {tasteVisualB ? (
+                            <img src={tasteVisualB} alt="Visual B" />
+                          ) : (
+                            <>
+                              <ImageIcon size={18} />
+                              <span>Upload Visual B</span>
+                            </>
+                          )}
+                        </button>
+                        <input
+                          type="text"
+                          placeholder="Label B (e.g. Brutal)"
+                          value={pollOptB}
+                          onChange={e => setPollOptB(e.target.value)}
+                        />
+                      </div>
+                    </div>
                   </div>
                 )}
 
@@ -854,37 +1054,55 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/*,image/gif,video/*,.json,.lottie"
                   hidden
-                  onChange={handleImagePick}
+                  onChange={handleMediaPick}
                 />
-                <button
-                  type="button"
-                  className={`rf-cn-tool-btn ${draftImage ? 'is-active' : ''}`}
-                  onClick={() => fileInputRef.current?.click()}
-                  aria-label="Attach image"
-                  title="Add media"
-                >
-                  <ImageIcon size={17} />
-                </button>
-                <button
-                  type="button"
-                  className={`rf-cn-tool-btn ${showPollBuilder ? 'is-active' : ''}`}
-                  onClick={() => setShowPollBuilder(v => !v)}
-                  aria-label="Add poll"
-                  title="Create poll"
-                >
-                  <ListChecks size={17} />
-                </button>
+
+                <div className="rf-cn-tool-wrap">
+                  <button
+                    type="button"
+                    className={`rf-cn-tool-btn ${draftImage || draftVideo || draftLottieName ? 'is-active' : ''}`}
+                    onClick={() => fileInputRef.current?.click()}
+                    aria-label="Add an image/GIF, video, or Lottie file"
+                  >
+                    <ImageIcon size={17} />
+                  </button>
+                  <div className="rf-cn-tooltip" role="tooltip">
+                    <span className="rf-cn-tooltip-desc">
+                      Add an image/GIF, video, or Lottie file
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rf-cn-tool-wrap">
+                  <button
+                    type="button"
+                    className={`rf-cn-tool-btn ${showPollBuilder ? 'is-active' : ''}`}
+                    onClick={() => setShowPollBuilder(v => !v)}
+                    aria-label="Taste Test: Share two visuals and let the community vote"
+                  >
+                    <TasteTestIcon />
+                  </button>
+                  <div className="rf-cn-tooltip" role="tooltip">
+                    <span className="rf-cn-tooltip-title">Taste Test</span>
+                    <span className="rf-cn-tooltip-desc">
+                      Share two visuals and let the community vote for their favorite.
+                    </span>
+                  </div>
+                </div>
+
                 <button
                   type="button"
                   className={`rf-cn-tool-btn ${showEmojiPicker ? 'is-active' : ''}`}
                   onClick={() => setShowEmojiPicker(v => !v)}
                   aria-label="Insert emoji"
-                  title="Add emoji"
                 >
                   <Smile size={17} />
                 </button>
+
+                <span className="rf-cn-tool-divider" aria-hidden="true" />
+
                 <button
                   type="button"
                   className={`rf-cn-tool-btn ${showTagInput ? 'is-active' : ''}`}
@@ -898,7 +1116,13 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               <button
                 type="button"
                 className="rf-cn-post-btn"
-                disabled={!draftText.trim() && !draftImage}
+                disabled={
+                  !draftText.trim() &&
+                  !draftImage &&
+                  !draftVideo &&
+                  !draftLottieName &&
+                  !(showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim())))
+                }
                 onClick={handleCreatePost}
               >
                 Post
@@ -1257,42 +1481,65 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         </div>
                       )}
 
-                      {post.mediaType === 'compare' && (
-                        <div className="rf-cn-compare-grid">
-                          <div className="rf-cn-poster-card is-swiss">
-                            <div style={{ fontSize: '0.72rem', opacity: 0.85, fontWeight: 600 }}>
-                              SIGNAL 27
-                            </div>
-                            <div style={{ fontSize: '2.2rem', fontWeight: 900, lineHeight: 0.95 }}>
-                              S2
-                              <br />
-                              27
-                            </div>
-                            <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-                              May 14–15, 2027
-                            </div>
-                          </div>
-                          <div className="rf-cn-poster-card is-brutal">
-                            <div style={{ fontSize: '0.72rem', opacity: 0.7, fontWeight: 600 }}>
-                              DIRECTION B
-                            </div>
-                            <div
-                              style={{
-                                fontSize: '2.35rem',
-                                fontWeight: 900,
-                                lineHeight: 0.95,
-                                letterSpacing: '-0.04em',
-                              }}
-                            >
-                              27
-                              <br />
-                              SIGNAL
-                            </div>
-                            <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-                              May 14–15, 2027
-                            </div>
-                          </div>
+                      {post.lottieName && (
+                        <div className="rf-cn-lottie-chip">
+                          <Layers size={15} color="#108a00" />
+                          <span>Lottie animation · {post.lottieName}</span>
                         </div>
+                      )}
+
+                      {post.mediaType === 'compare' && (
+                        post.images && post.images.length >= 2 ? (
+                          <div className="rf-cn-compare-grid">
+                            {post.images.slice(0, 2).map((src, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                className="rf-cn-compare-photo"
+                                onClick={() => setLightboxImage(src)}
+                                aria-label={`Preview Visual ${idx === 0 ? 'A' : 'B'}`}
+                              >
+                                <img src={src} alt={`Visual ${idx === 0 ? 'A' : 'B'}`} />
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="rf-cn-compare-grid">
+                            <div className="rf-cn-poster-card is-swiss">
+                              <div style={{ fontSize: '0.72rem', opacity: 0.85, fontWeight: 600 }}>
+                                SIGNAL 27
+                              </div>
+                              <div style={{ fontSize: '2.2rem', fontWeight: 900, lineHeight: 0.95 }}>
+                                S2
+                                <br />
+                                27
+                              </div>
+                              <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+                                May 14–15, 2027
+                              </div>
+                            </div>
+                            <div className="rf-cn-poster-card is-brutal">
+                              <div style={{ fontSize: '0.72rem', opacity: 0.7, fontWeight: 600 }}>
+                                DIRECTION B
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: '2.35rem',
+                                  fontWeight: 900,
+                                  lineHeight: 0.95,
+                                  letterSpacing: '-0.04em',
+                                }}
+                              >
+                                27
+                                <br />
+                                SIGNAL
+                              </div>
+                              <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+                                May 14–15, 2027
+                              </div>
+                            </div>
+                          </div>
+                        )
                       )}
 
                       {post.poll && (
