@@ -348,14 +348,15 @@
 }
 
 .rf-tws-preview-rate {
-  margin-top: 0.6rem;
+  margin-top: 0.55rem;
   padding-top: 0.48rem;
   width: 72%;
   border-top: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 0.9375rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
   font-weight: 800;
+  line-height: 1.1;
   color: #ffffff;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 /* ---------- Bottom Headline & Value Props ---------- */
