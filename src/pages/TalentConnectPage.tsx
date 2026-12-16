@@ -421,6 +421,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [showAiStarters, setShowAiStarters] = useState(false);
   const [pollOptA, setPollOptA] = useState('');
   const [pollOptB, setPollOptB] = useState('');
+  const [tasteDuration, setTasteDuration] = useState<'2d' | '24h' | '7d'>('2d');
   const [tasteVisualA, setTasteVisualA] = useState<string | null>(null);
   const [tasteVisualB, setTasteVisualB] = useState<string | null>(null);
   const [draftImage, setDraftImage] = useState<string | null>(null);
@@ -550,7 +551,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     const validPoll =
       showPollBuilder && (pollOptA.trim() || pollOptB.trim() || tasteVisualA || tasteVisualB)
         ? {
-            endsText: 'Ends in 24h',
+            endsText: `Ends in ${tasteDuration}`,
             options: [
               { id: 'opt-a', label: pollOptA.trim() || 'Option A', votes: 1 },
               { id: 'opt-b', label: pollOptB.trim() || 'Option B', votes: 0 },
@@ -608,6 +609,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setFeatureWorkOnProfile(false);
     setPollOptA('');
     setPollOptB('');
+    setTasteDuration('2d');
     setTasteVisualA(null);
     setTasteVisualB(null);
     setDraftImage(null);
@@ -871,27 +873,33 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               </div>
               <textarea
                 className="rf-cn-composer-input"
-                placeholder={`What are you working on, ${firstName}?`}
+                placeholder={
+                  showPollBuilder
+                    ? 'Ask a question to guide the Taste Test'
+                    : `What are you working on, ${firstName}?`
+                }
                 value={draftText}
                 onFocus={() => setComposerExpanded(true)}
                 onChange={e => {
                   setComposerExpanded(true);
                   setDraftText(e.target.value);
                 }}
-                rows={2}
+                rows={showPollBuilder ? 1 : 2}
               />
-              <button
-                type="button"
-                className={`rf-cn-ai-btn ${showAiStarters ? 'is-active' : ''}`}
-                aria-label="Draft ideas with Refrica"
-                title="Draft ideas with Refrica"
-                onClick={() => {
-                  setComposerExpanded(true);
-                  setShowAiStarters(v => !v);
-                }}
-              >
-                <RefeirAiIcon size={16} />
-              </button>
+              {!showPollBuilder && (
+                <button
+                  type="button"
+                  className={`rf-cn-ai-btn ${showAiStarters ? 'is-active' : ''}`}
+                  aria-label="Draft ideas with Refrica"
+                  title="Draft ideas with Refrica"
+                  onClick={() => {
+                    setComposerExpanded(true);
+                    setShowAiStarters(v => !v);
+                  }}
+                >
+                  <RefeirAiIcon size={16} />
+                </button>
+              )}
             </div>
 
             {(composerExpanded ||
@@ -903,7 +911,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               showTagInput ||
               draftTags.length > 0) && (
               <div className="rf-cn-composer-extras">
-                {showAiStarters && (
+                {showAiStarters && !showPollBuilder && (
                   <div className="rf-cn-ai-prompts">
                     {[
                       {
@@ -1021,20 +1029,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
                 {showPollBuilder && (
                   <div className="rf-cn-poll-builder">
-                    <div className="rf-cn-section-head">
-                      <span className="rf-cn-kicker">Taste Test · Visual A vs Visual B</span>
-                      <button
-                        type="button"
-                        className="rf-cn-clear-btn"
-                        onClick={() => {
-                          setShowPollBuilder(false);
-                          setTasteVisualA(null);
-                          setTasteVisualB(null);
-                        }}
-                      >
-                        Remove
-                      </button>
-                    </div>
                     <input
                       ref={tasteInputARef}
                       type="file"
@@ -1051,49 +1045,120 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     />
                     <div className="rf-cn-taste-grid">
                       <div className="rf-cn-taste-slot">
-                        <button
-                          type="button"
+                        <div
+                          role="button"
+                          tabIndex={0}
                           className="rf-cn-taste-drop"
                           onClick={() => tasteInputARef.current?.click()}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') tasteInputARef.current?.click();
+                          }}
                         >
                           {tasteVisualA ? (
-                            <img src={tasteVisualA} alt="Visual A" />
+                            <>
+                              <img src={tasteVisualA} alt="Visual A" />
+                              <button
+                                type="button"
+                                className="rf-cn-media-remove"
+                                aria-label="Remove media A"
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  setTasteVisualA(null);
+                                }}
+                              >
+                                <X size={14} />
+                              </button>
+                            </>
                           ) : (
                             <>
-                              <ImageIcon size={18} />
-                              <span>Upload Visual A</span>
+                              <ImageIcon size={22} />
+                              <span>Upload media</span>
                             </>
                           )}
-                        </button>
-                        <input
-                          type="text"
-                          placeholder="Label A (e.g. Swiss)"
-                          value={pollOptA}
-                          onChange={e => setPollOptA(e.target.value)}
-                        />
+                        </div>
+                        <div className="rf-cn-taste-label-wrap">
+                          <input
+                            type="text"
+                            maxLength={20}
+                            placeholder="Add a label"
+                            value={pollOptA}
+                            onChange={e => setPollOptA(e.target.value)}
+                          />
+                          <span className="rf-cn-taste-count">{pollOptA.length}/20</span>
+                        </div>
                       </div>
+
                       <div className="rf-cn-taste-slot">
-                        <button
-                          type="button"
+                        <div
+                          role="button"
+                          tabIndex={0}
                           className="rf-cn-taste-drop"
                           onClick={() => tasteInputBRef.current?.click()}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') tasteInputBRef.current?.click();
+                          }}
                         >
                           {tasteVisualB ? (
-                            <img src={tasteVisualB} alt="Visual B" />
+                            <>
+                              <img src={tasteVisualB} alt="Visual B" />
+                              <button
+                                type="button"
+                                className="rf-cn-media-remove"
+                                aria-label="Remove media B"
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  setTasteVisualB(null);
+                                }}
+                              >
+                                <X size={14} />
+                              </button>
+                            </>
                           ) : (
                             <>
-                              <ImageIcon size={18} />
-                              <span>Upload Visual B</span>
+                              <ImageIcon size={22} />
+                              <span>Upload media</span>
                             </>
                           )}
-                        </button>
-                        <input
-                          type="text"
-                          placeholder="Label B (e.g. Brutal)"
-                          value={pollOptB}
-                          onChange={e => setPollOptB(e.target.value)}
-                        />
+                        </div>
+                        <div className="rf-cn-taste-label-wrap">
+                          <input
+                            type="text"
+                            maxLength={20}
+                            placeholder="Add a label"
+                            value={pollOptB}
+                            onChange={e => setPollOptB(e.target.value)}
+                          />
+                          <span className="rf-cn-taste-count">{pollOptB.length}/20</span>
+                        </div>
                       </div>
+                    </div>
+
+                    <div className="rf-cn-taste-foot">
+                      <button
+                        type="button"
+                        className="rf-cn-taste-duration"
+                        onClick={() =>
+                          setTasteDuration(prev =>
+                            prev === '2d' ? '7d' : prev === '7d' ? '24h' : '2d'
+                          )
+                        }
+                        title="Click to change poll duration"
+                      >
+                        Ends in {tasteDuration}
+                      </button>
+                      <button
+                        type="button"
+                        className="rf-cn-remove-test"
+                        onClick={() => {
+                          setShowPollBuilder(false);
+                          setTasteVisualA(null);
+                          setTasteVisualB(null);
+                          setPollOptA('');
+                          setPollOptB('');
+                        }}
+                      >
+                        Remove test
+                      </button>
                     </div>
                   </div>
                 )}
@@ -1249,7 +1314,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 </button>
               </div>
 
-              {composerExpanded ? (
+              {composerExpanded && !showPollBuilder ? (
                 <div className="rf-cn-feature-row">
                   <div className="rf-cn-feature-hint">
                     <span>Want this on your profile?</span>
@@ -1268,7 +1333,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     <span>Feature work on profile</span>
                   </button>
                 </div>
-              ) : (
+              ) : !composerExpanded ? (
                 <button
                   type="button"
                   className="rf-cn-post-btn"
@@ -1283,7 +1348,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 >
                   Post
                 </button>
-              )}
+              ) : null}
             </div>
           </section>
 

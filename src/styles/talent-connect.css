@@ -672,20 +672,20 @@
 .rf-cn-poll-builder {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.75rem;
-  border-radius: 14px;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 16px;
   border: 1px solid var(--rf-navy-border);
-  background: var(--rf-bg-deep);
+  background: var(--rf-bg-card);
 }
 
 .rf-cn-taste-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0.75rem;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   .rf-cn-taste-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -694,30 +694,37 @@
 .rf-cn-taste-slot {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  background: var(--rf-bg-card);
-  border: 1px solid var(--rf-navy-border);
-  border-radius: 12px;
-  padding: 0.55rem;
+  gap: 0.55rem;
 }
 
 .rf-cn-taste-drop {
   position: relative;
-  border: 1px dashed var(--rf-navy-border);
-  border-radius: 10px;
-  height: 112px;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 12px;
+  height: 224px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
-  font-size: 0.78rem;
-  font-weight: 600;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 500;
   color: var(--rf-slate-400);
   background: var(--rf-bg-deep);
   cursor: pointer;
   padding: 0;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+@media (max-width: 520px) {
+  .rf-cn-taste-drop {
+    height: 156px;
+  }
+}
+
+.rf-cn-taste-drop:hover {
+  border-color: #108a00;
 }
 
 .rf-cn-taste-drop img {
@@ -725,6 +732,80 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.rf-cn-taste-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 10px;
+  background: var(--rf-bg-card);
+  padding: 0.42rem 0.7rem;
+}
+
+.rf-cn-taste-label-wrap:focus-within {
+  border-color: #108a00;
+}
+
+:root .rf-cn .rf-cn-taste-label-wrap input,
+[data-theme="light"] .rf-cn .rf-cn-taste-label-wrap input,
+[data-theme="dark"] .rf-cn .rf-cn-taste-label-wrap input {
+  flex: 1;
+  width: 100%;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--rf-cream);
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0;
+  outline: none !important;
+}
+
+.rf-cn-taste-count {
+  font-size: 0.8rem;
+  color: var(--rf-slate-400);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-cn-taste-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.15rem;
+}
+
+.rf-cn-taste-duration {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--rf-slate-300);
+  cursor: pointer;
+}
+
+.rf-cn-taste-duration:hover {
+  color: var(--rf-cream);
+}
+
+.rf-cn-remove-test {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #ef4444;
+  cursor: pointer;
+}
+
+.rf-cn-remove-test:hover {
+  color: #dc2626;
 }
 
 .rf-cn-compare-photo {
@@ -742,18 +823,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.rf-cn-poll-builder input {
-  width: 100%;
-  border: 1px solid var(--rf-navy-border);
-  border-radius: 10px;
-  background: var(--rf-bg-card);
-  color: var(--rf-cream);
-  font-family: inherit;
-  font-size: 1rem;
-  padding: 0.45rem 0.7rem;
-  outline: none;
 }
 
 /* ---------- Suggested Topics Carousel ---------- */
