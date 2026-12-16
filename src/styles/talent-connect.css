@@ -37,7 +37,7 @@
 
 @media (min-width: 960px) {
   .rf-cn-layout {
-    grid-template-columns: minmax(0, 1fr) 290px;
+    grid-template-columns: minmax(0, 1fr) 330px;
     gap: 1.5rem;
   }
 }
@@ -126,6 +126,8 @@
 
   .rf-cn-utils-desktop {
     display: flex;
+    flex-wrap: nowrap;
+    gap: 0.45rem;
   }
 }
 
