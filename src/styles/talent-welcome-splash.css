@@ -82,17 +82,69 @@
   box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.22);
 }
 
-.rf-tws-photo-card img {
+.rf-tws-slide-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 20%;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.rf-tws-photo-card:hover img {
+.rf-tws-slide-img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.rf-tws-photo-card:hover .rf-tws-slide-img.is-active {
   transform: scale(1.04);
+}
+
+.rf-tws-preview-bg.rf-tws-slide-img {
+  filter: brightness(0.76) saturate(0.9);
+}
+
+.rf-tws-preview-card:hover .rf-tws-preview-bg.rf-tws-slide-img.is-active {
+  transform: scale(1.03);
+}
+
+.rf-tws-avatar-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.rf-tws-avatar-slide.is-active {
+  opacity: 1;
+}
+
+@keyframes rfTwsContentFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rf-tws-preview-swap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  animation: rfTwsContentFade 0.55s ease both;
 }
 
 /* ---------- Center CTA Card ---------- */

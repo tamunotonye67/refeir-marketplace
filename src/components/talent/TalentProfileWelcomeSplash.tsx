@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Briefcase, CheckCircle2, MapPin, ShieldCheck, Star } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 import '../../styles/talent-welcome-splash.css';
 
 interface TalentProfileWelcomeSplashProps {
@@ -8,27 +7,74 @@ interface TalentProfileWelcomeSplashProps {
   openProjectsCount?: number;
 }
 
-const LEFT_PORTRAIT_URL = '/images/talent-welcome-closeup.jpg';
+interface ShowcaseTalent {
+  id: string;
+  name: string;
+  role: string;
+  city: string;
+  country: string;
+  rate: string;
+  leftImg: string;
+  rightImg: string;
+}
 
-const PORTRAIT_URL =
-  'https://images.unsplash.com/photo-1507152832244-10d45c7eda57?auto=format&fit=crop&w=700&q=80';
+const SHOWCASE_TALENTS: ShowcaseTalent[] = [
+  {
+    id: 'amara',
+    name: 'Amara Okafor',
+    role: 'Fullstack Software Developer',
+    city: 'Lagos',
+    country: 'Nigeria',
+    rate: '$93/h',
+    leftImg: '/images/talent-welcome-closeup.jpg',
+    rightImg: '/images/talent-welcome-1-right.jpg'
+  },
+  {
+    id: 'tunde',
+    name: 'Tunde Adeyemi',
+    role: 'Senior Product Designer',
+    city: 'Nairobi',
+    country: 'Kenya',
+    rate: '$85/h',
+    leftImg: '/images/talent-welcome-2-left.jpg',
+    rightImg: '/images/talent-welcome-2-right.jpg'
+  },
+  {
+    id: 'zainab',
+    name: 'Zainab Bello',
+    role: 'AI & Cloud Architect',
+    city: 'Accra',
+    country: 'Ghana',
+    rate: '$110/h',
+    leftImg: '/images/talent-welcome-3-left.jpg',
+    rightImg: '/images/talent-welcome-3-right.jpg'
+  }
+];
 
 export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProps> = ({
   onStartSetup,
   openProjectsCount
 }) => {
-  const { currentUser } = useAuth();
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex(prev => (prev + 1) % SHOWCASE_TALENTS.length);
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const displayCount =
     openProjectsCount && openProjectsCount > 1100
       ? openProjectsCount.toLocaleString()
       : '1,100';
 
-  const previewName =
-    currentUser?.first_name && currentUser.first_name !== 'New'
-      ? `${currentUser.first_name} ${currentUser.last_name || ''}`.trim()
-      : 'Tunde Adeyemi';
-  const previewCity = currentUser?.city || 'Lagos';
-  const previewCountry = currentUser?.country || 'Nigeria';
+  const currentTalent = SHOWCASE_TALENTS[activeIndex];
 
   return (
     <section
@@ -38,12 +84,16 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
       <div className="rf-tws-bg" aria-hidden="true" />
 
       <div className="rf-tws-grid">
-        {/* Left Card: Talent Portrait (alternate camera angle) */}
+        {/* Left Card: Synchronized Close-up Talent Portrait */}
         <div className="rf-tws-card rf-tws-photo-card">
-          <img
-            src={LEFT_PORTRAIT_URL}
-            alt="Smiling software engineer on Refeir"
-          />
+          {SHOWCASE_TALENTS.map((item, idx) => (
+            <img
+              key={item.id}
+              src={item.leftImg}
+              alt={`${item.name} — ${item.role}`}
+              className={`rf-tws-slide-img ${idx === activeIndex ? 'is-active' : ''}`}
+            />
+          ))}
         </div>
 
         {/* Center Card: Headline, Open Projects Count & Primary CTA */}
@@ -73,13 +123,16 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
           </button>
         </div>
 
-        {/* Right Card: Frosted Talent Profile Preview */}
+        {/* Right Card: Frosted Talent Profile Preview (same person, different angle & posture) */}
         <div className="rf-tws-card rf-tws-preview-card" aria-hidden="true">
-          <img
-            src={PORTRAIT_URL}
-            alt=""
-            className="rf-tws-preview-bg"
-          />
+          {SHOWCASE_TALENTS.map((item, idx) => (
+            <img
+              key={item.id}
+              src={item.rightImg}
+              alt=""
+              className={`rf-tws-preview-bg rf-tws-slide-img ${idx === activeIndex ? 'is-active' : ''}`}
+            />
+          ))}
           <div className="rf-tws-preview-scrim" />
 
           <div className="rf-tws-preview-frame">
@@ -88,37 +141,44 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
             </span>
 
             <div className="rf-tws-preview-avatar">
-              <img src={PORTRAIT_URL} alt="" />
+              {SHOWCASE_TALENTS.map((item, idx) => (
+                <img
+                  key={item.id}
+                  src={item.rightImg}
+                  alt=""
+                  className={`rf-tws-avatar-slide ${idx === activeIndex ? 'is-active' : ''}`}
+                />
+              ))}
             </div>
 
-            <div className="rf-tws-preview-badges">
-              <span className="rf-tws-preview-shield">
-                <ShieldCheck size={12} strokeWidth={2.5} />
-              </span>
-              <span className="rf-tws-preview-avail">
-                <CheckCircle2 size={11} strokeWidth={2.2} />
-                available
-              </span>
+            <div key={currentTalent.id} className="rf-tws-preview-swap">
+              <div className="rf-tws-preview-badges">
+                <span className="rf-tws-preview-shield">
+                  <ShieldCheck size={12} strokeWidth={2.5} />
+                </span>
+                <span className="rf-tws-preview-avail">
+                  <CheckCircle2 size={11} strokeWidth={2.2} />
+                  available
+                </span>
+              </div>
+
+              <div className="rf-tws-preview-role">{currentTalent.role}</div>
+
+              <div className="rf-tws-preview-name">{currentTalent.name}</div>
+
+              <div className="rf-tws-preview-meta">
+                <span className="rf-tws-preview-meta-row">
+                  <MapPin size={10} strokeWidth={2.1} />
+                  {currentTalent.city} ({currentTalent.country})
+                </span>
+                <span className="rf-tws-preview-meta-row">
+                  <Briefcase size={10} strokeWidth={2.1} />
+                  {currentTalent.country} +3
+                </span>
+              </div>
+
+              <div className="rf-tws-preview-rate">{currentTalent.rate}</div>
             </div>
-
-            <div className="rf-tws-preview-role">
-              Fullstack Software Developer
-            </div>
-
-            <div className="rf-tws-preview-name">{previewName}</div>
-
-            <div className="rf-tws-preview-meta">
-              <span className="rf-tws-preview-meta-row">
-                <MapPin size={10} strokeWidth={2.1} />
-                {previewCity} ({previewCountry})
-              </span>
-              <span className="rf-tws-preview-meta-row">
-                <Briefcase size={10} strokeWidth={2.1} />
-                {previewCountry} +3
-              </span>
-            </div>
-
-            <div className="rf-tws-preview-rate">$93/h</div>
           </div>
         </div>
       </div>
