@@ -7,6 +7,7 @@ import {
   Clock,
   Compass,
   Layers,
+  Pencil,
   ShieldCheck,
   Users,
   Zap
@@ -175,6 +176,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
 
   const [customSkill, setCustomSkill] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [returnToReview, setReturnToReview] = useState(false);
 
   useEffect(() => {
     try {
@@ -186,6 +188,11 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
 
   const updateDraft = (patch: Partial<DiscoveryDraft>) => {
     setDraft(prev => ({ ...prev, ...patch }));
+  };
+
+  const editFromReview = (targetStep: number) => {
+    setReturnToReview(true);
+    updateDraft({ step: targetStep });
   };
 
   const toggleSkill = (skill: string) => {
@@ -220,7 +227,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
     showToast('Shortlist request sent! Expect vetted profiles within 48 hours.', 'success');
   };
 
-  const totalSteps = 5;
+  const totalSteps = 6;
   const progressPct = Math.round((draft.step / totalSteps) * 100);
 
   if (submitted) {
@@ -299,7 +306,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
         {draft.step === 1 && (
           <div className="rf-bd-split">
             <div className="rf-bd-left">
-              <span className="rf-bd-kicker">Step 1 of 5 · Team</span>
+              <span className="rf-bd-kicker">Step 1 of 6 · Team</span>
               <h1 className="rf-bd-title">Let&rsquo;s start with what you&rsquo;re building</h1>
               <p className="rf-bd-subtitle">
                 Pick the setup that fits your team best, and give your role or project a quick title.
@@ -383,7 +390,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
         {draft.step === 2 && (
           <div className="rf-bd-split">
             <div className="rf-bd-left">
-              <span className="rf-bd-kicker">Step 2 of 5 · Skills</span>
+              <span className="rf-bd-kicker">Step 2 of 6 · Skills</span>
               <h1 className="rf-bd-title">What skills do you need?</h1>
               <p className="rf-bd-subtitle">
                 Tap the main tools you use or type your own. This helps us pick the right engineers.
@@ -446,7 +453,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
         {draft.step === 3 && (
           <div className="rf-bd-split">
             <div className="rf-bd-left">
-              <span className="rf-bd-kicker">Step 3 of 5 · Timing</span>
+              <span className="rf-bd-kicker">Step 3 of 6 · Timing</span>
               <h1 className="rf-bd-title">When do you want to start?</h1>
               <p className="rf-bd-subtitle">
                 Most teams meet their shortlist in 48 hours and kick off the same week.
@@ -505,7 +512,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
         {draft.step === 4 && (
           <div className="rf-bd-split">
             <div className="rf-bd-left">
-              <span className="rf-bd-kicker">Step 4 of 5 · Budget</span>
+              <span className="rf-bd-kicker">Step 4 of 6 · Budget</span>
               <h1 className="rf-bd-title">What&rsquo;s your comfortable budget?</h1>
               <p className="rf-bd-subtitle">
                 Pick a range that feels right. We&rsquo;ll match you with engineers in your budget.
@@ -589,10 +596,10 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
         {draft.step === 5 && (
           <div className="rf-bd-split">
             <div className="rf-bd-left">
-              <span className="rf-bd-kicker">Step 5 of 5 · Review</span>
-              <h1 className="rf-bd-title">Almost done! Review your request</h1>
+              <span className="rf-bd-kicker">Step 5 of 6 · Review</span>
+              <h1 className="rf-bd-title">Review your request</h1>
               <p className="rf-bd-subtitle">
-                Add any extra context if you want, then send your request to get your shortlist.
+                Everything look right? Tap Edit on anything you want to change, or add a quick note below.
               </p>
             </div>
 
@@ -600,25 +607,68 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
               <div className="rf-bd-summary-card">
                 <div className="rf-bd-summary-row">
                   <span>Team setup</span>
-                  <strong>{draft.teamType}</strong>
-                </div>
-                {draft.roleTitle.trim() && (
-                  <div className="rf-bd-summary-row">
-                    <span>Role / Project</span>
-                    <strong>{draft.roleTitle.trim()}</strong>
+                  <div className="rf-bd-summary-val">
+                    <strong>{draft.teamType}</strong>
+                    <button
+                      type="button"
+                      className="rf-bd-edit-btn"
+                      onClick={() => editFromReview(1)}
+                    >
+                      <Pencil size={11} /> Edit
+                    </button>
                   </div>
-                )}
+                </div>
+                <div className="rf-bd-summary-row">
+                  <span>Role / Project</span>
+                  <div className="rf-bd-summary-val">
+                    <strong>{draft.roleTitle.trim() || 'Not specified'}</strong>
+                    <button
+                      type="button"
+                      className="rf-bd-edit-btn"
+                      onClick={() => editFromReview(1)}
+                    >
+                      <Pencil size={11} /> Edit
+                    </button>
+                  </div>
+                </div>
                 <div className="rf-bd-summary-row">
                   <span>Skills</span>
-                  <strong>{draft.skills.length ? draft.skills.join(', ') : 'Open to recommendations'}</strong>
+                  <div className="rf-bd-summary-val">
+                    <strong>{draft.skills.length ? draft.skills.join(', ') : 'Open to recommendations'}</strong>
+                    <button
+                      type="button"
+                      className="rf-bd-edit-btn"
+                      onClick={() => editFromReview(2)}
+                    >
+                      <Pencil size={11} /> Edit
+                    </button>
+                  </div>
                 </div>
                 <div className="rf-bd-summary-row">
                   <span>Timeline</span>
-                  <strong>{draft.timeline} · {draft.overlap}</strong>
+                  <div className="rf-bd-summary-val">
+                    <strong>{draft.timeline} · {draft.overlap}</strong>
+                    <button
+                      type="button"
+                      className="rf-bd-edit-btn"
+                      onClick={() => editFromReview(3)}
+                    >
+                      <Pencil size={11} /> Edit
+                    </button>
+                  </div>
                 </div>
                 <div className="rf-bd-summary-row">
                   <span>Budget</span>
-                  <strong>{draft.budgetRange}</strong>
+                  <div className="rf-bd-summary-val">
+                    <strong>{draft.budgetRange}</strong>
+                    <button
+                      type="button"
+                      className="rf-bd-edit-btn"
+                      onClick={() => editFromReview(4)}
+                    >
+                      <Pencil size={11} /> Edit
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -636,7 +686,23 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                   />
                 </div>
               </div>
+            </div>
+          </div>
+        )}
 
+        {draft.step === 6 && (
+          <div className="rf-bd-split">
+            <div className="rf-bd-left">
+              <span className="rf-bd-kicker">Step 6 of 6 · Send</span>
+              <h1 className="rf-bd-title">
+                {currentUser ? 'Ready to get your shortlist?' : 'One last step to send your request'}
+              </h1>
+              <p className="rf-bd-subtitle">
+                Once sent, our senior scouts will match you with vetted engineers within 48 hours.
+              </p>
+            </div>
+
+            <div className="rf-bd-right">
               {!currentUser ? (
                 <div className="rf-bd-auth-card">
                   <h3>Create a free account to send your request</h3>
@@ -661,11 +727,18 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="rf-bd-trust-note">
-                  <CheckCircle2 size={18} />
-                  <span>
-                    Submitting as <strong>{`${currentUser.first_name} ${currentUser.last_name}`.trim()}</strong> ({currentUser.email})
-                  </span>
+                <div className="rf-bd-auth-card">
+                  <h3>Everything is ready</h3>
+                  <p>
+                    Submitting as <strong>{`${currentUser.first_name} ${currentUser.last_name}`.trim()}</strong> ({currentUser.email}).
+                  </p>
+                  <button
+                    type="button"
+                    className="rf-bd-btn-next"
+                    onClick={handleSubmit}
+                  >
+                    Send shortlist request <ArrowRight size={15} />
+                  </button>
                 </div>
               )}
             </div>
@@ -679,23 +752,34 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
             type="button"
             className="rf-bd-btn-back"
             onClick={() => {
-              if (draft.step > 1) {
+              if (returnToReview) {
+                setReturnToReview(false);
+                updateDraft({ step: 5 });
+              } else if (draft.step > 1) {
                 updateDraft({ step: draft.step - 1 });
               } else {
                 onNavigate('/business');
               }
             }}
           >
-            <ArrowLeft size={15} /> {draft.step === 1 ? 'Back' : 'Previous'}
+            <ArrowLeft size={15} />{' '}
+            {returnToReview ? 'Cancel edit' : draft.step === 1 ? 'Back' : 'Previous'}
           </button>
 
           {draft.step < totalSteps ? (
             <button
               type="button"
               className="rf-bd-btn-next"
-              onClick={() => updateDraft({ step: draft.step + 1 })}
+              onClick={() => {
+                if (returnToReview) {
+                  setReturnToReview(false);
+                  updateDraft({ step: 5 });
+                } else {
+                  updateDraft({ step: draft.step + 1 });
+                }
+              }}
             >
-              Next <ArrowRight size={15} />
+              {returnToReview ? 'Save & back to review' : 'Next'} <ArrowRight size={15} />
             </button>
           ) : (
             <button
