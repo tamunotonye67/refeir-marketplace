@@ -70,10 +70,11 @@
 }
 
 .rf-rcm-head-title {
-  font-size: 1.2rem;
+  font-size: clamp(1.45rem, 3.2vw, 1.75rem);
   font-weight: 400;
   color: #ffffff;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 .rf-rcm-badge {
