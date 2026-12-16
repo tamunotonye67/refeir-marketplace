@@ -101,7 +101,6 @@ const PRETTY_TO_INTERNAL: Record<string, string> = {
   '/scout/top-100': '/top-100',
 
   '/client/refrica': '/refrica',
-  '/client/top-100': '/top-100',
 
   '/account/settings': '/settings',
   '/account/health': '/account-health',
@@ -165,7 +164,10 @@ export const toPrettyPath = (internalPath: string, activeRole?: string | null): 
         pretty = `/${rk}/refrica`;
         break;
       case '/top-100':
-        pretty = `/${rk}/top-100`;
+        pretty =
+          rk === 'talent' || rk === 'agency' || rk === 'scout'
+            ? `/${rk}/top-100`
+            : undefined;
         break;
       default:
         break;

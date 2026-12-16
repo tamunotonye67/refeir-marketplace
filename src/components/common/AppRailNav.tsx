@@ -296,6 +296,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     ...(activeRole === 'TALENT' ? ['/jobs', '/job-board'] : [])
   ];
 
+  const canAccessTop100 =
+    activeRole === 'TALENT' || activeRole === 'AGENCY' || activeRole === 'SCOUT';
+
   const navItems = [
     { id: 'search', label: 'Search', icon: Search, path: '/marketplace', match: ['/marketplace'] },
     { id: 'home', label: homeLabel, icon: Home, path: homePath, match: homeMatch },
@@ -307,9 +310,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
       match: ['/messages'],
       badge: unreadMessagesCount
     },
-    ...(activeRole === 'CLIENT'
-      ? []
-      : [
+    ...(canAccessTop100
+      ? [
           {
             id: 'top100',
             label: 'Refeir Top 100',
@@ -317,7 +319,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
             path: '/top-100',
             match: ['/top-100']
           }
-        ]),
+        ]
+      : []),
     {
       id: 'prospects',
       label: prospectsLabel,
@@ -1344,7 +1347,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     )}
                   </button>
 
-                  {activeRole !== 'CLIENT' && (
+                  {canAccessTop100 && (
                     <button
                       type="button"
                       className={`rf-rail-drawer-item ${isItemActive(['/top-100']) ? 'is-active' : ''}`}

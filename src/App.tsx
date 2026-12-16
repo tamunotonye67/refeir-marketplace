@@ -684,11 +684,23 @@ export const App: React.FC = () => {
       case '/scouting':
       case '/how-scouting-works':
         return <ScoutSourcingPage onNavigate={navigate} />;
-      case '/top-100':
+      case '/top-100': {
         if (!currentUser) {
           return <AuthGateWall pageName="Refeir Top 100" onNavigate={navigate} />;
         }
+        const canAccessTop100 =
+          currentUser.active_role === 'TALENT' ||
+          currentUser.active_role === 'AGENCY' ||
+          currentUser.active_role === 'SCOUT';
+        if (!canAccessTop100) {
+          return currentUser.active_role === 'CLIENT' || currentUser.active_role === 'BUSINESS' ? (
+            <ClientHomeView onNavigate={navigate} />
+          ) : (
+            <JobBoardPage onNavigate={navigate} />
+          );
+        }
         return <Top100Page onNavigate={navigate} />;
+      }
       case '/refrica':
         if (!currentUser) {
           return <AuthGateWall pageName="Refrica AI" onNavigate={navigate} />;

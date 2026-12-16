@@ -487,7 +487,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
 
         <div className="rf-t100-table-cols">
           <span>Rank</span>
-          <span>Independent</span>
+          <span>Individual</span>
         </div>
 
         <div className="rf-t100-list">{top100.map(renderEntryRow)}</div>
@@ -503,7 +503,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
 
         <div className="rf-t100-table-cols">
           <span>Rank</span>
-          <span>Independent</span>
+          <span>Individual</span>
         </div>
 
         <div className="rf-t100-list">{runnersUp.map(renderEntryRow)}</div>
