@@ -1019,6 +1019,20 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     </span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  className="rf-rail-drawer-item"
+                  onClick={() => {
+                    setMobileDrawerOpen(false);
+                    setCardModalOpen(true);
+                  }}
+                >
+                  <span className="rf-rail-drawer-item-left">
+                    <CreditCard size={18} />
+                    <span>Refeir Card</span>
+                  </span>
+                </button>
                 <button
                   type="button"
                   className="rf-rail-drawer-item"
@@ -1385,20 +1399,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       </span>
                     </button>
                   )}
-
-                  <button
-                    type="button"
-                    className={`rf-rail-drawer-item ${cardModalOpen ? 'is-active' : ''}`}
-                    onClick={() => {
-                      setMobileDrawerOpen(false);
-                      setCardModalOpen(true);
-                    }}
-                  >
-                    <span className="rf-rail-drawer-item-left">
-                      <CreditCard size={18} />
-                      <span>Refeir Card</span>
-                    </span>
-                  </button>
                 </div>
 
                 <div className="rf-rail-drawer-group is-spaced">
@@ -1678,20 +1678,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               <div className="rf-rail-icon-divider" aria-hidden="true" />
               <button
                 type="button"
-                className={`rf-rail-item ${cardModalOpen ? 'is-active' : ''}`}
-                onClick={() => {
-                  setOpenMenu(null);
-                  setCardModalOpen(true);
-                }}
-                aria-label="Refeir Card"
-                title="Refeir Card"
-              >
-                <span className="rf-rail-item-icon">
-                  <CreditCard size={17} strokeWidth={cardModalOpen ? 2.15 : 1.75} />
-                </span>
-              </button>
-              <button
-                type="button"
                 className={`rf-rail-item ${basePath.startsWith('/account/profile') ? 'is-active' : ''}`}
                 onClick={() => go('/account/profile')}
                 aria-label="My profile"
@@ -1891,20 +1877,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
             </div>
 
             <div className="rf-rail-bottom" style={{ alignItems: 'stretch' }}>
-              <button
-                type="button"
-                className={`rf-rail-exp-row ${cardModalOpen ? 'is-active' : ''}`}
-                onClick={() => {
-                  setOpenMenu(null);
-                  setCardModalOpen(true);
-                }}
-                aria-label="Refeir Card"
-              >
-                <span className="rf-rail-exp-row-left">
-                  <CreditCard size={17} />
-                  <span>Refeir Card</span>
-                </span>
-              </button>
               <button
                 type="button"
                 className={`rf-rail-exp-row ${openMenu === 'help' ? 'is-active' : ''}`}
@@ -2180,6 +2152,19 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                 </span>
               </button>
             )}
+            <button
+              type="button"
+              className="rf-rail-pop-item"
+              onClick={() => {
+                setOpenMenu(null);
+                setCardModalOpen(true);
+              }}
+            >
+              <span className="rf-rail-pop-item-left">
+                <CreditCard size={16} />
+                <span>Refeir Card</span>
+              </span>
+            </button>
             <button type="button" className="rf-rail-pop-item" onClick={() => go('/account-health')}>
               <span className="rf-rail-pop-item-left">
                 <ShieldCheck size={16} />
