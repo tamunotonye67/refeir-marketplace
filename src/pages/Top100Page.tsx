@@ -10,15 +10,19 @@ import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { SEED_TALENT } from '../data/seedTalent';
+import { SEED_SCOUTS } from '../data/seedScouts';
 import '../styles/top100.css';
 
 interface Top100PageProps {
   onNavigate: (path: string) => void;
 }
 
+type LeaderboardRole = 'TALENT' | 'AGENCY' | 'SCOUT';
+
 interface Top100Entry {
   rank: number;
   id?: string;
+  profileRoute?: string;
   name: string;
   headline: string;
   location: string;
@@ -87,8 +91,8 @@ const CURATED_EARNERS: Omit<Top100Entry, 'rank' | 'initials'>[] = [
   { name: 'Amina Diallo', headline: 'Fractional Creative Director | Product & Brand', location: 'Dakar, Senegal', avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=240&auto=format&fit=crop&q=80' },
   { name: 'Wanjiku Kamau', headline: 'React Native & Cross-Border Payment Architect', location: 'Nairobi, Kenya', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=240&auto=format&fit=crop&q=80' },
   { name: 'Kwame Boateng', headline: 'Growth Product Lead | High-Converting SaaS Systems', location: 'Accra, Ghana', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&auto=format&fit=crop&q=80' },
-  { name: 'Zainab Adeyemi', headline: 'Full-stack design & dev studio for AI & fintech startups', location: 'Lagos, Nigeria', badge: 'Top gainer', avatar: 'https://images.unsplash.com/photo-1589156280159-27698a70f29e?w=240&auto=format&fit=crop&q=80' },
-  { name: 'Kora Labs Studio', headline: 'Culture Marketing & Digital Product Studio', location: 'Cape Town, South Africa' },
+  { name: 'Zainab Adeyemi', headline: 'Full-Stack Product Designer & Framer Engineer', location: 'Lagos, Nigeria', badge: 'Top gainer', avatar: 'https://images.unsplash.com/photo-1589156280159-27698a70f29e?w=240&auto=format&fit=crop&q=80' },
+  { name: 'Seyi Ogunleye', headline: 'B2B Fintech & Mobile Banking UX Architect', location: 'Abuja, Nigeria' },
   { name: 'Tariq Al-Mansoor', headline: 'Generative AI Film Director & VFX Lead', location: 'Cairo, Egypt', badge: 'Top gainer', avatar: 'https://images.unsplash.com/photo-1507152832244-10d45c7eda57?w=240&auto=format&fit=crop&q=80' },
   { name: 'Javier Morales', headline: 'Designer · Product · UI · Motion · Rive · Interaction', location: 'London, UK', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&auto=format&fit=crop&q=80' },
   { name: 'Nia Mwangi', headline: 'Fractional creative director | Brand & pitch decks', location: 'Nairobi, Kenya', avatar: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=240&auto=format&fit=crop&q=80' },
@@ -99,6 +103,32 @@ const CURATED_EARNERS: Omit<Top100Entry, 'rank' | 'initials'>[] = [
   { name: 'Lindiwe Khumalo', headline: 'B2B Fintech Copywriter & Messaging Strategist', location: 'Durban, South Africa', avatar: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=240&auto=format&fit=crop&q=80' },
   { name: 'Aurelien Gerier', headline: 'Fullstack Engineer | 14+ yrs Shipping React, Next.js, Node, AI', location: 'Paris, France', delta: -1, avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=240&auto=format&fit=crop&q=80' },
   { name: 'Efua Mensah', headline: 'Mobile Design Systems & Consumer Apps Specialist', location: 'Kumasi, Ghana', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=240&auto=format&fit=crop&q=80' },
+];
+
+const CURATED_AGENCIES: Omit<Top100Entry, 'rank' | 'initials'>[] = [
+  { name: 'Kora Labs Studio', headline: 'Culture Marketing & Digital Product Studio', location: 'Cape Town, South Africa', badge: 'Top gainer' },
+  { name: 'Zuri Digital Collective', headline: 'Full-Stack Fintech Product & Brand Agency', location: 'Lagos, Nigeria' },
+  { name: 'Savannah Motion Works', headline: '3D Launch Films, Rive & Brand Systems Studio', location: 'Nairobi, Kenya', badge: 'Top gainer' },
+  { name: 'Accra Craft Partners', headline: 'Design Systems, Webflow & Enterprise SaaS Pods', location: 'Accra, Ghana' },
+  { name: 'Sahara AI Foundry', headline: 'LLM Automation, Voice Agents & Cloud Architecture Team', location: 'Cairo, Egypt', badge: 'New to Refeir' },
+  { name: 'Ikoyi Engineering Labs', headline: 'Payment Rails, Cross-Border APIs & Mobile Banking Pods', location: 'Lagos, Nigeria' },
+  { name: 'Table Mountain Studio', headline: 'Interactive WebGL, Framer & Venture Design Agency', location: 'Cape Town, South Africa', delta: -1 },
+  { name: 'Kigali Build House', headline: 'Dedicated Product Engineering & DevOps Squads', location: 'Kigali, Rwanda' },
+  { name: 'Dakar Brand Atelier', headline: 'Francophone Creative Direction & Growth Studio', location: 'Dakar, Senegal', badge: 'Top gainer' },
+  { name: 'Horizon Venture Studio', headline: 'MVP Sprints, Product Design & GTM Growth Agency', location: 'London, UK' },
+  { name: 'Nile Cloud Collective', headline: 'Enterprise React Native, Kubernetes & FinOps Team', location: 'Alexandria, Egypt' },
+  { name: 'Ashanti Creative Agency', headline: 'Consumer App UX, Motion & Performance Growth', location: 'Kumasi, Ghana', delta: -1 },
+];
+
+const CURATED_SCOUTS: Omit<Top100Entry, 'rank' | 'initials'>[] = [
+  { name: 'Chinedu Okafor', headline: 'Principal Fintech & Payments Recruiter · UK ↔ West Africa', location: 'Lagos, Nigeria', badge: 'Top gainer', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&auto=format&fit=crop&q=80' },
+  { name: 'Mariama Diop', headline: 'Francophone Venture Talent Partner & Executive Matchmaker', location: 'Dakar, Senegal', avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=240&auto=format&fit=crop&q=80' },
+  { name: 'Amara Nwosu', headline: 'Design Systems & Product Leadership Connector', location: 'Abuja, Nigeria', badge: 'Top gainer', avatar: 'https://images.unsplash.com/photo-1589156280159-27698a70f29e?w=240&auto=format&fit=crop&q=80' },
+  { name: 'Daniel Kiprop', headline: 'AI & Data Infrastructure Deal Originator · East Africa', location: 'Nairobi, Kenya', badge: 'New to Refeir' },
+  { name: 'Nadia El-Sayed', headline: 'MENA SaaS Founding Engineer & GTM Scout', location: 'Cairo, Egypt', delta: -1 },
+  { name: 'Yao Mensah', headline: 'Cross-Border Product Studio Deal Scout', location: 'Accra, Ghana' },
+  { name: 'Sipho Dlamini', headline: 'Enterprise Cloud & Security Talent Introducer', location: 'Johannesburg, South Africa' },
+  { name: 'Claire Mukamana', headline: 'Venture-Backed Startup Hiring Advisor · East Africa', location: 'Kigali, Rwanda', delta: -1 },
 ];
 
 const EXTRA_LOCATIONS = [
@@ -123,13 +153,39 @@ const EXTRA_HEADLINES = [
   'Product Designer & Framer Developer',
   'Full-Stack TypeScript & Cloud Payment Systems',
   'Senior AI Engineer who ships products fast with AI',
-  'Brand Identity & Interactive Web Studio',
+  'Brand Identity & Interactive Web Specialist',
   'UI/UX Designer, Webflow Developer',
   'Launch Videos for SaaS, AI & Tech products',
   'Performance Marketing & Paid Growth Strategist',
   'Enterprise API & Distributed Systems Architect',
   '3D Motion Designer & Rive Specialist',
   'Operations & Revenue Automation Consultant',
+];
+
+const AGENCY_SUFFIXES = [
+  'Studio', 'Labs', 'Collective', 'Digital', 'Partners', 'Foundry', 'Works', 'House',
+];
+
+const AGENCY_HEADLINES = [
+  'End-to-End SaaS Product Design & Engineering Studio',
+  'Dedicated Cross-Border Fintech Build Pods',
+  'Brand Identity, Motion & Interactive Webflow Agency',
+  'AI Workflow Automation & LLM Engineering Collective',
+  'Growth Marketing & High-Converting Landing Studio',
+  'Mobile Payments, React Native & Cloud Systems Agency',
+  'Enterprise Design Systems & UX Research Partners',
+  'Launch Films, 3D Product Visuals & Creative Studio',
+];
+
+const SCOUT_HEADLINES = [
+  'Tech Talent Connector · Fintech & Cloud Engineering',
+  'Startup Hiring Advisor & Senior Product Matchmaker',
+  'Executive Scout · AI, Data & Distributed Systems',
+  'Cross-Border Deal Scout · SaaS & Venture Studios',
+  'Design & Motion Leadership Referral Partner',
+  'Enterprise Engineering Pod Matchmaker',
+  'Growth & Revenue Leader Talent Originator',
+  'Verified Pan-African Startup Talent Connector',
 ];
 
 const EXTRA_FIRST = [
@@ -159,16 +215,29 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   const { wallets } = useMarketplace();
   const { showToast } = useNotification();
 
+  const boardRole: LeaderboardRole =
+    currentUser?.active_role === 'AGENCY'
+      ? 'AGENCY'
+      : currentUser?.active_role === 'SCOUT'
+        ? 'SCOUT'
+        : 'TALENT';
+
   const userKey = currentUser?.id || 'guest';
+  const statusStorageKey = `refeir_top100_status_${userKey}_${boardRole}`;
   const monthWrapRef = useRef<HTMLDivElement | null>(null);
   const [selectedMonthId, setSelectedMonthId] = useState<MonthOption['id']>('dec-2026');
   const [monthOpen, setMonthOpen] = useState(false);
   const [showHowModal, setShowHowModal] = useState(false);
-  const [status, setStatus] = useState<Top100Status>(() => {
+
+  const readStatusForKey = (storageKey: string): Top100Status => {
     try {
-      const saved = localStorage.getItem(`refeir_top100_status_${userKey}`);
+      const saved = localStorage.getItem(storageKey);
       if (saved === 'opted_out' || saved === 'rejoining' || saved === 'active') {
         return saved;
+      }
+      const legacy = localStorage.getItem(`refeir_top100_status_${userKey}`);
+      if (legacy === 'opted_out' || legacy === 'rejoining' || legacy === 'active') {
+        return legacy;
       }
       if (localStorage.getItem(`refeir_top100_optout_${userKey}`) === '1') {
         return 'opted_out';
@@ -177,7 +246,13 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
     } catch {
       return 'active';
     }
-  });
+  };
+
+  const [status, setStatus] = useState<Top100Status>(() => readStatusForKey(statusStorageKey));
+
+  useEffect(() => {
+    setStatus(readStatusForKey(statusStorageKey));
+  }, [statusStorageKey]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -207,6 +282,25 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
     [selectedMonthId]
   );
 
+  const boardMeta = useMemo(() => {
+    if (boardRole === 'AGENCY') {
+      return {
+        columnLabel: 'Agency',
+        subtitleWord: "top agency earners",
+      };
+    }
+    if (boardRole === 'SCOUT') {
+      return {
+        columnLabel: 'Scout',
+        subtitleWord: "top scout earners",
+      };
+    }
+    return {
+      columnLabel: 'Individual',
+      subtitleWord: "top individual earners",
+    };
+  }, [boardRole]);
+
   // Compute user monthly earnings from wallet balances cleanly
   const userMonthlyEarned = useMemo(() => {
     if (!currentUser) return 0;
@@ -218,44 +312,102 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
 
   const remainingToCutoff = Math.max(0, month.cutoffTarget - userMonthlyEarned);
 
-  // Build deterministic 200-entry leaderboard anchored by live SEED_TALENT + curated earners
+  // Build deterministic 200-entry leaderboard tailored to Individual, Agency, or Scout
   const entries = useMemo<Top100Entry[]>(() => {
     const basePool: Omit<Top100Entry, 'rank' | 'initials'>[] = [];
 
-    // Blend curated + real marketplace seed profiles so names stay rich & clickable
-    CURATED_EARNERS.forEach((c, idx) => {
-      basePool.push(c);
-      const st = SEED_TALENT[idx % SEED_TALENT.length];
-      if (st && !basePool.some(x => x.name === st.full_name)) {
+    if (boardRole === 'AGENCY') {
+      CURATED_AGENCIES.forEach(a => basePool.push(a));
+      for (let i = basePool.length; i < 200; i++) {
+        const f = EXTRA_FIRST[(i * 5 + month.offset) % EXTRA_FIRST.length];
+        const l = EXTRA_LAST[(i * 9 + month.offset) % EXTRA_LAST.length];
+        const sfx = AGENCY_SUFFIXES[(i * 3 + month.offset) % AGENCY_SUFFIXES.length];
+        const fullName = i % 3 === 0 ? `${f} & ${l} ${sfx}` : `${l} ${sfx}`;
+        const loc = EXTRA_LOCATIONS[(i * 3 + month.offset) % EXTRA_LOCATIONS.length];
+        const head = AGENCY_HEADLINES[(i * 5 + month.offset) % AGENCY_HEADLINES.length];
+        const delta = i >= 75 ? -1 : i % 17 === 0 ? 2 : i % 13 === 0 ? -1 : undefined;
+        const badge: Top100Entry['badge'] =
+          i === 37 ? 'New to Refeir' : i % 29 === 4 ? 'Top gainer' : undefined;
+
         basePool.push({
-          id: st.id,
-          name: st.full_name,
-          headline: st.headline || st.skills?.[0] || 'Refeir Verified Specialist',
-          location: `${st.city ? `${st.city}, ` : ''}${st.country_name}`,
-          avatar: st.avatar_url,
-          badge: idx % 5 === 0 ? 'Top gainer' : undefined,
+          name: fullName,
+          headline: head,
+          location: loc,
+          delta,
+          badge,
         });
       }
-    });
-
-    // Deterministically populate up to 200 entries
-    for (let i = basePool.length; i < 200; i++) {
-      const f = EXTRA_FIRST[(i * 7 + month.offset) % EXTRA_FIRST.length];
-      const l = EXTRA_LAST[(i * 11 + month.offset) % EXTRA_LAST.length];
-      const fullName = i % 19 === 0 ? `${l} Studio` : `${f} ${l}`;
-      const loc = EXTRA_LOCATIONS[(i * 3 + month.offset) % EXTRA_LOCATIONS.length];
-      const head = EXTRA_HEADLINES[(i * 5 + month.offset) % EXTRA_HEADLINES.length];
-      const delta = i >= 75 ? -1 : i % 17 === 0 ? 2 : i % 13 === 0 ? -1 : undefined;
-      const badge: Top100Entry['badge'] =
-        i === 39 ? 'New to Refeir' : i % 29 === 4 ? 'Top gainer' : undefined;
-
-      basePool.push({
-        name: fullName,
-        headline: head,
-        location: loc,
-        delta,
-        badge,
+    } else if (boardRole === 'SCOUT') {
+      SEED_SCOUTS.forEach((sc, idx) => {
+        basePool.push({
+          id: sc.id,
+          profileRoute: `/scout/${sc.id}`,
+          name: sc.full_name,
+          headline: sc.headline || 'Verified Refeir Scout & Connector',
+          location: sc.country_name,
+          avatar: sc.avatar_url,
+          badge: idx === 0 ? 'Top gainer' : undefined,
+        });
       });
+      CURATED_SCOUTS.forEach(cs => {
+        if (!basePool.some(x => x.name === cs.name)) {
+          basePool.push(cs);
+        }
+      });
+      for (let i = basePool.length; i < 200; i++) {
+        const f = EXTRA_FIRST[(i * 9 + month.offset) % EXTRA_FIRST.length];
+        const l = EXTRA_LAST[(i * 7 + month.offset) % EXTRA_LAST.length];
+        const fullName = `${f} ${l}`;
+        const loc = EXTRA_LOCATIONS[(i * 5 + month.offset) % EXTRA_LOCATIONS.length];
+        const head = SCOUT_HEADLINES[(i * 3 + month.offset) % SCOUT_HEADLINES.length];
+        const delta = i >= 75 ? -1 : i % 17 === 0 ? 2 : i % 13 === 0 ? -1 : undefined;
+        const badge: Top100Entry['badge'] =
+          i === 35 ? 'New to Refeir' : i % 27 === 4 ? 'Top gainer' : undefined;
+
+        basePool.push({
+          name: fullName,
+          headline: head,
+          location: loc,
+          delta,
+          badge,
+        });
+      }
+    } else {
+      // TALENT -> Individual freelancers leaderboard
+      CURATED_EARNERS.forEach((c, idx) => {
+        basePool.push(c);
+        const st = SEED_TALENT[idx % SEED_TALENT.length];
+        if (st && !basePool.some(x => x.name === st.full_name)) {
+          basePool.push({
+            id: st.id,
+            profileRoute: `/talent/${st.id}`,
+            name: st.full_name,
+            headline: st.headline || st.skills?.[0] || 'Refeir Verified Specialist',
+            location: `${st.city ? `${st.city}, ` : ''}${st.country_name}`,
+            avatar: st.avatar_url,
+            badge: idx % 5 === 0 ? 'Top gainer' : undefined,
+          });
+        }
+      });
+
+      for (let i = basePool.length; i < 200; i++) {
+        const f = EXTRA_FIRST[(i * 7 + month.offset) % EXTRA_FIRST.length];
+        const l = EXTRA_LAST[(i * 11 + month.offset) % EXTRA_LAST.length];
+        const fullName = `${f} ${l}`;
+        const loc = EXTRA_LOCATIONS[(i * 3 + month.offset) % EXTRA_LOCATIONS.length];
+        const head = EXTRA_HEADLINES[(i * 5 + month.offset) % EXTRA_HEADLINES.length];
+        const delta = i >= 75 ? -1 : i % 17 === 0 ? 2 : i % 13 === 0 ? -1 : undefined;
+        const badge: Top100Entry['badge'] =
+          i === 39 ? 'New to Refeir' : i % 29 === 4 ? 'Top gainer' : undefined;
+
+        basePool.push({
+          name: fullName,
+          headline: head,
+          location: loc,
+          delta,
+          badge,
+        });
+      }
     }
 
     // Rotate slice slightly by month so switching months visibly shifts standings
@@ -265,7 +417,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
       rank: idx + 1,
       initials: makeInitials(item.name),
     }));
-  }, [month.offset]);
+  }, [boardRole, month.offset]);
 
   const top100 = useMemo(() => entries.slice(0, 100), [entries]);
   const runnersUp = useMemo(() => entries.slice(100, 200), [entries]);
@@ -273,6 +425,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   const updateParticipationStatus = (next: Top100Status) => {
     setStatus(next);
     try {
+      localStorage.setItem(statusStorageKey, next);
       localStorage.setItem(`refeir_top100_status_${userKey}`, next);
       localStorage.setItem(`refeir_top100_optout_${userKey}`, next === 'opted_out' ? '1' : '0');
     } catch {}
@@ -293,11 +446,13 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
 
   const renderEntryRow = (entry: Top100Entry) => (
     <button
-      key={`${entry.rank}-${entry.name}`}
+      key={`${boardRole}-${entry.rank}-${entry.name}`}
       type="button"
       className="rf-t100-row"
       onClick={() => {
-        if (entry.id) {
+        if (entry.profileRoute) {
+          onNavigate(entry.profileRoute);
+        } else if (entry.id) {
           onNavigate(`/talent/${entry.id}`);
         } else {
           showToast(
@@ -351,7 +506,9 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
       <header className="rf-t100-head">
         <div>
           <h1 className="rf-t100-title">Refeir Top 100 earners</h1>
-          <p className="rf-t100-sub">Meet {month.monthWord}&apos;s top earners on Refeir.</p>
+          <p className="rf-t100-sub">
+            Meet {month.monthWord}&apos;s {boardMeta.subtitleWord} on Refeir.
+          </p>
         </div>
 
         <div className="rf-t100-meta-col">
@@ -487,7 +644,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
 
         <div className="rf-t100-table-cols">
           <span>Rank</span>
-          <span>Individual</span>
+          <span>{boardMeta.columnLabel}</span>
         </div>
 
         <div className="rf-t100-list">{top100.map(renderEntryRow)}</div>
@@ -503,7 +660,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
 
         <div className="rf-t100-table-cols">
           <span>Rank</span>
-          <span>Individual</span>
+          <span>{boardMeta.columnLabel}</span>
         </div>
 
         <div className="rf-t100-list">{runnersUp.map(renderEntryRow)}</div>
