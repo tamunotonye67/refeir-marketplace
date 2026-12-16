@@ -25,7 +25,7 @@ const SHOWCASE_TALENTS: ShowcaseTalent[] = [
     role: 'Fullstack Software Developer',
     city: 'Lagos',
     country: 'Nigeria',
-    rate: '$93/h',
+    rate: '$93/hr',
     leftImg: '/images/talent-welcome-closeup.jpg',
     rightImg: '/images/talent-welcome-1-right.jpg'
   },
@@ -35,7 +35,7 @@ const SHOWCASE_TALENTS: ShowcaseTalent[] = [
     role: 'Senior Product Designer',
     city: 'Nairobi',
     country: 'Kenya',
-    rate: '$85/h',
+    rate: '$85/hr',
     leftImg: '/images/talent-welcome-2-left.jpg',
     rightImg: '/images/talent-welcome-2-right.jpg'
   },
@@ -45,7 +45,7 @@ const SHOWCASE_TALENTS: ShowcaseTalent[] = [
     role: 'AI & Cloud Architect',
     city: 'Accra',
     country: 'Ghana',
-    rate: '$110/h',
+    rate: '$110/hr',
     leftImg: '/images/talent-welcome-3-left.jpg',
     rightImg: '/images/talent-welcome-3-right.jpg'
   }
