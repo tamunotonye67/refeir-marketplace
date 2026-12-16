@@ -1,64 +1,1741 @@
-import React from 'react';
-import { ArrowRight, Briefcase, Compass, Layers } from 'lucide-react';
-import '../styles/workspace-pages.css';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  BarChart2,
+  Bookmark,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Hash,
+  Heart,
+  Image as ImageIcon,
+  Layers,
+  ListChecks,
+  MessageCircle,
+  MoreHorizontal,
+  Pause,
+  Play,
+  Repeat2,
+  Search,
+  Share,
+  ShieldCheck,
+  Smile,
+  TrendingUp,
+  User,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useNotification } from '../context/NotificationContext';
+import '../styles/talent-connect.css';
 
 interface TalentConnectPageProps {
   onNavigate: (path: string) => void;
 }
 
+interface ConnectReply {
+  id: string;
+  author: string;
+  tier?: 'PRO' | 'MAX';
+  avatar: string;
+  time: string;
+  text: string;
+  likes: number;
+  reposts?: number;
+}
+
+interface PollOption {
+  id: string;
+  label: string;
+  votes: number;
+}
+
+interface ConnectPost {
+  id: string;
+  author: string;
+  tier?: 'PRO' | 'MAX';
+  verifiedBadge?: boolean;
+  avatar: string;
+  time: string;
+  isOwn?: boolean;
+  isSubmission?: boolean;
+  text: string;
+  highlightLink?: { label: string; path?: string };
+  tags: string[];
+  hasProjectButton?: boolean;
+  mediaType?: 'collage3' | 'video' | 'compare' | 'milestone' | 'story4' | 'single';
+  images?: string[];
+  videoSrc?: string;
+  videoDuration?: string;
+  poll?: {
+    endsText: string;
+    options: PollOption[];
+  };
+  boosts: number;
+  commentsCount: number;
+  reposts: number;
+  likes: number;
+  viewsLabel: string;
+  replies: ConnectReply[];
+  extraRepliesCount?: number;
+}
+
+interface TopicBanner {
+  id: string;
+  code: string;
+  title: string;
+  tag: string;
+  desc: string;
+  metric1Val: string;
+  metric1Lbl: string;
+  metric2Val: string;
+  metric2Lbl: string;
+  cover: string;
+  avatars: string[];
+}
+
+const AVATARS = {
+  sabrina: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=180&q=80',
+  nazar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=180&q=80',
+  sofiia: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=180&q=80',
+  mariia: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=180&q=80',
+  ihor: 'https://images.unsplash.com/photo-1507152832244-10d45c7eda57?auto=format&fit=crop&w=180&q=80',
+  chhavi: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=180&q=80',
+  ansh: 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=180&q=80',
+  polina: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=180&q=80',
+};
+
+const SUGGESTED_TOPICS: TopicBanner[] = [
+  {
+    id: 'topic-figma',
+    code: 'W',
+    title: '# Figma Weave Challenge',
+    tag: 'figmaweave',
+    desc: '$25k in prizes for ideas built in Figma Weave',
+    metric1Val: '$25K',
+    metric1Lbl: 'Prize',
+    metric2Val: '2d ago',
+    metric2Lbl: 'Ended',
+    cover: '/images/project-motion-design.jpg',
+    avatars: [AVATARS.nazar, AVATARS.sofiia, AVATARS.sabrina],
+  },
+  {
+    id: 'topic-build',
+    code: 'R',
+    title: '# Refeir Build the Future',
+    tag: 'refeirbuildthefuture',
+    desc: 'Show us your vision for the future of web design',
+    metric1Val: '$20K',
+    metric1Lbl: 'Prize',
+    metric2Val: '1d ago',
+    metric2Lbl: 'Ended',
+    cover: '/images/project-2d-animation.jpg',
+    avatars: [AVATARS.mariia, AVATARS.ansh, AVATARS.ihor],
+  },
+  {
+    id: 'topic-2027',
+    code: '27',
+    title: '# 2027goals Challenge',
+    tag: '2027goals',
+    desc: 'Share what creative milestones you are going after in 2027',
+    metric1Val: '$5K',
+    metric1Lbl: 'Pool',
+    metric2Val: '14d left',
+    metric2Lbl: 'Active',
+    cover: '/images/project-brand-identity.jpg',
+    avatars: [AVATARS.polina, AVATARS.chhavi, AVATARS.sabrina],
+  },
+];
+
+const CHALLENGES_LIST = [
+  {
+    id: 'rive-realm',
+    badge: 'R',
+    title: 'Rive Realm Challenge',
+    prize: '$10K',
+    status: '16d left',
+    tag: 'riverealm',
+    desc: 'Build interactive product animations and micro-interactions using Rive or motion systems for real Pan-African digital products.',
+    avatars: [AVATARS.nazar, AVATARS.sofiia, AVATARS.sabrina],
+  },
+  {
+    id: 'refeir-build',
+    badge: 'Re',
+    title: 'Refeir Build the Future',
+    prize: '$20K',
+    status: 'Open showcase',
+    tag: 'refeirbuildthefuture',
+    desc: 'Share live portfolio systems, web concepts, and case studies showing the next wave of independent client work.',
+    avatars: [AVATARS.mariia, AVATARS.ansh, AVATARS.ihor],
+  },
+  {
+    id: 'gift-guide',
+    badge: 'CG',
+    title: 'Creative Gift Guide',
+    prize: '$2.5K',
+    status: '9d left',
+    tag: 'creativegiftguide',
+    desc: 'Curate tools, physical objects, and studio gear every creative & builder appreciates.',
+    avatars: [AVATARS.polina, AVATARS.chhavi, AVATARS.nazar],
+  },
+];
+
+const TRENDING_TOPICS = [
+  {
+    tag: 'creativegiftguide',
+    desc: 'Creatives know what creatives want. Share your picks.',
+  },
+  {
+    tag: 'holidaydesign',
+    desc: 'Tis the season. Show us your festive work!',
+  },
+  {
+    tag: '2027goals',
+    desc: "Tell us what you're going after in 2027.",
+  },
+];
+
+const INITIAL_POSTS: ConnectPost[] = [
+  {
+    id: 'post-sabrina',
+    author: 'Sabrina Polanco',
+    tier: 'MAX',
+    verifiedBadge: true,
+    avatar: AVATARS.sabrina,
+    time: 'Dec 1',
+    text: `What are you dragging into January that you could drop in December?\n\nI love the end of the year for a creative reset. Close the 47 tabs. Give myself credit for what I actually made. Make one last thing just because I want to.\n\nSo I turned my own list into Creative's Advent Calendar, 24 small rituals for resetting your mind, clearing open loops, and protecting a little quiet before the new year hits.`,
+    tags: ['adventcalendar', 'holidays'],
+    mediaType: 'collage3',
+    images: [
+      '/images/project-brand-identity.jpg',
+      '/images/project-logo-mockup.jpg',
+      '/images/consultation-preview.jpg',
+    ],
+    boosts: 36,
+    commentsCount: 31,
+    reposts: 3,
+    likes: 154,
+    viewsLabel: '21.7K',
+    replies: [
+      {
+        id: 'rep-nazar',
+        author: 'Nazar Koliano',
+        tier: 'PRO',
+        avatar: AVATARS.nazar,
+        time: 'Dec 1',
+        text: 'closing the 47 tabs is the hardest one on that list',
+        likes: 20,
+      },
+    ],
+    extraRepliesCount: 30,
+  },
+  {
+    id: 'post-sofiia-daydream',
+    author: 'Sofiia Tatara',
+    tier: 'PRO',
+    avatar: AVATARS.sofiia,
+    time: 'Dec 11',
+    isSubmission: true,
+    text: `is my portfolio dressed as a late-90s desktop that never quite logged off.\n\nEvery page is a window: About opens like a readme, Work is a folder of five projects, and Contact is a links.txt next to a real form. I wanted it to feel like poking around someone's late-night studio notes.`,
+    highlightLink: { label: 'Desktop Daydream' },
+    hasProjectButton: true,
+    tags: ['refeirbuildthefuture'],
+    mediaType: 'video',
+    videoSrc: '/hero-video.mp4',
+    videoDuration: '0:23',
+    boosts: 5,
+    commentsCount: 18,
+    reposts: 0,
+    likes: 69,
+    viewsLabel: '3.6K',
+    replies: [
+      {
+        id: 'rep-mariia',
+        author: 'Mariia Tsvek',
+        avatar: AVATARS.mariia,
+        time: 'Dec 11',
+        text: 'Desktop Daydream is such a dreamy portfolio',
+        likes: 7,
+      },
+    ],
+    extraRepliesCount: 17,
+  },
+  {
+    id: 'post-sofiia-poll',
+    author: 'Sofiia Tatara',
+    tier: 'PRO',
+    avatar: AVATARS.sofiia,
+    time: '2d',
+    text: `I designed the hero A2 poster for SIGNAL 27, a two-day international design and creative-tech conference. Same brief, same copy, two completely different directions:\n\nA — Swiss.\nB — Brutal.\n\nA or B?`,
+    tags: ['Figma', 'posterdesign'],
+    mediaType: 'compare',
+    poll: {
+      endsText: 'Ends in 6h',
+      options: [
+        { id: 'swiss', label: 'Swiss', votes: 34 },
+        { id: 'brutal', label: 'Brutal', votes: 48 },
+      ],
+    },
+    boosts: 5,
+    commentsCount: 25,
+    reposts: 0,
+    likes: 54,
+    viewsLabel: '5.2K',
+    replies: [
+      {
+        id: 'rep-ihor',
+        author: 'Ihor Zapletniuk',
+        avatar: AVATARS.ihor,
+        time: '21h',
+        text: 'Brutal looks amazing!',
+        likes: 4,
+        reposts: 1,
+      },
+    ],
+    extraRepliesCount: 24,
+  },
+  {
+    id: 'post-chhavi',
+    author: 'Chhavi Malik',
+    tier: 'PRO',
+    verifiedBadge: true,
+    avatar: AVATARS.chhavi,
+    time: 'Dec 7',
+    text: 'Christmas came early, I guess :)',
+    tags: ['50k', 'refeirearnings'],
+    mediaType: 'milestone',
+    videoDuration: '0:10',
+    boosts: 15,
+    commentsCount: 56,
+    reposts: 1,
+    likes: 141,
+    viewsLabel: '8K',
+    replies: [
+      {
+        id: 'rep-ansh',
+        author: 'Ansh Jamdagni',
+        tier: 'PRO',
+        avatar: AVATARS.ansh,
+        time: 'Dec 8',
+        text: 'Welcome to the club 🙌',
+        likes: 16,
+      },
+    ],
+    extraRepliesCount: 55,
+  },
+  {
+    id: 'post-polina',
+    author: 'Polina Dubenko',
+    tier: 'PRO',
+    avatar: AVATARS.polina,
+    time: 'Nov 27',
+    text: 'nunu — Instagram Stories for a Skincare Brand',
+    highlightLink: { label: 'Check it out', path: '/my-services' },
+    tags: ['Instagram Creation', 'Social Media Director', 'Social Media Strategy'],
+    mediaType: 'story4',
+    images: [
+      '/images/project-brand-identity.jpg',
+      '/images/project-motion-design.jpg',
+      '/images/project-logo-mockup.jpg',
+      '/images/consultation-preview.jpg',
+    ],
+    boosts: 12,
+    commentsCount: 14,
+    reposts: 2,
+    likes: 88,
+    viewsLabel: '4.1K',
+    replies: [],
+  },
+];
+
+const SAFE_EMOJIS = ['🚀', '🔥', '🎨', '💡', '👏', '💼', '🙌', '✅'];
+
+const loadStored = <T,>(key: string, fallback: T): T => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate }) => {
+  const { currentUser } = useAuth();
+  const { showToast } = useNotification();
+
+  const userKey = currentUser?.id || 'guest';
+  const firstName = currentUser?.first_name || 'Creator';
+  const fullName = `${currentUser?.first_name || ''} ${currentUser?.last_name || ''}`.trim() || 'Refeir Talent';
+  const initials =
+    `${currentUser?.first_name?.charAt(0) || ''}${currentUser?.last_name?.charAt(0) || ''}`.toUpperCase() || 'R';
+
+  const [topTab, setTopTab] = useState<'FOR_YOU' | 'TOPICS'>('FOR_YOU');
+  const [viewFilter, setViewFilter] = useState<'ALL' | 'YOUR_POSTS' | 'SAVED'>('ALL');
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [topicSearch, setTopicSearch] = useState('');
+  const [topicsCollapsed, setTopicsCollapsed] = useState(false);
+
+  const [posts, setPosts] = useState<ConnectPost[]>(() =>
+    loadStored(`refeir_connect_posts_${userKey}`, INITIAL_POSTS)
+  );
+  const [likedIds, setLikedIds] = useState<string[]>(() =>
+    loadStored(`refeir_connect_likes_${userKey}`, [])
+  );
+  const [boostedIds, setBoostedIds] = useState<string[]>(() =>
+    loadStored(`refeir_connect_boosts_${userKey}`, [])
+  );
+  const [repostedIds, setRepostedIds] = useState<string[]>(() =>
+    loadStored(`refeir_connect_reposts_${userKey}`, [])
+  );
+  const [savedIds, setSavedIds] = useState<string[]>(() =>
+    loadStored(`refeir_connect_saved_${userKey}`, [])
+  );
+  const [followedAuthors, setFollowedAuthors] = useState<string[]>(() =>
+    loadStored(`refeir_connect_follows_${userKey}`, [])
+  );
+  const [pollVotes, setPollVotes] = useState<Record<string, string>>(() =>
+    loadStored(`refeir_connect_polls_${userKey}`, {})
+  );
+
+  // Composer state
+  const [draftText, setDraftText] = useState('');
+  const [draftTags, setDraftTags] = useState<string[]>([]);
+  const [showTagInput, setShowTagInput] = useState(false);
+  const [tagInputVal, setTagInputVal] = useState('');
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showPollBuilder, setShowPollBuilder] = useState(false);
+  const [pollOptA, setPollOptA] = useState('');
+  const [pollOptB, setPollOptB] = useState('');
+  const [draftImage, setDraftImage] = useState<string | null>(null);
+
+  // Per-post UI states
+  const [expandedPosts, setExpandedPosts] = useState<Record<string, boolean>>({});
+  const [openMenuPostId, setOpenMenuPostId] = useState<string | null>(null);
+  const [openReplyPostId, setOpenReplyPostId] = useState<string | null>(null);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
+  const [mutedVideo, setMutedVideo] = useState(true);
+  const [showChallengesModal, setShowChallengesModal] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+
+  const dailyBoostLimit = 2;
+  const boostsRemaining = Math.max(0, dailyBoostLimit - boostedIds.length);
+
+  const persist = (key: string, val: unknown) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {
+      /* ignore storage failure */
+    }
+  };
+
+  const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setDraftImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const addDraftTag = (raw: string) => {
+    const clean = raw.replace(/^#+/, '').trim();
+    if (!clean) return;
+    if (!draftTags.includes(clean)) {
+      setDraftTags(prev => [...prev, clean]);
+    }
+    setTagInputVal('');
+  };
+
+  const handleCreatePost = () => {
+    const trimmed = draftText.trim();
+    if (!trimmed && !draftImage) return;
+
+    const validPoll =
+      showPollBuilder && pollOptA.trim() && pollOptB.trim()
+        ? {
+            endsText: 'Ends in 24h',
+            options: [
+              { id: 'opt-a', label: pollOptA.trim(), votes: 1 },
+              { id: 'opt-b', label: pollOptB.trim(), votes: 0 },
+            ],
+          }
+        : undefined;
+
+    const newPost: ConnectPost = {
+      id: `post-${Date.now()}`,
+      author: fullName,
+      tier: currentUser?.is_pro ? 'PRO' : undefined,
+      avatar: currentUser?.avatar_url || AVATARS.sabrina,
+      time: 'Just now',
+      isOwn: true,
+      text: trimmed,
+      tags: draftTags,
+      mediaType: draftImage ? 'single' : undefined,
+      images: draftImage ? [draftImage] : undefined,
+      poll: validPoll,
+      boosts: 0,
+      commentsCount: 0,
+      reposts: 0,
+      likes: 0,
+      viewsLabel: '1',
+      replies: [],
+    };
+
+    const nextPosts = [newPost, ...posts];
+    setPosts(nextPosts);
+    persist(`refeir_connect_posts_${userKey}`, nextPosts);
+
+    setDraftText('');
+    setDraftTags([]);
+    setShowTagInput(false);
+    setShowEmojiPicker(false);
+    setShowPollBuilder(false);
+    setPollOptA('');
+    setPollOptB('');
+    setDraftImage(null);
+    setViewFilter('ALL');
+    setSelectedTag(null);
+    showToast('Published to Connect', 'Your post is now live in the feed.', 'SUCCESS');
+  };
+
+  const toggleLike = (postId: string) => {
+    const active = likedIds.includes(postId);
+    const next = active ? likedIds.filter(id => id !== postId) : [...likedIds, postId];
+    setLikedIds(next);
+    persist(`refeir_connect_likes_${userKey}`, next);
+  };
+
+  const toggleBoost = (postId: string) => {
+    const active = boostedIds.includes(postId);
+    if (!active && boostsRemaining === 0) {
+      showToast('Daily boosts used', 'You have used your 2/2 daily boosts for today.', 'INFO');
+      return;
+    }
+    const next = active ? boostedIds.filter(id => id !== postId) : [...boostedIds, postId];
+    setBoostedIds(next);
+    persist(`refeir_connect_boosts_${userKey}`, next);
+    if (!active) {
+      showToast('Boosted post', `${dailyBoostLimit - next.length}/${dailyBoostLimit} boosts remaining today.`, 'SUCCESS');
+    }
+  };
+
+  const toggleRepost = (postId: string) => {
+    const active = repostedIds.includes(postId);
+    const next = active ? repostedIds.filter(id => id !== postId) : [...repostedIds, postId];
+    setRepostedIds(next);
+    persist(`refeir_connect_reposts_${userKey}`, next);
+  };
+
+  const toggleSave = (postId: string) => {
+    const active = savedIds.includes(postId);
+    const next = active ? savedIds.filter(id => id !== postId) : [...savedIds, postId];
+    setSavedIds(next);
+    persist(`refeir_connect_saved_${userKey}`, next);
+    showToast(active ? 'Removed from saved' : 'Saved post', active ? 'Removed from your bookmarks.' : 'Added to your Connect bookmarks.', 'INFO');
+  };
+
+  const toggleFollow = (author: string) => {
+    const active = followedAuthors.includes(author);
+    const next = active ? followedAuthors.filter(a => a !== author) : [...followedAuthors, author];
+    setFollowedAuthors(next);
+    persist(`refeir_connect_follows_${userKey}`, next);
+  };
+
+  const handleVote = (postId: string, optionId: string) => {
+    const next = { ...pollVotes, [postId]: optionId };
+    setPollVotes(next);
+    persist(`refeir_connect_polls_${userKey}`, next);
+  };
+
+  const handleAddReply = (postId: string) => {
+    const text = (replyDrafts[postId] || '').trim();
+    if (!text) return;
+    const newReply: ConnectReply = {
+      id: `rep-${Date.now()}`,
+      author: fullName,
+      tier: currentUser?.is_pro ? 'PRO' : undefined,
+      avatar: currentUser?.avatar_url || AVATARS.sabrina,
+      time: 'Just now',
+      text,
+      likes: 0,
+    };
+    const nextPosts = posts.map(p =>
+      p.id === postId
+        ? { ...p, replies: [...p.replies, newReply], commentsCount: p.commentsCount + 1 }
+        : p
+    );
+    setPosts(nextPosts);
+    persist(`refeir_connect_posts_${userKey}`, nextPosts);
+    setReplyDrafts(prev => ({ ...prev, [postId]: '' }));
+  };
+
+  const toggleVideoPlay = (postId: string) => {
+    const vid = videoRefs.current[postId];
+    if (vid) {
+      if (vid.paused) {
+        vid.play().catch(() => {});
+        setPlayingVideoId(postId);
+      } else {
+        vid.pause();
+        setPlayingVideoId(null);
+      }
+      return;
+    }
+    setPlayingVideoId(prev => (prev === postId ? null : postId));
+  };
+
+  const allTopicTags = useMemo(() => {
+    const set = new Set<string>();
+    posts.forEach(p => p.tags.forEach(t => set.add(t)));
+    TRENDING_TOPICS.forEach(t => set.add(t.tag));
+    return Array.from(set);
+  }, [posts]);
+
+  const visiblePosts = useMemo(() => {
+    return posts.filter(post => {
+      if (viewFilter === 'YOUR_POSTS' && !post.isOwn) return false;
+      if (viewFilter === 'SAVED' && !savedIds.includes(post.id)) return false;
+      if (selectedTag) {
+        const needle = selectedTag.toLowerCase();
+        const tagHit = post.tags.some(t => t.toLowerCase() === needle);
+        const textHit = post.text.toLowerCase().includes(needle);
+        if (!tagHit && !textHit) return false;
+      }
+      if (topTab === 'TOPICS' && topicSearch.trim()) {
+        const q = topicSearch.trim().toLowerCase();
+        const inTags = post.tags.some(t => t.toLowerCase().includes(q));
+        const inText = post.text.toLowerCase().includes(q) || post.author.toLowerCase().includes(q);
+        if (!inTags && !inText) return false;
+      }
+      return true;
+    });
+  }, [posts, viewFilter, savedIds, selectedTag, topTab, topicSearch]);
+
+  const scrollCarousel = () => {
+    if (!carouselRef.current) return;
+    carouselRef.current.scrollBy({ left: 260, behavior: 'smooth' });
+  };
+
+  const startChallengeEntry = (tag: string) => {
+    setShowChallengesModal(false);
+    setDraftTags(prev => (prev.includes(tag) ? prev : [...prev, tag]));
+    setShowTagInput(true);
+    showToast('Challenge tag added', `Added #${tag} to your post composer.`, 'INFO');
+  };
+
+  const renderUtilityRow = (variantClass: string) => (
+    <div className={`rf-cn-utils ${variantClass}`}>
+      <button
+        type="button"
+        className="rf-cn-util-pill"
+        onClick={() =>
+          showToast(
+            'Daily Connect boosts',
+            `You have ${boostsRemaining} of ${dailyBoostLimit} daily boosts left to highlight great work.`,
+            'INFO'
+          )
+        }
+        title="Daily boosts remaining"
+      >
+        <Award size={15} color="#108a00" />
+        <span>
+          {boostsRemaining}/{dailyBoostLimit} boosts
+        </span>
+      </button>
+
+      <button
+        type="button"
+        className={`rf-cn-util-pill ${viewFilter === 'YOUR_POSTS' ? 'is-active' : ''}`}
+        onClick={() => setViewFilter(prev => (prev === 'YOUR_POSTS' ? 'ALL' : 'YOUR_POSTS'))}
+      >
+        <User size={15} />
+        <span>Your posts</span>
+      </button>
+
+      <button
+        type="button"
+        className={`rf-cn-util-pill rf-cn-util-icon ${viewFilter === 'SAVED' ? 'is-active' : ''}`}
+        onClick={() => setViewFilter(prev => (prev === 'SAVED' ? 'ALL' : 'SAVED'))}
+        aria-label="Saved Connect posts"
+        title="Saved posts"
+      >
+        <Bookmark size={15} />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="rf-ws">
-      <div className="rf-ws-head">
-        <div>
-          <h1 className="rf-ws-title">Connect</h1>
-          <p className="rf-ws-sub">
-            Your talent Connect home. Job Feeds now live under Gigs in the sidebar.
-          </p>
+    <div className="rf-cn">
+      <div className="rf-cn-layout">
+        {/* Main Feed Column */}
+        <div className="rf-cn-main">
+          <div className="rf-cn-topbar">
+            <div className="rf-cn-tabs" role="tablist" aria-label="Connect feed views">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={topTab === 'FOR_YOU'}
+                className={`rf-cn-tab ${topTab === 'FOR_YOU' ? 'is-active' : ''}`}
+                onClick={() => setTopTab('FOR_YOU')}
+              >
+                <span>For you</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={topTab === 'TOPICS'}
+                className={`rf-cn-tab ${topTab === 'TOPICS' ? 'is-active' : ''}`}
+                onClick={() => setTopTab('TOPICS')}
+              >
+                <Search size={15} />
+                <span>Topics</span>
+              </button>
+            </div>
+
+            {renderUtilityRow('rf-cn-utils-mobile')}
+          </div>
+
+          {topTab === 'TOPICS' && (
+            <div className="rf-cn-topics-panel">
+              <div className="rf-cn-topic-search-wrap">
+                <Search size={15} className="rf-cn-topic-search-icon" />
+                <input
+                  type="search"
+                  className="rf-cn-topic-search"
+                  placeholder="Search topics, hashtags, or creators..."
+                  value={topicSearch}
+                  onChange={e => setTopicSearch(e.target.value)}
+                />
+              </div>
+              <div className="rf-cn-topic-chips">
+                <button
+                  type="button"
+                  className={`rf-cn-chip ${!selectedTag ? 'is-active' : ''}`}
+                  onClick={() => setSelectedTag(null)}
+                >
+                  All topics
+                </button>
+                {allTopicTags.map(tag => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className={`rf-cn-chip ${selectedTag === tag ? 'is-active' : ''}`}
+                    onClick={() => setSelectedTag(prev => (prev === tag ? null : tag))}
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Post Composer */}
+          <section className="rf-cn-composer" aria-label="Create a Connect post">
+            <div className="rf-cn-composer-top">
+              <div className="rf-cn-avatar">
+                {currentUser?.avatar_url ? (
+                  <img src={currentUser.avatar_url} alt={fullName} />
+                ) : (
+                  <span>{initials}</span>
+                )}
+              </div>
+              <textarea
+                className="rf-cn-composer-input"
+                placeholder={`What are you working on, ${firstName}?`}
+                value={draftText}
+                onChange={e => setDraftText(e.target.value)}
+                rows={2}
+              />
+            </div>
+
+            {(draftImage || showPollBuilder || showEmojiPicker || showTagInput || draftTags.length > 0) && (
+              <div className="rf-cn-composer-extras">
+                {draftImage && (
+                  <div className="rf-cn-media-preview">
+                    <img src={draftImage} alt="Upload preview" />
+                    <button
+                      type="button"
+                      className="rf-cn-media-remove"
+                      aria-label="Remove image"
+                      onClick={() => setDraftImage(null)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+
+                {showPollBuilder && (
+                  <div className="rf-cn-poll-builder">
+                    <div className="rf-cn-section-head">
+                      <span className="rf-cn-kicker">Poll options</span>
+                      <button
+                        type="button"
+                        className="rf-cn-clear-btn"
+                        onClick={() => setShowPollBuilder(false)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Option A (e.g. Swiss)"
+                      value={pollOptA}
+                      onChange={e => setPollOptA(e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Option B (e.g. Brutal)"
+                      value={pollOptB}
+                      onChange={e => setPollOptB(e.target.value)}
+                    />
+                  </div>
+                )}
+
+                {showEmojiPicker && (
+                  <div className="rf-cn-emoji-bar" role="listbox" aria-label="Pick emoji">
+                    {SAFE_EMOJIS.map(em => (
+                      <button
+                        key={em}
+                        type="button"
+                        className="rf-cn-emoji-btn"
+                        onClick={() => setDraftText(prev => `${prev}${em}`)}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {(showTagInput || draftTags.length > 0) && (
+                  <div className="rf-cn-tag-row">
+                    {draftTags.map(t => (
+                      <button
+                        key={t}
+                        type="button"
+                        className="rf-cn-chip is-active"
+                        onClick={() => setDraftTags(prev => prev.filter(x => x !== t))}
+                      >
+                        #{t} <X size={12} />
+                      </button>
+                    ))}
+                    {showTagInput && (
+                      <input
+                        type="text"
+                        className="rf-cn-tag-input"
+                        placeholder="Add tag & press Enter"
+                        value={tagInputVal}
+                        onChange={e => setTagInputVal(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter' || e.key === ',') {
+                            e.preventDefault();
+                            addDraftTag(tagInputVal);
+                          }
+                        }}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="rf-cn-composer-foot">
+              <div className="rf-cn-composer-tools">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={handleImagePick}
+                />
+                <button
+                  type="button"
+                  className={`rf-cn-tool-btn ${draftImage ? 'is-active' : ''}`}
+                  onClick={() => fileInputRef.current?.click()}
+                  aria-label="Attach image"
+                  title="Add media"
+                >
+                  <ImageIcon size={17} />
+                </button>
+                <button
+                  type="button"
+                  className={`rf-cn-tool-btn ${showPollBuilder ? 'is-active' : ''}`}
+                  onClick={() => setShowPollBuilder(v => !v)}
+                  aria-label="Add poll"
+                  title="Create poll"
+                >
+                  <ListChecks size={17} />
+                </button>
+                <button
+                  type="button"
+                  className={`rf-cn-tool-btn ${showEmojiPicker ? 'is-active' : ''}`}
+                  onClick={() => setShowEmojiPicker(v => !v)}
+                  aria-label="Insert emoji"
+                  title="Add emoji"
+                >
+                  <Smile size={17} />
+                </button>
+                <button
+                  type="button"
+                  className={`rf-cn-tool-btn ${showTagInput ? 'is-active' : ''}`}
+                  onClick={() => setShowTagInput(v => !v)}
+                >
+                  <Hash size={15} />
+                  <span>Add tags</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="rf-cn-post-btn"
+                disabled={!draftText.trim() && !draftImage}
+                onClick={handleCreatePost}
+              >
+                Post
+              </button>
+            </div>
+          </section>
+
+          {/* Suggested Topics Carousel */}
+          <section aria-label="Suggested topics">
+            <div className="rf-cn-section-head">
+              <span className="rf-cn-kicker">SUGGESTED TOPICS</span>
+              <button
+                type="button"
+                className="rf-cn-collapse-btn"
+                aria-label={topicsCollapsed ? 'Expand suggested topics' : 'Collapse suggested topics'}
+                onClick={() => setTopicsCollapsed(v => !v)}
+              >
+                <ChevronDown
+                  size={16}
+                  style={{
+                    transform: topicsCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                    transition: 'transform 160ms ease',
+                  }}
+                />
+              </button>
+            </div>
+
+            {!topicsCollapsed && (
+              <div className="rf-cn-carousel-wrap" style={{ marginTop: '0.55rem' }}>
+                <div className="rf-cn-carousel" ref={carouselRef}>
+                  {SUGGESTED_TOPICS.map(topic => (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      className="rf-cn-topic-card"
+                      style={{ backgroundImage: `url(${topic.cover})` }}
+                      onClick={() => setSelectedTag(prev => (prev === topic.tag ? null : topic.tag))}
+                    >
+                      <div>
+                        <div className="rf-cn-topic-top">
+                          <span className="rf-cn-topic-brand">
+                            <span className="rf-cn-topic-badge-sq">{topic.code}</span>
+                            <span>{topic.title}</span>
+                          </span>
+                          <ArrowRight size={15} />
+                        </div>
+                        <p className="rf-cn-topic-desc">{topic.desc}</p>
+                      </div>
+
+                      <div className="rf-cn-topic-foot">
+                        <div className="rf-cn-topic-metrics">
+                          <div>
+                            <div className="rf-cn-topic-val">{topic.metric1Val}</div>
+                            <div className="rf-cn-topic-lbl">{topic.metric1Lbl}</div>
+                          </div>
+                          <div>
+                            <div className="rf-cn-topic-val">{topic.metric2Val}</div>
+                            <div className="rf-cn-topic-lbl">{topic.metric2Lbl}</div>
+                          </div>
+                        </div>
+                        <span className="rf-cn-avatar-stack">
+                          {topic.avatars.map((av, idx) => (
+                            <img key={idx} src={av} alt="" />
+                          ))}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="rf-cn-carousel-next"
+                  onClick={scrollCarousel}
+                  aria-label="Scroll suggested topics"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </section>
+
+          {(viewFilter !== 'ALL' || selectedTag) && (
+            <div className="rf-cn-filter-banner">
+              <span>
+                Showing{' '}
+                {viewFilter === 'YOUR_POSTS'
+                  ? 'your posts'
+                  : viewFilter === 'SAVED'
+                    ? 'saved posts'
+                    : `#${selectedTag}`}
+                {selectedTag && viewFilter !== 'ALL' ? ` in #${selectedTag}` : ''}
+              </span>
+              <button
+                type="button"
+                className="rf-cn-clear-btn"
+                onClick={() => {
+                  setViewFilter('ALL');
+                  setSelectedTag(null);
+                }}
+              >
+                Clear filter
+              </button>
+            </div>
+          )}
+
+          {/* Feed List */}
+          <div className="rf-cn-feed">
+            {visiblePosts.length === 0 ? (
+              <div className="rf-cn-post" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+                <p className="rf-cn-author-name" style={{ margin: '0 0 0.25rem' }}>
+                  No posts match this view yet
+                </p>
+                <p className="rf-cn-time" style={{ margin: '0 0 0.75rem' }}>
+                  {viewFilter === 'YOUR_POSTS'
+                    ? 'Share what you are working on using the composer above.'
+                    : 'Clear the filter or explore another topic.'}
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="rf-cn-util-pill"
+                    onClick={() => {
+                      setViewFilter('ALL');
+                      setSelectedTag(null);
+                      setTopicSearch('');
+                    }}
+                  >
+                    Back to For you feed
+                  </button>
+                </div>
+              </div>
+            ) : (
+              visiblePosts.map(post => {
+                const isLiked = likedIds.includes(post.id);
+                const isBoosted = boostedIds.includes(post.id);
+                const isReposted = repostedIds.includes(post.id);
+                const isSaved = savedIds.includes(post.id);
+                const isFollowing = followedAuthors.includes(post.author);
+                const isExpanded = Boolean(expandedPosts[post.id]);
+                const shouldTruncate = post.text.length > 220;
+                const displayText =
+                  shouldTruncate && !isExpanded ? `${post.text.slice(0, 215)}...` : post.text;
+                const chosenPoll = pollVotes[post.id];
+                const totalPollVotes = post.poll
+                  ? post.poll.options.reduce(
+                      (acc, opt) => acc + opt.votes + (chosenPoll === opt.id ? 1 : 0),
+                      0
+                    )
+                  : 0;
+
+                return (
+                  <article key={post.id} className="rf-cn-post">
+                    <div className="rf-cn-post-head">
+                      <div className="rf-cn-author-left">
+                        <div className="rf-cn-author-avatar-box">
+                          <div className="rf-cn-avatar">
+                            <img src={post.avatar} alt={post.author} />
+                          </div>
+                          {post.verifiedBadge && (
+                            <span className="rf-cn-author-corner" title="Verified Refeir Talent">
+                              <CheckCircle2 size={10} />
+                            </span>
+                          )}
+                        </div>
+                        <div className="rf-cn-author-meta">
+                          <span className="rf-cn-author-name">{post.author}</span>
+                          {post.tier && (
+                            <span
+                              className={`rf-cn-tier-badge ${post.tier === 'MAX' ? 'is-max' : 'is-pro'}`}
+                            >
+                              {post.tier}
+                            </span>
+                          )}
+                          <span className="rf-cn-time">· {post.time}</span>
+                        </div>
+                      </div>
+
+                      <div className="rf-cn-post-head-right">
+                        {post.isSubmission && (
+                          <span className="rf-cn-submission-pill">
+                            <Layers size={13} />
+                            <span>Submission</span>
+                          </span>
+                        )}
+                        {!post.isOwn && (
+                          <button
+                            type="button"
+                            className={`rf-cn-follow-btn ${isFollowing ? 'is-following' : ''}`}
+                            onClick={() => toggleFollow(post.author)}
+                          >
+                            {isFollowing ? 'Following' : 'Follow'}
+                          </button>
+                        )}
+                        <div className="rf-cn-more-wrap">
+                          <button
+                            type="button"
+                            className="rf-cn-icon-ghost"
+                            aria-label="Post options"
+                            onClick={() =>
+                              setOpenMenuPostId(prev => (prev === post.id ? null : post.id))
+                            }
+                          >
+                            <MoreHorizontal size={16} />
+                          </button>
+                          {openMenuPostId === post.id && (
+                            <div className="rf-cn-dropdown">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  toggleSave(post.id);
+                                  setOpenMenuPostId(null);
+                                }}
+                              >
+                                {isSaved ? 'Remove bookmark' : 'Save post'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(window.location.href);
+                                  showToast('Link copied', 'Post link copied to clipboard.', 'INFO');
+                                  setOpenMenuPostId(null);
+                                }}
+                              >
+                                Copy link
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rf-cn-post-body">
+                      <p className="rf-cn-post-text">
+                        {post.highlightLink && !post.highlightLink.path ? (
+                          <>
+                            <button
+                              type="button"
+                              className="rf-cn-inline-link"
+                              onClick={() => onNavigate('/my-services')}
+                            >
+                              {post.highlightLink.label}
+                            </button>{' '}
+                          </>
+                        ) : null}
+                        {displayText}
+                      </p>
+
+                      {post.highlightLink && post.highlightLink.path && (
+                        <div>
+                          <button
+                            type="button"
+                            className="rf-cn-inline-link"
+                            onClick={() => onNavigate(post.highlightLink!.path!)}
+                          >
+                            {post.highlightLink.label}
+                          </button>
+                        </div>
+                      )}
+
+                      {shouldTruncate && (
+                        <button
+                          type="button"
+                          className="rf-cn-show-more"
+                          onClick={() =>
+                            setExpandedPosts(prev => ({ ...prev, [post.id]: !isExpanded }))
+                          }
+                        >
+                          {isExpanded ? 'Show less' : 'Show more'}
+                        </button>
+                      )}
+
+                      {(post.hasProjectButton || post.tags.length > 0) && (
+                        <div className="rf-cn-chips">
+                          {post.hasProjectButton && (
+                            <button
+                              type="button"
+                              className="rf-cn-chip"
+                              onClick={() => onNavigate('/account/profile')}
+                            >
+                              View project
+                            </button>
+                          )}
+                          {post.tags.map(tag => (
+                            <button
+                              key={tag}
+                              type="button"
+                              className={`rf-cn-chip ${selectedTag === tag ? 'is-active' : ''}`}
+                              onClick={() =>
+                                setSelectedTag(prev => (prev === tag ? null : tag))
+                              }
+                            >
+                              {tag.includes(' ') ? tag : `# ${tag}`}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Media Variants */}
+                      {post.mediaType === 'collage3' && post.images && (
+                        <div className="rf-cn-collage-3">
+                          {post.images.slice(0, 3).map((src, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              className="rf-cn-collage-item"
+                              onClick={() => setLightboxImage(src)}
+                              aria-label="Preview project image"
+                            >
+                              <img src={src} alt="" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {post.mediaType === 'single' && post.images?.[0] && (
+                        <button
+                          type="button"
+                          className="rf-cn-collage-item"
+                          style={{ borderRadius: 14, maxHeight: 320, width: '100%' }}
+                          onClick={() => setLightboxImage(post.images![0])}
+                        >
+                          <img src={post.images[0]} alt="" style={{ maxHeight: 320 }} />
+                        </button>
+                      )}
+
+                      {post.mediaType === 'video' && post.videoSrc && (
+                        <div className="rf-cn-video-box">
+                          <video
+                            ref={el => {
+                              videoRefs.current[post.id] = el;
+                            }}
+                            src={post.videoSrc}
+                            poster="/images/project-motion-design.jpg"
+                            muted={mutedVideo}
+                            loop
+                            playsInline
+                          />
+                          <div className="rf-cn-video-bar">
+                            <button
+                              type="button"
+                              className="rf-cn-video-ctrl"
+                              onClick={() => toggleVideoPlay(post.id)}
+                            >
+                              {playingVideoId === post.id ? <Pause size={13} /> : <Play size={13} />}
+                              <span>0:03 / {post.videoDuration || '0:23'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="rf-cn-video-ctrl"
+                              onClick={() => setMutedVideo(v => !v)}
+                              aria-label="Toggle mute"
+                            >
+                              {mutedVideo ? <VolumeX size={13} /> : <Volume2 size={13} />}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {post.mediaType === 'compare' && (
+                        <div className="rf-cn-compare-grid">
+                          <div className="rf-cn-poster-card is-swiss">
+                            <div style={{ fontSize: '0.72rem', opacity: 0.85, fontWeight: 600 }}>
+                              SIGNAL 27
+                            </div>
+                            <div style={{ fontSize: '2.2rem', fontWeight: 900, lineHeight: 0.95 }}>
+                              S2
+                              <br />
+                              27
+                            </div>
+                            <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+                              May 14–15, 2027
+                            </div>
+                          </div>
+                          <div className="rf-cn-poster-card is-brutal">
+                            <div style={{ fontSize: '0.72rem', opacity: 0.7, fontWeight: 600 }}>
+                              DIRECTION B
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '2.35rem',
+                                fontWeight: 900,
+                                lineHeight: 0.95,
+                                letterSpacing: '-0.04em',
+                              }}
+                            >
+                              27
+                              <br />
+                              SIGNAL
+                            </div>
+                            <div style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+                              May 14–15, 2027
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {post.poll && (
+                        <>
+                          <div className="rf-cn-poll-row">
+                            {post.poll.options.map(opt => {
+                              const votes = opt.votes + (chosenPoll === opt.id ? 1 : 0);
+                              const pct = totalPollVotes
+                                ? Math.round((votes / totalPollVotes) * 100)
+                                : 0;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  className={`rf-cn-poll-opt ${chosenPoll === opt.id ? 'is-picked' : ''}`}
+                                  onClick={() => handleVote(post.id, opt.id)}
+                                >
+                                  {chosenPoll && (
+                                    <div
+                                      className="rf-cn-poll-fill"
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  )}
+                                  <span>
+                                    {opt.label}
+                                    {chosenPoll ? ` · ${pct}%` : ''}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="rf-cn-poll-meta">
+                            {totalPollVotes} votes · {post.poll.endsText}
+                          </div>
+                        </>
+                      )}
+
+                      {post.mediaType === 'milestone' && (
+                        <div className="rf-cn-milestone-stage">
+                          <div className="rf-cn-milestone-logo">
+                            <ShieldCheck size={18} color="#66BB2A" />
+                            <span>refeir</span>
+                          </div>
+                          <div className="rf-cn-milestone-pill">
+                            <span>💸</span>
+                            <span>$50K EARNED</span>
+                          </div>
+                          <div className="rf-cn-video-bar">
+                            <button
+                              type="button"
+                              className="rf-cn-video-ctrl"
+                              onClick={() => toggleVideoPlay(post.id)}
+                            >
+                              {playingVideoId === post.id ? <Pause size={13} /> : <Play size={13} />}
+                              <span>0:04 / {post.videoDuration || '0:10'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="rf-cn-video-ctrl"
+                              onClick={() => setMutedVideo(v => !v)}
+                              aria-label="Toggle sound"
+                            >
+                              {mutedVideo ? <VolumeX size={13} /> : <Volume2 size={13} />}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {post.mediaType === 'story4' && post.images && (
+                        <div className="rf-cn-strip-frame">
+                          <div
+                            className="rf-cn-story-card is-photo"
+                            style={{ backgroundImage: `url(${post.images[0]})` }}
+                          >
+                            <span />
+                            <strong style={{ fontSize: '0.9rem' }}>nunu</strong>
+                          </div>
+                          <div className="rf-cn-story-card">
+                            <span style={{ fontSize: '0.62rem', opacity: 0.65 }}>JOURNAL</span>
+                            <strong style={{ fontSize: '0.92rem', lineHeight: 1.15 }}>
+                              Morning, slowly.
+                            </strong>
+                            <span style={{ fontSize: '0.7rem', opacity: 0.7 }}>nunu</span>
+                          </div>
+                          <div
+                            className="rf-cn-story-card is-photo"
+                            style={{ backgroundImage: `url(${post.images[2]})` }}
+                          >
+                            <span />
+                            <span style={{ fontSize: '0.76rem', fontWeight: 600 }}>
+                              Made monthly, in small batches.
+                            </span>
+                            <strong style={{ fontSize: '0.82rem' }}>nunu</strong>
+                          </div>
+                          <div className="rf-cn-story-card">
+                            <span style={{ fontSize: '0.62rem', fontWeight: 700 }}>CLEANSING OIL</span>
+                            <strong style={{ fontSize: '0.78rem' }}>Botanical Ritual</strong>
+                            <span style={{ fontSize: '0.7rem', opacity: 0.7 }}>nunu</span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Engagement Actions */}
+                      <div className="rf-cn-actions">
+                        <div className="rf-cn-actions-left">
+                          <button
+                            type="button"
+                            className={`rf-cn-act-btn ${isBoosted ? 'is-boosted' : ''}`}
+                            onClick={() => toggleBoost(post.id)}
+                            title="Boost post"
+                          >
+                            <Award size={15} />
+                            <span>{post.boosts + (isBoosted ? 1 : 0)}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className="rf-cn-act-btn"
+                            onClick={() =>
+                              setOpenReplyPostId(prev => (prev === post.id ? null : post.id))
+                            }
+                            title="Reply"
+                          >
+                            <MessageCircle size={15} />
+                            <span>{post.commentsCount}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className={`rf-cn-act-btn ${isReposted ? 'is-reposted' : ''}`}
+                            onClick={() => toggleRepost(post.id)}
+                            title="Repost"
+                          >
+                            <Repeat2 size={15} />
+                            {(post.reposts > 0 || isReposted) && (
+                              <span>{post.reposts + (isReposted ? 1 : 0)}</span>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            className={`rf-cn-act-btn ${isLiked ? 'is-liked' : ''}`}
+                            onClick={() => toggleLike(post.id)}
+                            title="Like"
+                          >
+                            <Heart size={15} fill={isLiked ? '#e11d48' : 'none'} />
+                            <span>{post.likes + (isLiked ? 1 : 0)}</span>
+                          </button>
+
+                          <span className="rf-cn-act-btn" style={{ cursor: 'default' }}>
+                            <BarChart2 size={15} />
+                            <span>{post.viewsLabel}</span>
+                          </span>
+                        </div>
+
+                        <div className="rf-cn-actions-right">
+                          <button
+                            type="button"
+                            className={`rf-cn-act-btn ${isSaved ? 'is-saved' : ''}`}
+                            onClick={() => toggleSave(post.id)}
+                            aria-label="Bookmark post"
+                          >
+                            <Bookmark size={15} fill={isSaved ? '#108a00' : 'none'} />
+                          </button>
+                          <button
+                            type="button"
+                            className="rf-cn-act-btn"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(window.location.href);
+                              showToast('Shared', 'Post link copied to clipboard.', 'INFO');
+                            }}
+                            aria-label="Share post"
+                          >
+                            <Share size={15} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Reply Input */}
+                      {openReplyPostId === post.id && (
+                        <form
+                          className="rf-cn-reply-form"
+                          onSubmit={e => {
+                            e.preventDefault();
+                            handleAddReply(post.id);
+                          }}
+                        >
+                          <input
+                            type="text"
+                            className="rf-cn-reply-input"
+                            placeholder="Write a reply..."
+                            value={replyDrafts[post.id] || ''}
+                            onChange={e =>
+                              setReplyDrafts(prev => ({ ...prev, [post.id]: e.target.value }))
+                            }
+                          />
+                          <button type="submit" className="rf-cn-post-btn" style={{ padding: '0.45rem 1rem' }}>
+                            Reply
+                          </button>
+                        </form>
+                      )}
+
+                      {/* Highlighted Threaded Replies */}
+                      {post.replies.map(rep => (
+                        <div key={rep.id} className="rf-cn-thread">
+                          <div className="rf-cn-thread-rail">
+                            <div className="rf-cn-avatar" style={{ width: 32, height: 32, flex: '0 0 32px' }}>
+                              <img src={rep.avatar} alt={rep.author} />
+                            </div>
+                            <div className="rf-cn-thread-line" />
+                          </div>
+                          <div className="rf-cn-thread-body">
+                            <div className="rf-cn-author-meta">
+                              <span className="rf-cn-author-name">{rep.author}</span>
+                              {rep.tier && <span className="rf-cn-tier-badge is-pro">{rep.tier}</span>}
+                              <span className="rf-cn-time">· {rep.time}</span>
+                            </div>
+                            <p className="rf-cn-post-text" style={{ fontSize: '0.9rem' }}>
+                              {rep.text}
+                            </p>
+                            <div className="rf-cn-actions">
+                              <div className="rf-cn-actions-left">
+                                <button
+                                  type="button"
+                                  className="rf-cn-act-btn"
+                                  onClick={() => setOpenReplyPostId(post.id)}
+                                >
+                                  <MessageCircle size={14} />
+                                </button>
+                                <span className="rf-cn-act-btn" style={{ cursor: 'default' }}>
+                                  <Repeat2 size={14} />
+                                  {rep.reposts ? <span>{rep.reposts}</span> : null}
+                                </span>
+                                <span className="rf-cn-act-btn" style={{ cursor: 'default' }}>
+                                  <Heart size={14} />
+                                  {rep.likes > 0 && <span>{rep.likes}</span>}
+                                </span>
+                                <span className="rf-cn-act-btn" style={{ cursor: 'default' }}>
+                                  <BarChart2 size={14} />
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+
+                      {post.extraRepliesCount && post.extraRepliesCount > 0 && (
+                        <button
+                          type="button"
+                          className="rf-cn-thread-more"
+                          onClick={() =>
+                            setOpenReplyPostId(prev => (prev === post.id ? null : post.id))
+                          }
+                        >
+                          Show {post.extraRepliesCount} more replies
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
         </div>
-        <button
-          type="button"
-          className="rf-ws-btn is-primary"
-          onClick={() => onNavigate('/jobs')}
-        >
-          <span>Open Job Feeds</span>
-          <ArrowRight size={15} />
-        </button>
+
+        {/* Right Sidebar */}
+        <aside className="rf-cn-side" aria-label="Challenges and trending topics">
+          {renderUtilityRow('rf-cn-utils-desktop')}
+
+          <section className="rf-cn-challenges-card">
+            <div className="rf-cn-section-head">
+              <span className="rf-cn-kicker">CHALLENGES</span>
+              <button
+                type="button"
+                className="rf-cn-view-all"
+                onClick={() => setShowChallengesModal(true)}
+              >
+                View all
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="rf-cn-challenge-row"
+              onClick={() => setShowChallengesModal(true)}
+            >
+              <div className="rf-cn-challenge-left">
+                <span className="rf-cn-challenge-logo">R</span>
+                <div>
+                  <div className="rf-cn-challenge-name">Rive Realm Challenge</div>
+                  <div className="rf-cn-challenge-sub">$10K · 16d left</div>
+                </div>
+              </div>
+              <span className="rf-cn-avatar-stack">
+                {CHALLENGES_LIST[0].avatars.map((av, idx) => (
+                  <img key={idx} src={av} alt="" />
+                ))}
+              </span>
+            </button>
+          </section>
+
+          <section className="rf-cn-trending-box">
+            <div className="rf-cn-kicker">
+              <span>TRENDING</span>
+              <TrendingUp size={13} />
+            </div>
+
+            {TRENDING_TOPICS.map(item => (
+              <button
+                key={item.tag}
+                type="button"
+                className="rf-cn-trending-item"
+                onClick={() => setSelectedTag(prev => (prev === item.tag ? null : item.tag))}
+              >
+                <span className="rf-cn-trending-tag"># {item.tag}</span>
+                <span className="rf-cn-trending-desc">{item.desc}</span>
+              </button>
+            ))}
+          </section>
+        </aside>
       </div>
 
-      <section className="rf-ws-empty" aria-label="Connect workspace">
-        <Compass size={34} color="var(--rf-leaf-green)" />
-        <h2 className="rf-ws-empty-title">Connect workspace</h2>
-        <p className="rf-ws-empty-sub">
-          This space is ready for upcoming Connect features. In the meantime, jump straight into
-          your Job Feeds, proposals, or services.
-        </p>
-        <div className="rf-ws-card-actions">
-          <button
-            type="button"
-            className="rf-ws-btn is-primary"
-            onClick={() => onNavigate('/jobs')}
-          >
-            <Briefcase size={15} />
-            <span>Job Feeds</span>
-          </button>
-          <button
-            type="button"
-            className="rf-ws-btn"
-            onClick={() => onNavigate('/proposals')}
-          >
-            <span>Proposals and offers</span>
-          </button>
-          <button
-            type="button"
-            className="rf-ws-btn"
-            onClick={() => onNavigate('/my-services')}
-          >
-            <Layers size={15} />
-            <span>My services</span>
-          </button>
+      {/* Challenges Modal */}
+      {showChallengesModal && (
+        <div
+          className="rf-cn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Connect challenges"
+          onClick={() => setShowChallengesModal(false)}
+        >
+          <div className="rf-cn-modal" onClick={e => e.stopPropagation()}>
+            <div className="rf-cn-section-head">
+              <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700 }}>
+                Active Challenges
+              </h2>
+              <button
+                type="button"
+                className="rf-cn-icon-ghost"
+                aria-label="Close modal"
+                onClick={() => setShowChallengesModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {CHALLENGES_LIST.map(ch => (
+              <div
+                key={ch.id}
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: 14,
+                  padding: '0.9rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                }}
+              >
+                <div className="rf-cn-section-head">
+                  <div className="rf-cn-challenge-left">
+                    <span className="rf-cn-challenge-logo">{ch.badge}</span>
+                    <div>
+                      <div className="rf-cn-challenge-name">{ch.title}</div>
+                      <div className="rf-cn-challenge-sub">
+                        {ch.prize} · {ch.status}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="rf-cn-avatar-stack">
+                    {ch.avatars.map((av, idx) => (
+                      <img key={idx} src={av} alt="" />
+                    ))}
+                  </span>
+                </div>
+                <p className="rf-cn-trending-desc" style={{ margin: 0 }}>
+                  {ch.desc}
+                </p>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="rf-cn-post-btn"
+                    style={{ padding: '0.4rem 0.9rem', fontSize: '0.8rem' }}
+                    onClick={() => startChallengeEntry(ch.tag)}
+                  >
+                    Submit entry
+                  </button>
+                  <button
+                    type="button"
+                    className="rf-cn-util-pill"
+                    style={{ padding: '0.4rem 0.85rem', fontSize: '0.8rem' }}
+                    onClick={() => {
+                      setSelectedTag(ch.tag);
+                      setShowChallengesModal(false);
+                    }}
+                  >
+                    Filter submissions
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </section>
+      )}
+
+      {/* Image Lightbox */}
+      {lightboxImage && (
+        <div
+          className="rf-cn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+          onClick={() => setLightboxImage(null)}
+        >
+          <div
+            className="rf-cn-modal"
+            style={{ width: 'min(760px, calc(100vw - 1rem))', padding: '0.75rem' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="rf-cn-section-head">
+              <span className="rf-cn-kicker">Preview</span>
+              <button
+                type="button"
+                className="rf-cn-icon-ghost"
+                aria-label="Close preview"
+                onClick={() => setLightboxImage(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <img
+              src={lightboxImage}
+              alt="Full preview"
+              style={{
+                width: '100%',
+                maxHeight: '72vh',
+                objectFit: 'contain',
+                borderRadius: 12,
+                display: 'block',
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
