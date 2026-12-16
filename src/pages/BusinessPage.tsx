@@ -271,21 +271,37 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
           <div className="rf-bz-results-stats">
             <div className="rf-bz-result-stat">
               <span className="rf-bz-result-icon" aria-hidden="true">
-                <Users size={18} strokeWidth={2.2} />
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <circle cx="12" cy="7.5" r="3.2" />
+                  <path d="M5.5 19.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5v.5h-13v-.5z" />
+                  <circle cx="5.8" cy="9.5" r="2.2" opacity="0.85" />
+                  <path d="M1.5 19.2c0-2.2 1.7-3.8 4-4-.6.9-1 2.1-1 3.5v.8h-3v-.3z" opacity="0.85" />
+                  <circle cx="18.2" cy="9.5" r="2.2" opacity="0.85" />
+                  <path d="M22.5 19.2c0-2.2-1.7-3.8-4-4 .6.9 1 2.1 1 3.5v.8h3v-.3z" opacity="0.85" />
+                </svg>
               </span>
               <strong>150+</strong>
               <span>Happy Teams</span>
             </div>
             <div className="rf-bz-result-stat">
               <span className="rf-bz-result-icon" aria-hidden="true">
-                <Briefcase size={18} strokeWidth={2.2} />
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                  <path d="M9 3.5A1.5 1.5 0 0 0 7.5 5v1H4a2 2 0 0 0-2 2v3.5h20V8a2 2 0 0 0-2-2h-3.5V5A1.5 1.5 0 0 0 15 3.5H9zm0 1.5h6v1H9V5z" />
+                  <path d="M2 13v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6h-8v1.2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V13H2z" />
+                </svg>
               </span>
               <strong>320+</strong>
               <span>Projects Done</span>
             </div>
             <div className="rf-bz-result-stat">
               <span className="rf-bz-result-icon" aria-hidden="true">
-                <TrendingUp size={18} strokeWidth={2.2} />
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                  <rect x="3" y="15" width="3.5" height="6" rx="1" />
+                  <rect x="8.5" y="12" width="3.5" height="9" rx="1" />
+                  <rect x="14" y="13.5" width="3.5" height="7.5" rx="1" />
+                  <rect x="19" y="10" width="3.5" height="11" rx="1" />
+                  <path d="M3.5 11.8a1.1 1.1 0 0 1-.2-1.5l4.2-4.2a1.1 1.1 0 0 1 1.5 0l3.2 2.9 5.3-5.3H15a1 1 0 1 1 0-2h5.2a1 1 0 0 1 1 1V8a1 1 0 1 1-2 0V5.4l-6.1 6.1a1.1 1.1 0 0 1-1.5 0L8.4 8.6l-3.4 3.4a1.1 1.1 0 0 1-1.5-.2z" />
+                </svg>
               </span>
               <strong>95%</strong>
               <span>Success Rate</span>
