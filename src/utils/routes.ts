@@ -83,9 +83,11 @@ const PRETTY_TO_INTERNAL: Record<string, string> = {
   '/talent/proposals': '/proposals',
   '/talent/services': '/my-services',
   '/talent/orders': '/orders',
+  '/talent/refrica': '/refrica',
 
   '/agency/dashboard': '/dashboard',
   '/agency/jobs': '/jobs',
+  '/agency/refrica': '/refrica',
 
   '/scout/dashboard': '/dashboard',
   '/scout/jobs': '/jobs',
@@ -93,6 +95,9 @@ const PRETTY_TO_INTERNAL: Record<string, string> = {
   '/scout/telemetry': '/telemetry',
   '/scout/conversions': '/conversions',
   '/scout/introductions': '/introductions',
+  '/scout/refrica': '/refrica',
+
+  '/client/refrica': '/refrica',
 
   '/account/settings': '/settings',
   '/account/health': '/account-health',
@@ -151,6 +156,9 @@ export const toPrettyPath = (internalPath: string, activeRole?: string | null): 
         break;
       case '/orders':
         pretty = rk === 'client' || rk === 'talent' ? `/${rk}/orders` : undefined;
+        break;
+      case '/refrica':
+        pretty = `/${rk}/refrica`;
         break;
       default:
         break;

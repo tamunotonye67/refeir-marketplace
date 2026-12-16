@@ -293,8 +293,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
             id: 'ai',
             label: 'Refrica',
             icon: RefeirAiIcon,
-            path: '/ai-wizards',
-            match: ['/ai-wizards', '/ai-studios', '/ai-agents']
+            path: '/refrica',
+            match: ['/refrica', '/ai-wizards', '/ai-studios', '/ai-agents']
           }
         ])
   ];
@@ -1129,8 +1129,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   {activeRole !== 'CLIENT' && (
                     <button
                       type="button"
-                      className={`rf-rail-drawer-item ${isItemActive(['/ai-wizards', '/ai-studios', '/ai-agents']) ? 'is-active' : ''}`}
-                      onClick={() => go('/ai-wizards')}
+                      className={`rf-rail-drawer-item ${isItemActive(['/refrica', '/ai-wizards', '/ai-studios', '/ai-agents']) ? 'is-active' : ''}`}
+                      onClick={() => go('/refrica')}
                     >
                       <span className="rf-rail-drawer-item-left">
                         <RefeirAiIcon size={18} />
