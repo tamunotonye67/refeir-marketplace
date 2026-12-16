@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   BarChart2,
   Bookmark,
@@ -956,7 +957,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     const filtered = posts.filter(post => {
       if (viewFilter === 'YOUR_POSTS' && !post.isOwn) return false;
       if (viewFilter === 'SAVED' && !savedIds.includes(post.id)) return false;
-      if (viewFilter !== 'YOUR_POSTS' && selectedTag) {
+      if (viewFilter === 'ALL' && selectedTag) {
         const needle = selectedTag.toLowerCase();
         const tagHit = post.tags.some(t => t.toLowerCase() === needle);
         const textHit = post.text.toLowerCase().includes(needle);
@@ -1036,7 +1037,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       <button
         type="button"
         className={`rf-cn-util-pill rf-cn-util-icon ${viewFilter === 'SAVED' ? 'is-active' : ''}`}
-        onClick={() => setViewFilter(prev => (prev === 'SAVED' ? 'ALL' : 'SAVED'))}
+        onClick={() => {
+          setShowTopicsModal(false);
+          setViewFilter(prev => (prev === 'SAVED' ? 'ALL' : 'SAVED'));
+        }}
         aria-label="Saved Connect posts"
         title="Saved posts"
       >
@@ -1050,40 +1054,42 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       <div className="rf-cn-layout">
         {/* Main Feed Column */}
         <div className="rf-cn-main">
-          <div className="rf-cn-topbar">
-            <div className="rf-cn-tabs" role="tablist" aria-label="Connect feed views">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={!showTopicsModal && viewFilter === 'ALL'}
-                className={`rf-cn-tab ${!showTopicsModal && viewFilter === 'ALL' ? 'is-active' : ''}`}
-                onClick={() => {
-                  setShowTopicsModal(false);
-                  setSelectedTag(null);
-                  setViewFilter('ALL');
-                }}
-              >
-                <span>For you</span>
-              </button>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                aria-expanded={showTopicsModal}
-                className={`rf-cn-tab ${showTopicsModal ? 'is-active' : ''}`}
-                onClick={() => {
-                  setTopicSearch('');
-                  setShowTopicsModal(true);
-                }}
-              >
-                <Search size={15} />
-                <span>Topics</span>
-              </button>
+          {viewFilter !== 'SAVED' && (
+            <div className="rf-cn-topbar">
+              <div className="rf-cn-tabs" role="tablist" aria-label="Connect feed views">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!showTopicsModal && viewFilter === 'ALL'}
+                  className={`rf-cn-tab ${!showTopicsModal && viewFilter === 'ALL' ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setShowTopicsModal(false);
+                    setSelectedTag(null);
+                    setViewFilter('ALL');
+                  }}
+                >
+                  <span>For you</span>
+                </button>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={showTopicsModal}
+                  className={`rf-cn-tab ${showTopicsModal ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setTopicSearch('');
+                    setShowTopicsModal(true);
+                  }}
+                >
+                  <Search size={15} />
+                  <span>Topics</span>
+                </button>
+              </div>
+
+              {renderUtilityRow('rf-cn-utils-mobile')}
             </div>
+          )}
 
-            {renderUtilityRow('rf-cn-utils-mobile')}
-          </div>
-
-          {viewFilter !== 'YOUR_POSTS' && (
+          {viewFilter === 'ALL' && (
             <>
           {/* Post Composer */}
           <section
@@ -1650,13 +1656,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
             )}
           </section>
 
-          {(viewFilter !== 'ALL' || selectedTag) && (
+          {selectedTag && (
             <div className="rf-cn-filter-banner">
-              <span>
-                Showing{' '}
-                {viewFilter === 'SAVED' ? 'saved posts' : `#${selectedTag}`}
-                {selectedTag && viewFilter !== 'ALL' ? ` in #${selectedTag}` : ''}
-              </span>
+              <span>Showing #{selectedTag}</span>
               <button
                 type="button"
                 className="rf-cn-clear-btn"
@@ -1672,8 +1674,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
             </>
           )}
 
-          {/* Feed List / Your Posts Panel */}
-          <div className={viewFilter === 'YOUR_POSTS' ? 'rf-cn-yp-card' : 'rf-cn-feed'}>
+          {/* Feed List / Your Posts / Bookmarks Panel */}
+          <div className={viewFilter !== 'ALL' ? 'rf-cn-yp-card' : 'rf-cn-feed'}>
             {viewFilter === 'YOUR_POSTS' && (
               <div className="rf-cn-yp-tabs" role="tablist" aria-label="Sort your posts">
                 <button
@@ -1694,6 +1696,23 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 >
                   Trending
                 </button>
+              </div>
+            )}
+
+            {viewFilter === 'SAVED' && (
+              <div className="rf-cn-bm-head">
+                <button
+                  type="button"
+                  className="rf-cn-bm-back"
+                  aria-label="Back to Connect feed"
+                  onClick={() => setViewFilter('ALL')}
+                >
+                  <ArrowLeft size={18} />
+                </button>
+                <h2 className="rf-cn-bm-title">
+                  Bookmarks <span>({visiblePosts.length})</span>
+                </h2>
+                <span aria-hidden="true" />
               </div>
             )}
 
@@ -1726,6 +1745,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   >
                     New post
                   </button>
+                </div>
+              ) : viewFilter === 'SAVED' ? (
+                <div className="rf-cn-yp-empty">
+                  <Bookmark size={28} strokeWidth={1.6} className="rf-cn-bm-empty-icon" />
+                  <p className="rf-cn-yp-empty-title">You don&apos;t have any bookmarks</p>
+                  <p className="rf-cn-yp-empty-sub">
+                    Any posts that you bookmark will be found here.
+                  </p>
                 </div>
               ) : (
                 <div className="rf-cn-post" style={{ textAlign: 'center', padding: '2rem 1rem' }}>

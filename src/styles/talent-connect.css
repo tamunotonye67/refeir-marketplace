@@ -2790,3 +2790,48 @@
   }
 }
 
+.rf-cn-bm-head {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--rf-navy-border);
+}
+
+.rf-cn-bm-back {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.rf-cn-bm-back:hover {
+  background: var(--rf-bg-deep);
+}
+
+.rf-cn-bm-title {
+  margin: 0;
+  text-align: center;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+.rf-cn-bm-title span {
+  font-weight: 500;
+  color: var(--rf-slate-400);
+}
+
+.rf-cn-bm-empty-icon {
+  color: var(--rf-slate-400);
+  opacity: 0.72;
+  margin-bottom: 0.85rem;
+}
+
