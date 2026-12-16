@@ -8,6 +8,8 @@ interface TalentProfileWelcomeSplashProps {
   openProjectsCount?: number;
 }
 
+const LEFT_PORTRAIT_URL = '/images/talent-welcome-closeup.jpg';
+
 const PORTRAIT_URL =
   'https://images.unsplash.com/photo-1507152832244-10d45c7eda57?auto=format&fit=crop&w=700&q=80';
 
@@ -36,10 +38,10 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
       <div className="rf-tws-bg" aria-hidden="true" />
 
       <div className="rf-tws-grid">
-        {/* Left Card: Talent Portrait */}
+        {/* Left Card: Talent Portrait (alternate camera angle) */}
         <div className="rf-tws-card rf-tws-photo-card">
           <img
-            src={PORTRAIT_URL}
+            src={LEFT_PORTRAIT_URL}
             alt="Smiling software engineer on Refeir"
           />
         </div>
