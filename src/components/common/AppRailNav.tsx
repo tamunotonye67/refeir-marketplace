@@ -12,7 +12,6 @@ import {
   Download,
   FileText,
   HelpCircle,
-  Home,
   Lightbulb,
   Lock,
   LogOut,
@@ -31,7 +30,7 @@ import {
   Sun,
   TrendingUp,
   Trophy,
-  User,
+  CircleUserRound,
   Users,
   Wallet,
   X,
@@ -45,6 +44,29 @@ import { UserRole } from '../../types';
 import { RefeirAiIcon } from './RefeirAiIcon';
 import { RefeirLogo } from './RefeirLogo';
 import '../../styles/app-rail.css';
+
+
+const ModernHomeIcon: React.FC<{ size?: number; strokeWidth?: number; className?: string }> = ({
+  size = 18,
+  strokeWidth = 1.75,
+  className = ''
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M3 10.6 10.75 3.6a1.9 1.9 0 0 1 2.5 0L21 10.6v8.2A2.2 2.2 0 0 1 18.8 21H5.2A2.2 2.2 0 0 1 3 18.8v-8.2Z" />
+    <path d="M9.5 21v-5.5a2.5 2.5 0 0 1 5 0V21" />
+  </svg>
+);
 
 interface AppRailNavProps {
   currentPath: string;
@@ -301,7 +323,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
 
   const navItems = [
     { id: 'search', label: 'Search', icon: Search, path: '/marketplace', match: ['/marketplace'] },
-    { id: 'home', label: homeLabel, icon: Home, path: homePath, match: homeMatch },
+    { id: 'home', label: homeLabel, icon: ModernHomeIcon, path: homePath, match: homeMatch },
     {
       id: 'messages',
       label: 'Chats',
@@ -894,7 +916,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   onClick={() => go('/account/profile')}
                 >
                   <span className="rf-rail-drawer-item-left">
-                    <User size={18} />
+                    <CircleUserRound size={18} />
                     <span>My profile</span>
                   </span>
                 </button>
@@ -1328,7 +1350,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     onClick={() => go(homePath)}
                   >
                     <span className="rf-rail-drawer-item-left">
-                      <Home size={18} />
+                      <ModernHomeIcon size={18} />
                       <span>{homeLabel}</span>
                     </span>
                   </button>
@@ -1644,7 +1666,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                 title="My profile"
               >
                 <span className="rf-rail-item-icon">
-                  <User size={17} strokeWidth={basePath.startsWith('/account/profile') ? 2.15 : 1.75} />
+                  <CircleUserRound size={17} strokeWidth={basePath.startsWith('/account/profile') ? 2.15 : 1.75} />
                 </span>
               </button>
               <button
@@ -1781,7 +1803,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   aria-current={basePath.startsWith('/account/profile') ? 'page' : undefined}
                 >
                   <span className="rf-rail-exp-row-left">
-                    <User size={17} strokeWidth={basePath.startsWith('/account/profile') ? 2.15 : 1.75} />
+                    <CircleUserRound size={17} strokeWidth={basePath.startsWith('/account/profile') ? 2.15 : 1.75} />
                     <span>My profile</span>
                   </span>
                 </button>
@@ -2031,7 +2053,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           <div className="rf-rail-pop-list">
             <button type="button" className="rf-rail-pop-item" onClick={() => go('/account/profile')}>
               <span className="rf-rail-pop-item-left">
-                <User size={16} />
+                <CircleUserRound size={16} />
                 <span>My profile</span>
               </span>
             </button>
@@ -2585,7 +2607,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       className={`rf-rail-notif-icon ${isBrandIcon ? 'is-brand' : ''}`}
                       aria-hidden="true"
                     >
-                      {isBrandIcon ? 'Re' : <User size={18} strokeWidth={1.6} />}
+                      {isBrandIcon ? 'Re' : <CircleUserRound size={18} strokeWidth={1.6} />}
                     </span>
 
                     <div className="rf-rail-notif-content">
