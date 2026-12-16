@@ -1095,14 +1095,69 @@
   }
 }
 
-.rf-cn-carousel-next {
+.rf-cn-carousel-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0.15rem;
+  width: 72px;
+  pointer-events: none;
+  z-index: 2;
+  backdrop-filter: blur(4.5px);
+  -webkit-backdrop-filter: blur(4.5px);
+  transition: opacity 180ms ease;
+}
+
+.rf-cn-carousel-fade.is-right {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.45) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
+}
+
+.rf-cn-carousel-fade.is-left {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.45) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
+}
+
+[data-theme="dark"] .rf-cn-carousel-fade.is-right {
+  background: linear-gradient(
+    to left,
+    rgba(11, 15, 25, 0.9) 0%,
+    rgba(11, 15, 25, 0.45) 45%,
+    rgba(11, 15, 25, 0) 100%
+  );
+}
+
+[data-theme="dark"] .rf-cn-carousel-fade.is-left {
+  background: linear-gradient(
+    to right,
+    rgba(11, 15, 25, 0.9) 0%,
+    rgba(11, 15, 25, 0.45) 45%,
+    rgba(11, 15, 25, 0) 100%
+  );
+}
+
+.rf-cn-carousel-next,
+.rf-cn-carousel-prev {
   display: none;
 }
 
 @media (min-width: 640px) {
-  .rf-cn-carousel-next {
+  .rf-cn-carousel-next,
+  .rf-cn-carousel-prev {
     position: absolute;
-    right: -12px;
     top: 50%;
     transform: translateY(-50%);
     width: 34px;
@@ -1116,7 +1171,21 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 2;
+    z-index: 3;
+    transition: transform 130ms ease, background-color 130ms ease;
+  }
+
+  .rf-cn-carousel-next {
+    right: -12px;
+  }
+
+  .rf-cn-carousel-prev {
+    left: -12px;
+  }
+
+  .rf-cn-carousel-next:hover,
+  .rf-cn-carousel-prev:hover {
+    background: var(--rf-bg-deep);
   }
 }
 

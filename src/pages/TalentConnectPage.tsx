@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Ghost,
   Hash,
@@ -462,8 +463,26 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [mutedVideo, setMutedVideo] = useState(true);
   const [showChallengesModal, setShowChallengesModal] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [carouselCanScrollLeft, setCarouselCanScrollLeft] = useState(false);
+  const [carouselCanScrollRight, setCarouselCanScrollRight] = useState(true);
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
+
+  const updateCarouselEdges = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    setCarouselCanScrollLeft(el.scrollLeft > 4);
+    setCarouselCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  React.useEffect(() => {
+    const raf = window.requestAnimationFrame(updateCarouselEdges);
+    window.addEventListener('resize', updateCarouselEdges);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateCarouselEdges);
+    };
+  }, [topicsCollapsed]);
   const composerRef = useRef<HTMLElement | null>(null);
   const emojiWrapRef = useRef<HTMLDivElement | null>(null);
   const tagPickerWrapRef = useRef<HTMLDivElement | null>(null);
@@ -946,9 +965,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     });
   }, [posts, viewFilter, savedIds, selectedTag]);
 
-  const scrollCarousel = () => {
+  const scrollCarousel = (dir: 'left' | 'right' = 'right') => {
     if (!carouselRef.current) return;
-    carouselRef.current.scrollBy({ left: 260, behavior: 'smooth' });
+    carouselRef.current.scrollBy({ left: dir === 'left' ? -280 : 280, behavior: 'smooth' });
   };
 
   const startChallengeEntry = (tag: string) => {
@@ -1522,7 +1541,11 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
             {!topicsCollapsed && (
               <div className="rf-cn-carousel-wrap" style={{ marginTop: '0.55rem' }}>
-                <div className="rf-cn-carousel" ref={carouselRef}>
+                <div
+                  className="rf-cn-carousel"
+                  ref={carouselRef}
+                  onScroll={updateCarouselEdges}
+                >
                   {SUGGESTED_TOPICS.map(topic => (
                     <button
                       key={topic.id}
@@ -1571,14 +1594,34 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     </button>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  className="rf-cn-carousel-next"
-                  onClick={scrollCarousel}
-                  aria-label="Scroll suggested topics"
-                >
-                  <ChevronRight size={16} />
-                </button>
+
+                {carouselCanScrollLeft && (
+                  <>
+                    <div className="rf-cn-carousel-fade is-left" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="rf-cn-carousel-prev"
+                      onClick={() => scrollCarousel('left')}
+                      aria-label="Scroll suggested topics left"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                  </>
+                )}
+
+                {carouselCanScrollRight && (
+                  <>
+                    <div className="rf-cn-carousel-fade is-right" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="rf-cn-carousel-next"
+                      onClick={() => scrollCarousel('right')}
+                      aria-label="Scroll suggested topics right"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </section>
