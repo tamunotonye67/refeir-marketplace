@@ -848,6 +848,8 @@ export const App: React.FC = () => {
     basePath === '/investors' ||
     basePath === '/affiliates' ||
     basePath === '/scouts' ||
+    basePath === '/business' ||
+    basePath === '/enterprise' ||
     basePath === '/help' ||
     basePath === '/help/two-step-reset';
 
