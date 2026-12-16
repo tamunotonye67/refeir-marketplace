@@ -972,9 +972,10 @@
 
 .rf-cn-topic-desc {
   margin: 0.5rem 0 0;
-  font-size: 0.88rem;
-  line-height: 1.42;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.94);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
