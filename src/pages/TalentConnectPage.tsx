@@ -478,6 +478,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   }, [topicsCollapsed]);
   const composerRef = useRef<HTMLElement | null>(null);
   const emojiWrapRef = useRef<HTMLDivElement | null>(null);
+  const emojiPopoverRef = useRef<HTMLDivElement | null>(null);
   const tagPickerWrapRef = useRef<HTMLDivElement | null>(null);
   const tagModalInputRef = useRef<HTMLInputElement | null>(null);
   const topicSearchRef = useRef<HTMLInputElement | null>(null);
@@ -500,7 +501,12 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   React.useEffect(() => {
     const onDocDown = (e: MouseEvent) => {
-      if (emojiWrapRef.current && !emojiWrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        emojiWrapRef.current &&
+        !emojiWrapRef.current.contains(target) &&
+        (!emojiPopoverRef.current || !emojiPopoverRef.current.contains(target))
+      ) {
         setShowEmojiPicker(false);
       }
       if (tagPickerWrapRef.current && !tagPickerWrapRef.current.contains(e.target as Node)) {
@@ -1093,6 +1099,29 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 }}
                 rows={showPollBuilder ? 1 : 2}
               />
+
+              {showEmojiPicker && (
+                <div
+                  ref={emojiPopoverRef}
+                  className="rf-cn-emoji-popover"
+                  role="listbox"
+                  aria-label="Pick emoji"
+                >
+                  {SAFE_EMOJIS.map(em => (
+                    <button
+                      key={em}
+                      type="button"
+                      className="rf-cn-emoji-btn"
+                      onClick={() => {
+                        setDraftText(prev => `${prev}${em}`);
+                        setShowEmojiPicker(false);
+                      }}
+                    >
+                      {em}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {(composerExpanded ||
@@ -1446,24 +1475,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   >
                     <Smile size={17} />
                   </button>
-
-                  {showEmojiPicker && (
-                    <div className="rf-cn-emoji-popover" role="listbox" aria-label="Pick emoji">
-                      {SAFE_EMOJIS.map(em => (
-                        <button
-                          key={em}
-                          type="button"
-                          className="rf-cn-emoji-btn"
-                          onClick={() => {
-                            setDraftText(prev => `${prev}${em}`);
-                            setShowEmojiPicker(false);
-                          }}
-                        >
-                          {em}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 <span className="rf-cn-tool-divider" aria-hidden="true" />

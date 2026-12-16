@@ -299,6 +299,7 @@
 }
 
 .rf-cn-composer-top {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -506,8 +507,8 @@
 
 .rf-cn-emoji-popover {
   position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
+  top: calc(100% - 10px);
+  left: 3.1rem;
   width: min(252px, calc(100vw - 2rem));
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -518,6 +519,14 @@
   background: var(--rf-bg-card);
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
   z-index: 40;
+}
+
+@media (max-width: 480px) {
+  .rf-cn-emoji-popover {
+    left: 0;
+    top: calc(100% - 6px);
+    width: min(252px, 100%);
+  }
 }
 
 .rf-cn-emoji-btn {
