@@ -793,6 +793,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           onMouseEnter={() => handleMouseEnter('journey')}
                           onMouseLeave={handleMouseLeave}
                         >
+                          {renderNavFlyoutItem(<Compass size={15} />, 'Connect', 'Talent Connect home workspace', () => handleLinkClick('/connect'))}
+                          {renderNavFlyoutItem(<Briefcase size={15} />, 'Job Feeds', 'Browse live client job feeds', () => handleLinkClick('/jobs'))}
                           {renderNavFlyoutItem(<FolderKanban size={15} />, 'Orders', 'Active milestones & deliverables', () => handleLinkClick('/orders'))}
                           {renderNavFlyoutItem(<Layers size={15} />, 'Gigs', 'Manage published service packages', () => handleLinkClick('/my-services'))}
                           {renderNavFlyoutItem(<User size={15} />, 'Profile', 'Public portfolio & skills bio', () => handleLinkClick('/profile'))}
@@ -3431,8 +3433,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       </button>
                       {mobileExpandedSection === 'journey' && (
                         <div className="rf-mobile-nav-subitems">
-                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/talent'); }} className="rf-mobile-nav-sublink">Orders</button>
-                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/talent'); }} className="rf-mobile-nav-sublink">Gigs</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/connect'); }} className="rf-mobile-nav-sublink">Connect</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-sublink">Job Feeds</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/orders'); }} className="rf-mobile-nav-sublink">Orders</button>
+                          <button onClick={() => { setShowMobileDrawer(false); onNavigate('/my-services'); }} className="rf-mobile-nav-sublink">Gigs</button>
                           <button onClick={() => { setShowMobileDrawer(false); onNavigate('/profile'); }} className="rf-mobile-nav-sublink">Profile</button>
                           <button onClick={() => { setShowMobileDrawer(false); onNavigate('/wallet'); }} className="rf-mobile-nav-sublink">Earnings</button>
                         </div>
@@ -3907,7 +3911,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
           setShowSignupModal(false);
         }}
         onSuccess={role => {
-          onNavigate(role === 'ADMIN' ? '/admin' : role === 'CLIENT' ? '/dashboards' : '/jobs');
+          onNavigate(role === 'ADMIN' ? '/admin' : role === 'CLIENT' ? '/dashboards' : role === 'TALENT' ? '/connect' : '/jobs');
         }}
         onNavigate={onNavigate}
       />

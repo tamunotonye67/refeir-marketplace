@@ -120,7 +120,14 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
   const contractsPath = '/orders';
 
-  const homePath = activeRole === 'CLIENT' ? '/dashboards' : '/jobs';
+  const homePath = activeRole === 'CLIENT' ? '/dashboards' : activeRole === 'TALENT' ? '/connect' : '/jobs';
+  const homeLabel = activeRole === 'TALENT' ? 'Connect' : 'Home';
+  const homeMatch =
+    activeRole === 'CLIENT'
+      ? ['/dashboards', '/']
+      : activeRole === 'TALENT'
+        ? ['/connect', '/']
+        : ['/jobs', '/job-board', '/'];
 
   const prospectsLabel =
     activeRole === 'CLIENT' ? 'Jobs' : activeRole === 'SCOUT' ? 'Network' : 'Gigs';
@@ -149,6 +156,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
               { label: 'Team & roster', path: '/account/profile' }
             ]
           : [
+              { label: 'Job Feeds', path: '/jobs' },
               { label: 'Proposals and offers', path: '/proposals' },
               { label: 'Saved job posts', path: '/jobs?tab=saved' },
               { label: 'My services', path: '/my-services' }
@@ -202,9 +210,24 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
             { label: 'Taxes', path: '/wallet?tab=taxes' }
           ];
 
+  const prospectsMatch = [
+    '/post-job',
+    '/hiring',
+    '/timesheets',
+    '/work-diaries',
+    '/proposals',
+    '/my-services',
+    '/scout-links',
+    '/dashboard',
+    '/dashboard/talent',
+    '/dashboard/scout',
+    '/dashboards',
+    ...(activeRole === 'TALENT' ? ['/jobs', '/job-board'] : [])
+  ];
+
   const navItems = [
     { id: 'search', label: 'Search', icon: Search, path: '/marketplace', match: ['/marketplace'] },
-    { id: 'home', label: 'Home', icon: Home, path: homePath, match: activeRole === 'CLIENT' ? ['/dashboards'] : ['/jobs', '/job-board'] },
+    { id: 'home', label: homeLabel, icon: Home, path: homePath, match: homeMatch },
     {
       id: 'messages',
       label: 'Chats',
@@ -218,7 +241,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
       label: prospectsLabel,
       icon: TrendingUp,
       path: prospectsLinks[0].path,
-      match: ['/post-job', '/hiring', '/timesheets', '/work-diaries', '/proposals', '/my-services', '/scout-links', '/dashboard', '/dashboard/talent', '/dashboard/scout', '/dashboards']
+      match: prospectsMatch
     },
     {
       id: 'deals',
@@ -815,7 +838,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                             switchRole(role);
                             setMobileDrawerOpen(false);
                             setMobileAccountView(false);
-                            onNavigate(role === 'CLIENT' ? '/post-job' : '/jobs');
+                            onNavigate(role === 'CLIENT' ? '/post-job' : role === 'TALENT' ? '/connect' : '/jobs');
                           }}
                         >
                           <span className={`rf-rail-account-badge ${badgeClass}`}>
@@ -960,12 +983,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
 
                   <button
                     type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(activeRole === 'CLIENT' ? ['/dashboards'] : ['/jobs', '/job-board']) ? 'is-active' : ''}`}
+                    className={`rf-rail-drawer-item ${isItemActive(homeMatch) ? 'is-active' : ''}`}
                     onClick={() => go(homePath)}
                   >
                     <span className="rf-rail-drawer-item-left">
                       <Home size={18} />
-                      <span>Home</span>
+                      <span>{homeLabel}</span>
                     </span>
                   </button>
 
@@ -987,7 +1010,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                 <div className="rf-rail-drawer-group is-spaced">
                   <button
                     type="button"
-                    className={`rf-rail-drawer-item ${isItemActive(['/proposals', '/my-services', '/scout-links']) ? 'is-active' : ''}`}
+                    className={`rf-rail-drawer-item ${isItemActive(prospectsMatch) ? 'is-active' : ''}`}
                     onClick={() => setMobileAccordion(v => (v === 'gigs' ? null : 'gigs'))}
                     aria-expanded={mobileAccordion === 'gigs'}
                   >
@@ -1629,7 +1652,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({ currentPath, onNavigate 
                       onClick={() => {
                         switchRole(role);
                         setOpenMenu(null);
-                        onNavigate(role === 'CLIENT' ? '/post-job' : '/jobs');
+                        onNavigate(role === 'CLIENT' ? '/post-job' : role === 'TALENT' ? '/connect' : '/jobs');
                       }}
                     >
                       <span className={`rf-rail-account-badge ${badgeClass}`}>

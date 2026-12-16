@@ -15,6 +15,7 @@ import { CountriesPage } from './pages/CountriesPage';
 import { TalentProfilePage } from './pages/TalentProfilePage';
 import { ScoutProfilePage } from './pages/ScoutProfilePage';
 import { JobBoardPage } from './pages/JobBoardPage';
+import { TalentConnectPage } from './pages/TalentConnectPage';
 import { ScoutDashboard } from './pages/ScoutDashboard';
 import { TalentDashboard } from './pages/TalentDashboard';
 import { ClientHomeView } from './components/client/ClientHomeView';
@@ -325,11 +326,11 @@ export const App: React.FC = () => {
         if (currentUser.active_role === 'CLIENT') {
           return <ClientHomeView onNavigate={navigate} />;
         }
-        return <JobBoardPage onNavigate={navigate} />;
+        return <JobBoardPage onNavigate={navigate} currentPath={currentPath} />;
       case '/jobs':
       case '/job-board':
         if (!currentUser) {
-          return <AuthGateWall pageName="Open Jobs" roleRequired="Talent" onNavigate={navigate} />;
+          return <AuthGateWall pageName="Job Feeds" roleRequired="Talent" onNavigate={navigate} />;
         }
         if (currentUser.active_role === 'CLIENT') {
           if (window.location.pathname !== '/dashboards') {
@@ -337,7 +338,16 @@ export const App: React.FC = () => {
           }
           return <ClientHomeView onNavigate={navigate} />;
         }
-        return <JobBoardPage onNavigate={navigate} />;
+        return <JobBoardPage onNavigate={navigate} currentPath={currentPath} />;
+      case '/connect':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Connect" roleRequired="Talent" onNavigate={navigate} />;
+        }
+        if (currentUser.active_role === 'CLIENT') {
+          navigate('/dashboards');
+          return null;
+        }
+        return <TalentConnectPage onNavigate={navigate} />;
       case '/dashboard':
         if (!currentUser) {
           return <AuthGateWall pageName="Dashboard" onNavigate={navigate} />;
@@ -560,7 +570,7 @@ export const App: React.FC = () => {
               } else if (initialRole === 'CLIENT' && hasPendingPricingBrief()) {
                 navigate('/post-job');
               } else {
-                navigate(initialRole === 'CLIENT' ? '/dashboards' : '/jobs');
+                navigate(initialRole === 'CLIENT' ? '/dashboards' : initialRole === 'TALENT' ? '/connect' : '/jobs');
               }
             }}
           />
@@ -574,13 +584,17 @@ export const App: React.FC = () => {
             }
             return <ClientHomeView onNavigate={navigate} />;
           }
-          return <JobBoardPage onNavigate={navigate} />;
+          if (currentUser.active_role === 'TALENT') {
+            return <TalentConnectPage onNavigate={navigate} />;
+          }
+          return <JobBoardPage onNavigate={navigate} currentPath={currentPath} />;
         }
         return (
           <AuthGateWall
             pageName="Refeir Account"
             initialTab="LOGIN"
             onNavigate={navigate}
+            onSuccess={() => navigate('/')}
           />
         );
       case '/admin-login':
@@ -698,7 +712,10 @@ export const App: React.FC = () => {
             }
             return <ClientHomeView onNavigate={navigate} />;
           }
-          return <JobBoardPage onNavigate={navigate} />;
+          if (currentUser.active_role === 'TALENT') {
+            return <TalentConnectPage onNavigate={navigate} />;
+          }
+          return <JobBoardPage onNavigate={navigate} currentPath={currentPath} />;
         }
         return (
           <HomePage

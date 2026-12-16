@@ -53,6 +53,7 @@ import confetti from 'canvas-confetti';
 
 interface JobBoardPageProps {
   onNavigate: (path: string) => void;
+  currentPath?: string;
 }
 
 interface JobFilters {
@@ -102,7 +103,7 @@ function countActiveFilters(f: JobFilters): number {
   );
 }
 
-export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
+export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate, currentPath }) => {
   const { currentUser, login } = useAuth();
   const {
     jobsList,
@@ -127,7 +128,18 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
   const reactionsStorageKey = `refeir_job_reactions_${userKey}`;
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [feedTab, setFeedTab] = useState<FeedTab>('BEST_MATCHES');
+  const [feedTab, setFeedTab] = useState<FeedTab>(() => {
+    try {
+      const query =
+        currentPath && currentPath.includes('?')
+          ? currentPath.slice(currentPath.indexOf('?'))
+          : window.location.search;
+      const tab = new URLSearchParams(query).get('tab');
+      return tab === 'saved' || tab === 'pinned' ? 'PINNED' : 'BEST_MATCHES';
+    } catch {
+      return 'BEST_MATCHES';
+    }
+  });
   const [showArchivedInvites, setShowArchivedInvites] = useState(false);
   const [pinnedJobIds, setPinnedJobIds] = useState<string[]>(() => {
     try {
@@ -195,6 +207,21 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate }) => {
       return next;
     });
   };
+
+  useEffect(() => {
+    try {
+      const query =
+        currentPath && currentPath.includes('?')
+          ? currentPath.slice(currentPath.indexOf('?'))
+          : window.location.search;
+      const tab = new URLSearchParams(query).get('tab');
+      if (tab === 'saved' || tab === 'pinned') {
+        setFeedTab('PINNED');
+      } else if (currentPath !== undefined) {
+        setFeedTab(prev => (prev === 'PINNED' ? 'BEST_MATCHES' : prev));
+      }
+    } catch {}
+  }, [currentPath]);
 
   useEffect(() => {
     const syncPrefs = () => {

@@ -45,6 +45,7 @@ const STATIC_PRETTY: Record<string, string> = {
   '/talents': '/client/talents',
   '/client-referrals': '/client/partners',
   // talent workspace
+  '/connect': '/talent/connect',
   '/proposals': '/talent/proposals',
   '/my-services': '/talent/services',
   // scout workspace
@@ -75,7 +76,9 @@ const PRETTY_TO_INTERNAL: Record<string, string> = {
   '/client/dashboard': '/dashboards',
   '/client/orders': '/orders',
 
+  '/talent/connect': '/connect',
   '/talent/dashboard': '/dashboard',
+  '/talent/job-feeds': '/jobs',
   '/talent/jobs': '/jobs',
   '/talent/proposals': '/proposals',
   '/talent/services': '/my-services',
@@ -122,10 +125,23 @@ export const toPrettyPath = (internalPath: string, activeRole?: string | null): 
 
   if (rk) {
     switch (base) {
+      case '/':
+        pretty =
+          rk === 'client'
+            ? '/client/dashboard'
+            : rk === 'talent'
+              ? '/talent/connect'
+              : `/${rk}/jobs`;
+        break;
       case '/dashboards':
       case '/jobs':
       case '/job-board':
-        pretty = rk === 'client' ? '/client/dashboard' : `/${rk}/jobs`;
+        pretty =
+          rk === 'client'
+            ? '/client/dashboard'
+            : rk === 'talent'
+              ? '/talent/job-feeds'
+              : `/${rk}/jobs`;
         break;
       case '/dashboard':
       case '/dashboard/client':
