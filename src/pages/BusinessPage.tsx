@@ -479,16 +479,15 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="rf-bz-newsletter-col" aria-label="Newsletter signup">
-            <div className="rf-bz-newsletter-spotlight">
-              <div className="rf-bz-spotlight-media">
-                <img
-                  src="/images/business-breeze-portrait.jpg"
-                  alt="Remote software engineer relaxing in the coastal breeze"
-                  loading="lazy"
-                />
-                <span className="rf-bz-spotlight-pill">Build from anywhere · Hire globally</span>
-              </div>
+            <div className="rf-bz-ledge-figure">
+              <img
+                src="/images/business-eyeglasses-ledge.png"
+                alt="Tech lead wearing eyeglasses resting his hands on the Stay Ahead card"
+                loading="lazy"
+              />
+            </div>
 
+            <div className="rf-bz-newsletter-spotlight">
               <div className="rf-bz-spotlight-body">
                 <div className="rf-bz-newsletter-left">
                   <div className="rf-bz-newsletter-icon" aria-hidden="true">
