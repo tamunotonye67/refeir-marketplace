@@ -473,6 +473,125 @@
   color: #ffffff;
 }
 
+/* Compact Team Preview & Savings Hint */
+.rf-bd-team-preview {
+  border-radius: 16px;
+  border: 1px solid #e2eae3;
+  background: #f8fbf9;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+[data-theme='dark'] .rf-bd-team-preview {
+  background: #0f2317;
+  border-color: rgba(163, 245, 91, 0.2);
+}
+
+.rf-bd-team-preview-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rf-bd-team-preview-head span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2e7d32;
+}
+
+[data-theme='dark'] .rf-bd-team-preview-head span {
+  color: #a3f55b;
+}
+
+.rf-bd-team-preview-head strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0b1f11;
+}
+
+[data-theme='dark'] .rf-bd-team-preview-head strong {
+  color: #ffffff;
+}
+
+.rf-bd-sample-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rf-bd-sample-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2eae3;
+  min-width: 0;
+}
+
+[data-theme='dark'] .rf-bd-sample-person {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(163, 245, 91, 0.16);
+}
+
+.rf-bd-sample-person img {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.rf-bd-sample-person div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rf-bd-sample-person strong {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0b1f11;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-theme='dark'] .rf-bd-sample-person strong {
+  color: #ffffff;
+}
+
+.rf-bd-sample-person span {
+  font-size: 0.72rem;
+  color: #526356;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-theme='dark'] .rf-bd-sample-person span {
+  color: #cbd5e1;
+}
+
+.rf-bd-savings-hint {
+  font-size: 0.84375rem;
+  line-height: 1.5;
+  color: #2e7d32;
+  background: rgba(46, 125, 50, 0.08);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+
+[data-theme='dark'] .rf-bd-savings-hint {
+  color: #a3f55b;
+  background: rgba(163, 245, 91, 0.1);
+}
+
 /* Summary & Auth Gate Card */
 .rf-bd-summary-card,
 .rf-bd-auth-card,
@@ -686,7 +805,8 @@
     font-size: clamp(1.5rem, 6.8vw, 1.85rem);
   }
 
-  .rf-bd-option-grid {
+  .rf-bd-option-grid,
+  .rf-bd-sample-people {
     grid-template-columns: minmax(0, 1fr);
   }
 
