@@ -4,6 +4,7 @@ import {
   Award,
   BarChart2,
   Bookmark,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -15,6 +16,7 @@ import {
   MoreHorizontal,
   Pause,
   Play,
+  Plus,
   Repeat2,
   Search,
   Share,
@@ -195,14 +197,20 @@ const TRENDING_TOPICS = [
   {
     tag: 'creativegiftguide',
     desc: 'Creatives know what creatives want. Share your picks.',
+    contributors: '484',
+    posts: 84,
   },
   {
     tag: 'holidaydesign',
     desc: 'Tis the season. Show us your festive work!',
+    contributors: '1.3k',
+    posts: 411,
   },
   {
     tag: '2027goals',
     desc: "Tell us what you're going after in 2027.",
+    contributors: '323',
+    posts: 68,
   },
 ];
 
@@ -380,11 +388,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const initials =
     `${currentUser?.first_name?.charAt(0) || ''}${currentUser?.last_name?.charAt(0) || ''}`.toUpperCase() || 'R';
 
-  const [topTab, setTopTab] = useState<'FOR_YOU' | 'TOPICS'>('FOR_YOU');
   const [viewFilter, setViewFilter] = useState<'ALL' | 'YOUR_POSTS' | 'SAVED'>('ALL');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [showTopicsModal, setShowTopicsModal] = useState(false);
   const [topicSearch, setTopicSearch] = useState('');
   const [topicsCollapsed, setTopicsCollapsed] = useState(false);
+  const [followedTopics, setFollowedTopics] = useState<string[]>(() =>
+    loadStored(`refeir_connect_followed_topics_${userKey}`, [])
+  );
 
   const [posts, setPosts] = useState<ConnectPost[]>(() =>
     loadStored(`refeir_connect_posts_${userKey}`, INITIAL_POSTS)
@@ -441,6 +452,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLElement | null>(null);
   const emojiWrapRef = useRef<HTMLDivElement | null>(null);
+  const topicSearchRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const tasteInputARef = useRef<HTMLInputElement | null>(null);
   const tasteInputBRef = useRef<HTMLInputElement | null>(null);
@@ -471,9 +483,27 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
         setShowAiStarters(false);
       }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowTopicsModal(false);
+        setShowChallengesModal(false);
+        setLightboxImage(null);
+        setShowEmojiPicker(false);
+      }
+    };
     document.addEventListener('mousedown', onDocDown);
-    return () => document.removeEventListener('mousedown', onDocDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocDown);
+      document.removeEventListener('keydown', onKey);
+    };
   }, []);
+
+  React.useEffect(() => {
+    if (!showTopicsModal) return;
+    const t = window.setTimeout(() => topicSearchRef.current?.focus(), 40);
+    return () => window.clearTimeout(t);
+  }, [showTopicsModal]);
 
   const dailyBoostLimit = 2;
   const boostsRemaining = Math.max(0, dailyBoostLimit - boostedIds.length);
@@ -712,12 +742,45 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setPlayingVideoId(prev => (prev === postId ? null : postId));
   };
 
-  const allTopicTags = useMemo(() => {
-    const set = new Set<string>();
-    posts.forEach(p => p.tags.forEach(t => set.add(t)));
-    TRENDING_TOPICS.forEach(t => set.add(t.tag));
-    return Array.from(set);
-  }, [posts]);
+  const topicDirectory = useMemo(() => {
+    const trendMap = new Map(
+      TRENDING_TOPICS.map(t => [t.tag.toLowerCase(), { contributors: t.contributors, posts: t.posts }])
+    );
+    const seen = new Set<string>();
+    const list: { tag: string; contributors: string; posts: number }[] = [];
+    TRENDING_TOPICS.forEach(t => {
+      seen.add(t.tag.toLowerCase());
+      list.push({ tag: t.tag, contributors: t.contributors, posts: t.posts });
+    });
+    posts.forEach(p => {
+      p.tags.forEach(tag => {
+        const key = tag.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        const match = trendMap.get(key);
+        list.push({
+          tag,
+          contributors: match?.contributors || '140',
+          posts: match?.posts || posts.filter(x => x.tags.includes(tag)).length * 18,
+        });
+      });
+    });
+    const q = topicSearch.trim().toLowerCase();
+    if (!q) return list.slice(0, 3);
+    return list.filter(item => item.tag.toLowerCase().includes(q));
+  }, [posts, topicSearch]);
+
+  const toggleFollowTopic = (tag: string) => {
+    const exists = followedTopics.includes(tag);
+    const next = exists ? followedTopics.filter(t => t !== tag) : [...followedTopics, tag];
+    setFollowedTopics(next);
+    persist(`refeir_connect_followed_topics_${userKey}`, next);
+    showToast(
+      exists ? 'Topic removed' : 'Topic followed',
+      exists ? `Unfollowed #${tag}` : `Added #${tag} to your Connect topics`,
+      'INFO'
+    );
+  };
 
   const visiblePosts = useMemo(() => {
     return posts.filter(post => {
@@ -729,15 +792,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
         const textHit = post.text.toLowerCase().includes(needle);
         if (!tagHit && !textHit) return false;
       }
-      if (topTab === 'TOPICS' && topicSearch.trim()) {
-        const q = topicSearch.trim().toLowerCase();
-        const inTags = post.tags.some(t => t.toLowerCase().includes(q));
-        const inText = post.text.toLowerCase().includes(q) || post.author.toLowerCase().includes(q);
-        if (!inTags && !inText) return false;
-      }
       return true;
     });
-  }, [posts, viewFilter, savedIds, selectedTag, topTab, topicSearch]);
+  }, [posts, viewFilter, savedIds, selectedTag]);
 
   const scrollCarousel = () => {
     if (!carouselRef.current) return;
@@ -802,18 +859,25 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               <button
                 type="button"
                 role="tab"
-                aria-selected={topTab === 'FOR_YOU'}
-                className={`rf-cn-tab ${topTab === 'FOR_YOU' ? 'is-active' : ''}`}
-                onClick={() => setTopTab('FOR_YOU')}
+                aria-selected={!showTopicsModal}
+                className={`rf-cn-tab ${!showTopicsModal ? 'is-active' : ''}`}
+                onClick={() => {
+                  setShowTopicsModal(false);
+                  setSelectedTag(null);
+                  setViewFilter('ALL');
+                }}
               >
                 <span>For you</span>
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={topTab === 'TOPICS'}
-                className={`rf-cn-tab ${topTab === 'TOPICS' ? 'is-active' : ''}`}
-                onClick={() => setTopTab('TOPICS')}
+                aria-haspopup="dialog"
+                aria-expanded={showTopicsModal}
+                className={`rf-cn-tab ${showTopicsModal ? 'is-active' : ''}`}
+                onClick={() => {
+                  setTopicSearch('');
+                  setShowTopicsModal(true);
+                }}
               >
                 <Search size={15} />
                 <span>Topics</span>
@@ -822,40 +886,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
             {renderUtilityRow('rf-cn-utils-mobile')}
           </div>
-
-          {topTab === 'TOPICS' && (
-            <div className="rf-cn-topics-panel">
-              <div className="rf-cn-topic-search-wrap">
-                <Search size={15} className="rf-cn-topic-search-icon" />
-                <input
-                  type="search"
-                  className="rf-cn-topic-search"
-                  placeholder="Search topics, hashtags, or creators..."
-                  value={topicSearch}
-                  onChange={e => setTopicSearch(e.target.value)}
-                />
-              </div>
-              <div className="rf-cn-topic-chips">
-                <button
-                  type="button"
-                  className={`rf-cn-chip ${!selectedTag ? 'is-active' : ''}`}
-                  onClick={() => setSelectedTag(null)}
-                >
-                  All topics
-                </button>
-                {allTopicTags.map(tag => (
-                  <button
-                    key={tag}
-                    type="button"
-                    className={`rf-cn-chip ${selectedTag === tag ? 'is-active' : ''}`}
-                    onClick={() => setSelectedTag(prev => (prev === tag ? null : tag))}
-                  >
-                    #{tag}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Post Composer */}
           <section
@@ -2083,6 +2113,78 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
           </section>
         </aside>
       </div>
+
+      {/* Topics Search Modal */}
+      {showTopicsModal && (
+        <div
+          className="rf-cn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search for topics"
+          onClick={() => setShowTopicsModal(false)}
+        >
+          <div className="rf-cn-topics-modal" onClick={e => e.stopPropagation()}>
+            <div className="rf-cn-topics-modal-head">
+              <input
+                ref={topicSearchRef}
+                type="search"
+                className="rf-cn-topics-modal-input"
+                placeholder="Search for topics"
+                value={topicSearch}
+                onChange={e => setTopicSearch(e.target.value)}
+              />
+            </div>
+
+            <div className="rf-cn-topics-modal-body">
+              <div className="rf-cn-kicker">
+                <span>{topicSearch.trim() ? 'TOPICS' : 'TRENDING'}</span>
+                <TrendingUp size={13} />
+              </div>
+
+              <div className="rf-cn-topic-list">
+                {topicDirectory.length === 0 ? (
+                  <p className="rf-cn-time" style={{ margin: '0.5rem 0' }}>
+                    No matching topics found.
+                  </p>
+                ) : (
+                  topicDirectory.map(item => {
+                    const isAdded = followedTopics.includes(item.tag);
+                    return (
+                      <div key={item.tag} className="rf-cn-topic-list-row">
+                        <button
+                          type="button"
+                          className="rf-cn-topic-list-main"
+                          onClick={() => {
+                            setSelectedTag(item.tag);
+                            setViewFilter('ALL');
+                            setShowTopicsModal(false);
+                          }}
+                        >
+                          <span className="rf-cn-topic-hash">#</span>
+                          <div>
+                            <span className="rf-cn-topic-list-name">{item.tag}</span>
+                            <span className="rf-cn-topic-list-meta">
+                              {item.contributors} contributors · {item.posts} posts
+                            </span>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          className={`rf-cn-topic-add-btn ${isAdded ? 'is-added' : ''}`}
+                          aria-label={isAdded ? `Unfollow ${item.tag}` : `Follow ${item.tag}`}
+                          onClick={() => toggleFollowTopic(item.tag)}
+                        >
+                          {isAdded ? <Check size={16} /> : <Plus size={16} />}
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Challenges Modal */}
       {showChallengesModal && (
