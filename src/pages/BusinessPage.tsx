@@ -110,11 +110,14 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
               />
             </svg>
 
-            <img
-              src="/images/business-hero-rocket.png"
-              alt="Refeir for Business — Rapid team deployment rocket"
-              className="rf-bz-rocket-img"
-            />
+            <div className="rf-bz-rocket-wrap">
+              <img
+                src="/images/business-hero-rocket.png"
+                alt="Refeir for Business — Rapid team deployment rocket"
+                className="rf-bz-rocket-img"
+              />
+              <span className="rf-bz-rocket-porthole-glint" aria-hidden="true" />
+            </div>
 
             {/* Floating Stat Card: Top Left */}
             <div className="rf-bz-stat-card rf-bz-stat-top">

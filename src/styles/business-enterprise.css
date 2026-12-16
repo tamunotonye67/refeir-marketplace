@@ -236,17 +236,60 @@
   pointer-events: none;
 }
 
-.rf-bz-rocket-img {
+.rf-bz-rocket-wrap {
   position: relative;
   z-index: 2;
   width: min(112%, 470px);
   max-width: none;
+  animation: rfBzRocketFloat 5.2s ease-in-out infinite;
+}
+
+.rf-bz-rocket-img {
+  width: 100%;
   height: auto;
   display: block;
   object-fit: contain;
   filter: drop-shadow(0 24px 32px rgba(15, 23, 42, 0.12));
-  animation: rfBzRocketFloat 5.2s ease-in-out infinite;
   user-select: none;
+}
+
+.rf-bz-rocket-porthole-glint {
+  position: absolute;
+  left: 58%;
+  top: 29.2%;
+  width: 18.2%;
+  height: 21.7%;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rf-bz-rocket-porthole-glint::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.25) 42%,
+    rgba(255, 255, 255, 0.82) 50%,
+    rgba(220, 252, 231, 0.35) 58%,
+    transparent 72%
+  );
+  transform: translateX(-145%);
+  animation: rfBzPortholeGlint 4.6s ease-in-out infinite;
+}
+
+@keyframes rfBzPortholeGlint {
+  0% {
+    transform: translateX(-145%);
+  }
+  26% {
+    transform: translateX(145%);
+  }
+  100% {
+    transform: translateX(145%);
+  }
 }
 
 @keyframes rfBzRocketFloat {
@@ -1925,7 +1968,7 @@
     min-height: 300px;
   }
 
-  .rf-bz-rocket-img {
+  .rf-bz-rocket-wrap {
     width: min(86%, 320px);
   }
 
@@ -2248,7 +2291,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rf-bz-rocket-img {
+  .rf-bz-rocket-wrap,
+  .rf-bz-rocket-porthole-glint::after {
     animation: none;
+  }
+
+  .rf-bz-rocket-porthole-glint {
+    display: none;
   }
 }
