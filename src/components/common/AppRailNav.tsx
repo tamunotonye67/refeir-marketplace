@@ -1353,7 +1353,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       className={`rf-rail-drawer-item ${isItemActive(['/top-100']) ? 'is-active' : ''}`}
                       onClick={() => go('/top-100')}
                     >
-                      <span className="rf-rail-drawer-item-left">
+                      <span className="rf-rail-drawer-item-left rf-glint">
                         <Trophy size={18} />
                         <span>Refeir Top 100</span>
                       </span>
@@ -1619,7 +1619,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       aria-label={item.label}
                       title={item.label}
                     >
-                      <span className="rf-rail-item-icon">
+                      <span className={`rf-rail-item-icon${item.id === 'top100' ? ' rf-glint' : ''}`}>
                         <Icon
                           size={17}
                           strokeWidth={active ? 2.15 : 1.75}
@@ -1758,7 +1758,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                         className={`rf-rail-exp-row ${active ? 'is-active' : ''}`}
                         aria-current={active ? 'page' : undefined}
                       >
-                        <span className="rf-rail-exp-row-left">
+                        <span className={`rf-rail-exp-row-left${item.id === 'top100' ? ' rf-glint' : ''}`}>
                           <Icon
                             size={17}
                             strokeWidth={active ? 2.15 : 1.75}

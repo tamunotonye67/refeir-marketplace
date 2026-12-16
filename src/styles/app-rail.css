@@ -1986,3 +1986,69 @@
 
 
 
+
+/* ---------- Attention glint (Refeir Top 100) ----------
+ * A periodic green sheen sweeps across the label text while the icon
+ * picks up a synchronized green glow. Idle for most of the cycle. */
+.rf-glint > svg {
+  animation: rfGlintIcon 5.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.rf-glint > span {
+  background-image: linear-gradient(
+    100deg,
+    currentColor 0%,
+    currentColor 40%,
+    #66bb2a 47%,
+    #b6f08a 50%,
+    #108a00 53%,
+    currentColor 60%,
+    currentColor 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rfGlintText 5.5s ease-in-out infinite;
+}
+
+@keyframes rfGlintText {
+  0%,
+  6% {
+    background-position: 100% 0;
+  }
+  22%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes rfGlintIcon {
+  0%,
+  4%,
+  26%,
+  100% {
+    color: inherit;
+    filter: none;
+    transform: scale(1);
+  }
+  12% {
+    color: #108a00;
+    filter: drop-shadow(0 0 4px rgba(102, 187, 42, 0.75));
+    transform: scale(1.08);
+  }
+  18% {
+    color: #66bb2a;
+    filter: drop-shadow(0 0 2px rgba(102, 187, 42, 0.45));
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-glint > svg,
+  .rf-glint > span {
+    animation: none;
+  }
+}
