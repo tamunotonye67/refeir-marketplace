@@ -449,98 +449,112 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="rf-bz-section">
-        <div className="rf-bz-section-head">
-          <div className="rf-bz-kicker">FAQ</div>
-          <h2 className="rf-bz-h2">Frequently asked questions</h2>
-        </div>
-        <div className="rf-bz-faq">
-          {FAQS.map((item, i) => {
-            const open = openFaq === i;
-            return (
-              <div key={item.q} className={`rf-bz-faq-item${open ? ' is-open' : ''}`}>
-                <button
-                  type="button"
-                  className="rf-bz-faq-q"
-                  aria-expanded={open}
-                  onClick={() => setOpenFaq(open ? null : i)}
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown size={18} className="rf-bz-faq-icon" />
-                </button>
-                {open && <div className="rf-bz-faq-a">{item.a}</div>}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Newsletter Strip */}
-      <section className="rf-bz-newsletter-section" aria-label="Newsletter signup">
-        <div className="rf-bz-newsletter-card">
-          <div className="rf-bz-newsletter-left">
-            <div className="rf-bz-newsletter-icon" aria-hidden="true">
-              <svg viewBox="0 0 56 56" fill="none">
-                <defs>
-                  <linearGradient id="bzEnvBg" x1="6" y1="12" x2="50" y2="44" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#65c82a" />
-                    <stop offset="100%" stopColor="#2e7d32" />
-                  </linearGradient>
-                </defs>
-                <rect x="6" y="13" width="44" height="30" rx="6" fill="url(#bzEnvBg)" />
-                <path
-                  d="M8 15 L28 31 L48 15"
-                  stroke="#ffffff"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M8 41 L21 29 M48 41 L35 29"
-                  stroke="rgba(255,255,255,0.45)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-              </svg>
+      {/* FAQ (Left) + Stay Ahead Newsletter & Lifestyle Portrait (Right) */}
+      <section className="rf-bz-section rf-bz-faq-split-section">
+        <div className="rf-bz-faq-split">
+          <div className="rf-bz-faq-col">
+            <div className="rf-bz-section-head">
+              <div className="rf-bz-kicker">FAQ</div>
+              <h2 className="rf-bz-h2">Frequently asked questions</h2>
             </div>
-            <div className="rf-bz-newsletter-copy">
-              <h3>Stay Ahead on Hiring</h3>
-              <p>Get practical tips on building remote engineering teams—sent straight to your inbox.</p>
+            <div className="rf-bz-faq">
+              {FAQS.map((item, i) => {
+                const open = openFaq === i;
+                return (
+                  <div key={item.q} className={`rf-bz-faq-item${open ? ' is-open' : ''}`}>
+                    <button
+                      type="button"
+                      className="rf-bz-faq-q"
+                      aria-expanded={open}
+                      onClick={() => setOpenFaq(open ? null : i)}
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown size={18} className="rf-bz-faq-icon" />
+                    </button>
+                    {open && <div className="rf-bz-faq-a">{item.a}</div>}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {newsletterSubscribed ? (
-            <div className="rf-bz-newsletter-done">
-              <CheckCircle2 size={18} />
-              <span>You&rsquo;re subscribed!</span>
+          <div className="rf-bz-newsletter-col" aria-label="Newsletter signup">
+            <div className="rf-bz-newsletter-spotlight">
+              <div className="rf-bz-spotlight-media">
+                <img
+                  src="/images/business-breeze-portrait.jpg"
+                  alt="Remote software engineer relaxing in the coastal breeze"
+                  loading="lazy"
+                />
+                <span className="rf-bz-spotlight-pill">Build from anywhere · Hire globally</span>
+              </div>
+
+              <div className="rf-bz-spotlight-body">
+                <div className="rf-bz-newsletter-left">
+                  <div className="rf-bz-newsletter-icon" aria-hidden="true">
+                    <svg viewBox="0 0 56 56" fill="none">
+                      <defs>
+                        <linearGradient id="bzEnvBg" x1="6" y1="12" x2="50" y2="44" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stopColor="#65c82a" />
+                          <stop offset="100%" stopColor="#2e7d32" />
+                        </linearGradient>
+                      </defs>
+                      <rect x="6" y="13" width="44" height="30" rx="6" fill="url(#bzEnvBg)" />
+                      <path
+                        d="M8 15 L28 31 L48 15"
+                        stroke="#ffffff"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M8 41 L21 29 M48 41 L35 29"
+                        stroke="rgba(255,255,255,0.45)"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </div>
+                  <div className="rf-bz-newsletter-copy">
+                    <h3>Stay Ahead on Hiring</h3>
+                    <p>Practical tips on building remote engineering teams—sent straight to your inbox.</p>
+                  </div>
+                </div>
+
+                {newsletterSubscribed ? (
+                  <div className="rf-bz-newsletter-done">
+                    <CheckCircle2 size={18} />
+                    <span>You&rsquo;re subscribed!</span>
+                  </div>
+                ) : (
+                  <form
+                    className="rf-bz-newsletter-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!newsletterEmail.trim()) return;
+                      setNewsletterSubscribed(true);
+                    }}
+                  >
+                    <input
+                      type="email"
+                      className="rf-bare-input"
+                      placeholder="Enter your email"
+                      aria-label="Enter your email"
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      required
+                    />
+                    <button type="submit" className="rf-bz-newsletter-btn">
+                      <span>Subscribe</span>
+                      <span className="rf-bz-newsletter-btn-circle" aria-hidden="true">
+                        <ArrowRight size={13} strokeWidth={2.5} />
+                      </span>
+                    </button>
+                  </form>
+                )}
+              </div>
             </div>
-          ) : (
-            <form
-              className="rf-bz-newsletter-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!newsletterEmail.trim()) return;
-                setNewsletterSubscribed(true);
-              }}
-            >
-              <input
-                type="email"
-                className="rf-bare-input"
-                placeholder="Enter your email"
-                aria-label="Enter your email"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                required
-              />
-              <button type="submit" className="rf-bz-newsletter-btn">
-                <span>Subscribe</span>
-                <span className="rf-bz-newsletter-btn-circle" aria-hidden="true">
-                  <ArrowRight size={13} strokeWidth={2.5} />
-                </span>
-              </button>
-            </form>
-          )}
+          </div>
         </div>
       </section>
     </div>

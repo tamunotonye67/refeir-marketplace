@@ -2114,35 +2114,91 @@
   }
 }
 
-/* Newsletter Strip (after FAQ) */
-.rf-bz-newsletter-section {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding-top: 64px;
+/* FAQ (Left) + Stay Ahead Newsletter Spotlight (Right) */
+.rf-bz-faq-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
+  gap: 48px;
+  align-items: start;
 }
 
-.rf-bz-newsletter-card {
-  border-radius: 20px;
-  padding: 26px 32px;
+.rf-bz-faq-col {
+  min-width: 0;
+}
+
+.rf-bz-faq-col .rf-bz-section-head {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.rf-bz-faq-col .rf-bz-faq {
+  max-width: none;
+  margin: 0;
+}
+
+.rf-bz-newsletter-col {
+  min-width: 0;
+}
+
+.rf-bz-newsletter-spotlight {
+  border-radius: 22px;
+  overflow: hidden;
   background: var(--bz-surface);
   border: 1px solid var(--bz-border);
-  box-shadow: 0 14px 34px -20px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 20px 44px -22px rgba(15, 23, 42, 0.16);
+}
+
+.rf-bz-spotlight-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bz-soft);
+}
+
+.rf-bz-spotlight-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rf-bz-newsletter-spotlight:hover .rf-bz-spotlight-media img {
+  transform: scale(1.03);
+}
+
+.rf-bz-spotlight-pill {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(11, 31, 17, 0.72);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.rf-bz-spotlight-body {
+  padding: 24px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .rf-bz-newsletter-left {
   display: flex;
-  align-items: center;
-  gap: 18px;
+  align-items: flex-start;
+  gap: 14px;
   min-width: 0;
 }
 
 .rf-bz-newsletter-icon {
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -2153,7 +2209,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 10px 16px rgba(46, 125, 50, 0.24));
+  filter: drop-shadow(0 8px 14px rgba(46, 125, 50, 0.24));
 }
 
 .rf-bz-newsletter-copy h3 {
@@ -2169,20 +2225,20 @@
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--bz-muted);
-  max-width: 42ch;
 }
 
 .rf-bz-newsletter-form {
   display: flex;
   align-items: center;
-  flex: 0 1 430px;
+  width: 100%;
   min-width: 0;
-  padding: 4px 4px 4px 16px;
+  padding: 4px 4px 4px 14px;
   border-radius: 14px;
   background: var(--bz-bg);
   border: 1px solid var(--bz-border);
   gap: 8px;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  box-sizing: border-box;
 }
 
 .rf-bz-newsletter-form:focus-within {
@@ -2201,7 +2257,7 @@
   appearance: none;
   border: none;
   height: 40px;
-  padding: 0 8px 0 18px;
+  padding: 0 8px 0 16px;
   border-radius: 10px;
   background: linear-gradient(135deg, #65c82a 0%, #3b9c1a 100%);
   color: #ffffff;
@@ -2210,7 +2266,7 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
   transition: transform 0.16s ease, filter 0.16s ease;
 }
@@ -2240,35 +2296,19 @@
   color: var(--bz-green);
   font-size: 0.875rem;
   font-weight: 600;
-  flex-shrink: 0;
+  align-self: flex-start;
 }
 
 @media (max-width: 960px) {
-  .rf-bz-newsletter-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 20px;
-    padding: 24px;
-  }
-
-  .rf-bz-newsletter-form {
-    flex: none;
-    width: 100%;
+  .rf-bz-faq-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
   }
 }
 
 @media (max-width: 640px) {
-  .rf-bz-newsletter-section {
-    padding-top: 48px;
-  }
-
-  .rf-bz-newsletter-card {
+  .rf-bz-spotlight-body {
     padding: 20px 16px;
-  }
-
-  .rf-bz-newsletter-left {
-    align-items: flex-start;
-    gap: 14px;
   }
 
   .rf-bz-newsletter-form {
