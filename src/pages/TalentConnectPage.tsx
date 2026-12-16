@@ -359,6 +359,75 @@ const INITIAL_POSTS: ConnectPost[] = [
     viewsLabel: '4.1K',
     replies: [],
   },
+  {
+    id: 'post-topic-prem',
+    author: 'Prem Shandilya',
+    tier: 'PRO',
+    avatar: AVATARS.ansh,
+    time: '1d',
+    text: `2026 is almost over and I want to meet more builders before it ends\n\nIf you're a designer, developer, experimenting with new ideas or building your own products, I'd love to connect with like-minded people :)\n\nLet's connect and grow together.. 🚀 🤝\n\nMy today's experimentation — which UI direction wins this Fair Combat?`,
+    tags: ['creativegiftguide', 'holidaydesign', '2027goals'],
+    mediaType: 'compare',
+    images: [
+      '/images/project-brand-identity.jpg',
+      '/images/project-motion-design.jpg',
+    ],
+    poll: {
+      endsText: 'Ends in 14h',
+      options: [
+        { id: 'voice-mode', label: 'Voice mode', votes: 8 },
+        { id: 'invoice-status', label: 'Invoice status', votes: 9 },
+      ],
+    },
+    boosts: 4,
+    commentsCount: 7,
+    reposts: 1,
+    likes: 16,
+    viewsLabel: '723',
+    replies: [
+      {
+        id: 'rep-dev-creator',
+        author: 'Dev Creator',
+        avatar: AVATARS.ihor,
+        time: '1d',
+        text: "Great way to close out 2026! I enjoy meeting builders who solve real problems. Let's connect and grow together!",
+        likes: 2,
+        reposts: 0,
+      },
+    ],
+    extraRepliesCount: 6,
+  },
+  {
+    id: 'post-topic-israel',
+    author: 'Israel Digitals',
+    avatar: AVATARS.nazar,
+    time: '19h',
+    text: 'Amazing work on these year-end product drops 🙌 Clean visual hierarchy beats loud gradients every single time.',
+    highlightLink: { label: 'Browse featured work', path: '/my-services' },
+    tags: ['creativegiftguide', 'holidaydesign'],
+    boosts: 3,
+    commentsCount: 4,
+    reposts: 1,
+    likes: 28,
+    viewsLabel: '412',
+    replies: [],
+  },
+  {
+    id: 'post-topic-goals',
+    author: 'Kiran Patel',
+    tier: 'PRO',
+    verifiedBadge: true,
+    avatar: AVATARS.mariia,
+    time: '5h',
+    text: 'Shipping three new productized design systems and mentoring five junior creatives in Q1. What milestone is sitting at the top of your 2027 board?',
+    tags: ['2027goals', 'holidaydesign'],
+    boosts: 9,
+    commentsCount: 12,
+    reposts: 2,
+    likes: 47,
+    viewsLabel: '1.1K',
+    replies: [],
+  },
 ];
 
 const SAFE_EMOJIS = ['😍', '🙌', '😊', '👍', '🧠', '💯', '🔥', '🎉', '😂', '🚀'];
@@ -384,6 +453,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   const [viewFilter, setViewFilter] = useState<'ALL' | 'YOUR_POSTS' | 'SAVED'>('ALL');
   const [yourPostsTab, setYourPostsTab] = useState<'RECENT' | 'TRENDING'>('RECENT');
+  const [topicFeedTab, setTopicFeedTab] = useState<'TRENDING' | 'RECENT'>('TRENDING');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [showTopicsModal, setShowTopicsModal] = useState(false);
   const [topicSearch, setTopicSearch] = useState('');
@@ -392,9 +462,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     loadStored(`refeir_connect_followed_topics_${userKey}`, [])
   );
 
-  const [posts, setPosts] = useState<ConnectPost[]>(() =>
-    loadStored(`refeir_connect_posts_${userKey}`, INITIAL_POSTS)
-  );
+  const [posts, setPosts] = useState<ConnectPost[]>(() => {
+    const stored = loadStored(`refeir_connect_posts_${userKey}`, INITIAL_POSTS);
+    const existingIds = new Set(stored.map(p => p.id));
+    const missingTopicSeeds = INITIAL_POSTS.filter(
+      p => p.id.startsWith('post-topic-') && !existingIds.has(p.id)
+    );
+    return missingTopicSeeds.length > 0 ? [...stored, ...missingTopicSeeds] : stored;
+  });
   const [likedIds, setLikedIds] = useState<string[]>(() =>
     loadStored(`refeir_connect_likes_${userKey}`, [])
   );
@@ -733,7 +808,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       isOwn: true,
       isSubmission: featureWorkOnProfile,
       text: trimmed,
-      tags: draftTags,
+      tags: draftTags.length ? draftTags : selectedTag ? [selectedTag] : [],
       mediaType: compareImages
         ? 'compare'
         : draftVideo
@@ -758,7 +833,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     persist(`refeir_connect_posts_${userKey}`, nextPosts);
 
     setDraftText('');
-    setDraftTags([]);
+    setDraftTags(selectedTag ? [selectedTag] : []);
     setPendingTags([]);
     setShowTagsModal(false);
     setTagDropdownOpen(false);
@@ -774,7 +849,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setDraftVideo(null);
     setDraftLottieName(null);
     setViewFilter('ALL');
-    setSelectedTag(null);
     showToast(
       featureWorkOnProfile ? 'Published & Featured' : 'Published to Connect',
       featureWorkOnProfile
@@ -942,8 +1016,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   }, [currentUser?.skills, posts, tagInputVal]);
 
   const toggleFollowTopic = (tag: string) => {
-    const exists = followedTopics.includes(tag);
-    const next = exists ? followedTopics.filter(t => t !== tag) : [...followedTopics, tag];
+    const exists = followedTopics.some(t => t.toLowerCase() === tag.toLowerCase());
+    const next = exists
+      ? followedTopics.filter(t => t.toLowerCase() !== tag.toLowerCase())
+      : [...followedTopics, tag];
     setFollowedTopics(next);
     persist(`refeir_connect_followed_topics_${userKey}`, next);
     showToast(
@@ -951,6 +1027,20 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       exists ? `Unfollowed #${tag}` : `Added #${tag} to your Connect topics`,
       'INFO'
     );
+  };
+
+  const selectTopic = (tag: string) => {
+    setViewFilter('ALL');
+    setShowTopicsModal(false);
+    setSelectedTag(tag);
+    setTopicFeedTab('TRENDING');
+    setComposerExpanded(false);
+    setDraftTags([tag]);
+  };
+
+  const exitTopicView = () => {
+    setSelectedTag(null);
+    setDraftTags([]);
   };
 
   const visiblePosts = useMemo(() => {
@@ -965,7 +1055,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       }
       return true;
     });
-    if (viewFilter === 'YOUR_POSTS' && yourPostsTab === 'TRENDING') {
+    if (
+      (viewFilter === 'YOUR_POSTS' && yourPostsTab === 'TRENDING') ||
+      (viewFilter === 'ALL' && selectedTag && topicFeedTab === 'TRENDING')
+    ) {
       return [...filtered].sort(
         (a, b) =>
           b.likes + b.boosts * 2 + b.commentsCount + b.reposts -
@@ -973,7 +1066,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       );
     }
     return filtered;
-  }, [posts, viewFilter, yourPostsTab, savedIds, selectedTag]);
+  }, [posts, viewFilter, yourPostsTab, topicFeedTab, savedIds, selectedTag]);
 
   const scrollCarousel = (dir: 'left' | 'right' = 'right') => {
     if (!carouselRef.current) return;
@@ -1054,7 +1147,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       <div className="rf-cn-layout">
         {/* Main Feed Column */}
         <div className="rf-cn-main">
-          {viewFilter !== 'SAVED' && (
+          {viewFilter !== 'SAVED' && !selectedTag && (
             <div className="rf-cn-topbar">
               <div className="rf-cn-tabs" role="tablist" aria-label="Connect feed views">
                 <button
@@ -1095,8 +1188,38 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
           <section
             ref={composerRef}
             className="rf-cn-composer"
-            aria-label="Create a Connect post"
+            aria-label={selectedTag ? `Create a post in #${selectedTag}` : 'Create a Connect post'}
           >
+            {selectedTag && (
+              <div className="rf-cn-topic-head">
+                <button
+                  type="button"
+                  className="rf-cn-bm-back"
+                  aria-label="Back to Connect feed"
+                  onClick={exitTopicView}
+                >
+                  <ArrowLeft size={18} />
+                </button>
+                <div className="rf-cn-topic-head-title">
+                  <span className="rf-cn-trending-hash">#</span>
+                  <span>{selectedTag}</span>
+                </div>
+                <button
+                  type="button"
+                  className={`rf-cn-follow-pill ${
+                    followedTopics.some(t => t.toLowerCase() === selectedTag.toLowerCase())
+                      ? 'is-following'
+                      : ''
+                  }`}
+                  onClick={() => toggleFollowTopic(selectedTag)}
+                >
+                  {followedTopics.some(t => t.toLowerCase() === selectedTag.toLowerCase())
+                    ? 'Following'
+                    : 'Follow'}
+                </button>
+              </div>
+            )}
+
             <div className="rf-cn-composer-top">
               <div className="rf-cn-avatar">
                 {currentUser?.avatar_url ? (
@@ -1111,7 +1234,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 placeholder={
                   showPollBuilder
                     ? 'Ask a question to frame the Fair Combat'
-                    : `What are you working on, ${firstName}?`
+                    : selectedTag
+                      ? `Share your thoughts on #${selectedTag}...`
+                      : `What are you working on, ${firstName}?`
                 }
                 value={draftText}
                 onFocus={() => setComposerExpanded(true)}
@@ -1507,7 +1632,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   onClick={openTagsModal}
                 >
                   <Hash size={15} />
-                  <span>Add tags</span>
+                  <span>{selectedTag || draftTags.length > 0 ? 'Edit tags' : 'Add tags'}</span>
                 </button>
               </div>
 
@@ -1550,6 +1675,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
           </section>
 
           {/* Suggested Topics Carousel */}
+          {!selectedTag && (
           <section aria-label="Suggested topics">
             <div className="rf-cn-section-head">
               <span className="rf-cn-kicker">SUGGESTED TOPICS</span>
@@ -1582,7 +1708,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                       type="button"
                       className="rf-cn-topic-card"
                       style={{ backgroundImage: `url(${topic.cover})` }}
-                      onClick={() => setSelectedTag(prev => (prev === topic.tag ? null : topic.tag))}
+                      onClick={() => selectTopic(topic.tag)}
                     >
                       <div>
                         <div className="rf-cn-topic-top">
@@ -1655,27 +1781,35 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               </div>
             )}
           </section>
-
-          {selectedTag && (
-            <div className="rf-cn-filter-banner">
-              <span>Showing #{selectedTag}</span>
-              <button
-                type="button"
-                className="rf-cn-clear-btn"
-                onClick={() => {
-                  setViewFilter('ALL');
-                  setSelectedTag(null);
-                }}
-              >
-                Clear filter
-              </button>
-            </div>
           )}
             </>
           )}
 
-          {/* Feed List / Your Posts / Bookmarks Panel */}
-          <div className={viewFilter !== 'ALL' ? 'rf-cn-yp-card' : 'rf-cn-feed'}>
+          {/* Feed List / Topic Feed / Your Posts / Bookmarks Panel */}
+          <div className={viewFilter !== 'ALL' || selectedTag ? 'rf-cn-yp-card' : 'rf-cn-feed'}>
+            {viewFilter === 'ALL' && selectedTag && (
+              <div className="rf-cn-yp-tabs" role="tablist" aria-label="Sort topic posts">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={topicFeedTab === 'TRENDING'}
+                  className={`rf-cn-yp-tab ${topicFeedTab === 'TRENDING' ? 'is-active' : ''}`}
+                  onClick={() => setTopicFeedTab('TRENDING')}
+                >
+                  Trending
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={topicFeedTab === 'RECENT'}
+                  className={`rf-cn-yp-tab ${topicFeedTab === 'RECENT' ? 'is-active' : ''}`}
+                  onClick={() => setTopicFeedTab('RECENT')}
+                >
+                  Recent
+                </button>
+              </div>
+            )}
+
             {viewFilter === 'YOUR_POSTS' && (
               <div className="rf-cn-yp-tabs" role="tablist" aria-label="Sort your posts">
                 <button
@@ -1933,9 +2067,11 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                             <button
                               key={tag}
                               type="button"
-                              className={`rf-cn-chip ${selectedTag === tag ? 'is-active' : ''}`}
+                              className={`rf-cn-chip ${selectedTag?.toLowerCase() === tag.toLowerCase() ? 'is-active' : ''}`}
                               onClick={() =>
-                                setSelectedTag(prev => (prev === tag ? null : tag))
+                                selectedTag?.toLowerCase() === tag.toLowerCase()
+                                  ? exitTopicView()
+                                  : selectTopic(tag)
                               }
                             >
                               {tag.includes(' ') ? tag : `# ${tag}`}
@@ -2373,20 +2509,25 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               <TrendingUp size={13} />
             </div>
 
-            {TRENDING_TOPICS.map(item => (
-              <button
-                key={item.tag}
-                type="button"
-                className="rf-cn-trending-item"
-                onClick={() => setSelectedTag(prev => (prev === item.tag ? null : item.tag))}
-              >
-                <span className="rf-cn-trending-tag">
-                  <span className="rf-cn-trending-hash">#</span>
-                  <span>{item.tag}</span>
-                </span>
-                <span className="rf-cn-trending-desc">{item.desc}</span>
-              </button>
-            ))}
+            {TRENDING_TOPICS.map(item => {
+              const isSelected =
+                viewFilter === 'ALL' &&
+                selectedTag?.toLowerCase() === item.tag.toLowerCase();
+              return (
+                <button
+                  key={item.tag}
+                  type="button"
+                  className={`rf-cn-trending-item ${isSelected ? 'is-selected' : ''}`}
+                  onClick={() => (isSelected ? exitTopicView() : selectTopic(item.tag))}
+                >
+                  <span className="rf-cn-trending-tag">
+                    <span className="rf-cn-trending-hash">#</span>
+                    <span>{item.tag}</span>
+                  </span>
+                  <span className="rf-cn-trending-desc">{item.desc}</span>
+                </button>
+              );
+            })}
           </section>
         </aside>
       </div>
@@ -2431,11 +2572,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         <button
                           type="button"
                           className="rf-cn-topic-list-main"
-                          onClick={() => {
-                            setSelectedTag(item.tag);
-                            setViewFilter('ALL');
-                            setShowTopicsModal(false);
-                          }}
+                          onClick={() => selectTopic(item.tag)}
                         >
                           <span className="rf-cn-topic-hash">#</span>
                           <div>
