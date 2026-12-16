@@ -357,10 +357,10 @@
 }
 
 .rf-bz-brands-label {
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   line-height: 1.3;
-  color: var(--bz-text);
+  color: var(--bz-muted);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -383,7 +383,7 @@
 }
 
 .rf-bz-brand-svg {
-  height: 26px;
+  height: 42px;
   width: auto;
   display: block;
   opacity: 0.92;
@@ -1644,7 +1644,7 @@
   }
 
   .rf-bz-brand-svg {
-    height: 21px;
+    height: 30px;
   }
 
   .rf-bz-pod-tabs button {
