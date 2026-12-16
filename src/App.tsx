@@ -855,7 +855,9 @@ export const App: React.FC = () => {
     basePath === '/ai-3d' ||
     basePath === '/scout-sourcing' ||
     basePath === '/scouting' ||
-    basePath === '/how-scouting-works';
+    basePath === '/how-scouting-works' ||
+    basePath === '/business' ||
+    basePath === '/enterprise';
 
   // Any non-excluded functional/product page uses the minimal 1-line utility footer
   const isCompactFooter = !isFullFooterPage;
