@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   Gift,
+  Link2,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -237,8 +238,10 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   const statusStorageKey = `refeir_top100_status_${userKey}_${boardRole}`;
   const rejoinDoneStorageKey = `${statusStorageKey}_rejoin_at`;
   const monthWrapRef = useRef<HTMLDivElement | null>(null);
+  const getPaidWrapRef = useRef<HTMLDivElement | null>(null);
   const [selectedMonthId, setSelectedMonthId] = useState<MonthOption['id']>('dec-2026');
   const [monthOpen, setMonthOpen] = useState(false);
+  const [getPaidOpen, setGetPaidOpen] = useState(false);
   const [showHowModal, setShowHowModal] = useState(false);
   const [updatedLabel, setUpdatedLabel] = useState<string>('Updated Dec 16, 11:50 AM UTC');
 
@@ -305,6 +308,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMonthOpen(false);
+        setGetPaidOpen(false);
         setShowHowModal(false);
       }
     };
@@ -314,6 +318,12 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         !monthWrapRef.current.contains(e.target as Node)
       ) {
         setMonthOpen(false);
+      }
+      if (
+        getPaidWrapRef.current &&
+        !getPaidWrapRef.current.contains(e.target as Node)
+      ) {
+        setGetPaidOpen(false);
       }
     };
     document.addEventListener('keydown', onKey);
@@ -690,14 +700,103 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          <button
-            type="button"
-            className="rf-t100-get-paid-btn"
-            onClick={() => onNavigate('/wallet')}
-          >
-            <span>Get paid</span>
-            <ArrowUpRight size={16} />
-          </button>
+          <div className="rf-t100-get-paid-wrap" ref={getPaidWrapRef}>
+            <button
+              type="button"
+              className="rf-t100-get-paid-btn"
+              aria-expanded={getPaidOpen}
+              aria-haspopup="menu"
+              onClick={() => setGetPaidOpen(v => !v)}
+            >
+              <span>Get paid</span>
+              <ArrowUpRight size={16} />
+            </button>
+
+            {getPaidOpen && (
+              <div className="rf-t100-get-paid-menu" role="menu" aria-label="Get paid options">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="rf-t100-get-paid-opt"
+                  onClick={() => {
+                    setGetPaidOpen(false);
+                    onNavigate('/wallet?tab=billing');
+                  }}
+                >
+                  <span className="rf-t100-get-paid-opt-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M14 2v5h5"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M12 10.5v7M13.8 12.2c0-.7-.8-1.2-1.8-1.2s-1.8.5-1.8 1.2c0 .8.8 1.1 1.8 1.3s1.8.5 1.8 1.3-.8 1.2-1.8 1.2-1.8-.5-1.8-1.2"
+                        stroke="currentColor"
+                        strokeWidth="1.65"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <span>Send invoice</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="rf-t100-get-paid-opt"
+                  onClick={() => {
+                    setGetPaidOpen(false);
+                    onNavigate('/orders?tab=direct');
+                  }}
+                >
+                  <span className="rf-t100-get-paid-opt-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M14 2v5h5M8.5 14h7M8.5 17.5h4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span>Start project</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="rf-t100-get-paid-opt"
+                  onClick={() => {
+                    setGetPaidOpen(false);
+                    onNavigate(boardRole === 'SCOUT' ? '/scout-links' : '/wallet?tab=overview');
+                  }}
+                >
+                  <span className="rf-t100-get-paid-opt-icon" aria-hidden="true">
+                    <Link2 size={18} strokeWidth={1.85} />
+                  </span>
+                  <span>Create payment link</span>
+                </button>
+              </div>
+            )}
+          </div>
         </section>
       )}
 
