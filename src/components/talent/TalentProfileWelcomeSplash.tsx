@@ -158,7 +158,7 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
                 </span>
                 <span className="rf-tws-preview-avail">
                   <CheckCircle2 size={11} strokeWidth={2.2} />
-                  available
+                  Available
                 </span>
               </div>
 
