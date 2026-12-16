@@ -106,15 +106,11 @@ export const RefeirCardModal: React.FC<RefeirCardModalProps> = ({ isOpen, onClos
           <div className="rf-rcm-card">
             <div className="rf-rcm-card-top">
               <div className="rf-rcm-chip" aria-hidden="true" />
-              <div className="rf-rcm-card-brand">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M5 5C12.5 4.4 18.4 9.8 19 19C11.5 19.6 5.6 14.2 5 5Z"
-                    fill="#34d399"
-                  />
-                </svg>
-                <span>refeir</span>
-              </div>
+              <img
+                src="/Refeir-LogoWhite.png"
+                alt="Refeir"
+                className="rf-rcm-card-logo"
+              />
             </div>
 
             <div className="rf-rcm-card-chip-row">

@@ -170,14 +170,11 @@
   justify-content: space-between;
 }
 
-.rf-rcm-card-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: -0.02em;
+.rf-rcm-card-logo {
+  height: 20px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .rf-rcm-card-chip-row {
