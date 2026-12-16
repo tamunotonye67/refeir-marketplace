@@ -561,105 +561,57 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
       {/* Our Services / Solutions */}
       <section className="rf-bz-solutions-section">
         <div className="rf-bz-section-head">
-          <div className="rf-bz-kicker">Our Services</div>
-          <h2 className="rf-bz-h2">Powerful Solutions to Grow Your Business</h2>
-          <div className="rf-bz-section-sub">
-            From scout-vetting to global payroll, we provide end-to-end talent infrastructure to help your business scale.
-          </div>
+          <div className="rf-bz-kicker">What you get</div>
+          <h2 className="rf-bz-h2">Everything you need to hire with confidence</h2>
         </div>
 
         <div className="rf-bz-solutions-grid">
-          {/* Card 1: Mint */}
-          <div className="rf-bz-solution-card is-mint">
-            <div className="rf-bz-solution-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none">
-                <circle cx="28" cy="28" r="17" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="3.5" />
-                <rect x="19" y="28" width="4.5" height="9" rx="2" fill="#22C55E" />
-                <rect x="25.8" y="22" width="4.5" height="15" rx="2" fill="#16A34A" />
-                <rect x="32.5" y="18" width="4.5" height="19" rx="2" fill="#15803D" />
-                <path d="M40 40 L53 53" stroke="#334155" strokeWidth="5.5" strokeLinecap="round" />
-              </svg>
+          {[
+            {
+              key: 'talent',
+              tone: 'is-mint',
+              title: 'Hand-picked talent',
+              text: 'Only the top 1%, tested and ready to work.',
+              onClick: () => document.getElementById('enterprise-pod-builder')?.scrollIntoView({ behavior: 'smooth' })
+            },
+            {
+              key: 'escrow',
+              tone: 'is-blue',
+              title: 'Safe payments',
+              text: 'Your money is held safely until the work is done.',
+              onClick: scrollToIntake
+            },
+            {
+              key: 'endorse',
+              tone: 'is-purple',
+              title: 'Real reviews',
+              text: 'Every hire is vouched for by people they worked with.',
+              onClick: () => onNavigate('/marketplace')
+            },
+            {
+              key: 'billing',
+              tone: 'is-amber',
+              title: 'One simple bill',
+              text: 'One invoice a month, no matter where your team lives.',
+              onClick: scrollToIntake
+            }
+          ].map((card) => (
+            <div key={card.key} className={`rf-bz-solution-card ${card.tone}`}>
+              <div className="rf-bz-solution-visual">
+                <img
+                  src={`/images/bz-service-${card.key}.png`}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                />
+              </div>
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
+              <button type="button" className="rf-bz-solution-link" onClick={card.onClick}>
+                Learn more <ArrowRight size={14} />
+              </button>
             </div>
-            <h3>Scout-Vetted Talent</h3>
-            <p>Access top 1% African engineers and designers pre-vetted through live technical assessments.</p>
-            <button
-              type="button"
-              className="rf-bz-solution-link"
-              onClick={() => document.getElementById('enterprise-pod-builder')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              Learn More <ArrowRight size={14} />
-            </button>
-          </div>
-
-          {/* Card 2: Blue */}
-          <div className="rf-bz-solution-card is-blue">
-            <div className="rf-bz-solution-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none">
-                <rect x="8" y="12" width="38" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
-                <rect x="8" y="12" width="38" height="8" rx="4" fill="#2563EB" />
-                <circle cx="14" cy="16" r="1.5" fill="#FFFFFF" />
-                <circle cx="19" cy="16" r="1.5" fill="#FFFFFF" />
-                <circle cx="43" cy="39" r="13" fill="#FFFFFF" stroke="#EF4444" strokeWidth="4" />
-                <circle cx="43" cy="39" r="6" fill="#EF4444" />
-                <path d="M43 39 L55 27" stroke="#1E40AF" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            </div>
-            <h3>Trust Vault Escrow</h3>
-            <p>Milestone-protected payments held in escrow so every deliverable is verified before release.</p>
-            <button
-              type="button"
-              className="rf-bz-solution-link"
-              onClick={scrollToIntake}
-            >
-              Learn More <ArrowRight size={14} />
-            </button>
-          </div>
-
-          {/* Card 3: Lavender */}
-          <div className="rf-bz-solution-card is-purple">
-            <div className="rf-bz-solution-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none">
-                <rect x="10" y="18" width="24" height="22" rx="6" fill="#4F46E5" />
-                <path d="M18 32 L18 25 C18 23.8 19 23 20 23 L21 23 L21 27 L25 27 C26.2 27 27 28 27 29 L26 33 C25.8 34 25 34.5 24 34.5 L18 34.5 Z" fill="#FFFFFF" />
-                <rect x="30" y="10" width="22" height="20" rx="6" fill="#F43F5E" />
-                <path d="M41 25 C41 25 35.5 21.3 35.5 17.8 C35.5 16 37 14.8 38.6 14.8 C39.7 14.8 40.5 15.4 41 16.2 C41.5 15.4 42.3 14.8 43.4 14.8 C45 14.8 46.5 16 46.5 17.8 C46.5 21.3 41 25 41 25 Z" fill="#FFFFFF" />
-                <rect x="28" y="34" width="20" height="16" rx="5" fill="#3B82F6" />
-                <circle cx="34" cy="42" r="1.5" fill="#FFFFFF" />
-                <circle cx="38" cy="42" r="1.5" fill="#FFFFFF" />
-                <circle cx="42" cy="42" r="1.5" fill="#FFFFFF" />
-              </svg>
-            </div>
-            <h3>Peer Endorsements</h3>
-            <p>Every candidate is backed by verified endorsements from engineering leads and past teams.</p>
-            <button
-              type="button"
-              className="rf-bz-solution-link"
-              onClick={() => onNavigate('/marketplace')}
-            >
-              Learn More <ArrowRight size={14} />
-            </button>
-          </div>
-
-          {/* Card 4: Cream */}
-          <div className="rf-bz-solution-card is-amber">
-            <div className="rf-bz-solution-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none">
-                <rect x="14" y="12" width="36" height="32" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2" />
-                <text x="32" y="31" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="18" fill="#16A34A">@</text>
-                <path d="M12 26 L32 39 L52 26 L52 48 C52 50.2 50.2 52 48 52 L16 52 C13.8 52 12 50.2 12 48 Z" fill="#FACC15" />
-                <path d="M12 48 L26 36 M52 48 L38 36" stroke="#EAB308" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </div>
-            <h3>Consolidated Billing</h3>
-            <p>One clean monthly invoice across borders with automated compliance and multi-currency payouts.</p>
-            <button
-              type="button"
-              className="rf-bz-solution-link"
-              onClick={scrollToIntake}
-            >
-              Learn More <ArrowRight size={14} />
-            </button>
-          </div>
+          ))}
         </div>
       </section>
 
