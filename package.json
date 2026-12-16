@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:inputs": "node scripts/check-text-fields.mjs"
   },
   "dependencies": {
     "@bachs/sdk": "^2.0.0",

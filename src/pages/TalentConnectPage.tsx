@@ -1321,7 +1321,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               </div>
               <textarea
                 ref={composerInputRef}
-                className="rf-cn-composer-input"
+                className="rf-cn-composer-input rf-bare-input"
                 placeholder={
                   showPollBuilder
                     ? 'Ask a question to frame the Fair Combat'
@@ -1511,6 +1511,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         <div className="rf-cn-combat-label-wrap">
                           <input
                             type="text"
+                            className="rf-bare-input"
                             maxLength={20}
                             placeholder="Contender A label"
                             value={pollOptA}
@@ -1565,6 +1566,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         <div className="rf-cn-combat-label-wrap">
                           <input
                             type="text"
+                            className="rf-bare-input"
                             maxLength={20}
                             placeholder="Contender B label"
                             value={pollOptB}
@@ -2649,7 +2651,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               <input
                 ref={topicSearchRef}
                 type="search"
-                className="rf-cn-topics-modal-input"
+                className="rf-cn-topics-modal-input rf-bare-input"
                 placeholder="Search for topics"
                 value={topicSearch}
                 onChange={e => setTopicSearch(e.target.value)}
@@ -2760,7 +2762,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     <input
                       ref={tagModalInputRef}
                       type="text"
-                      className="rf-cn-tags-field-input"
+                      className="rf-cn-tags-field-input rf-bare-input"
                       placeholder={
                         pendingTags.length === 0
                           ? 'Add tags to your post'

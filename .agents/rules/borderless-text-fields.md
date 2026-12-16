@@ -1,0 +1,6 @@
+# Global Rule: Clean Borderless Text Fields & Pre-Commit Check
+
+- **Never Allow Ugly Inner Outlines on Text Fields**: Any newly created or modified `<input>` or `<textarea>` inside a custom bordered wrapper, composer, modal search header, or pill container MUST NOT display a second inner border or browser focus outline.
+- **Use `.rf-bare-input` for Wrapped Text Fields**: Every `<input>` (other than `checkbox`, `radio`, `file`, `hidden`) and `<textarea>` nested inside a custom container (`*-wrap`, `*-box`, `*-head`, composers, inline search bars) MUST include the `rf-bare-input` utility class (defined in `src/styles/index.css`) OR its own explicit `border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important;` rule across `:root`, `[data-theme="light"]`, `[data-theme="dark"]`, and `:focus` states.
+- **Protect Global Theme Selectors**: In `src/styles/index.css`, generic light/dark fallback selectors for `input`, `textarea`, and `select` MUST stay wrapped in `:where(...)` without high-specificity `!important` overrides so component-level borderless rules always win.
+- **Mandatory Pre-Commit Check**: Always run `npm run check:inputs` (enforced automatically by `.git/hooks/pre-commit`) before committing any UI or CSS changes.

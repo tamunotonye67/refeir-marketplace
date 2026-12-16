@@ -212,6 +212,21 @@ input, textarea, select {
   font-family: inherit;
 }
 
+/* Global helper for inputs/textareas nested inside custom bordered wrappers */
+.rf-bare-input,
+.rf-bare-input:hover,
+.rf-bare-input:focus,
+.rf-bare-input:focus-visible,
+[data-theme="light"] .rf-bare-input,
+[data-theme="dark"] .rf-bare-input {
+  border: 0 !important;
+  border-width: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
 /* RTL Support */
 [dir="rtl"] {
   text-align: right;
@@ -671,26 +686,26 @@ code::-webkit-scrollbar-thumb:hover,
   color: #122B1A !important;
 }
 
-/* Inputs on light surfaces */
-:root:not([data-theme="dark"]) .rf-card:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-ai-pricing-input),
-:root:not([data-theme="dark"]) .rf-card:not(.rf-dark-surface) textarea:not(.rf-ai-pricing-input):not(.rf-cn-composer-input),
-:root:not([data-theme="dark"]) .rf-card:not(.rf-dark-surface) select,
-:root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-ai-pricing-input),
-:root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) textarea:not(.rf-ai-pricing-input):not(.rf-cn-composer-input),
-:root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) select,
-[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input):not(.rf-ai-pricing-input):not(.rf-hc-search-input):not(.rf-cr-search-input),
-[data-theme="light"] textarea:not(.rf-ai-pricing-input):not(.rf-cn-composer-input),
-[data-theme="light"] select {
-  background-color: #FFFFFF !important;
-  color: #0F172A !important;
-  border: 1px solid rgba(18, 43, 26, 0.16) !important;
+/* Inputs on light surfaces (low-specificity fallback via :where so component & bare inputs are never overridden) */
+:root:not([data-theme="dark"]) :where(.rf-card:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-ai-pricing-input)),
+:root:not([data-theme="dark"]) :where(.rf-card:not(.rf-dark-surface) textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
+:root:not([data-theme="dark"]) :where(.rf-card:not(.rf-dark-surface) select),
+:root:not([data-theme="dark"]) :where(.rf-modal-content:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-ai-pricing-input)),
+:root:not([data-theme="dark"]) :where(.rf-modal-content:not(.rf-dark-surface) textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
+:root:not([data-theme="dark"]) :where(.rf-modal-content:not(.rf-dark-surface) select),
+[data-theme="light"] :where(input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input):not(.rf-ai-pricing-input):not(.rf-hc-search-input):not(.rf-cr-search-input):not(.rf-cn-combat-label-wrap input):not(.rf-cn-topics-modal-input):not(.rf-cn-tags-field-input)),
+[data-theme="light"] :where(textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
+[data-theme="light"] :where(select) {
+  background-color: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid rgba(18, 43, 26, 0.16);
 }
 
-:root:not([data-theme="dark"]) input:not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input)::placeholder,
-:root:not([data-theme="dark"]) textarea::placeholder,
-[data-theme="light"] input:not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input)::placeholder,
-[data-theme="light"] textarea::placeholder {
-  color: #94A3B8 !important;
+:root:not([data-theme="dark"]) :where(input:not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input))::placeholder,
+:root:not([data-theme="dark"]) :where(textarea)::placeholder,
+[data-theme="light"] :where(input:not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input))::placeholder,
+[data-theme="light"] :where(textarea)::placeholder {
+  color: #94A3B8;
 }
 
 :root:not([data-theme="dark"]) select option,
