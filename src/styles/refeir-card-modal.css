@@ -167,7 +167,7 @@
 .rf-rcm-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
 }
 
 .rf-rcm-card-logo {
@@ -177,29 +177,28 @@
   display: block;
 }
 
-.rf-rcm-card-chip-row {
+.rf-rcm-card-mid {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
+}
+
+.rf-rcm-card-chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 0.1rem;
 }
 
 .rf-rcm-chip {
-  width: 36px;
-  height: 26px;
+  width: 38px;
+  height: 27px;
   border-radius: 6px;
   background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 55%, #cbd5e1 100%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
   position: relative;
   overflow: hidden;
-}
-
-.rf-rcm-chip::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(15, 23, 42, 0.25);
-  border-radius: 3px;
+  display: flex;
 }
 
 .rf-rcm-card-num {

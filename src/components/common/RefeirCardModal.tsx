@@ -105,7 +105,6 @@ export const RefeirCardModal: React.FC<RefeirCardModalProps> = ({ isOpen, onClos
           <div className="rf-rcm-orb" aria-hidden="true" />
           <div className="rf-rcm-card">
             <div className="rf-rcm-card-top">
-              <div className="rf-rcm-chip" aria-hidden="true" />
               <img
                 src="/Refeir-LogoWhite.png"
                 alt="Refeir"
@@ -113,13 +112,39 @@ export const RefeirCardModal: React.FC<RefeirCardModalProps> = ({ isOpen, onClos
               />
             </div>
 
-            <div className="rf-rcm-card-chip-row">
-              <span className="rf-rcm-card-num">•••• &nbsp;•••• &nbsp;•••• &nbsp;4242</span>
+            <div className="rf-rcm-card-mid">
+              <div className="rf-rcm-chip" aria-hidden="true">
+                <svg viewBox="0 0 36 26" fill="none" width="100%" height="100%">
+                  <rect
+                    x="0.5"
+                    y="0.5"
+                    width="35"
+                    height="25"
+                    rx="4.5"
+                    stroke="rgba(15,23,42,0.28)"
+                  />
+                  <line x1="12" y1="0.5" x2="12" y2="25.5" stroke="rgba(15,23,42,0.28)" />
+                  <line x1="24" y1="0.5" x2="24" y2="25.5" stroke="rgba(15,23,42,0.28)" />
+                  <line x1="0.5" y1="8.5" x2="12" y2="8.5" stroke="rgba(15,23,42,0.28)" />
+                  <line x1="0.5" y1="17.5" x2="12" y2="17.5" stroke="rgba(15,23,42,0.28)" />
+                  <line x1="24" y1="8.5" x2="35.5" y2="8.5" stroke="rgba(15,23,42,0.28)" />
+                  <line x1="24" y1="17.5" x2="35.5" y2="17.5" stroke="rgba(15,23,42,0.28)" />
+                  <path
+                    d="M12 7.5 Q18 6 24 7.5 M12 18.5 Q18 20 24 18.5"
+                    stroke="rgba(15,23,42,0.26)"
+                    fill="none"
+                  />
+                </svg>
+              </div>
               <Wifi
                 size={16}
                 style={{ transform: 'rotate(90deg)', color: 'rgba(255,255,255,0.78)' }}
                 aria-hidden="true"
               />
+            </div>
+
+            <div className="rf-rcm-card-chip-row">
+              <span className="rf-rcm-card-num">•••• &nbsp;•••• &nbsp;•••• &nbsp;4242</span>
             </div>
 
             <div className="rf-rcm-card-bottom">
