@@ -48,6 +48,8 @@ const FAQS = [
 
 export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
   const scrollToIntake = () => {
     onNavigate('/business/start');
@@ -452,6 +454,74 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Newsletter Strip */}
+      <section className="rf-bz-newsletter-section" aria-label="Newsletter signup">
+        <div className="rf-bz-newsletter-card">
+          <div className="rf-bz-newsletter-left">
+            <div className="rf-bz-newsletter-icon" aria-hidden="true">
+              <svg viewBox="0 0 56 56" fill="none">
+                <defs>
+                  <linearGradient id="bzEnvBg" x1="6" y1="12" x2="50" y2="44" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#65c82a" />
+                    <stop offset="100%" stopColor="#2e7d32" />
+                  </linearGradient>
+                </defs>
+                <rect x="6" y="13" width="44" height="30" rx="6" fill="url(#bzEnvBg)" />
+                <path
+                  d="M8 15 L28 31 L48 15"
+                  stroke="#ffffff"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M8 41 L21 29 M48 41 L35 29"
+                  stroke="rgba(255,255,255,0.45)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+            <div className="rf-bz-newsletter-copy">
+              <h3>Stay Ahead on Hiring</h3>
+              <p>Get practical tips on building remote engineering teams—sent straight to your inbox.</p>
+            </div>
+          </div>
+
+          {newsletterSubscribed ? (
+            <div className="rf-bz-newsletter-done">
+              <CheckCircle2 size={18} />
+              <span>You&rsquo;re subscribed!</span>
+            </div>
+          ) : (
+            <form
+              className="rf-bz-newsletter-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newsletterEmail.trim()) return;
+                setNewsletterSubscribed(true);
+              }}
+            >
+              <input
+                type="email"
+                className="rf-bare-input"
+                placeholder="Enter your email"
+                aria-label="Enter your email"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                required
+              />
+              <button type="submit" className="rf-bz-newsletter-btn">
+                <span>Subscribe</span>
+                <span className="rf-bz-newsletter-btn-circle" aria-hidden="true">
+                  <ArrowRight size={13} strokeWidth={2.5} />
+                </span>
+              </button>
+            </form>
+          )}
         </div>
       </section>
     </div>
