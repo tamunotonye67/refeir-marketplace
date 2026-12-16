@@ -1982,5 +1982,33 @@
   }
 }
 
+/* ---------- Refeir Top 100 Rail Item Accent ---------- */
+.rf-rail-top100-icon {
+  color: #15803d;
+}
+
+.rf-rail-top100-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.rf-rail-top100-label .is-brand {
+  color: #b91c1c;
+}
+
+.rf-rail-top100-label .is-num {
+  color: #15803d;
+}
+
+[data-theme="dark"] .rf-rail-top100-label .is-brand {
+  color: #f87171;
+}
+
+[data-theme="dark"] .rf-rail-top100-label .is-num {
+  color: #4ade80;
+}
+
 
 

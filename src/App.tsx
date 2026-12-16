@@ -56,6 +56,7 @@ import { ScoutsPage } from './pages/ScoutsPage';
 import { ScoutSourcingPage } from './pages/ScoutSourcingPage';
 import { AiWizardsPage } from './pages/AiWizardsPage';
 import { RefricaPage } from './pages/RefricaPage';
+import { Top100Page } from './pages/Top100Page';
 import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
 import { FreeToolsPage } from './pages/FreeToolsPage';
 import { ReviewsPage } from './pages/ReviewsPage';
@@ -683,6 +684,11 @@ export const App: React.FC = () => {
       case '/scouting':
       case '/how-scouting-works':
         return <ScoutSourcingPage onNavigate={navigate} />;
+      case '/top-100':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Refeir Top 100" onNavigate={navigate} />;
+        }
+        return <Top100Page onNavigate={navigate} />;
       case '/refrica':
         if (!currentUser) {
           return <AuthGateWall pageName="Refrica AI" onNavigate={navigate} />;
@@ -777,6 +783,7 @@ export const App: React.FC = () => {
   // Internal workspace, chat, dashboard, verification, and settings pages where a marketing footer is completely unnecessary
   const isFooterExcluded =
     isChromelessPage ||
+    basePath === '/top-100' ||
     basePath === '/refrica' ||
     basePath === '/messages' ||
     basePath === '/post-job' ||

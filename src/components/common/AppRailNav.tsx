@@ -30,6 +30,7 @@ import {
   Smartphone,
   Sun,
   TrendingUp,
+  Trophy,
   User,
   Users,
   Wallet,
@@ -306,6 +307,17 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
       match: ['/messages'],
       badge: unreadMessagesCount
     },
+    ...(activeRole === 'CLIENT'
+      ? []
+      : [
+          {
+            id: 'top100',
+            label: 'Refeir Top 100',
+            icon: Trophy,
+            path: '/top-100',
+            match: ['/top-100']
+          }
+        ]),
     {
       id: 'prospects',
       label: prospectsLabel,
@@ -1331,6 +1343,22 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       <span className="rf-rail-drawer-badge">{unreadMessagesCount}</span>
                     )}
                   </button>
+
+                  {activeRole !== 'CLIENT' && (
+                    <button
+                      type="button"
+                      className={`rf-rail-drawer-item ${isItemActive(['/top-100']) ? 'is-active' : ''}`}
+                      onClick={() => go('/top-100')}
+                    >
+                      <span className="rf-rail-drawer-item-left">
+                        <Trophy size={18} className="rf-rail-top100-icon" />
+                        <span className="rf-rail-top100-label">
+                          <span className="is-brand">Refeir</span>
+                          <span className="is-num">Top 100</span>
+                        </span>
+                      </span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="rf-rail-drawer-group is-spaced">
@@ -1592,7 +1620,11 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       title={item.label}
                     >
                       <span className="rf-rail-item-icon">
-                        <Icon size={17} strokeWidth={active ? 2.15 : 1.75} />
+                        <Icon
+                          size={17}
+                          strokeWidth={active ? 2.15 : 1.75}
+                          className={item.id === 'top100' ? 'rf-rail-top100-icon' : undefined}
+                        />
                         {typeof item.badge === 'number' && item.badge > 0 && (
                           <span className="rf-rail-dot" />
                         )}
@@ -1728,8 +1760,19 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                         aria-current={active ? 'page' : undefined}
                       >
                         <span className="rf-rail-exp-row-left">
-                          <Icon size={17} strokeWidth={active ? 2.15 : 1.75} />
-                          <span>{item.label}</span>
+                          <Icon
+                            size={17}
+                            strokeWidth={active ? 2.15 : 1.75}
+                            className={item.id === 'top100' ? 'rf-rail-top100-icon' : undefined}
+                          />
+                          {item.id === 'top100' ? (
+                            <span className="rf-rail-top100-label">
+                              <span className="is-brand">Refeir</span>
+                              <span className="is-num">Top 100</span>
+                            </span>
+                          ) : (
+                            <span>{item.label}</span>
+                          )}
                         </span>
                         {typeof item.badge === 'number' && item.badge > 0 && (
                           <span className="rf-rail-exp-badge">{item.badge}</span>
