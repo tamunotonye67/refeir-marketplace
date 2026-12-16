@@ -255,6 +255,7 @@
 [data-theme="dark"] .rf-cn textarea.rf-cn-composer-input,
 .rf-cn-composer-input {
   flex: 1;
+  min-width: 0;
   width: 100%;
   border: 0 !important;
   border-width: 0 !important;
@@ -263,11 +264,12 @@
   background-color: transparent !important;
   color: var(--rf-cream);
   font-family: inherit;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
   resize: none;
-  min-height: 54px;
-  padding: 0.35rem 0 0;
+  min-height: 56px;
+  padding: 0.25rem 0 0;
   outline: none !important;
 }
 
@@ -279,6 +281,18 @@
 
 .rf-cn-composer-input::placeholder {
   color: var(--rf-slate-400);
+  font-weight: 600;
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  :root .rf-cn textarea.rf-cn-composer-input,
+  [data-theme="light"] .rf-cn textarea.rf-cn-composer-input,
+  [data-theme="dark"] .rf-cn textarea.rf-cn-composer-input,
+  .rf-cn-composer-input {
+    font-size: 1.0625rem;
+    min-height: 48px;
+  }
 }
 
 .rf-cn-ai-btn {
