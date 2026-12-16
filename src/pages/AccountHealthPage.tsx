@@ -1,11 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ShieldCheck,
+  Check,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
   ChevronRight,
-  ChevronDown,
   Mail,
   Phone,
   UserCheck,
@@ -18,6 +18,7 @@ import {
   Award,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useMarketplace } from '../context/MarketplaceContext';
 import '../styles/account-health.css';
 
 interface AccountHealthPageProps {
@@ -52,8 +53,20 @@ const STATUS_RANK: Record<string, number> = {
 
 export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate }) => {
   const { currentUser } = useAuth();
-  const [showProfileSteps, setShowProfileSteps] = useState(false);
+  const { servicesList, projectsList } = useMarketplace();
+  const [showProfileDrawer, setShowProfileDrawer] = useState(false);
   const [showScoreInfoModal, setShowScoreInfoModal] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowProfileDrawer(false);
+        setShowScoreInfoModal(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const checks = useMemo<HealthCheck[]>(() => {
     if (!currentUser) return [];
@@ -131,60 +144,95 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
     const rank = STATUS_RANK[currentUser.verification_status] ?? 0;
     const isClient = currentUser.active_role === 'CLIENT';
     const profilePath = isClient ? '/settings?tab=my-info' : '/account/profile';
-    return [
-      { id: 'photo', label: 'Add a clear profile photo', done: !!currentUser.avatar_url, path: profilePath },
+
+    let hasCover = false;
+    let savedRate = Boolean(currentUser.talent_starting_rate);
+    try {
+      hasCover = Boolean(localStorage.getItem(`refeir_profile_cover_${currentUser.id}`));
+      const extRaw = localStorage.getItem(`refeir_profile_ext_${currentUser.id}`);
+      if (extRaw) {
+        const parsed = JSON.parse(extRaw);
+        if (parsed?.hourlyRateUsd) savedRate = true;
+      }
+    } catch {}
+
+    const ownWorkCount =
+      projectsList.filter(p => (isClient ? p.client_id === currentUser.id : p.talent_id === currentUser.id)).length +
+      servicesList.filter(s => s.talent_id === currentUser.id).length;
+
+    const payoutReady = isClient
+      ? Boolean(currentUser.client_onboarding_completed)
+      : Boolean(currentUser.talent_onboarding_completed || currentUser.scout_onboarding_completed);
+
+    const rawSteps: ProfileStep[] = [
       {
-        id: 'headline',
-        label: isClient ? 'Add company name' : 'Write a clear headline',
-        done: isClient ? !!currentUser.company_name?.trim() : !!currentUser.headline?.trim(),
+        id: 'cover',
+        label: 'Add a profile cover image or video',
+        done: hasCover,
+        path: profilePath,
+      },
+      {
+        id: 'work',
+        label: isClient ? 'Post your first project brief' : 'Add 4 pieces of work to your profile',
+        done: isClient ? ownWorkCount >= 1 : ownWorkCount >= 4,
+        path: isClient ? '/post-job' : profilePath,
+      },
+      {
+        id: 'rate',
+        label: isClient ? 'Add your project budget & billing setup' : 'Add your rate',
+        done: isClient ? Boolean(currentUser.client_billing_currency && payoutReady) : savedRate,
+        path: isClient ? '/settings?tab=billing' : profilePath,
+      },
+      {
+        id: 'social',
+        label: 'Add a social link',
+        done: Boolean(
+          currentUser.portfolio_url ||
+            currentUser.linkedin_url ||
+            currentUser.github_url ||
+            currentUser.twitter_url
+        ),
+        path: profilePath,
+      },
+      {
+        id: 'verify-payout',
+        label: isClient
+          ? 'Verify identity & add a billing method'
+          : 'Verify identity & add a payout account',
+        done: rank >= 3 && payoutReady,
+        path: rank < 3 ? '/verification' : '/settings?tab=billing',
+      },
+      {
+        id: 'one-liner',
+        label: isClient ? 'Add your company headline' : 'Add a profile one-liner',
+        done: isClient ? Boolean(currentUser.company_name?.trim()) : Boolean(currentUser.headline?.trim()),
+        path: profilePath,
+      },
+      {
+        id: 'photo',
+        label: 'Add a clear profile photo',
+        done: Boolean(currentUser.avatar_url),
         path: profilePath,
       },
       {
         id: 'bio',
-        label: isClient ? 'Select your industry' : 'Complete your profile bio',
-        done: isClient ? !!currentUser.company_industry?.trim() : !!currentUser.bio?.trim(),
+        label: isClient ? 'Select company industry' : 'Write your profile bio',
+        done: isClient ? Boolean(currentUser.company_industry?.trim()) : Boolean(currentUser.bio?.trim()),
         path: profilePath,
       },
       {
         id: 'skills',
         label: isClient ? 'Specify your hiring scope' : 'Add at least 3 core skills',
         done: isClient
-          ? !!currentUser.client_hiring_scope?.trim()
+          ? Boolean(currentUser.client_hiring_scope?.trim())
           : (currentUser.skills?.length || 0) >= 3,
         path: profilePath,
       },
-      {
-        id: 'links',
-        label: 'Connect portfolio or social links',
-        done: !!(
-          currentUser.portfolio_url ||
-          currentUser.linkedin_url ||
-          currentUser.github_url ||
-          currentUser.twitter_url
-        ),
-        path: profilePath,
-      },
-      {
-        id: 'location',
-        label: 'Confirm country and city',
-        done: !!(currentUser.country && currentUser.city),
-        path: '/settings?tab=my-info',
-      },
-      { id: 'email', label: 'Verify your email address', done: rank >= 1, path: '/settings?tab=security' },
-      { id: 'identity', label: 'Complete identity verification', done: rank >= 3, path: '/verification' },
-      {
-        id: 'onboarding',
-        label: isClient ? 'Finish billing setup' : 'Complete rate and availability',
-        done: !!(
-          currentUser.talent_onboarding_completed ||
-          currentUser.scout_onboarding_completed ||
-          currentUser.agency_onboarding_completed ||
-          currentUser.client_onboarding_completed
-        ),
-        path: isClient ? '/settings?tab=billing' : profilePath,
-      },
     ];
-  }, [currentUser]);
+
+    // Show incomplete steps first, followed by completed steps
+    return [...rawSteps.filter(s => !s.done), ...rawSteps.filter(s => s.done)];
+  }, [currentUser, projectsList, servicesList]);
 
   if (!currentUser) return null;
 
@@ -197,6 +245,7 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
 
   const profileDone = profileSteps.filter(s => s.done).length;
   const profilePct = profileSteps.length > 0 ? Math.round((profileDone / profileSteps.length) * 100) : 0;
+  const nextIncompleteStep = profileSteps.find(s => !s.done);
   const discoveryScore = currentUser.is_pro ? Math.round(pct * 0.55 + profilePct * 0.45) : 0;
 
   const initials =
@@ -256,7 +305,12 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
             </div>
           </div>
 
-          <div className="rf-ah-hero-gauge" aria-label={`Profile completion ${profilePct}%`}>
+          <button
+            type="button"
+            className="rf-ah-hero-gauge"
+            onClick={() => setShowProfileDrawer(true)}
+            aria-label={`Profile completion ${profilePct}%. Open checklist`}
+          >
             <svg viewBox="0 0 164 164" className="rf-ah-hero-arc-svg" aria-hidden="true">
               <circle
                 cx="82"
@@ -284,7 +338,7 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
                 <span>{initials}</span>
               )}
             </div>
-          </div>
+          </button>
         </div>
       </section>
 
@@ -293,8 +347,8 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
         <button
           type="button"
           className="rf-ah-completion-top"
-          onClick={() => setShowProfileSteps(v => !v)}
-          aria-expanded={showProfileSteps}
+          onClick={() => setShowProfileDrawer(true)}
+          aria-expanded={showProfileDrawer}
         >
           <div className="rf-ah-completion-meta">
             <div className="rf-ah-completion-label-row">
@@ -305,37 +359,23 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
           </div>
 
           <div className="rf-ah-completion-bar-wrap">
-            <div className="rf-ah-completion-track" role="progressbar" aria-valuenow={profilePct} aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className="rf-ah-completion-track"
+              role="progressbar"
+              aria-valuenow={profilePct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div
                 className="rf-ah-completion-fill"
                 style={{ width: `${Math.max(profilePct > 0 ? 6 : 0, profilePct)}%` }}
               />
             </div>
             <span className="rf-ah-completion-chevron" aria-hidden="true">
-              {showProfileSteps ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+              <ChevronRight size={16} />
             </span>
           </div>
         </button>
-
-        {showProfileSteps && (
-          <ul className="rf-ah-step-list">
-            {profileSteps.map(step => (
-              <li key={step.id} className={`rf-ah-step-row ${step.done ? 'is-done' : ''}`}>
-                <span className="rf-ah-step-left">
-                  <CheckCircle2 size={15} className={step.done ? 'is-done' : ''} />
-                  <span>{step.label}</span>
-                </span>
-                {!step.done ? (
-                  <button type="button" className="rf-ah-link" onClick={() => onNavigate(step.path)}>
-                    Add <ArrowRight size={13} style={{ display: 'inline', verticalAlign: '-2px' }} />
-                  </button>
-                ) : (
-                  <span className="rf-ah-step-done-txt">Completed</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
 
         <div className="rf-ah-completion-body">
           <h2 className="rf-ah-completion-heading">
@@ -351,7 +391,13 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
           <button
             type="button"
             className="rf-ah-complete-btn"
-            onClick={() => onNavigate(isClient ? '/settings?tab=my-info' : '/account/profile')}
+            onClick={() => {
+              if (profilePct < 100) {
+                setShowProfileDrawer(true);
+              } else {
+                onNavigate(isClient ? '/settings?tab=my-info' : '/account/profile');
+              }
+            }}
           >
             Complete profile
           </button>
@@ -502,6 +548,95 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
               </button>
             </div>
           </div>
+        </div>
+      )}
+      {/* Profile Completion Slide-Over Drawer */}
+      {showProfileDrawer && (
+        <div
+          className="rf-ah-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Profile completion checklist"
+          onClick={() => setShowProfileDrawer(false)}
+        >
+          <aside className="rf-ah-drawer" onClick={e => e.stopPropagation()}>
+            <div className="rf-ah-drawer-top">
+              <button
+                type="button"
+                className="rf-ah-modal-close"
+                aria-label="Close drawer"
+                onClick={() => setShowProfileDrawer(false)}
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div className="rf-ah-drawer-head">
+              <span className="rf-ah-impact-badge">HIGH IMPACT</span>
+              <h2 className="rf-ah-drawer-title">Profile completion</h2>
+              <div className="rf-ah-drawer-pct">{profilePct}%</div>
+              <div
+                className="rf-ah-completion-track"
+                style={{ width: '100%' }}
+                role="progressbar"
+                aria-valuenow={profilePct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="rf-ah-completion-fill"
+                  style={{ width: `${Math.max(profilePct > 0 ? 6 : 0, profilePct)}%` }}
+                />
+              </div>
+            </div>
+
+            <hr className="rf-ah-drawer-hr" />
+
+            <p className="rf-ah-drawer-desc">
+              Complete the steps below to improve your profile. Appearing in Discover also requires
+              qualifying work or services, a positive review, earnings, or an expert badge.
+            </p>
+
+            <button
+              type="button"
+              className="rf-ah-drawer-cta"
+              onClick={() => {
+                setShowProfileDrawer(false);
+                onNavigate(
+                  nextIncompleteStep?.path ||
+                    (isClient ? '/settings?tab=my-info' : '/account/profile')
+                );
+              }}
+            >
+              {nextIncompleteStep ? nextIncompleteStep.label : 'View your complete profile'}
+            </button>
+
+            <div className="rf-ah-drawer-steps">
+              {profileSteps.map(step => (
+                <button
+                  key={step.id}
+                  type="button"
+                  className={`rf-ah-drawer-step ${step.done ? 'is-done' : ''}`}
+                  onClick={() => {
+                    setShowProfileDrawer(false);
+                    onNavigate(step.path);
+                  }}
+                >
+                  <span className="rf-ah-drawer-step-left">
+                    {step.done ? (
+                      <span className="rf-ah-drawer-check" aria-hidden="true">
+                        <Check size={14} strokeWidth={2.5} />
+                      </span>
+                    ) : (
+                      <span className="rf-ah-drawer-circle" aria-hidden="true" />
+                    )}
+                    <span>{step.label}</span>
+                  </span>
+                  {!step.done && <ChevronRight size={16} className="rf-ah-drawer-arrow" />}
+                </button>
+              ))}
+            </div>
+          </aside>
         </div>
       )}
     </div>
