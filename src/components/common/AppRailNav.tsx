@@ -6,8 +6,8 @@ import {
   Briefcase,
   ChevronDown,
   ChevronRight,
+  Compass,
   CreditCard,
-  DollarSign,
   Download,
   FileText,
   HelpCircle,
@@ -16,7 +16,7 @@ import {
   Lock,
   LogOut,
   Menu,
-  MessageSquare,
+  MessageCircleMore,
   Monitor,
   Moon,
   MoreHorizontal,
@@ -31,6 +31,7 @@ import {
   TrendingUp,
   User,
   Users,
+  Wallet,
   X,
   Zap
 } from 'lucide-react';
@@ -257,7 +258,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     {
       id: 'messages',
       label: 'Chats',
-      icon: MessageSquare,
+      icon: MessageCircleMore,
       path: '/messages',
       match: ['/messages'],
       badge: unreadMessagesCount
@@ -265,7 +266,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     {
       id: 'prospects',
       label: prospectsLabel,
-      icon: TrendingUp,
+      icon: Compass,
       path: prospectsLinks[0].path,
       match: prospectsMatch
     },
@@ -282,7 +283,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     {
       id: 'payments',
       label: 'Payments',
-      icon: DollarSign,
+      icon: Wallet,
       path: activeRole === 'CLIENT' ? '/wallet?tab=weekly-summary' : '/wallet',
       match: ['/wallet']
     },
@@ -1024,7 +1025,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     onClick={() => go('/messages')}
                   >
                     <span className="rf-rail-drawer-item-left">
-                      <MessageSquare size={18} />
+                      <MessageCircleMore size={18} />
                       <span>Chats</span>
                     </span>
                     {unreadMessagesCount > 0 && (
@@ -1041,7 +1042,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     aria-expanded={mobileAccordion === 'gigs'}
                   >
                     <span className="rf-rail-drawer-item-left">
-                      <TrendingUp size={18} />
+                      <Compass size={18} />
                       <span>{prospectsLabel}</span>
                     </span>
                     <ChevronDown
@@ -1103,7 +1104,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     aria-expanded={mobileAccordion === 'payments'}
                   >
                     <span className="rf-rail-drawer-item-left">
-                      <DollarSign size={18} />
+                      <Wallet size={18} />
                       <span>Payments</span>
                     </span>
                     <ChevronDown
