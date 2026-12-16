@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CircleUserRound,
   Ghost,
   Hash,
   Heart,
@@ -25,7 +26,6 @@ import {
   Smile,
   Swords,
   TrendingUp,
-  User,
   Volume2,
   VolumeX,
   X,
@@ -382,6 +382,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     `${currentUser?.first_name?.charAt(0) || ''}${currentUser?.last_name?.charAt(0) || ''}`.toUpperCase() || 'R';
 
   const [viewFilter, setViewFilter] = useState<'ALL' | 'YOUR_POSTS' | 'SAVED'>('ALL');
+  const [yourPostsTab, setYourPostsTab] = useState<'RECENT' | 'TRENDING'>('RECENT');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [showTopicsModal, setShowTopicsModal] = useState(false);
   const [topicSearch, setTopicSearch] = useState('');
@@ -477,6 +478,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     };
   }, [topicsCollapsed]);
   const composerRef = useRef<HTMLElement | null>(null);
+  const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
   const emojiWrapRef = useRef<HTMLDivElement | null>(null);
   const emojiPopoverRef = useRef<HTMLDivElement | null>(null);
   const tagPickerWrapRef = useRef<HTMLDivElement | null>(null);
@@ -951,10 +953,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   };
 
   const visiblePosts = useMemo(() => {
-    return posts.filter(post => {
+    const filtered = posts.filter(post => {
       if (viewFilter === 'YOUR_POSTS' && !post.isOwn) return false;
       if (viewFilter === 'SAVED' && !savedIds.includes(post.id)) return false;
-      if (selectedTag) {
+      if (viewFilter !== 'YOUR_POSTS' && selectedTag) {
         const needle = selectedTag.toLowerCase();
         const tagHit = post.tags.some(t => t.toLowerCase() === needle);
         const textHit = post.text.toLowerCase().includes(needle);
@@ -962,7 +964,15 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       }
       return true;
     });
-  }, [posts, viewFilter, savedIds, selectedTag]);
+    if (viewFilter === 'YOUR_POSTS' && yourPostsTab === 'TRENDING') {
+      return [...filtered].sort(
+        (a, b) =>
+          b.likes + b.boosts * 2 + b.commentsCount + b.reposts -
+          (a.likes + a.boosts * 2 + a.commentsCount + a.reposts)
+      );
+    }
+    return filtered;
+  }, [posts, viewFilter, yourPostsTab, savedIds, selectedTag]);
 
   const scrollCarousel = (dir: 'left' | 'right' = 'right') => {
     if (!carouselRef.current) return;
@@ -1014,9 +1024,12 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       <button
         type="button"
         className={`rf-cn-util-pill ${viewFilter === 'YOUR_POSTS' ? 'is-active' : ''}`}
-        onClick={() => setViewFilter(prev => (prev === 'YOUR_POSTS' ? 'ALL' : 'YOUR_POSTS'))}
+        onClick={() => {
+          setShowTopicsModal(false);
+          setViewFilter(prev => (prev === 'YOUR_POSTS' ? 'ALL' : 'YOUR_POSTS'));
+        }}
       >
-        <User size={15} />
+        <CircleUserRound size={15} />
         <span>Your posts</span>
       </button>
 
@@ -1042,8 +1055,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               <button
                 type="button"
                 role="tab"
-                aria-selected={!showTopicsModal}
-                className={`rf-cn-tab ${!showTopicsModal ? 'is-active' : ''}`}
+                aria-selected={!showTopicsModal && viewFilter === 'ALL'}
+                className={`rf-cn-tab ${!showTopicsModal && viewFilter === 'ALL' ? 'is-active' : ''}`}
                 onClick={() => {
                   setShowTopicsModal(false);
                   setSelectedTag(null);
@@ -1070,6 +1083,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
             {renderUtilityRow('rf-cn-utils-mobile')}
           </div>
 
+          {viewFilter !== 'YOUR_POSTS' && (
+            <>
           {/* Post Composer */}
           <section
             ref={composerRef}
@@ -1085,6 +1100,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 )}
               </div>
               <textarea
+                ref={composerInputRef}
                 className="rf-cn-composer-input"
                 placeholder={
                   showPollBuilder
@@ -1638,11 +1654,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
             <div className="rf-cn-filter-banner">
               <span>
                 Showing{' '}
-                {viewFilter === 'YOUR_POSTS'
-                  ? 'your posts'
-                  : viewFilter === 'SAVED'
-                    ? 'saved posts'
-                    : `#${selectedTag}`}
+                {viewFilter === 'SAVED' ? 'saved posts' : `#${selectedTag}`}
                 {selectedTag && viewFilter !== 'ALL' ? ` in #${selectedTag}` : ''}
               </span>
               <button
@@ -1657,35 +1669,90 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               </button>
             </div>
           )}
+            </>
+          )}
 
-          {/* Feed List */}
-          <div className="rf-cn-feed">
+          {/* Feed List / Your Posts Panel */}
+          <div className={viewFilter === 'YOUR_POSTS' ? 'rf-cn-yp-card' : 'rf-cn-feed'}>
+            {viewFilter === 'YOUR_POSTS' && (
+              <div className="rf-cn-yp-tabs" role="tablist" aria-label="Sort your posts">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={yourPostsTab === 'RECENT'}
+                  className={`rf-cn-yp-tab ${yourPostsTab === 'RECENT' ? 'is-active' : ''}`}
+                  onClick={() => setYourPostsTab('RECENT')}
+                >
+                  Recent
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={yourPostsTab === 'TRENDING'}
+                  className={`rf-cn-yp-tab ${yourPostsTab === 'TRENDING' ? 'is-active' : ''}`}
+                  onClick={() => setYourPostsTab('TRENDING')}
+                >
+                  Trending
+                </button>
+              </div>
+            )}
+
             {visiblePosts.length === 0 ? (
-              <div className="rf-cn-post" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
-                <p className="rf-cn-author-name" style={{ margin: '0 0 0.25rem' }}>
-                  No posts match this view yet
-                </p>
-                <p className="rf-cn-time" style={{ margin: '0 0 0.75rem' }}>
-                  {viewFilter === 'YOUR_POSTS'
-                    ? 'Share what you are working on using the composer above.'
-                    : 'Clear the filter or explore another topic.'}
-                </p>
-                <div>
+              viewFilter === 'YOUR_POSTS' ? (
+                <div className="rf-cn-yp-empty">
+                  <div className="rf-cn-yp-art" aria-hidden="true">
+                    <div className="rf-cn-yp-art-rail">
+                      <Heart size={15} />
+                      <MessageCircle size={15} />
+                      <Bookmark size={15} />
+                    </div>
+                    <div className="rf-cn-yp-art-wire">
+                      <div className="rf-cn-yp-wire-line" />
+                      <div className="rf-cn-yp-wire-line is-short" />
+                      <div className="rf-cn-yp-wire-media" />
+                    </div>
+                  </div>
+                  <p className="rf-cn-yp-empty-title">Post your work and get discovered</p>
+                  <p className="rf-cn-yp-empty-sub">Share what you&apos;ve been working on</p>
                   <button
                     type="button"
-                    className="rf-cn-util-pill"
+                    className="rf-cn-yp-new-btn"
                     onClick={() => {
                       setViewFilter('ALL');
                       setSelectedTag(null);
-                      setTopicSearch('');
+                      setComposerExpanded(true);
+                      window.setTimeout(() => composerInputRef.current?.focus(), 40);
                     }}
                   >
-                    Back to For you feed
+                    New post
                   </button>
                 </div>
-              </div>
+              ) : (
+                <div className="rf-cn-post" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+                  <p className="rf-cn-author-name" style={{ margin: '0 0 0.25rem' }}>
+                    No posts match this view yet
+                  </p>
+                  <p className="rf-cn-time" style={{ margin: '0 0 0.75rem' }}>
+                    Clear the filter or explore another topic.
+                  </p>
+                  <div>
+                    <button
+                      type="button"
+                      className="rf-cn-util-pill"
+                      onClick={() => {
+                        setViewFilter('ALL');
+                        setSelectedTag(null);
+                        setTopicSearch('');
+                      }}
+                    >
+                      Back to For you feed
+                    </button>
+                  </div>
+                </div>
+              )
             ) : (
-              visiblePosts.map(post => {
+              <div className="rf-cn-feed">
+                {visiblePosts.map(post => {
                 const isLiked = likedIds.includes(post.id);
                 const isBoosted = boostedIds.includes(post.id);
                 const isReposted = repostedIds.includes(post.id);
@@ -2231,7 +2298,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     </div>
                   </article>
                 );
-              })
+              })}
+              </div>
             )}
           </div>
         </div>
