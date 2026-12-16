@@ -4,7 +4,7 @@
    ============================================================================== */
 
 .rf-cn {
-  max-width: 1120px;
+  max-width: 1220px;
   margin: 0 auto;
   padding: 1.25rem 0.75rem 4.5rem;
   color: var(--rf-cream);
@@ -29,15 +29,16 @@
   align-items: start;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .rf-cn {
-    padding: 1.5rem 1.25rem 4.5rem;
+    padding: 1.75rem 1.5rem 4.5rem;
   }
+}
 
+@media (min-width: 960px) {
   .rf-cn-layout {
-    grid-template-columns: minmax(0, 680px) minmax(0, 320px);
-    justify-content: center;
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 1.5rem;
   }
 }
 
@@ -53,7 +54,7 @@
   gap: 1.15rem;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .rf-cn-side {
     position: sticky;
     top: 1.25rem;
@@ -118,7 +119,7 @@
   display: none;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .rf-cn-utils-mobile {
     display: none;
   }
