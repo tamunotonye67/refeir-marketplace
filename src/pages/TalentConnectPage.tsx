@@ -23,6 +23,7 @@ import {
   Share,
   ShieldCheck,
   Smile,
+  Swords,
   TrendingUp,
   User,
   Volume2,
@@ -36,14 +37,6 @@ import '../styles/talent-connect.css';
 interface TalentConnectPageProps {
   onNavigate: (path: string) => void;
 }
-
-const TasteTestIcon: React.FC = () => (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect x="3" y="6" width="13" height="14" rx="3" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M8.5 3.5H17.5C19.16 3.5 20.5 4.84 20.5 6.5V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="M6.8 13L8.8 15L12.5 11.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 
 interface ConnectReply {
   id: string;
@@ -433,14 +426,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [showPollBuilder, setShowPollBuilder] = useState(false);
   const [pollOptA, setPollOptA] = useState('');
   const [pollOptB, setPollOptB] = useState('');
-  const [tasteDuration, setTasteDuration] = useState<'2d' | '24h' | '7d'>('2d');
-  const [tasteVisualA, setTasteVisualA] = useState<string | null>(null);
-  const [tasteVisualB, setTasteVisualB] = useState<string | null>(null);
+  const [combatDuration, setCombatDuration] = useState<'2d' | '24h' | '7d'>('2d');
+  const [combatVisualA, setCombatVisualA] = useState<string | null>(null);
+  const [combatVisualB, setCombatVisualB] = useState<string | null>(null);
   const [draftImage, setDraftImage] = useState<string | null>(null);
   const [draftVideo, setDraftVideo] = useState<string | null>(null);
   const [draftLottieName, setDraftLottieName] = useState<string | null>(null);
   const [mediaModalTarget, setMediaModalTarget] = useState<
-    null | 'COMPOSER' | 'TASTE_A' | 'TASTE_B'
+    null | 'COMPOSER' | 'COMBAT_A' | 'COMBAT_B'
   >(null);
   const [mediaModalTab, setMediaModalTab] = useState<'UPLOAD' | 'GALLERY'>('UPLOAD');
   const [mediaModalDragging, setMediaModalDragging] = useState(false);
@@ -489,8 +482,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const tagModalInputRef = useRef<HTMLInputElement | null>(null);
   const topicSearchRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const tasteInputARef = useRef<HTMLInputElement | null>(null);
-  const tasteInputBRef = useRef<HTMLInputElement | null>(null);
+  const combatInputARef = useRef<HTMLInputElement | null>(null);
+  const combatInputBRef = useRef<HTMLInputElement | null>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   const composerHasContentRef = useRef(false);
@@ -585,7 +578,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     });
   };
 
-  const openMediaModal = (target: 'COMPOSER' | 'TASTE_A' | 'TASTE_B') => {
+  const openMediaModal = (target: 'COMPOSER' | 'COMBAT_A' | 'COMBAT_B') => {
     setMediaModalTarget(target);
     setMediaModalTab('UPLOAD');
     setMediaModalDragging(false);
@@ -593,14 +586,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   };
 
   const applyMediaUrlToTarget = (
-    target: 'COMPOSER' | 'TASTE_A' | 'TASTE_B',
+    target: 'COMPOSER' | 'COMBAT_A' | 'COMBAT_B',
     url: string,
     isVideo = false
   ) => {
-    if (target === 'TASTE_A') {
-      setTasteVisualA(url);
-    } else if (target === 'TASTE_B') {
-      setTasteVisualB(url);
+    if (target === 'COMBAT_A') {
+      setCombatVisualA(url);
+    } else if (target === 'COMBAT_B') {
+      setCombatVisualB(url);
     } else if (isVideo) {
       setDraftVideo(url);
       setDraftImage(null);
@@ -616,7 +609,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   const processMediaFile = (
     file: File,
-    target: 'COMPOSER' | 'TASTE_A' | 'TASTE_B' = 'COMPOSER'
+    target: 'COMPOSER' | 'COMBAT_A' | 'COMBAT_B' = 'COMPOSER'
   ) => {
     if (target === 'COMPOSER' && (file.name.endsWith('.json') || file.name.endsWith('.lottie'))) {
       setDraftLottieName(file.name);
@@ -645,13 +638,13 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     e.target.value = '';
   };
 
-  const handleTasteImagePick = (
+  const handleCombatImagePick = (
     slot: 'A' | 'B',
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    processMediaFile(file, slot === 'A' ? 'TASTE_A' : 'TASTE_B');
+    processMediaFile(file, slot === 'A' ? 'COMBAT_A' : 'COMBAT_B');
     e.target.value = '';
   };
 
@@ -700,25 +693,25 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   const handleCreatePost = () => {
     const trimmed = draftText.trim();
-    const hasTasteTest = showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim()));
-    if (!trimmed && !draftImage && !draftVideo && !draftLottieName && !hasTasteTest) return;
+    const hasFairCombat = showPollBuilder && (combatVisualA || combatVisualB || (pollOptA.trim() && pollOptB.trim()));
+    if (!trimmed && !draftImage && !draftVideo && !draftLottieName && !hasFairCombat) return;
 
     const validPoll =
-      showPollBuilder && (pollOptA.trim() || pollOptB.trim() || tasteVisualA || tasteVisualB)
+      showPollBuilder && (pollOptA.trim() || pollOptB.trim() || combatVisualA || combatVisualB)
         ? {
-            endsText: `Ends in ${tasteDuration}`,
+            endsText: `Ends in ${combatDuration}`,
             options: [
-              { id: 'opt-a', label: pollOptA.trim() || 'Option A', votes: 1 },
-              { id: 'opt-b', label: pollOptB.trim() || 'Option B', votes: 0 },
+              { id: 'opt-a', label: pollOptA.trim() || 'Contender A', votes: 1 },
+              { id: 'opt-b', label: pollOptB.trim() || 'Contender B', votes: 0 },
             ],
           }
         : undefined;
 
     const compareImages =
-      hasTasteTest && (tasteVisualA || tasteVisualB)
+      hasFairCombat && (combatVisualA || combatVisualB)
         ? [
-            tasteVisualA || '/images/project-brand-identity.jpg',
-            tasteVisualB || '/images/project-motion-design.jpg',
+            combatVisualA || '/images/project-brand-identity.jpg',
+            combatVisualB || '/images/project-motion-design.jpg',
           ]
         : undefined;
 
@@ -765,9 +758,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setFeatureWorkOnProfile(false);
     setPollOptA('');
     setPollOptB('');
-    setTasteDuration('2d');
-    setTasteVisualA(null);
-    setTasteVisualB(null);
+    setCombatDuration('2d');
+    setCombatVisualA(null);
+    setCombatVisualB(null);
     setDraftImage(null);
     setDraftVideo(null);
     setDraftLottieName(null);
@@ -1089,7 +1082,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 className="rf-cn-composer-input"
                 placeholder={
                   showPollBuilder
-                    ? 'Ask a question to guide the Taste Test'
+                    ? 'Ask a question to frame the Fair Combat'
                     : `What are you working on, ${firstName}?`
                 }
                 value={draftText}
@@ -1196,46 +1189,46 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 {showPollBuilder && (
                   <div className="rf-cn-poll-builder">
                     <input
-                      ref={tasteInputARef}
+                      ref={combatInputARef}
                       type="file"
                       accept="image/*,image/gif"
                       hidden
-                      onChange={e => handleTasteImagePick('A', e)}
+                      onChange={e => handleCombatImagePick('A', e)}
                     />
                     <input
-                      ref={tasteInputBRef}
+                      ref={combatInputBRef}
                       type="file"
                       accept="image/*,image/gif"
                       hidden
-                      onChange={e => handleTasteImagePick('B', e)}
+                      onChange={e => handleCombatImagePick('B', e)}
                     />
-                    <div className="rf-cn-taste-grid">
-                      <div className="rf-cn-taste-slot">
+                    <div className="rf-cn-combat-grid">
+                      <div className="rf-cn-combat-slot">
                         <div
                           role="button"
                           tabIndex={0}
-                          className="rf-cn-taste-drop"
-                          onClick={() => openMediaModal('TASTE_A')}
+                          className="rf-cn-combat-drop"
+                          onClick={() => openMediaModal('COMBAT_A')}
                           onKeyDown={e => {
-                            if (e.key === 'Enter' || e.key === ' ') openMediaModal('TASTE_A');
+                            if (e.key === 'Enter' || e.key === ' ') openMediaModal('COMBAT_A');
                           }}
                           onDragOver={e => e.preventDefault()}
                           onDrop={e => {
                             e.preventDefault();
                             const f = e.dataTransfer.files?.[0];
-                            if (f) processMediaFile(f, 'TASTE_A');
+                            if (f) processMediaFile(f, 'COMBAT_A');
                           }}
                         >
-                          {tasteVisualA ? (
+                          {combatVisualA ? (
                             <>
-                              <img src={tasteVisualA} alt="Visual A" />
+                              <img src={combatVisualA} alt="Contender A" />
                               <button
                                 type="button"
                                 className="rf-cn-media-remove"
-                                aria-label="Remove media A"
+                                aria-label="Remove contender A media"
                                 onClick={e => {
                                   e.stopPropagation();
-                                  setTasteVisualA(null);
+                                  setCombatVisualA(null);
                                 }}
                               >
                                 <X size={14} />
@@ -1244,48 +1237,52 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                           ) : (
                             <>
                               <ImageIcon size={22} />
-                              <span>Upload media</span>
+                              <span>Upload contender A</span>
                             </>
                           )}
                         </div>
-                        <div className="rf-cn-taste-label-wrap">
+                        <div className="rf-cn-combat-label-wrap">
                           <input
                             type="text"
                             maxLength={20}
-                            placeholder="Add a label"
+                            placeholder="Contender A label"
                             value={pollOptA}
                             onChange={e => setPollOptA(e.target.value)}
                           />
-                          <span className="rf-cn-taste-count">{pollOptA.length}/20</span>
+                          <span className="rf-cn-combat-count">{pollOptA.length}/20</span>
                         </div>
                       </div>
 
-                      <div className="rf-cn-taste-slot">
+                      <span className="rf-cn-combat-vs" aria-hidden="true">
+                        VS
+                      </span>
+
+                      <div className="rf-cn-combat-slot">
                         <div
                           role="button"
                           tabIndex={0}
-                          className="rf-cn-taste-drop"
-                          onClick={() => openMediaModal('TASTE_B')}
+                          className="rf-cn-combat-drop"
+                          onClick={() => openMediaModal('COMBAT_B')}
                           onKeyDown={e => {
-                            if (e.key === 'Enter' || e.key === ' ') openMediaModal('TASTE_B');
+                            if (e.key === 'Enter' || e.key === ' ') openMediaModal('COMBAT_B');
                           }}
                           onDragOver={e => e.preventDefault()}
                           onDrop={e => {
                             e.preventDefault();
                             const f = e.dataTransfer.files?.[0];
-                            if (f) processMediaFile(f, 'TASTE_B');
+                            if (f) processMediaFile(f, 'COMBAT_B');
                           }}
                         >
-                          {tasteVisualB ? (
+                          {combatVisualB ? (
                             <>
-                              <img src={tasteVisualB} alt="Visual B" />
+                              <img src={combatVisualB} alt="Contender B" />
                               <button
                                 type="button"
                                 className="rf-cn-media-remove"
-                                aria-label="Remove media B"
+                                aria-label="Remove contender B media"
                                 onClick={e => {
                                   e.stopPropagation();
-                                  setTasteVisualB(null);
+                                  setCombatVisualB(null);
                                 }}
                               >
                                 <X size={14} />
@@ -1294,48 +1291,48 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                           ) : (
                             <>
                               <ImageIcon size={22} />
-                              <span>Upload media</span>
+                              <span>Upload contender B</span>
                             </>
                           )}
                         </div>
-                        <div className="rf-cn-taste-label-wrap">
+                        <div className="rf-cn-combat-label-wrap">
                           <input
                             type="text"
                             maxLength={20}
-                            placeholder="Add a label"
+                            placeholder="Contender B label"
                             value={pollOptB}
                             onChange={e => setPollOptB(e.target.value)}
                           />
-                          <span className="rf-cn-taste-count">{pollOptB.length}/20</span>
+                          <span className="rf-cn-combat-count">{pollOptB.length}/20</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="rf-cn-taste-foot">
+                    <div className="rf-cn-combat-foot">
                       <button
                         type="button"
-                        className="rf-cn-taste-duration"
+                        className="rf-cn-combat-duration"
                         onClick={() =>
-                          setTasteDuration(prev =>
+                          setCombatDuration(prev =>
                             prev === '2d' ? '7d' : prev === '7d' ? '24h' : '2d'
                           )
                         }
-                        title="Click to change poll duration"
+                        title="Click to change combat duration"
                       >
-                        Ends in {tasteDuration}
+                        Ends in {combatDuration}
                       </button>
                       <button
                         type="button"
-                        className="rf-cn-remove-test"
+                        className="rf-cn-remove-combat"
                         onClick={() => {
                           setShowPollBuilder(false);
-                          setTasteVisualA(null);
-                          setTasteVisualB(null);
+                          setCombatVisualA(null);
+                          setCombatVisualB(null);
                           setPollOptA('');
                           setPollOptB('');
                         }}
                       >
-                        Remove test
+                        Remove combat
                       </button>
                     </div>
                   </div>
@@ -1367,7 +1364,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         !draftImage &&
                         !draftVideo &&
                         !draftLottieName &&
-                        !(showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim())))
+                        !(showPollBuilder && (combatVisualA || combatVisualB || (pollOptA.trim() && pollOptB.trim())))
                       }
                       onClick={() => {
                         handleCreatePost();
@@ -1422,15 +1419,15 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                       setComposerExpanded(true);
                       setShowPollBuilder(true);
                     }}
-                    aria-label="Taste Test: Share two visuals and let the community vote"
+                    aria-label="Fair Combat: Match two visuals head-to-head and let the community vote on the winner"
                   >
-                    <TasteTestIcon />
+                    <Swords size={17} />
                   </button>
                   {!showPollBuilder && (
                     <div className="rf-cn-tooltip" role="tooltip">
-                      <span className="rf-cn-tooltip-title">Taste Test</span>
+                      <span className="rf-cn-tooltip-title">Fair Combat</span>
                       <span className="rf-cn-tooltip-desc">
-                        Share two visuals and let the community vote for their favorite.
+                        Match two visuals head-to-head and let the community vote on the winner.
                       </span>
                     </div>
                   )}
@@ -1509,7 +1506,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     !draftImage &&
                     !draftVideo &&
                     !draftLottieName &&
-                    !(showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim())))
+                    !(showPollBuilder && (combatVisualA || combatVisualB || (pollOptA.trim() && pollOptB.trim())))
                   }
                   onClick={handleCreatePost}
                 >
@@ -1919,9 +1916,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                                 type="button"
                                 className="rf-cn-compare-photo"
                                 onClick={() => setLightboxImage(src)}
-                                aria-label={`Preview Visual ${idx === 0 ? 'A' : 'B'}`}
+                                aria-label={`Preview Contender ${idx === 0 ? 'A' : 'B'}`}
                               >
-                                <img src={src} alt={`Visual ${idx === 0 ? 'A' : 'B'}`} />
+                                <img src={src} alt={`Contender ${idx === 0 ? 'A' : 'B'}`} />
                               </button>
                             ))}
                           </div>
@@ -1994,7 +1991,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                             })}
                           </div>
                           <div className="rf-cn-poll-meta">
-                            {totalPollVotes} votes · {post.poll.endsText}
+                            Fair Combat · {totalPollVotes} votes · {post.poll.endsText}
                           </div>
                         </>
                       )}
@@ -2687,14 +2684,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 tabIndex={0}
                 className={`rf-cn-media-upload-box ${mediaModalDragging ? 'is-dragover' : ''}`}
                 onClick={() => {
-                  if (mediaModalTarget === 'TASTE_A') tasteInputARef.current?.click();
-                  else if (mediaModalTarget === 'TASTE_B') tasteInputBRef.current?.click();
+                  if (mediaModalTarget === 'COMBAT_A') combatInputARef.current?.click();
+                  else if (mediaModalTarget === 'COMBAT_B') combatInputBRef.current?.click();
                   else fileInputRef.current?.click();
                 }}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
-                    if (mediaModalTarget === 'TASTE_A') tasteInputARef.current?.click();
-                    else if (mediaModalTarget === 'TASTE_B') tasteInputBRef.current?.click();
+                    if (mediaModalTarget === 'COMBAT_A') combatInputARef.current?.click();
+                    else if (mediaModalTarget === 'COMBAT_B') combatInputBRef.current?.click();
                     else fileInputRef.current?.click();
                   }
                 }}
