@@ -893,6 +893,54 @@
   color: var(--rf-cream);
 }
 
+.rf-rail-setup-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.rf-rail-setup-track {
+  fill: none;
+  stroke: var(--rf-navy-border);
+}
+
+.rf-rail-setup-fill {
+  fill: none;
+  stroke: var(--rf-cream);
+  stroke-linecap: round;
+  transition: stroke-dasharray 380ms ease;
+}
+
+.rf-rail-setup-fill.is-complete {
+  stroke: #108a00;
+}
+
+.rf-rail-setup-frac {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--rf-slate-400);
+  flex-shrink: 0;
+}
+
+.rf-rail-setup-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rf-navy-border);
+  flex-shrink: 0;
+}
+
+.rf-rail-setup-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(16, 138, 0, 0.14);
+  color: #108a00;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .rf-rail-drawer-avatar.is-lg {
   width: 44px;
   height: 44px;
@@ -1475,6 +1523,12 @@
     bottom: 1rem;
   }
 
+  .rf-rail-popover.is-setup {
+    top: 132px;
+    width: 372px;
+    padding: 1.05rem 1.15rem;
+  }
+
   .rf-rail-popover.is-prospects {
     top: 230px;
     width: 285px;
@@ -1496,6 +1550,165 @@
   .rf-rail-popover.is-help {
     width: 245px;
     padding: 0.65rem 0.6rem;
+  }
+
+  /* Finish Setting Up Progress Ring & Popover */
+  .rf-rail-setup-svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .rf-rail-setup-track {
+    fill: none;
+    stroke: var(--rf-navy-border);
+  }
+
+  .rf-rail-setup-fill {
+    fill: none;
+    stroke: var(--rf-cream);
+    stroke-linecap: round;
+    transition: stroke-dasharray 380ms ease;
+  }
+
+  .rf-rail-setup-fill.is-complete {
+    stroke: #108a00;
+  }
+
+  .rf-rail-setup-frac {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--rf-slate-400);
+    flex-shrink: 0;
+  }
+
+  .rf-rail-setup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .rf-rail-setup-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--rf-cream);
+  }
+
+  .rf-rail-setup-meta {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--rf-slate-400);
+  }
+
+  .rf-rail-setup-sub {
+    margin: 0.25rem 0 0.8rem;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--rf-slate-400);
+  }
+
+  .rf-rail-setup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .rf-rail-setup-step {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    padding: 0.56rem 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--rf-cream);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .rf-rail-setup-step:hover {
+    background: var(--rf-bg-deep);
+  }
+
+  .rf-rail-setup-step-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.68rem;
+    min-width: 0;
+  }
+
+  .rf-rail-setup-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--rf-navy-border);
+    flex-shrink: 0;
+  }
+
+  .rf-rail-setup-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(16, 138, 0, 0.14);
+    color: #108a00;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rf-rail-setup-bottom-title {
+    margin: 0 0 0.3rem;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--rf-cream);
+  }
+
+  .rf-rail-setup-bottom-desc {
+    margin: 0 0 0.65rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--rf-slate-400);
+  }
+
+  .rf-rail-setup-footer-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    padding: 0.52rem 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--rf-cream);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .rf-rail-setup-footer-btn:hover {
+    background: var(--rf-bg-deep);
+  }
+
+  .rf-rail-setup-footer-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--rf-slate-400);
+    flex-shrink: 0;
   }
 
   .rf-rail-acc-head-btn {

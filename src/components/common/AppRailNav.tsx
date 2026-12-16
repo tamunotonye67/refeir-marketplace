@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Bell,
   Briefcase,
+  Check,
   ChevronDown,
   ChevronRight,
   Compass,
@@ -36,6 +37,7 @@ import {
   Zap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useMarketplace } from '../../context/MarketplaceContext';
 import { useNotification } from '../../context/NotificationContext';
 import { useTheme } from '../../context/ThemeContext';
 import { UserRole } from '../../types';
@@ -50,6 +52,39 @@ interface AppRailNavProps {
   onToggleRailExpanded?: () => void;
 }
 
+const SetupProgressRing: React.FC<{ pct: number; size?: number; strokeWidth?: number }> = ({
+  pct,
+  size = 20,
+  strokeWidth = 2.6
+}) => {
+  const clamped = Math.max(0, Math.min(100, pct));
+  const r = (size - strokeWidth) / 2;
+  const c = 2 * Math.PI * r;
+  const filled = (c * clamped) / 100;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="rf-rail-setup-svg" aria-hidden="true">
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        className="rf-rail-setup-track"
+        strokeWidth={strokeWidth}
+      />
+      {clamped > 0 && (
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          className={`rf-rail-setup-fill ${clamped >= 100 ? 'is-complete' : ''}`}
+          strokeWidth={strokeWidth}
+          strokeDasharray={`${filled} ${c}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      )}
+    </svg>
+  );
+};
+
 export const AppRailNav: React.FC<AppRailNavProps> = ({
   currentPath,
   onNavigate,
@@ -57,6 +92,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
   onToggleRailExpanded
 }) => {
   const { currentUser, logout, switchRole } = useAuth();
+  const { servicesList, jobsList, projectsList, referralsList } = useMarketplace();
   const { theme, themePreference, setThemePreference } = useTheme();
   const {
     notifications,
@@ -68,7 +104,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     showToast
   } = useNotification();
 
-  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | 'setup' | null>(null);
   const [internalExpanded, setInternalExpanded] = useState(false);
   const isExpanded = railExpanded ?? internalExpanded;
   const toggleExpand = () => {
@@ -91,10 +127,17 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
   const [railSearchQuery, setRailSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'payments' | 'help' | null>(null);
+  const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'payments' | 'help' | 'setup' | null>(null);
   const [mobileAccountView, setMobileAccountView] = useState(false);
   const [mobileMoreView, setMobileMoreView] = useState(false);
   const [showThemeOptions, setShowThemeOptions] = useState(false);
+  const [hasSearched, setHasSearched] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(`refeir_search_used_${currentUser?.id || 'guest'}`) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [onlineForMessages, setOnlineForMessages] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_online_messages') !== '0';
@@ -337,6 +380,15 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     };
   }, [mobileDrawerOpen]);
 
+  useEffect(() => {
+    if (basePath === '/marketplace') {
+      setHasSearched(true);
+      try {
+        localStorage.setItem(`refeir_search_used_${currentUser?.id || 'guest'}`, '1');
+      } catch {}
+    }
+  }, [basePath, currentUser?.id]);
+
   const initials = currentUser
     ? `${currentUser.first_name?.charAt(0) || ''}${currentUser.last_name?.charAt(0) || ''}`.toUpperCase() || 'R'
     : 'R';
@@ -369,7 +421,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     onNavigate(path);
   };
 
-  const openOnHover = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments') => {
+  const openOnHover = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | 'setup') => {
     if (hoverCloseTimer.current) {
       window.clearTimeout(hoverCloseTimer.current);
       hoverCloseTimer.current = null;
@@ -377,12 +429,207 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     setOpenMenu(menu);
   };
 
-  const scheduleClose = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments') => {
+  const scheduleClose = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | 'setup') => {
     if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     hoverCloseTimer.current = window.setTimeout(() => {
       setOpenMenu(prev => (prev === menu ? null : prev));
     }, 180);
   };
+
+  const setupConfig = React.useMemo(() => {
+    const uid = currentUser?.id || '';
+    let hasCover = false;
+    let hasProposals = false;
+    let hasRate = Boolean(currentUser?.talent_starting_rate);
+    try {
+      hasCover = Boolean(uid && localStorage.getItem(`refeir_profile_cover_${uid}`));
+      const propRaw = uid ? localStorage.getItem(`refeir_proposals_records_${uid}`) : null;
+      if (propRaw) {
+        const arr = JSON.parse(propRaw);
+        hasProposals = Array.isArray(arr) && arr.length > 0;
+      }
+      const extRaw = uid ? localStorage.getItem(`refeir_profile_ext_${uid}`) : null;
+      if (extRaw) {
+        const parsed = JSON.parse(extRaw);
+        if (parsed?.hourlyRateUsd) hasRate = true;
+      }
+    } catch {}
+
+    const ownServices = servicesList.filter(s => s.talent_id === uid).length;
+    const ownProjects = projectsList.filter(p =>
+      activeRole === 'CLIENT' ? p.client_id === uid : p.talent_id === uid
+    ).length;
+    const ownJobs = jobsList.filter(j => j.client_id === uid).length;
+    const ownReferrals = referralsList.filter(r => r.scout_id === uid).length;
+
+    const statusRankMap: Record<string, number> = {
+      UNVERIFIED: 0,
+      REJECTED: 0,
+      EMAIL_VERIFIED: 1,
+      PHONE_VERIFIED: 2,
+      IDENTITY_VERIFIED: 3,
+      PROFESSION_VERIFIED: 4
+    };
+    const rank = statusRankMap[currentUser?.verification_status || ''] ?? 0;
+    const isClient = activeRole === 'CLIENT';
+    const payoutReady = isClient
+      ? Boolean(currentUser?.client_onboarding_completed)
+      : Boolean(currentUser?.talent_onboarding_completed || currentUser?.scout_onboarding_completed);
+
+    const profileFlags = [
+      hasCover,
+      isClient ? ownProjects + ownJobs >= 1 : ownProjects + ownServices >= 4,
+      isClient ? Boolean(currentUser?.client_billing_currency && payoutReady) : hasRate,
+      Boolean(
+        currentUser?.portfolio_url ||
+          currentUser?.linkedin_url ||
+          currentUser?.github_url ||
+          currentUser?.twitter_url
+      ),
+      rank >= 3 && payoutReady,
+      isClient ? Boolean(currentUser?.company_name?.trim()) : Boolean(currentUser?.headline?.trim()),
+      Boolean(currentUser?.avatar_url),
+      isClient ? Boolean(currentUser?.company_industry?.trim()) : Boolean(currentUser?.bio?.trim()),
+      isClient ? Boolean(currentUser?.client_hiring_scope?.trim()) : (currentUser?.skills?.length || 0) >= 3
+    ];
+    const profilePct = Math.round((profileFlags.filter(Boolean).length / profileFlags.length) * 100);
+
+    const clientHealthFlags = [
+      rank >= 1,
+      rank >= 2,
+      rank >= 3,
+      Boolean(currentUser?.company_name && currentUser?.company_industry),
+      Boolean(currentUser?.client_onboarding_completed),
+      Boolean(currentUser?.tax_country && currentUser?.tax_id_number)
+    ];
+    const clientHealthPct = Math.round((clientHealthFlags.filter(Boolean).length / clientHealthFlags.length) * 100);
+
+    if (activeRole === 'CLIENT') {
+      return {
+        steps: [
+          {
+            id: 'onboarding',
+            label: 'Complete onboarding',
+            done: Boolean(currentUser?.client_onboarding_completed),
+            path: '/settings?tab=my-info'
+          },
+          {
+            id: 'post-job',
+            label: 'Post your first job',
+            done: ownJobs > 0 || ownProjects > 0,
+            path: '/post-job'
+          },
+          {
+            id: 'search',
+            label: 'Make your first talent search',
+            done: hasSearched,
+            path: '/marketplace'
+          }
+        ],
+        bottomTitle: 'Build client trust',
+        bottomDesc:
+          'Complete your company & verification checks to attract top African talent, fund escrow faster, and protect every contract on Refeir',
+        bottomLabel: 'Account health',
+        bottomPct: clientHealthPct,
+        bottomPath: '/account-health'
+      };
+    }
+
+    if (activeRole === 'SCOUT') {
+      return {
+        steps: [
+          {
+            id: 'onboarding',
+            label: 'Complete onboarding',
+            done: Boolean(currentUser?.scout_onboarding_completed),
+            path: '/account/profile'
+          },
+          {
+            id: 'referral-link',
+            label: 'Create your first referral link',
+            done: ownReferrals > 0,
+            path: '/scout-links'
+          },
+          {
+            id: 'search',
+            label: 'Explore active briefs to refer',
+            done: hasSearched || ownReferrals > 0,
+            path: '/jobs'
+          }
+        ],
+        bottomTitle: 'Grow your Scout reputation',
+        bottomDesc:
+          'Complete your verification and Scout profile so clients and top talent trust your introductions and earn commissions on Refeir',
+        bottomLabel: 'Profile completion',
+        bottomPct: profilePct,
+        bottomPath: '/account-health'
+      };
+    }
+
+    if (activeRole === 'AGENCY') {
+      return {
+        steps: [
+          {
+            id: 'onboarding',
+            label: 'Complete agency onboarding',
+            done: Boolean(currentUser?.agency_onboarding_completed),
+            path: '/account/profile'
+          },
+          {
+            id: 'service',
+            label: 'Publish an agency service',
+            done: ownServices > 0,
+            path: '/my-services'
+          },
+          {
+            id: 'search',
+            label: 'Make your first job search',
+            done: hasSearched,
+            path: '/jobs'
+          }
+        ],
+        bottomTitle: 'Get discovered',
+        bottomDesc:
+          'Complete your agency profile to showcase your roster, publish specialized services, and win larger contracts on Refeir',
+        bottomLabel: 'Profile completion',
+        bottomPct: profilePct,
+        bottomPath: '/account-health'
+      };
+    }
+
+    return {
+      steps: [
+        {
+          id: 'onboarding',
+          label: 'Complete onboarding',
+          done: Boolean(currentUser?.talent_onboarding_completed),
+          path: '/account/profile'
+        },
+        {
+          id: 'first-proposal',
+          label: 'Apply to your first gig',
+          done: hasProposals || ownProjects > 0 || ownServices > 0,
+          path: '/jobs'
+        },
+        {
+          id: 'search',
+          label: 'Make your first Discover search',
+          done: hasSearched,
+          path: '/marketplace'
+        }
+      ],
+      bottomTitle: 'Get discovered',
+      bottomDesc:
+        'Complete your profile to build your reputation and professional identity to help clients discover you, apply to gigs, and grow on Refeir',
+      bottomLabel: 'Profile completion',
+      bottomPct: profilePct,
+      bottomPath: '/account-health'
+    };
+  }, [activeRole, currentUser, hasSearched, jobsList, projectsList, referralsList, servicesList]);
+
+  const setupDone = setupConfig.steps.filter(s => s.done).length;
+  const setupTotal = setupConfig.steps.length;
+  const setupPct = setupTotal > 0 ? Math.round((setupDone / setupTotal) * 100) : 0;
 
   const toggleOpenForWork = () => {
     setOpenForWork(prev => {
@@ -995,6 +1242,58 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                 <div className="rf-rail-drawer-group">
                   <button
                     type="button"
+                    className={`rf-rail-drawer-item ${mobileAccordion === 'setup' ? 'is-active' : ''}`}
+                    onClick={() => setMobileAccordion(v => (v === 'setup' ? null : 'setup'))}
+                    aria-expanded={mobileAccordion === 'setup'}
+                  >
+                    <span className="rf-rail-drawer-item-left">
+                      <SetupProgressRing pct={setupPct} size={18} />
+                      <span>Finish setting up</span>
+                    </span>
+                    <span className="rf-rail-setup-frac">
+                      {setupDone}/{setupTotal}
+                    </span>
+                  </button>
+                  {mobileAccordion === 'setup' && (
+                    <div className="rf-rail-drawer-sub">
+                      {setupConfig.steps.map(step => (
+                        <button
+                          key={step.id}
+                          type="button"
+                          className="rf-rail-drawer-sub-item"
+                          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+                          onClick={() => go(step.path)}
+                        >
+                          {step.done ? (
+                            <span className="rf-rail-setup-check" aria-hidden="true">
+                              <Check size={12} strokeWidth={2.5} />
+                            </span>
+                          ) : (
+                            <span className="rf-rail-setup-circle" aria-hidden="true" />
+                          )}
+                          <span>{step.label}</span>
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        className="rf-rail-drawer-sub-item"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          marginTop: '0.2rem',
+                          fontWeight: 600
+                        }}
+                        onClick={() => go(setupConfig.bottomPath)}
+                      >
+                        <span>{setupConfig.bottomLabel}</span>
+                        <span>{setupConfig.bottomPct}%</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
                     className={`rf-rail-drawer-item ${searchOpen || isItemActive(['/marketplace']) ? 'is-active' : ''}`}
                     onClick={() => {
                       setMobileDrawerOpen(false);
@@ -1247,6 +1546,21 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               </button>
 
               <nav className="rf-rail-nav" aria-label="Primary">
+                <button
+                  type="button"
+                  onClick={() => setOpenMenu(v => (v === 'setup' ? null : 'setup'))}
+                  onMouseEnter={() => openOnHover('setup')}
+                  onMouseLeave={() => scheduleClose('setup')}
+                  className={`rf-rail-item ${openMenu === 'setup' ? 'is-active' : ''}`}
+                  aria-label={`Finish setting up (${setupDone}/${setupTotal})`}
+                  aria-expanded={openMenu === 'setup'}
+                  title={`Finish setting up (${setupDone}/${setupTotal})`}
+                >
+                  <span className="rf-rail-item-icon">
+                    <SetupProgressRing pct={setupPct} size={20} />
+                  </span>
+                </button>
+
                 {navItems.map(item => {
                   const Icon = item.icon;
                   const active = item.id === 'search' ? searchOpen || isItemActive(item.match) : isItemActive(item.match);
@@ -1376,6 +1690,23 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               </div>
 
               <nav className="rf-rail-exp-nav" aria-label="Primary">
+                <button
+                  type="button"
+                  onClick={() => setOpenMenu(v => (v === 'setup' ? null : 'setup'))}
+                  onMouseEnter={() => openOnHover('setup')}
+                  onMouseLeave={() => scheduleClose('setup')}
+                  className={`rf-rail-exp-row ${openMenu === 'setup' ? 'is-active' : ''}`}
+                  aria-expanded={openMenu === 'setup'}
+                >
+                  <span className="rf-rail-exp-row-left">
+                    <SetupProgressRing pct={setupPct} size={18} />
+                    <span>Finish setting up</span>
+                  </span>
+                  <span className="rf-rail-setup-frac">
+                    {setupDone}/{setupTotal}
+                  </span>
+                </button>
+
                 {navItems
                   .filter(item => item.id !== 'prospects' && item.id !== 'deals' && item.id !== 'payments')
                   .map(item => {
@@ -2067,6 +2398,68 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               </div>
             </>
           )}
+        </div>
+      )}
+
+      {/* Finish Setting Up Hover / Click Popover */}
+      {openMenu === 'setup' && (
+        <div
+          className="rf-rail-popover is-setup"
+          role="dialog"
+          aria-label="Finish setting up"
+          onMouseEnter={() => openOnHover('setup')}
+          onMouseLeave={() => scheduleClose('setup')}
+        >
+          <div className="rf-rail-setup-head">
+            <h3 className="rf-rail-setup-title">Finish setting up</h3>
+            <span className="rf-rail-setup-meta">
+              {setupDone}/{setupTotal} complete
+            </span>
+          </div>
+          <p className="rf-rail-setup-sub">Small steps to get the most out of Refeir</p>
+
+          <div className="rf-rail-setup-list">
+            {setupConfig.steps.map(step => (
+              <button
+                key={step.id}
+                type="button"
+                className="rf-rail-setup-step"
+                onClick={() => go(step.path)}
+              >
+                <span className="rf-rail-setup-step-left">
+                  {step.done ? (
+                    <span className="rf-rail-setup-check" aria-hidden="true">
+                      <Check size={13} strokeWidth={2.5} />
+                    </span>
+                  ) : (
+                    <span className="rf-rail-setup-circle" aria-hidden="true" />
+                  )}
+                  <span>{step.label}</span>
+                </span>
+                {!step.done && <ChevronRight size={15} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />}
+              </button>
+            ))}
+          </div>
+
+          <div className="rf-rail-divider" style={{ margin: '0.85rem 0' }} />
+
+          <h4 className="rf-rail-setup-bottom-title">{setupConfig.bottomTitle}</h4>
+          <p className="rf-rail-setup-bottom-desc">{setupConfig.bottomDesc}</p>
+
+          <button
+            type="button"
+            className="rf-rail-setup-footer-btn"
+            onClick={() => go(setupConfig.bottomPath)}
+          >
+            <span className="rf-rail-setup-step-left">
+              <SetupProgressRing pct={setupConfig.bottomPct} size={22} strokeWidth={2.6} />
+              <span>{setupConfig.bottomLabel}</span>
+            </span>
+            <span className="rf-rail-setup-footer-right">
+              <span>{setupConfig.bottomPct}%</span>
+              <ChevronRight size={15} />
+            </span>
+          </button>
         </div>
       )}
 
