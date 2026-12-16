@@ -425,7 +425,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [isDraggingMedia, setIsDraggingMedia] = useState(false);
   const [draftText, setDraftText] = useState('');
   const [draftTags, setDraftTags] = useState<string[]>([]);
-  const [showTagInput, setShowTagInput] = useState(false);
+  const [showTagsModal, setShowTagsModal] = useState(false);
+  const [pendingTags, setPendingTags] = useState<string[]>([]);
+  const [tagDropdownOpen, setTagDropdownOpen] = useState(false);
   const [tagInputVal, setTagInputVal] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showPollBuilder, setShowPollBuilder] = useState(false);
@@ -452,6 +454,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLElement | null>(null);
   const emojiWrapRef = useRef<HTMLDivElement | null>(null);
+  const tagPickerWrapRef = useRef<HTMLDivElement | null>(null);
+  const tagModalInputRef = useRef<HTMLInputElement | null>(null);
   const topicSearchRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const tasteInputARef = useRef<HTMLInputElement | null>(null);
@@ -465,7 +469,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       draftVideo ||
       draftLottieName ||
       showPollBuilder ||
-      showTagInput ||
+      showTagsModal ||
       draftTags.length > 0
   );
 
@@ -473,6 +477,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     const onDocDown = (e: MouseEvent) => {
       if (emojiWrapRef.current && !emojiWrapRef.current.contains(e.target as Node)) {
         setShowEmojiPicker(false);
+      }
+      if (tagPickerWrapRef.current && !tagPickerWrapRef.current.contains(e.target as Node)) {
+        setTagDropdownOpen(false);
       }
       if (
         composerRef.current &&
@@ -487,6 +494,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       if (e.key === 'Escape') {
         setShowTopicsModal(false);
         setShowChallengesModal(false);
+        setShowTagsModal(false);
+        setTagDropdownOpen(false);
         setLightboxImage(null);
         setShowEmojiPicker(false);
       }
@@ -504,6 +513,12 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     const t = window.setTimeout(() => topicSearchRef.current?.focus(), 40);
     return () => window.clearTimeout(t);
   }, [showTopicsModal]);
+
+  React.useEffect(() => {
+    if (!showTagsModal) return;
+    const t = window.setTimeout(() => tagModalInputRef.current?.focus(), 40);
+    return () => window.clearTimeout(t);
+  }, [showTagsModal]);
 
   const dailyBoostLimit = 2;
   const boostsRemaining = Math.max(0, dailyBoostLimit - boostedIds.length);
@@ -564,12 +579,46 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     e.target.value = '';
   };
 
-  const addDraftTag = (raw: string) => {
+  const openTagsModal = () => {
+    setPendingTags(draftTags.slice(0, 3));
+    setTagInputVal('');
+    setTagDropdownOpen(false);
+    setShowTagsModal(true);
+  };
+
+  const addPendingTag = (raw: string) => {
     const clean = raw.replace(/^#+/, '').trim();
     if (!clean) return;
-    if (!draftTags.includes(clean)) {
-      setDraftTags(prev => [...prev, clean]);
+    setPendingTags(prev => {
+      if (prev.some(t => t.toLowerCase() === clean.toLowerCase()) || prev.length >= 3) {
+        return prev;
+      }
+      return [...prev, clean];
+    });
+    setTagInputVal('');
+  };
+
+  const togglePendingTag = (raw: string) => {
+    const clean = raw.replace(/^#+/, '').trim();
+    if (!clean) return;
+    setPendingTags(prev => {
+      const exists = prev.some(t => t.toLowerCase() === clean.toLowerCase());
+      if (exists) {
+        return prev.filter(t => t.toLowerCase() !== clean.toLowerCase());
+      }
+      if (prev.length >= 3) return prev;
+      return [...prev, clean];
+    });
+  };
+
+  const handleSaveTags = () => {
+    const next = pendingTags.slice(0, 3);
+    setDraftTags(next);
+    if (next.length > 0) {
+      setComposerExpanded(true);
     }
+    setShowTagsModal(false);
+    setTagDropdownOpen(false);
     setTagInputVal('');
   };
 
@@ -632,7 +681,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
     setDraftText('');
     setDraftTags([]);
-    setShowTagInput(false);
+    setPendingTags([]);
+    setShowTagsModal(false);
+    setTagDropdownOpen(false);
     setShowEmojiPicker(false);
     setShowPollBuilder(false);
     setShowAiStarters(false);
@@ -770,6 +821,28 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     return list.filter(item => item.tag.toLowerCase().includes(q));
   }, [posts, topicSearch]);
 
+  const availableTagOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const all: string[] = [];
+    const pushTag = (raw: string) => {
+      const clean = raw.replace(/^#+/, '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      all.push(clean);
+    };
+    TRENDING_TOPICS.forEach(t => pushTag(t.tag));
+    SUGGESTED_TOPICS.forEach(t => pushTag(t.tag));
+    CHALLENGES_LIST.forEach(c => pushTag(c.tag));
+    posts.forEach(p => p.tags.forEach(pushTag));
+    ['productdesign', 'uiux', 'motiondesign', 'branding', 'webdesign', 'frontend', 'illustration'].forEach(pushTag);
+
+    const q = tagInputVal.replace(/^#+/, '').trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(t => t.toLowerCase().includes(q));
+  }, [posts, tagInputVal]);
+
   const toggleFollowTopic = (tag: string) => {
     const exists = followedTopics.includes(tag);
     const next = exists ? followedTopics.filter(t => t !== tag) : [...followedTopics, tag];
@@ -803,8 +876,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   const startChallengeEntry = (tag: string) => {
     setShowChallengesModal(false);
-    setDraftTags(prev => (prev.includes(tag) ? prev : [...prev, tag]));
-    setShowTagInput(true);
+    setDraftTags(prev => (prev.includes(tag) || prev.length >= 3 ? prev : [...prev, tag]));
+    setComposerExpanded(true);
     showToast('Challenge tag added', `Added #${tag} to your post composer.`, 'INFO');
   };
 
@@ -938,7 +1011,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               draftVideo ||
               draftLottieName ||
               showPollBuilder ||
-              showTagInput ||
               draftTags.length > 0) && (
               <div className="rf-cn-composer-extras">
                 {showAiStarters && !showPollBuilder && (
@@ -1193,7 +1265,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   </div>
                 )}
 
-                {(showTagInput || draftTags.length > 0) && (
+                {draftTags.length > 0 && (
                   <div className="rf-cn-tag-row">
                     {draftTags.map(t => (
                       <button
@@ -1201,25 +1273,11 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         type="button"
                         className="rf-cn-chip is-active"
                         onClick={() => setDraftTags(prev => prev.filter(x => x !== t))}
+                        title="Remove tag"
                       >
                         #{t} <X size={12} />
                       </button>
                     ))}
-                    {showTagInput && (
-                      <input
-                        type="text"
-                        className="rf-cn-tag-input"
-                        placeholder="Add tag & press Enter"
-                        value={tagInputVal}
-                        onChange={e => setTagInputVal(e.target.value)}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter' || e.key === ',') {
-                            e.preventDefault();
-                            addDraftTag(tagInputVal);
-                          }
-                        }}
-                      />
-                    )}
                   </div>
                 )}
 
@@ -1333,11 +1391,8 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
                 <button
                   type="button"
-                  className={`rf-cn-tool-btn ${showTagInput ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setComposerExpanded(true);
-                    setShowTagInput(v => !v);
-                  }}
+                  className={`rf-cn-tool-btn ${showTagsModal || draftTags.length > 0 ? 'is-active' : ''}`}
+                  onClick={openTagsModal}
                 >
                   <Hash size={15} />
                   <span>Add tags</span>
@@ -2181,6 +2236,159 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   })
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Tags Modal */}
+      {showTagsModal && (
+        <div
+          className="rf-cn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add tags"
+          onClick={() => {
+            setShowTagsModal(false);
+            setTagDropdownOpen(false);
+          }}
+        >
+          <div className="rf-cn-tags-modal" onClick={e => e.stopPropagation()}>
+            <div className="rf-cn-tags-modal-head">
+              <h2 className="rf-cn-tags-modal-title">Add tags</h2>
+              <button
+                type="button"
+                className="rf-cn-tags-close"
+                aria-label="Close modal"
+                onClick={() => {
+                  setShowTagsModal(false);
+                  setTagDropdownOpen(false);
+                }}
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div className="rf-cn-tags-picker" ref={tagPickerWrapRef}>
+              <div
+                className={`rf-cn-tags-field ${tagDropdownOpen ? 'is-open' : ''}`}
+                onClick={() => {
+                  setTagDropdownOpen(true);
+                  tagModalInputRef.current?.focus();
+                }}
+              >
+                <div className="rf-cn-tags-field-inner">
+                  {pendingTags.map(tag => (
+                    <span key={tag} className="rf-cn-tags-pill">
+                      <span>#{tag}</span>
+                      <button
+                        type="button"
+                        className="rf-cn-tags-pill-rm"
+                        aria-label={`Remove ${tag}`}
+                        onClick={e => {
+                          e.stopPropagation();
+                          togglePendingTag(tag);
+                        }}
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                  <input
+                    ref={tagModalInputRef}
+                    type="text"
+                    className="rf-cn-tags-field-input"
+                    placeholder={
+                      pendingTags.length === 0
+                        ? 'Add tags to your post'
+                        : pendingTags.length < 3
+                          ? 'Add another tag'
+                          : ''
+                    }
+                    value={tagInputVal}
+                    disabled={pendingTags.length >= 3}
+                    onFocus={() => setTagDropdownOpen(true)}
+                    onChange={e => {
+                      setTagInputVal(e.target.value);
+                      setTagDropdownOpen(true);
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ',') {
+                        e.preventDefault();
+                        addPendingTag(tagInputVal);
+                      } else if (e.key === 'Backspace' && !tagInputVal && pendingTags.length > 0) {
+                        setPendingTags(prev => prev.slice(0, -1));
+                      }
+                    }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className={`rf-cn-tags-chevron ${tagDropdownOpen ? 'is-open' : ''}`}
+                  aria-label="Toggle tag options"
+                  aria-expanded={tagDropdownOpen}
+                  onClick={e => {
+                    e.stopPropagation();
+                    setTagDropdownOpen(v => !v);
+                  }}
+                >
+                  <ChevronDown size={17} />
+                </button>
+              </div>
+
+              {tagDropdownOpen && (
+                <div className="rf-cn-tags-dropdown" role="listbox" aria-label="Suggested tags">
+                  {tagInputVal.replace(/^#+/, '').trim() &&
+                    !availableTagOptions.some(
+                      t => t.toLowerCase() === tagInputVal.replace(/^#+/, '').trim().toLowerCase()
+                    ) &&
+                    pendingTags.length < 3 && (
+                      <button
+                        type="button"
+                        className="rf-cn-tags-option is-create"
+                        onClick={() => addPendingTag(tagInputVal)}
+                      >
+                        <span>+ Add #{tagInputVal.replace(/^#+/, '').trim()}</span>
+                      </button>
+                    )}
+
+                  {availableTagOptions.length === 0 && !tagInputVal.trim() ? (
+                    <div className="rf-cn-tags-empty">No suggested tags found.</div>
+                  ) : (
+                    availableTagOptions.map(tag => {
+                      const selected = pendingTags.some(t => t.toLowerCase() === tag.toLowerCase());
+                      const disabledOption = !selected && pendingTags.length >= 3;
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          disabled={disabledOption}
+                          className={`rf-cn-tags-option ${selected ? 'is-selected' : ''}`}
+                          onClick={() => togglePendingTag(tag)}
+                        >
+                          <span>#{tag}</span>
+                          {selected && <Check size={15} />}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+
+              <div className="rf-cn-tags-counter">{pendingTags.length}/3</div>
+            </div>
+
+            <div className="rf-cn-tags-modal-foot">
+              <button
+                type="button"
+                className="rf-cn-tags-save-btn"
+                disabled={pendingTags.length === 0 && draftTags.length === 0}
+                onClick={handleSaveTags}
+              >
+                Save tags
+              </button>
             </div>
           </div>
         </div>
