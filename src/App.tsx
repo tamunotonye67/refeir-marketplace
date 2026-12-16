@@ -38,6 +38,7 @@ import { AdminLoginPage } from './pages/AdminLoginPage';
 import { CrossBorderDemoTour } from './pages/CrossBorderDemoTour';
 import { PricingPage } from './pages/PricingPage';
 import { BusinessPage } from './pages/BusinessPage';
+import { BusinessDiscoveryPage } from './pages/BusinessDiscoveryPage';
 import { WhyRefeirPage } from './pages/WhyRefeirPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
@@ -633,6 +634,9 @@ export const App: React.FC = () => {
         return <AdminPortalPage onNavigate={navigate} />;
       case '/pricing':
         return <PricingPage onNavigate={navigate} />;
+      case '/business/start':
+      case '/enterprise/start':
+        return <BusinessDiscoveryPage onNavigate={navigate} />;
       case '/business':
       case '/enterprise':
         return <BusinessPage onNavigate={navigate} />;
@@ -804,7 +808,9 @@ export const App: React.FC = () => {
     currentPath === '/admin-login' || 
     basePath === '/pioneers' || 
     basePath === '/refeir-pioneers' || 
-    basePath === '/join-pioneers';
+    basePath === '/join-pioneers' ||
+    basePath === '/business/start' ||
+    basePath === '/enterprise/start';
 
   // Internal workspace, chat, dashboard, verification, and settings pages where a marketing footer is completely unnecessary
   const isFooterExcluded =

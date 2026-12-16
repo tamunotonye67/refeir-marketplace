@@ -381,16 +381,6 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
   const [teamSize, setTeamSize] = useState<number>(3);
   const [durationMonths, setDurationMonths] = useState<number>(6);
 
-  // Intake Form State
-  const [intakeObjective, setIntakeObjective] = useState<string>('Deploy Full Engineering Pod');
-  const [companyName, setCompanyName] = useState<string>('');
-  const [workEmail, setWorkEmail] = useState<string>('');
-  const [contactName, setContactName] = useState<string>('');
-  const [targetStack, setTargetStack] = useState<string>('');
-  const [targetStartDate, setTargetStartDate] = useState<string>('Immediate (within 2 weeks)');
-  const [formSubmitted, setFormSubmitted] = useState<boolean>(false);
-  const [submittedRefId, setSubmittedRefId] = useState<string>('');
-
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Savings Calculator Math
@@ -404,22 +394,12 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
   const currentPod = POD_DATA[selectedPod];
 
   const scrollToIntake = () => {
-    const el = document.getElementById('enterprise-intake-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    onNavigate('/business/start');
   };
 
   const handleSelectPodForIntake = (podKey: PodType) => {
     setSelectedPod(podKey);
-    setIntakeObjective(POD_DATA[podKey].title);
-    scrollToIntake();
-  };
-
-  const handleIntakeSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!companyName.trim() || !workEmail.trim()) return;
-    const refId = `REF-ENT-${Math.floor(10000 + Math.random() * 90000)}`;
-    setSubmittedRefId(refId);
-    setFormSubmitted(true);
+    onNavigate('/business/start');
   };
 
   return (
@@ -1083,162 +1063,6 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
             >
               Lock in custom estimate <ArrowRight size={16} />
             </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Enterprise Intake Form with Visual Partner Card */}
-      <section id="enterprise-intake-section" className="rf-bz-section">
-        <div className="rf-bz-intake-wrap">
-          <div className="rf-bz-intake-copy">
-            <div className="rf-bz-kicker">Get started</div>
-            <h2 className="rf-bz-h2 rf-bz-h2-left">Tell us what you are building</h2>
-            <div className="rf-bz-intake-sub">
-              An enterprise talent partner will reply within 24 hours with a tailored pod plan and vetted candidate profiles.
-            </div>
-
-            <div className="rf-bz-partner-card">
-              <img
-                src="/african_woman_headset.jpg"
-                alt="Refeir Enterprise Talent Partner"
-                className="rf-bz-partner-img"
-                loading="lazy"
-              />
-              <div>
-                <strong>Dedicated Refeir Desk</strong>
-                <span>Matched by senior technical scouts · 48h shortlist SLA</span>
-              </div>
-            </div>
-
-            <ul className="rf-bz-intake-perks">
-              <li><CheckCircle2 size={17} /> No upfront commitment or retainer</li>
-              <li><CheckCircle2 size={17} /> Mutual NDA available before technical briefing</li>
-              <li><CheckCircle2 size={17} /> Pay in USD, EUR, or GBP via consolidated invoice</li>
-            </ul>
-            <div className="rf-bz-intake-links">
-              <button type="button" className="rf-bz-link-btn" onClick={() => onNavigate('/pricing')}>
-                View transparent pricing <ArrowRight size={15} />
-              </button>
-            </div>
-          </div>
-
-          <div className="rf-bz-intake-card">
-            {formSubmitted ? (
-              <div className="rf-bz-success">
-                <div className="rf-bz-success-icon">
-                  <CheckCircle2 size={28} />
-                </div>
-                <h3>Request received</h3>
-                <div className="rf-bz-success-ref">Reference: {submittedRefId}</div>
-                <p>
-                  Our enterprise team will reach out to <strong>{workEmail}</strong> within 24 hours with a curated shortlist for <strong>{companyName}</strong>.
-                </p>
-                <div className="rf-bz-success-actions">
-                  <button
-                    type="button"
-                    className="rf-bz-btn-primary"
-                    onClick={() => onNavigate('/marketplace')}
-                  >
-                    Explore marketplace <ArrowRight size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="rf-bz-btn-ghost"
-                    onClick={() => setFormSubmitted(false)}
-                  >
-                    Submit another request
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form className="rf-bz-form" onSubmit={handleIntakeSubmit}>
-                <div className="rf-bz-field">
-                  <label htmlFor="bz-objective">Hiring objective</label>
-                  <select
-                    id="bz-objective"
-                    value={intakeObjective}
-                    onChange={(e) => setIntakeObjective(e.target.value)}
-                  >
-                    <option value="Deploy Full Engineering Pod">Deploy Full Engineering Pod</option>
-                    <option value="Fullstack & Cloud Engineering Pod">Fullstack &amp; Cloud Engineering Pod</option>
-                    <option value="AI Studios & Autonomous Agents Pod">AI Studios &amp; Autonomous Agents Pod</option>
-                    <option value="Pan-African FinTech & Mobile Money Pod">Pan-African FinTech &amp; Mobile Money Pod</option>
-                    <option value="Product Design & Design Systems Studio">Product Design &amp; Design Systems Studio</option>
-                    <option value="Custom Enterprise Deployment">Custom Enterprise Deployment</option>
-                  </select>
-                </div>
-
-                <div className="rf-bz-form-row">
-                  <div className="rf-bz-field">
-                    <label htmlFor="bz-name">Your name</label>
-                    <input
-                      id="bz-name"
-                      type="text"
-                      placeholder="Adaeze Okafor"
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="rf-bz-field">
-                    <label htmlFor="bz-company">Company name</label>
-                    <input
-                      id="bz-company"
-                      type="text"
-                      placeholder="Acme FinTech Ltd"
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="rf-bz-field">
-                  <label htmlFor="bz-email">Work email</label>
-                  <input
-                    id="bz-email"
-                    type="email"
-                    placeholder="you@company.com"
-                    value={workEmail}
-                    onChange={(e) => setWorkEmail(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="rf-bz-form-row">
-                  <div className="rf-bz-field">
-                    <label htmlFor="bz-stack">Target stack or roles</label>
-                    <input
-                      id="bz-stack"
-                      type="text"
-                      placeholder="React, Go, AWS, Staff Engineer"
-                      value={targetStack}
-                      onChange={(e) => setTargetStack(e.target.value)}
-                    />
-                  </div>
-                  <div className="rf-bz-field">
-                    <label htmlFor="bz-start">Target start</label>
-                    <select
-                      id="bz-start"
-                      value={targetStartDate}
-                      onChange={(e) => setTargetStartDate(e.target.value)}
-                    >
-                      <option value="Immediate (within 2 weeks)">Immediate (within 2 weeks)</option>
-                      <option value="Within 30 days">Within 30 days</option>
-                      <option value="Next quarter">Next quarter</option>
-                      <option value="Just exploring">Just exploring</option>
-                    </select>
-                  </div>
-                </div>
-
-                <button type="submit" className="rf-bz-btn-primary rf-bz-submit">
-                  Request vetted shortlist <ArrowRight size={16} />
-                </button>
-                <div className="rf-bz-form-note">
-                  <Users size={14} /> Matched by senior technical scouts · 48-hour SLA
-                </div>
-              </form>
-            )}
           </div>
         </div>
       </section>
