@@ -698,7 +698,16 @@ export const App: React.FC = () => {
             <JobBoardPage onNavigate={navigate} />
           );
         }
-        return <Top100Page onNavigate={navigate} />;
+        return (
+          <Top100Page
+            onNavigate={navigate}
+            onSelectTalent={handleSelectTalent}
+            onSelectScout={scout => {
+              setSelectedScout(scout);
+              navigate(`/scout/${scout.id}`);
+            }}
+          />
+        );
       }
       case '/refrica':
         if (!currentUser) {

@@ -12,10 +12,14 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { SEED_TALENT } from '../data/seedTalent';
 import { SEED_SCOUTS } from '../data/seedScouts';
+import { createMoney } from '../data/currencies';
+import { ScoutProfile, TalentProfile } from '../types';
 import '../styles/top100.css';
 
 interface Top100PageProps {
   onNavigate: (path: string) => void;
+  onSelectTalent?: (talent: TalentProfile) => void;
+  onSelectScout?: (scout: ScoutProfile) => void;
 }
 
 type LeaderboardRole = 'TALENT' | 'AGENCY' | 'SCOUT';
@@ -211,7 +215,11 @@ const makeInitials = (name: string) =>
 
 type Top100Status = 'active' | 'opted_out' | 'rejoining';
 
-export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
+export const Top100Page: React.FC<Top100PageProps> = ({
+  onNavigate,
+  onSelectTalent,
+  onSelectScout,
+}) => {
   const { currentUser } = useAuth();
   const { wallets } = useMarketplace();
   const { showToast } = useNotification();
@@ -507,24 +515,87 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
     updateParticipationStatus('rejoining');
   };
 
+  const openEntryProfile = (entry: Top100Entry) => {
+    const locParts = entry.location.split(',').map(s => s.trim());
+    const city = locParts[0] || '';
+    const countryName = locParts[locParts.length - 1] || entry.location;
+
+    if (boardRole === 'SCOUT') {
+      const matchedScout =
+        SEED_SCOUTS.find(s => s.id === entry.id || s.full_name.toLowerCase() === entry.name.toLowerCase()) ||
+        {
+          id: entry.id || `top100-scout-${entry.rank}`,
+          user_id: entry.id || `top100-scout-${entry.rank}`,
+          full_name: entry.name,
+          headline: entry.headline,
+          avatar_url: entry.avatar || '',
+          country_name: countryName,
+          tier: entry.rank <= 10 ? 'Elite Scout' : 'Professional Scout',
+          successful_referrals: Math.max(6, 48 - (entry.rank % 35)),
+          projects_generated_value: createMoney(Math.max(12000, (120 - entry.rank) * 950), 'USD'),
+          total_earned: createMoney(Math.max(1800, (120 - entry.rank) * 140), 'USD'),
+          countries_referred: [countryName, 'United Kingdom', 'United States'],
+          client_satisfaction: 4.9,
+          dispute_rate: 0.4,
+          is_public_earnings: true,
+          is_pro: entry.rank <= 25,
+        };
+      if (onSelectScout) {
+        onSelectScout(matchedScout);
+      } else {
+        onNavigate(`/scout/${matchedScout.id}`);
+      }
+      return;
+    }
+
+    const matchedTalent =
+      SEED_TALENT.find(t => t.id === entry.id || t.full_name.toLowerCase() === entry.name.toLowerCase()) ||
+      {
+        id: entry.id || `top100-${boardRole.toLowerCase()}-${entry.rank}`,
+        user_id: entry.id || `top100-${boardRole.toLowerCase()}-${entry.rank}`,
+        full_name: entry.name,
+        headline: entry.headline,
+        bio: `${entry.headline}. Ranked #${entry.rank} on the Refeir Top 100 leaderboard (${entry.location}), delivering verified cross-border milestones for Pan-African and global teams.`,
+        avatar_url: entry.avatar || '',
+        country_id: countryName.toLowerCase().slice(0, 2),
+        country_name: countryName,
+        city,
+        timezone: 'Africa/Lagos',
+        skills: entry.headline
+          .split(/[,&·/|()]+/)
+          .map(s => s.trim())
+          .filter(s => s.length >= 2 && s.length <= 28)
+          .slice(0, 6),
+        languages: ['English'],
+        experience_years: Math.max(3, 8 - (entry.rank % 5)),
+        education: 'Verified Specialist',
+        starting_price: createMoney(Math.max(45, 130 - (entry.rank % 70)), 'USD'),
+        referral_percentage: 10,
+        availability: 'Available Now',
+        response_time: 'Under 2 hrs',
+        rating: 4.9,
+        reviews_count: Math.max(8, 44 - (entry.rank % 30)),
+        completed_projects: Math.max(6, 36 - (entry.rank % 24)),
+        completion_rate: 99,
+        verification_status: 'PROFESSION_VERIFIED',
+        is_pro: entry.rank <= 25,
+        is_featured: entry.rank <= 10,
+        portfolio: [],
+      };
+
+    if (onSelectTalent) {
+      onSelectTalent(matchedTalent);
+    } else {
+      onNavigate(`/talent/${matchedTalent.id}`);
+    }
+  };
+
   const renderEntryRow = (entry: Top100Entry) => (
     <button
       key={`${boardRole}-${entry.rank}-${entry.name}`}
       type="button"
       className="rf-t100-row"
-      onClick={() => {
-        if (entry.profileRoute) {
-          onNavigate(entry.profileRoute);
-        } else if (entry.id) {
-          onNavigate(`/talent/${entry.id}`);
-        } else {
-          showToast(
-            `#${entry.rank} · ${entry.name}`,
-            `${entry.headline} (${entry.location})`,
-            'INFO'
-          );
-        }
-      }}
+      onClick={() => openEntryProfile(entry)}
     >
       <div className="rf-t100-rank-cell">
         <span className={`rf-t100-rank-num ${entry.rank <= 10 ? 'is-top' : ''}`}>
