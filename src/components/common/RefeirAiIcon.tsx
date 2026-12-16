@@ -32,41 +32,25 @@ export const RefeirAiIcon: React.FC<RefeirAiIconProps> = ({
         className={className}
         aria-hidden="true"
       >
-        {/* Back orbital arc behind the sphere */}
-        <g transform="rotate(-30 12 12)">
-          <path
-            d="M 1.4 12 A 10.6 5.4 0 0 1 22.6 12"
-            stroke="currentColor"
-            strokeOpacity="0.42"
-            strokeWidth={Math.max(1.4, strokeWidth - 0.15)}
-            strokeLinecap="round"
-          />
-        </g>
-
-        {/* Clean sphere outline */}
-        <circle
-          cx="12"
-          cy="12"
-          r="7.2"
+        {/* Open orbital ring with generous breathing room */}
+        <path
+          d="M20.3 9.8A8.6 8.6 0 1 1 14.2 3.7"
           stroke="currentColor"
           strokeWidth={strokeWidth}
+          strokeLinecap="round"
         />
 
-        {/* Bold, unmistakable Refeir diagonal leaf centered inside */}
+        {/* Orbital intelligence node sitting cleanly in the ring gap */}
+        <circle cx="18.1" cy="5.9" r="1.45" fill="currentColor" />
+
+        {/* Crisp stroked Refeir diagonal leaf */}
         <path
-          d="M8.9 8.9C12.1 8.5 14.7 10.8 15.1 15.1C11.9 15.5 9.3 13.2 8.9 8.9Z"
-          fill="currentColor"
+          d="M7.9 7.9C12.2 7.5 15.5 10.5 16.1 16.1C11.8 16.5 8.5 13.5 7.9 7.9Z"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-
-        {/* Front orbital arc wrapping the sphere */}
-        <g transform="rotate(-30 12 12)">
-          <path
-            d="M 1.4 12 A 10.6 5.4 0 0 0 22.6 12"
-            stroke="currentColor"
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-          />
-        </g>
       </svg>
     );
   }
