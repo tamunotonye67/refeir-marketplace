@@ -283,14 +283,14 @@
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
-  max-width: 36ch;
+  max-width: 42ch;
 }
 
 .rf-rcm-title {
   margin: 0;
-  font-size: clamp(1.45rem, 3.2vw, 1.8rem);
-  font-weight: 800;
-  line-height: 1.18;
+  font-size: clamp(1.55rem, 3.8vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.16;
   letter-spacing: -0.025em;
   color: #ffffff;
 }
