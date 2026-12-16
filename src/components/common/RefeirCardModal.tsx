@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check, Globe, ShieldCheck, Wallet, Wifi, X } from 'lucide-react';
+import { ArrowRight, Check, Wifi, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import '../../styles/refeir-card-modal.css';
@@ -155,21 +155,6 @@ export const RefeirCardModal: React.FC<RefeirCardModalProps> = ({ isOpen, onClos
           <p className="rf-rcm-sub">
             Spend directly from your Refeir wallet, instantly, online or in person.
           </p>
-        </div>
-
-        <div className="rf-rcm-perks">
-          <span className="rf-rcm-perk">
-            <Wallet size={12} />
-            <span>Instant wallet sync</span>
-          </span>
-          <span className="rf-rcm-perk">
-            <Globe size={12} />
-            <span>Global Visa acceptance</span>
-          </span>
-          <span className="rf-rcm-perk">
-            <ShieldCheck size={12} />
-            <span>Protected spending</span>
-          </span>
         </div>
 
         <div className="rf-rcm-cta-wrap">
