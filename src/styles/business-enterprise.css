@@ -87,11 +87,11 @@
 }
 
 .rf-bz-title {
-  font-size: clamp(2.15rem, 4.4vw, 3.35rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-  margin: 0 0 18px;
+  font-size: clamp(2.4rem, 5.2vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  margin: 0 0 20px;
   color: var(--bz-text);
 }
 
@@ -204,7 +204,7 @@
 .rf-bz-hero-rocket-stage {
   position: relative;
   min-width: 0;
-  min-height: 380px;
+  min-height: 440px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -212,7 +212,7 @@
 
 .rf-bz-rocket-blob {
   position: absolute;
-  width: min(86%, 390px);
+  width: min(92%, 450px);
   aspect-ratio: 1 / 1;
   border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
   background: radial-gradient(circle at 45% 45%, rgba(163, 230, 53, 0.14), rgba(220, 252, 231, 0.55) 68%, transparent 100%);
@@ -239,7 +239,8 @@
 .rf-bz-rocket-img {
   position: relative;
   z-index: 2;
-  width: min(100%, 400px);
+  width: min(112%, 470px);
+  max-width: none;
   height: auto;
   display: block;
   object-fit: contain;
@@ -1536,6 +1537,10 @@
 
   .rf-bz-hero-wrap {
     padding: 36px 0 20px;
+  }
+
+  .rf-bz-title {
+    font-size: clamp(1.75rem, 7.6vw, 1.95rem);
   }
 
   .rf-bz-hero-rocket-stage {
