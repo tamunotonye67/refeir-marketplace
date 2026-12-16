@@ -1,13 +1,13 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  Award,
   BarChart2,
   Bookmark,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Ghost,
   Hash,
   Heart,
   Image as ImageIcon,
@@ -773,14 +773,22 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const toggleBoost = (postId: string) => {
     const active = boostedIds.includes(postId);
     if (!active && boostsRemaining === 0) {
-      showToast('Daily boosts used', 'You have used your 2/2 daily boosts for today.', 'INFO');
+      showToast(
+        'Daily spooks used',
+        'You have used all 2/2 daily spooks for today. Save them for your favorites tomorrow!',
+        'INFO'
+      );
       return;
     }
     const next = active ? boostedIds.filter(id => id !== postId) : [...boostedIds, postId];
     setBoostedIds(next);
     persist(`refeir_connect_boosts_${userKey}`, next);
     if (!active) {
-      showToast('Boosted post', `${dailyBoostLimit - next.length}/${dailyBoostLimit} boosts remaining today.`, 'SUCCESS');
+      showToast(
+        'Spooked!',
+        `${dailyBoostLimit - next.length}/${dailyBoostLimit} spooks available today.`,
+        'SUCCESS'
+      );
     }
   };
 
@@ -952,23 +960,38 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
   const renderUtilityRow = (variantClass: string) => (
     <div className={`rf-cn-utils ${variantClass}`}>
-      <button
-        type="button"
-        className="rf-cn-util-pill"
-        onClick={() =>
-          showToast(
-            'Daily Connect boosts',
-            `You have ${boostsRemaining} of ${dailyBoostLimit} daily boosts left to highlight great work.`,
-            'INFO'
-          )
-        }
-        title="Daily boosts remaining"
-      >
-        <Award size={15} color="#108a00" />
-        <span>
-          {boostsRemaining}/{dailyBoostLimit} boosts
-        </span>
-      </button>
+      <div className="rf-cn-spook-wrap">
+        <button
+          type="button"
+          className="rf-cn-util-pill rf-cn-spook-pill"
+          onClick={() =>
+            showToast(
+              'Practice a Spook',
+              `Boo! Tap the Ghost icon on any favorite post in your feed to spend one of your ${boostsRemaining}/${dailyBoostLimit} daily spooks.`,
+              'INFO'
+            )
+          }
+          aria-label={`${boostsRemaining}/${dailyBoostLimit} spooks available today`}
+        >
+          <Ghost size={15} />
+          <span>
+            {boostsRemaining}/{dailyBoostLimit} spooks
+          </span>
+        </button>
+
+        <div className="rf-cn-spook-tooltip" role="tooltip">
+          <div className="rf-cn-spook-tip-head">
+            <Ghost size={14} />
+            <span>
+              {boostsRemaining}/{dailyBoostLimit} SPOOKS AVAILABLE TODAY
+            </span>
+          </div>
+          <p className="rf-cn-spook-tip-body">
+            You have limited spooks. Save it for your most absolute favorite content!
+          </p>
+          <p className="rf-cn-spook-tip-sub">Click to practice.</p>
+        </div>
+      </div>
 
       <button
         type="button"
@@ -2005,9 +2028,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                             type="button"
                             className={`rf-cn-act-btn ${isBoosted ? 'is-boosted' : ''}`}
                             onClick={() => toggleBoost(post.id)}
-                            title="Boost post"
+                            title="Spook post"
+                            aria-label="Spook post"
                           >
-                            <Award size={15} />
+                            <Ghost size={15} />
                             <span>{post.boosts + (isBoosted ? 1 : 0)}</span>
                           </button>
 
@@ -2210,7 +2234,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 className="rf-cn-trending-item"
                 onClick={() => setSelectedTag(prev => (prev === item.tag ? null : item.tag))}
               >
-                <span className="rf-cn-trending-tag"># {item.tag}</span>
+                <span className="rf-cn-trending-tag">
+                  <span className="rf-cn-trending-hash">#</span>
+                  <span>{item.tag}</span>
+                </span>
                 <span className="rf-cn-trending-desc">{item.desc}</span>
               </button>
             ))}
