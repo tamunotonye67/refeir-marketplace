@@ -51,49 +51,57 @@ const SHOWCASE_TALENTS: ShowcaseTalent[] = [
   }
 ];
 
-const ROTATING_SUB_LABELS = [
-  'open projects',
-  'active gigs',
-  'live roles',
-  'client briefs',
-  'remote jobs'
+const ROTATING_SUB_ITEMS = [
+  { label: 'open projects', offset: 0 },
+  { label: 'active gigs', offset: 24 },
+  { label: 'live roles', offset: 48 },
+  { label: 'client briefs', offset: 65 },
+  { label: 'remote jobs', offset: 90 }
 ];
+
+const ROTATING_SUB_LABELS = ROTATING_SUB_ITEMS.map(item => item.label);
 
 export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProps> = ({
   onStartSetup,
   openProjectsCount
 }) => {
-  const targetCount =
+  const baseCount =
     openProjectsCount && openProjectsCount > 1100 ? openProjectsCount : 1100;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [labelIndex, setLabelIndex] = useState(0);
-  const [animatedCount, setAnimatedCount] = useState(targetCount);
+  const [animatedCount, setAnimatedCount] = useState(0);
+  const currentCountRef = React.useRef(0);
+
+  const targetCount = baseCount + ROTATING_SUB_ITEMS[labelIndex].offset;
 
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
+      currentCountRef.current = targetCount;
       setAnimatedCount(targetCount);
       return;
     }
 
     let frameId = 0;
-    const duration = 1200;
+    const fromCount = currentCountRef.current;
+    const duration = fromCount === 0 ? 1100 : 750;
     const startTime = performance.now();
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setAnimatedCount(Math.round(targetCount * eased));
+      const nextValue = Math.round(fromCount + (targetCount - fromCount) * eased);
+      currentCountRef.current = nextValue;
+      setAnimatedCount(nextValue);
       if (progress < 1) {
         frameId = window.requestAnimationFrame(tick);
       }
     };
 
-    setAnimatedCount(0);
     frameId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frameId);
   }, [targetCount]);
