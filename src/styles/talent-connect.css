@@ -3469,6 +3469,104 @@
   color: var(--rf-slate-500);
 }
 
+/* ---------- Challenge Social Masonry ---------- */
+.rf-cn-ch-social-wrap {
+  padding: 1.35rem 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.rf-cn-ch-social-masonry {
+  column-count: 2;
+  column-gap: 0.9rem;
+}
+
+.rf-cn-ch-social-card {
+  break-inside: avoid;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 16px;
+  background: var(--rf-bg-card);
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rf-cn-ch-social-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.rf-cn-ch-social-head img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.rf-cn-ch-social-author {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rf-cn-ch-social-plat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-navy-border);
+  font-size: 0.625rem;
+  font-weight: 800;
+  color: var(--rf-cream);
+  flex-shrink: 0;
+}
+
+.rf-cn-ch-social-time {
+  font-size: 0.78rem;
+  color: var(--rf-slate-500);
+  flex-shrink: 0;
+}
+
+.rf-cn-ch-social-body {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--rf-cream);
+  white-space: pre-line;
+}
+
+.rf-cn-ch-social-media {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--rf-navy-border);
+  background: #0b0f17;
+}
+
+.rf-cn-ch-social-media img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.rf-cn-ch-social-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-top: 0.15rem;
+}
+
 /* Challenge Right Sidebar */
 .rf-cn-ch-side-stack {
   display: flex;
@@ -3592,6 +3690,14 @@
 
   .rf-cn-ch-judges-grid {
     grid-template-columns: 1fr;
+  }
+
+  .rf-cn-ch-social-masonry {
+    column-count: 1;
+  }
+
+  .rf-cn-ch-social-wrap {
+    padding: 1rem 0.85rem;
   }
 }
 

@@ -220,6 +220,18 @@ interface ChallengePostItem {
   views: string;
 }
 
+interface ChallengeSocialItem {
+  id: string;
+  author: string;
+  avatar: string;
+  platform: 'X' | 'in' | 'ig';
+  time: string;
+  body: string;
+  media?: string;
+  likes: number;
+  comments: number;
+}
+
 interface ChallengeDetail {
   id: string;
   code: string;
@@ -235,6 +247,7 @@ interface ChallengeDetail {
   participants: string[];
   judges: ChallengeJudge[];
   posts: ChallengePostItem[];
+  socialPosts: ChallengeSocialItem[];
   guidelines: {
     intro: string;
     briefLead: string;
@@ -340,6 +353,73 @@ const CHALLENGE_DETAILS: Record<string, ChallengeDetail> = {
         reposts: 6,
         likes: 88,
         views: '14.8K',
+      },
+    ],
+    socialPosts: [
+      {
+        id: 'fws-1',
+        author: 'Toms World',
+        avatar: AVATARS.nazar,
+        platform: 'X',
+        time: '4d',
+        body: 'Clay to Lamp\n\nOne lump of clay. Zero music. Six glowing lamps.',
+        media: '/images/project-3d-product.jpg',
+        likes: 314,
+        comments: 67,
+      },
+      {
+        id: 'fws-2',
+        author: 'Anca-Gabriela',
+        avatar: AVATARS.sofiia,
+        platform: 'X',
+        time: '8d',
+        body: "Before I Met You.\n\nInspired by my own journey, I turned a single ball of clay into a story about loving someone before you've even met them.",
+        media: '/images/project-motion-design.jpg',
+        likes: 85,
+        comments: 13,
+      },
+      {
+        id: 'fws-3',
+        author: 'lbsblk',
+        avatar: AVATARS.ansh,
+        platform: 'in',
+        time: '5d',
+        body: 'For the Figma Weave Challenge on Refeir, I thought it would be fun to put the tools inside the story. So I designed the main character in Figma and brought him to life in Figma Weave.',
+        likes: 303,
+        comments: 42,
+      },
+      {
+        id: 'fws-4',
+        author: 'Lola | AI Photography & Video',
+        avatar: AVATARS.mariia,
+        platform: 'X',
+        time: '3d',
+        body: 'This whole film started as one ball of clay.\n\nIt became a swallow that carries good news for the year ahead, and lights up the winter sky.',
+        media: '/images/project-2d-animation.jpg',
+        likes: 74,
+        comments: 29,
+      },
+      {
+        id: 'fws-5',
+        author: 'Aymducking | Creator',
+        avatar: AVATARS.ihor,
+        platform: 'X',
+        time: '3d',
+        body: 'Clay ball becomes a kaiju. Second ball becomes a robot. Then they face off in a miniature clay arena.\n\nCLAYREX wins...',
+        media: '/images/project-brand-identity.jpg',
+        likes: 74,
+        comments: 33,
+      },
+      {
+        id: 'fws-6',
+        author: 'sebas',
+        avatar: AVATARS.chhavi,
+        platform: 'ig',
+        time: '6d',
+        body: 'Two little clay balls climb out of posters on a 1974 street, meet, and run off together. They race as cars, fly as eagles, and dive as whales.',
+        media: '/images/project-motion-design.jpg',
+        likes: 33,
+        comments: 1,
       },
     ],
     guidelines: {
@@ -467,6 +547,30 @@ const CHALLENGE_DETAILS: Record<string, ChallengeDetail> = {
         views: '18.1K',
       },
     ],
+    socialPosts: [
+      {
+        id: 'rbs-1',
+        author: 'Kofi Mensah',
+        avatar: AVATARS.nazar,
+        platform: 'X',
+        time: '2d',
+        body: 'Just shipped our mobile-first escrow checkout prototype for #refeirbuildthefuture — zero-layout-shift transitions even on 3G.',
+        media: '/images/project-brand-identity.jpg',
+        likes: 128,
+        comments: 19,
+      },
+      {
+        id: 'rbs-2',
+        author: 'Zainab Bello',
+        avatar: AVATARS.mariia,
+        platform: 'in',
+        time: '3d',
+        body: 'Sharing a walkthrough of the adaptive design tokens and light/dark theme architecture we built for Refeir Build the Future.',
+        media: '/images/project-2d-animation.jpg',
+        likes: 94,
+        comments: 15,
+      },
+    ],
     guidelines: {
       intro: "We're inviting designers, frontend engineers, and product builders to showcase the next generation of web design. There's $20,000 in prizes for the top three builds and standout special category entries.",
       briefLead: 'Design for speed, clarity, and real-world impact.',
@@ -578,6 +682,29 @@ const CHALLENGE_DETAILS: Record<string, ChallengeDetail> = {
         reposts: 7,
         likes: 91,
         views: '9.8K',
+      },
+    ],
+    socialPosts: [
+      {
+        id: 'g27s-1',
+        author: 'Kelechi Okafor',
+        avatar: AVATARS.ansh,
+        platform: 'X',
+        time: '1d',
+        body: 'Putting my 2027 creative roadmap out in the open for #2027goals on @refeirafrica. Excited to ship 4 open-source UI kits!',
+        media: '/images/project-brand-identity.jpg',
+        likes: 64,
+        comments: 11,
+      },
+      {
+        id: 'g27s-2',
+        author: 'Sabrina M.',
+        avatar: AVATARS.sabrina,
+        platform: 'in',
+        time: '2d',
+        body: 'My top 3 milestones for 2027: launch our Lagos design studio, mentor 10 product designers, and build cross-border brand systems.',
+        likes: 49,
+        comments: 8,
       },
     ],
     guidelines: {
@@ -2004,6 +2131,54 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     <p className="rf-cn-ch-guide-footer-note">
                       By submitting to the challenge you agree to the terms &amp; conditions.
                     </p>
+                  </div>
+                </div>
+              ) : challengeTab === 'SOCIAL' ? (
+                <div className="rf-cn-ch-social-wrap">
+                  <div className="rf-cn-ch-guide-header">
+                    <h2 className="rf-cn-ch-guide-title">Social posts</h2>
+                    <p className="rf-cn-ch-guide-sub">From creators across the internet</p>
+                  </div>
+
+                  <div className="rf-cn-ch-social-masonry">
+                    {selectedChallenge.socialPosts.map(sp => {
+                      const isLiked = likedIds.includes(sp.id);
+                      return (
+                        <article key={sp.id} className="rf-cn-ch-social-card">
+                          <div className="rf-cn-ch-social-head">
+                            <img src={sp.avatar} alt={sp.author} />
+                            <span className="rf-cn-ch-social-author">{sp.author}</span>
+                            <span className="rf-cn-ch-social-plat" title={sp.platform}>
+                              {sp.platform}
+                            </span>
+                            <span className="rf-cn-ch-social-time">· {sp.time}</span>
+                          </div>
+
+                          <p className="rf-cn-ch-social-body">{sp.body}</p>
+
+                          {sp.media && (
+                            <div className="rf-cn-ch-social-media">
+                              <img src={sp.media} alt={sp.author} />
+                            </div>
+                          )}
+
+                          <div className="rf-cn-ch-social-foot">
+                            <button
+                              type="button"
+                              className={`rf-cn-act-btn ${isLiked ? 'is-liked' : ''}`}
+                              onClick={() => toggleLike(sp.id)}
+                            >
+                              <Heart size={14} fill={isLiked ? 'currentColor' : 'none'} />
+                              <span>{sp.likes + (isLiked ? 1 : 0)}</span>
+                            </button>
+                            <span className="rf-cn-act-btn">
+                              <MessageCircle size={14} />
+                              <span>{sp.comments}</span>
+                            </span>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 </div>
               ) : (
