@@ -197,6 +197,48 @@
   color: #94a3b8;
 }
 
+.rf-tws-cta-sub-text {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.28em;
+}
+
+.rf-tws-count-num {
+  display: inline-block;
+  min-width: 4.3ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #108a00;
+}
+
+[data-theme='dark'] .rf-tws-count-num {
+  color: #66bb2a;
+}
+
+.rf-tws-rotator {
+  display: inline-grid;
+  align-items: center;
+  justify-items: start;
+}
+
+.rf-tws-rotator-item {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.rf-tws-rotator-item.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
 .rf-tws-plus-pair {
   display: inline-flex;
   align-items: center;
@@ -554,7 +596,8 @@
   .rf-tws-card,
   .rf-tws-photo-card img,
   .rf-tws-preview-bg,
-  .rf-tws-cta-btn {
+  .rf-tws-cta-btn,
+  .rf-tws-rotator-item {
     transition: none;
   }
 

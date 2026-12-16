@@ -51,11 +51,52 @@ const SHOWCASE_TALENTS: ShowcaseTalent[] = [
   }
 ];
 
+const ROTATING_SUB_LABELS = [
+  'open projects',
+  'active gigs',
+  'live roles',
+  'client briefs',
+  'remote jobs'
+];
+
 export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProps> = ({
   onStartSetup,
   openProjectsCount
 }) => {
+  const targetCount =
+    openProjectsCount && openProjectsCount > 1100 ? openProjectsCount : 1100;
+
   const [activeIndex, setActiveIndex] = useState(0);
+  const [labelIndex, setLabelIndex] = useState(0);
+  const [animatedCount, setAnimatedCount] = useState(targetCount);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setAnimatedCount(targetCount);
+      return;
+    }
+
+    let frameId = 0;
+    const duration = 1200;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setAnimatedCount(Math.round(targetCount * eased));
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    setAnimatedCount(0);
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [targetCount]);
 
   useEffect(() => {
     const prefersReduced =
@@ -69,10 +110,19 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
     return () => window.clearInterval(timer);
   }, []);
 
-  const displayCount =
-    openProjectsCount && openProjectsCount > 1100
-      ? openProjectsCount.toLocaleString()
-      : '1,100';
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const labelTimer = window.setInterval(() => {
+      setLabelIndex(prev => (prev + 1) % ROTATING_SUB_LABELS.length);
+    }, 2600);
+    return () => window.clearInterval(labelTimer);
+  }, []);
+
+  const displayCount = animatedCount.toLocaleString();
 
   const currentTalent = SHOWCASE_TALENTS[activeIndex];
 
@@ -107,7 +157,21 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
               <span>+</span>
               <span>+</span>
             </span>
-            <span>Currently over {displayCount} open projects</span>
+            <span className="rf-tws-cta-sub-text">
+              <span>Currently over</span>
+              <span className="rf-tws-count-num">{displayCount}</span>
+              <span className="rf-tws-rotator" aria-live="polite">
+                {ROTATING_SUB_LABELS.map((label, idx) => (
+                  <span
+                    key={label}
+                    className={`rf-tws-rotator-item ${idx === labelIndex ? 'is-active' : ''}`}
+                    aria-hidden={idx !== labelIndex}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </span>
+            </span>
             <span className="rf-tws-plus-pair" aria-hidden="true">
               <span>+</span>
               <span>+</span>
