@@ -253,6 +253,37 @@
   padding: 0.875rem 1rem 0.65rem;
 }
 
+.rf-tws-preview-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.08) 44%,
+    rgba(167, 243, 208, 0.24) 50%,
+    rgba(255, 255, 255, 0.08) 56%,
+    transparent 68%
+  );
+  transform: translateX(-140%);
+  animation: rfTwsCardGlint 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes rfTwsCardGlint {
+  0% {
+    transform: translateX(-140%);
+  }
+  22% {
+    transform: translateX(140%);
+  }
+  100% {
+    transform: translateX(140%);
+  }
+}
+
 .rf-tws-preview-bg {
   position: absolute;
   inset: 0;
@@ -516,5 +547,10 @@
   .rf-tws-preview-bg,
   .rf-tws-cta-btn {
     transition: none;
+  }
+
+  .rf-tws-preview-card::after {
+    animation: none;
+    display: none;
   }
 }
