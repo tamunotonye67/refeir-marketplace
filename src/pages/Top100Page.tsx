@@ -222,17 +222,39 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         ? 'SCOUT'
         : 'TALENT';
 
+  const formatUtcUpdated = (d: Date) => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mon = months[d.getUTCMonth()];
+    const day = d.getUTCDate();
+    const h24 = d.getUTCHours();
+    const min = String(d.getUTCMinutes()).padStart(2, '0');
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `Updated ${mon} ${day}, ${h12}:${min} ${ampm} UTC`;
+  };
+
   const userKey = currentUser?.id || 'guest';
   const statusStorageKey = `refeir_top100_status_${userKey}_${boardRole}`;
+  const rejoinDoneStorageKey = `${statusStorageKey}_rejoin_at`;
   const monthWrapRef = useRef<HTMLDivElement | null>(null);
   const [selectedMonthId, setSelectedMonthId] = useState<MonthOption['id']>('dec-2026');
   const [monthOpen, setMonthOpen] = useState(false);
   const [showHowModal, setShowHowModal] = useState(false);
+  const [updatedLabel, setUpdatedLabel] = useState<string>('Updated Dec 16, 11:50 AM UTC');
 
   const readStatusForKey = (storageKey: string): Top100Status => {
     try {
       const saved = localStorage.getItem(storageKey);
-      if (saved === 'opted_out' || saved === 'rejoining' || saved === 'active') {
+      if (saved === 'rejoining') {
+        const doneAt = Number(localStorage.getItem(`${storageKey}_rejoin_at`) || '0');
+        if (doneAt > 0 && Date.now() >= doneAt) {
+          localStorage.setItem(storageKey, 'active');
+          localStorage.removeItem(`${storageKey}_rejoin_at`);
+          return 'active';
+        }
+        return 'rejoining';
+      }
+      if (saved === 'opted_out' || saved === 'active') {
         return saved;
       }
       const legacy = localStorage.getItem(`refeir_top100_status_${userKey}`);
@@ -253,6 +275,31 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   useEffect(() => {
     setStatus(readStatusForKey(statusStorageKey));
   }, [statusStorageKey]);
+
+  // Automatically complete "Updating your rank" -> active "$0.00 earned / Get paid" + "Opt out"
+  useEffect(() => {
+    if (status !== 'rejoining') return;
+    let delayMs = 2600;
+    try {
+      const doneAt = Number(localStorage.getItem(rejoinDoneStorageKey) || '0');
+      if (doneAt > 0) {
+        delayMs = Math.max(400, doneAt - Date.now());
+      }
+    } catch {}
+
+    const timer = window.setTimeout(() => {
+      setStatus('active');
+      setUpdatedLabel(formatUtcUpdated(new Date()));
+      try {
+        localStorage.removeItem(rejoinDoneStorageKey);
+        localStorage.setItem(statusStorageKey, 'active');
+        localStorage.setItem(`refeir_top100_status_${userKey}`, 'active');
+        localStorage.setItem(`refeir_top100_optout_${userKey}`, '0');
+      } catch {}
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [status, statusStorageKey, rejoinDoneStorageKey, userKey]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -432,6 +479,9 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   };
 
   const handleOptOut = () => {
+    try {
+      localStorage.removeItem(rejoinDoneStorageKey);
+    } catch {}
     updateParticipationStatus('opted_out');
     showToast(
       "We've received your opt-out request. We're updating the list in the background.",
@@ -441,6 +491,9 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   };
 
   const handleRejoin = () => {
+    try {
+      localStorage.setItem(rejoinDoneStorageKey, String(Date.now() + 2800));
+    } catch {}
     updateParticipationStatus('rejoining');
   };
 
@@ -652,7 +705,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
       <section aria-label={`${month.monthWord} leaderboard`}>
         <div className="rf-t100-board-head">
           <h2 className="rf-t100-board-title">{month.monthWord} leaderboard</h2>
-          <span className="rf-t100-updated">Updated Dec 16, 11:50 AM UTC</span>
+          <span className="rf-t100-updated">{updatedLabel}</span>
         </div>
 
         <div className="rf-t100-table-cols">
