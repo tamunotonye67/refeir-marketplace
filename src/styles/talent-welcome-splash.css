@@ -23,7 +23,7 @@
   pointer-events: none;
   z-index: 0;
   background-image:
-    radial-gradient(ellipse 68% 52% at 50% 34%, rgba(5, 207, 141, 0.11) 0%, rgba(16, 138, 0, 0.03) 48%, transparent 76%),
+    radial-gradient(ellipse 68% 52% at 50% 34%, rgba(16, 138, 0, 0.09) 0%, rgba(102, 187, 42, 0.035) 48%, transparent 76%),
     linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 48px 48px, 48px 48px;
@@ -33,7 +33,7 @@
 
 [data-theme='dark'] .rf-tws-bg {
   background-image:
-    radial-gradient(ellipse 68% 52% at 50% 34%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 138, 0, 0.04) 48%, transparent 76%),
+    radial-gradient(ellipse 68% 52% at 50% 34%, rgba(102, 187, 42, 0.14) 0%, rgba(16, 138, 0, 0.05) 48%, transparent 76%),
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
 }
@@ -46,11 +46,11 @@
 .rf-tws-divider {
   width: min(560px, 84%);
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 30%, rgba(5, 207, 141, 0.35) 50%, rgba(15, 23, 42, 0.14) 70%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 30%, rgba(16, 138, 0, 0.38) 50%, rgba(15, 23, 42, 0.14) 70%, transparent 100%);
 }
 
 [data-theme='dark'] .rf-tws-divider {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 30%, rgba(5, 207, 141, 0.4) 50%, rgba(255, 255, 255, 0.12) 70%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 30%, rgba(102, 187, 42, 0.42) 50%, rgba(255, 255, 255, 0.12) 70%, transparent 100%);
 }
 
 .rf-tws-grid {
@@ -149,11 +149,15 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: #05d694;
+  color: #108a00;
   font-weight: 800;
   font-size: 0.85rem;
   line-height: 1;
   user-select: none;
+}
+
+[data-theme='dark'] .rf-tws-plus-pair {
+  color: #66bb2a;
 }
 
 .rf-tws-cta-btn {
@@ -161,21 +165,21 @@
   border: none;
   border-radius: 9999px;
   padding: 0.85rem 1.6rem;
-  background: linear-gradient(135deg, #00e89d 0%, #05cf8d 100%);
-  color: #052e22;
+  background: linear-gradient(135deg, #16a34a 0%, #108a00 100%);
+  color: #ffffff;
   font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
-  box-shadow: 0 10px 22px -10px rgba(5, 207, 141, 0.75);
+  box-shadow: 0 10px 22px -10px rgba(16, 138, 0, 0.62);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   max-width: 100%;
 }
 
 .rf-tws-cta-btn:hover {
   transform: translateY(-1px);
-  filter: brightness(1.03);
-  box-shadow: 0 14px 26px -10px rgba(5, 207, 141, 0.88);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 26px -10px rgba(16, 138, 0, 0.78);
 }
 
 .rf-tws-cta-btn:active {
@@ -293,8 +297,8 @@
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #05e096;
-  color: #052e22;
+  background: #108a00;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -402,10 +406,14 @@
 }
 
 .rf-tws-slash {
-  color: #05cf8d;
+  color: #108a00;
   font-weight: 800;
   font-size: 1.05rem;
   line-height: 1;
+}
+
+[data-theme='dark'] .rf-tws-slash {
+  color: #66bb2a;
 }
 
 /* ---------- Responsive Breakpoints ---------- */
