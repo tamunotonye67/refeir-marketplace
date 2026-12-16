@@ -3349,15 +3349,55 @@
 }
 
 .rf-cn-ch-guidelines {
-  padding: 1.35rem 1.25rem;
+  padding: 1.5rem 1.35rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1.5rem;
 }
 
-.rf-cn-ch-guide-block h3 {
-  margin: 0 0 0.35rem;
-  font-size: 0.95rem;
+.rf-cn-ch-guide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.rf-cn-ch-guide-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-cn-ch-guide-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--rf-slate-500);
+}
+
+.rf-cn-ch-guide-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rf-cn-ch-guide-heading {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-cn-ch-guide-heading svg {
+  color: #108a00;
+  flex-shrink: 0;
+}
+
+.rf-cn-ch-guide-lead {
+  margin: 0;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--rf-cream);
 }
@@ -3365,17 +3405,68 @@
 .rf-cn-ch-guide-block p,
 .rf-cn-ch-guide-block li {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--rf-cream);
+}
+
+.rf-cn-ch-guide-block ul,
+.rf-cn-ch-guide-block ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rf-cn-ch-guide-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--rf-navy-border);
+  margin-top: 0.25rem;
+}
+
+.rf-cn-ch-guide-section-sep {
+  border-top: 1px solid var(--rf-navy-border);
+  padding-top: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.rf-cn-ch-faq-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.rf-cn-ch-faq-q {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-cn-ch-faq-a {
+  margin: 0;
+  font-size: 0.88rem;
   line-height: 1.55;
   color: var(--rf-slate-500);
 }
 
-.rf-cn-ch-guide-block ul {
-  margin: 0.35rem 0 0;
-  padding-left: 1.15rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+.rf-cn-ch-judges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.rf-cn-ch-guide-footer-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--rf-slate-500);
 }
 
 /* Challenge Right Sidebar */
@@ -3489,13 +3580,18 @@
     padding: 0.95rem 0.85rem 1.1rem;
   }
 
-  .rf-cn-ch-post {
-    padding: 0.95rem 0.85rem;
+  .rf-cn-ch-post,
+  .rf-cn-ch-guidelines {
+    padding: 1rem 0.85rem;
   }
 
   .rf-cn-ch-tab {
     font-size: 0.8rem;
     padding: 0.72rem 0.25rem;
+  }
+
+  .rf-cn-ch-judges-grid {
+    grid-template-columns: 1fr;
   }
 }
 

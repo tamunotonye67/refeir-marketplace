@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Award,
   BarChart2,
   Bookmark,
   Calendar,
@@ -12,11 +13,13 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleUserRound,
+  FileText,
   Ghost,
   Hash,
   Heart,
   Image as ImageIcon,
   Layers,
+  Lightbulb,
   Lock,
   MessageCircle,
   MoreHorizontal,
@@ -24,12 +27,14 @@ import {
   Play,
   Plus,
   Repeat2,
+  Rocket,
   Search,
   Share,
   ShieldCheck,
   Smile,
   Swords,
   TrendingUp,
+  Trophy,
   Volume2,
   VolumeX,
   X,
@@ -231,9 +236,27 @@ interface ChallengeDetail {
   judges: ChallengeJudge[];
   posts: ChallengePostItem[];
   guidelines: {
-    overview: string;
-    rules: string[];
-    criteria: string[];
+    intro: string;
+    briefLead: string;
+    briefParagraphs: string[];
+    briefImage?: string;
+    getStartedTitle: string;
+    getStartedIntro: string;
+    getStartedSteps: { title: string; body: string }[];
+    tips: string[];
+    submitIntro: string;
+    submitChecklist: { title: string; body: string }[];
+    submitNote: string;
+    judgeIntro: string;
+    criteria: { label: string; desc: string }[];
+    prizesIntro: string;
+    prizes: { label: string; amount: string }[];
+    specialAwards: { title: string; desc: string }[];
+    keyDates: { label: string; value: string }[];
+    rulesSupport: string[];
+    faqs: { q: string; a: string }[];
+    socialSummary: string;
+    socialTips: string[];
   };
 }
 
@@ -320,16 +343,76 @@ const CHALLENGE_DETAILS: Record<string, ChallengeDetail> = {
       },
     ],
     guidelines: {
-      overview: 'Build an original interactive experience, short motion story, or creative workflow inside Figma Weave and share a breakdown on Refeir Connect.',
-      rules: [
-        'All entries must be original work created for the Figma Weave Challenge.',
-        'Include #figmaweavechallenge and attach a live preview video or project link.',
-        'Individual creators and teams of up to 3 are welcome.',
+      intro: "We're partnering with Refeir to see what you can make with Figma Weave and a ball of clay. There's $25,000 in prizes for the top three films and standout entries in special categories, including Most Inventive Workflow, and Best Transformation.",
+      briefLead: 'One ball of clay. Endless possibilities.',
+      briefParagraphs: [
+        'Make a short film in Figma Weave that starts with a ball of clay. What happens next is up to you.',
+        'Maybe it becomes a creature trying to get through its first day at work. A city that builds itself, then folds back into a ball. Or a very elaborate way to make a coffee cup. You could make a comedy, a miniature sci-fi epic, or an experiment in texture and motion.',
+        'We want to see where you take it and the care you put into getting there. Think about how a character moves, when a scene cuts, or how long to hold a shot before the reveal. Those decisions are what make the film feel like yours.',
+        "Use the supplied ball of clay as the starting point for your film's opening shot. You're free to crop the image, change the color or environment, and reinterpret the clay however you like.",
       ],
+      briefImage: '/images/project-2d-animation.jpg',
+      getStartedTitle: 'Get started with Figma Weave and the contest',
+      getStartedIntro: 'Figma Weave is a creative production platform that gives you the tools to take on ambitious ideas and the control to make them your own. It combines leading models with professional editing tools on a node-based canvas, where you can explore different directions and refine the details.',
+      getStartedSteps: [
+        { title: 'Join the contest on Refeir.', body: 'Click Join challenge at the top of this page and agree to the Official Rules to participate.' },
+        { title: 'Check your email for your credit code.', body: 'When the contest opens, your welcome email includes a personal single-use code for 4,000 free Weave credits (worth roughly $40).' },
+        { title: 'Create your Weave account or sign in.', body: 'Open the credit redemption page and sign in or create a free account.' },
+        { title: 'Redeem your free credits.', body: 'Enter the code from your welcome email on the redemption page to add your 4,000 contest credits.' },
+      ],
+      tips: [
+        'Before generating clips, sketch out the main moments of your film so you know what each shot needs to do and can make the most of your credits. As you refine the shots, be specific about what you want to change and what should stay the same.',
+        'If you like a character but want a different setting, say so in your prompt, then compare a few versions on the canvas.',
+      ],
+      submitIntro: 'Submit your entry through the contest page on Refeir by December 13, 2026, at 11:59 p.m. PT. Up to 3 submissions are allowed per person.',
+      submitChecklist: [
+        { title: 'Your finished film.', body: 'An original short film made in Figma Weave that responds to the brief and opens with your interpretation of the supplied ball of clay.' },
+        { title: 'A short description.', body: 'Tell us about your idea and how you made it in Weave. Credit any source assets you used.' },
+        { title: 'A public social post.', body: 'Share your finished film on Instagram, X, or LinkedIn with a short explanation and include #FigmaWeaveContest. Include the post URL in your entry.' },
+        { title: 'Your workflow.', body: 'Make the workflow you used to make your film public and share the link, or publish it on Figma Community.' },
+      ],
+      submitNote: 'Entries must be created during the submission period from December 7 to December 13 — work created before the contest opens is not eligible for entry.',
+      judgeIntro: 'The main prizes are judged on your finished film’s idea, storytelling, and craft. Workflows are also considered for the Most Inventive Workflow award. Judges give equal weight to idea and originality, storytelling, and craft.',
       criteria: [
-        'Creative originality & visual craft (40%)',
-        'Use of Figma Weave interactive & node workflows (35%)',
-        'Storytelling & clarity of presentation (25%)',
+        { label: 'Idea and originality:', desc: 'An original response to the brief, with a point of view we can see in the film.' },
+        { label: 'Storytelling:', desc: 'A film that holds our attention, with pacing and an ending that suit the idea.' },
+        { label: 'Craft:', desc: 'Care in the details, from composition and movement to the way shots fit together.' },
+      ],
+      prizesIntro: "There's $25,000 in prizes for the top three films and standout entries in special categories, including Most Inventive Workflow, and Best Transformation.",
+      prizes: [
+        { label: 'First', amount: '$10,000' },
+        { label: 'Second', amount: '$6,000' },
+        { label: 'Third', amount: '$4,000' },
+        { label: 'Most Inventive Workflow', amount: '$2,500' },
+        { label: 'Best Transformation', amount: '$2,500' },
+      ],
+      specialAwards: [
+        { title: 'Most Inventive Workflow', desc: "A clever, reusable workflow that shows what's possible in Weave. Include a public link to your workflow and a short explanation of how it works in your entry." },
+        { title: 'Best Transformation', desc: 'One ball of clay, taken somewhere we never expected. Celebrates an imaginative transformation brought to life with strong visual craft.' },
+      ],
+      keyDates: [
+        { label: 'Contest begins and submissions open:', value: 'December 7, 2026, at 12:00 a.m. PT' },
+        { label: 'Submissions close:', value: 'December 13, 2026, at 11:59 p.m. PT' },
+        { label: 'Judging:', value: 'December 14–16, 2026' },
+        { label: 'Winners announced:', value: 'December 17th, 2026 at 12pm ET' },
+      ],
+      rulesSupport: [
+        'Issues with your submission? Reach out via Refeir Help Center or support@refeir.africa.',
+        'There is no cost or entry fee to participate in the contest. You must be at least 18 years of age to participate. This contest is void where prohibited.',
+        'Refeir shares your registration and entry details with the challenge partner solely to administer judging and prize fulfillment.',
+      ],
+      faqs: [
+        { q: 'Can I do my final editing and export in another tool?', a: 'Yes. As long as your film is made in Figma Weave, you can do the final edit and export in another tool.' },
+        { q: 'Can I add music to my film, including generated music?', a: 'Yes. You can add music, including audio and music created with other tools.' },
+        { q: 'Is there a maximum length? Should my film be vertical or horizontal?', a: "There's no maximum length, but aim for a couple of minutes. Your film can be vertical or horizontal." },
+        { q: "I've freelanced for Figma Weave before. Can I still enter and win prizes?", a: 'Yes. Past freelancers for Figma Weave can enter and are eligible for prizes.' },
+      ],
+      socialSummary: "You're required to post your finished film publicly on Instagram, X, or LinkedIn (tag #FigmaWeaveChallenge and @figmaweave). Once you submit, you'll be prompted to add your social post link. Note: this is required to qualify for the prize pool.",
+      socialTips: [
+        'Share your finished film directly in the post',
+        'Add 1-2 sentences about your idea and how you made it in Figma Weave',
+        'Tag #FigmaWeaveChallenge and @figmaweave',
+        'Optional: a short process clip or screenshot of your Weave canvas',
       ],
     },
   },
@@ -385,16 +468,68 @@ const CHALLENGE_DETAILS: Record<string, ChallengeDetail> = {
       },
     ],
     guidelines: {
-      overview: 'Design and ship a forward-looking web experience, portfolio system, or interactive product concept that elevates client and creator collaboration.',
-      rules: [
-        'Submissions must include a live demo, walkthrough video, or interactive prototype.',
-        'Tag your post with #refeirbuildthefuture to qualify for judging.',
-        'Open to solo creators, studios, and engineering pairs globally.',
+      intro: "We're inviting designers, frontend engineers, and product builders to showcase the next generation of web design. There's $20,000 in prizes for the top three builds and standout special category entries.",
+      briefLead: 'Design for speed, clarity, and real-world impact.',
+      briefParagraphs: [
+        'Build a live web experience, interactive portfolio system, or product concept that solves a real workflow problem for global or Pan-African teams.',
+        'Focus on crisp typography, responsive layouts across desktop and mobile, and thoughtful micro-interactions that feel effortless.',
       ],
+      briefImage: '/images/project-brand-identity.jpg',
+      getStartedTitle: 'Get started with Refeir Build the Future',
+      getStartedIntro: 'You can build with any modern web stack — React, Next.js, Vite, WebGL, or Framer — and publish your walkthrough directly on Refeir Connect.',
+      getStartedSteps: [
+        { title: 'Pick a real problem.', body: 'Choose a workflow in fintech, talent collaboration, commerce, or creative tooling.' },
+        { title: 'Build a live interactive demo.', body: 'Deploy a working link or record a clear interactive walkthrough.' },
+        { title: 'Publish on Refeir Connect.', body: 'Share your post with #refeirbuildthefuture and attach your project link.' },
+        { title: 'Share publicly.', body: 'Post your build on X or LinkedIn tagging @refeirafrica to complete your entry.' },
+      ],
+      tips: [
+        'Test your layout on mobile (320px–640px) as well as desktop — judges review responsiveness closely.',
+        'Include a short 30-second video or interactive preview so visitors can immediately experience your work.',
+      ],
+      submitIntro: 'Submit your entry on Refeir Connect before the closing deadline. Up to 2 submissions are allowed per creator or studio.',
+      submitChecklist: [
+        { title: 'Live demo or walkthrough.', body: 'A working URL or crisp screen recording demonstrating real interactions.' },
+        { title: 'Short case study.', body: 'Explain the problem, design decisions, and stack used.' },
+        { title: 'Public social share.', body: 'Post with #refeirbuildthefuture and link your Connect entry.' },
+      ],
+      submitNote: 'Entries must be original work published during the active challenge window.',
+      judgeIntro: 'Judges evaluate every entry on interaction craft, practical usability, and visual originality.',
       criteria: [
-        'Interaction quality & responsiveness (35%)',
-        'Real-world usability & accessibility (35%)',
-        'Visual polish & originality (30%)',
+        { label: 'Interaction quality & responsiveness:', desc: 'Smooth transitions, fast load times, and zero layout bugs across viewports.' },
+        { label: 'Usability & accessibility:', desc: 'Clear hierarchy, legible contrast, and intuitive navigation.' },
+        { label: 'Visual polish & originality:', desc: 'Distinctive aesthetic direction that elevates the user experience.' },
+      ],
+      prizesIntro: '$20,000 in total prizes across the top three overall winners and two specialist awards.',
+      prizes: [
+        { label: 'First', amount: '$8,000' },
+        { label: 'Second', amount: '$5,000' },
+        { label: 'Third', amount: '$3,000' },
+        { label: 'Best Mobile Experience', amount: '$2,000' },
+        { label: 'Best Design System', amount: '$2,000' },
+      ],
+      specialAwards: [
+        { title: 'Best Mobile Experience', desc: 'Awarded to the entry that feels truly native and effortless on small mobile screens.' },
+        { title: 'Best Design System', desc: 'Celebrates cohesive components, tokens, and light/dark theme craftsmanship.' },
+      ],
+      keyDates: [
+        { label: 'Challenge opens:', value: 'December 1, 2026' },
+        { label: 'Submissions close:', value: 'December 14, 2026' },
+        { label: 'Winners announced:', value: 'December 18, 2026' },
+      ],
+      rulesSupport: [
+        'Need help with your entry? Contact Refeir Support anytime.',
+        'Open to individual builders and teams aged 18+ worldwide. Free to enter.',
+      ],
+      faqs: [
+        { q: 'Can I submit a client-ready template or SaaS prototype?', a: 'Yes, both full web apps and interactive prototypes are welcome as long as they are original.' },
+        { q: 'Can teams enter?', a: 'Yes, teams of up to 3 creators may submit together and split prizes.' },
+      ],
+      socialSummary: 'Share your build publicly on X or LinkedIn with #refeirbuildthefuture and @refeirafrica to qualify for the prize pool.',
+      socialTips: [
+        'Attach a 15–30s screen recording of the live interface',
+        'Mention the design or engineering challenge you solved',
+        'Tag #refeirbuildthefuture and @refeirafrica',
       ],
     },
   },
@@ -446,15 +581,51 @@ const CHALLENGE_DETAILS: Record<string, ChallengeDetail> = {
       },
     ],
     guidelines: {
-      overview: 'Publish your 2027 creative or engineering milestone plan and attach a moodboard, prototype, or portfolio goal.',
-      rules: [
-        'Post must include #2027goals before the submission window closes.',
-        'At least one visual, prototype, or milestone breakdown is required.',
+      intro: 'Share your 2027 creative, engineering, or studio milestones with the Refeir community for a chance at $5,000 in creator grants.',
+      briefLead: 'Put your 2027 roadmap into the world.',
+      briefParagraphs: [
+        'Whether you are launching an agency, shipping your first SaaS product, or mastering a new craft, break down your top 3 milestones and attach a visual moodboard or preview.',
       ],
+      getStartedTitle: 'Get started with #2027goals',
+      getStartedIntro: 'Joining takes less than 5 minutes — just write your milestone post and tag #2027goals.',
+      getStartedSteps: [
+        { title: 'Outline 3 concrete milestones.', body: 'Be specific about what you want to ship or achieve in 2027.' },
+        { title: 'Add a visual or prototype.', body: 'Attach a moodboard, sketch, or current work-in-progress.' },
+        { title: 'Post with #2027goals.', body: 'Publish on Refeir Connect while submissions are open.' },
+      ],
+      tips: [
+        'Specific, measurable goals stand out most to judges and potential clients.',
+      ],
+      submitIntro: 'Submissions are open for the next 14 days. One entry per member.',
+      submitChecklist: [
+        { title: 'Milestone breakdown.', body: 'Clear summary of your 2027 goals and next steps.' },
+        { title: 'Supporting visual.', body: 'Image, video, or portfolio link.' },
+      ],
+      submitNote: 'Open to all active Refeir talents, scouts, and agencies.',
+      judgeIntro: 'Entries are evaluated on clarity, ambition, and community resonance.',
       criteria: [
-        'Clarity & ambition of milestones (40%)',
-        'Community engagement & helpfulness (30%)',
-        'Visual presentation (30%)',
+        { label: 'Clarity & ambition:', desc: 'Actionable milestones with a clear path forward.' },
+        { label: 'Visual presentation:', desc: 'Thoughtful imagery or work-in-progress showcase.' },
+      ],
+      prizesIntro: '$5,000 grant pool split across 5 standout creator roadmaps ($1,000 each).',
+      prizes: [
+        { label: '5 Creator Grant Winners', amount: '$1,000 each' },
+      ],
+      specialAwards: [],
+      keyDates: [
+        { label: 'Submissions close:', value: 'In 14 days' },
+        { label: 'Grants awarded:', value: 'January 5, 2027' },
+      ],
+      rulesSupport: [
+        'Free to enter for all Refeir members aged 18+.',
+      ],
+      faqs: [
+        { q: 'Can I update my post after sharing?', a: 'Yes, you can refine your roadmap anytime before the deadline.' },
+      ],
+      socialSummary: 'Share your 2027 roadmap on LinkedIn or X with #2027goals and @refeirafrica to inspire other builders.',
+      socialTips: [
+        'Tag #2027goals and @refeirafrica',
+        'Include your moodboard or preview image',
       ],
     },
   },
@@ -1616,25 +1787,223 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
 
               {challengeTab === 'GUIDELINES' ? (
                 <div className="rf-cn-ch-guidelines">
-                  <div className="rf-cn-ch-guide-block">
-                    <h3>Challenge Overview</h3>
-                    <p>{selectedChallenge.guidelines.overview}</p>
+                  <div className="rf-cn-ch-guide-header">
+                    <h2 className="rf-cn-ch-guide-title">Guidelines</h2>
+                    <p className="rf-cn-ch-guide-sub">Everything you need to know to participate</p>
                   </div>
+
                   <div className="rf-cn-ch-guide-block">
-                    <h3>Submission Rules</h3>
-                    <ul>
-                      {selectedChallenge.guidelines.rules.map((r, idx) => (
-                        <li key={idx}>{r}</li>
+                    <p>{selectedChallenge.guidelines.intro}</p>
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <FileText size={18} />
+                      <span>The brief</span>
+                    </h3>
+                    <p className="rf-cn-ch-guide-lead">{selectedChallenge.guidelines.briefLead}</p>
+                    {selectedChallenge.guidelines.briefParagraphs.map((p, idx) => (
+                      <p key={idx}>{p}</p>
+                    ))}
+                    {selectedChallenge.guidelines.briefImage && (
+                      <img
+                        src={selectedChallenge.guidelines.briefImage}
+                        alt={selectedChallenge.title}
+                        className="rf-cn-ch-guide-img"
+                      />
+                    )}
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <Rocket size={18} />
+                      <span>{selectedChallenge.guidelines.getStartedTitle}</span>
+                    </h3>
+                    <p>{selectedChallenge.guidelines.getStartedIntro}</p>
+                    <p>How to get started:</p>
+                    <ol>
+                      {selectedChallenge.guidelines.getStartedSteps.map((step, idx) => (
+                        <li key={idx}>
+                          <strong>{step.title}</strong> {step.body}
+                        </li>
                       ))}
-                    </ul>
+                    </ol>
                   </div>
+
                   <div className="rf-cn-ch-guide-block">
-                    <h3>Judging Criteria</h3>
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <Lightbulb size={18} />
+                      <span>A few tips before you start</span>
+                    </h3>
+                    {selectedChallenge.guidelines.tips.map((tip, idx) => (
+                      <p key={idx}>{tip}</p>
+                    ))}
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <CheckCircle2 size={18} />
+                      <span>What to submit</span>
+                    </h3>
+                    <p>{selectedChallenge.guidelines.submitIntro}</p>
+                    <p>To qualify, your entry must meet all of the following:</p>
+                    <ol>
+                      {selectedChallenge.guidelines.submitChecklist.map((item, idx) => (
+                        <li key={idx}>
+                          <strong>{item.title}</strong> {item.body}
+                        </li>
+                      ))}
+                    </ol>
+                    <p>{selectedChallenge.guidelines.submitNote}</p>
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <Award size={18} />
+                      <span>How we&apos;ll judge</span>
+                    </h3>
+                    <p>{selectedChallenge.guidelines.judgeIntro}</p>
                     <ul>
                       {selectedChallenge.guidelines.criteria.map((c, idx) => (
-                        <li key={idx}>{c}</li>
+                        <li key={idx}>
+                          <strong>{c.label}</strong> {c.desc}
+                        </li>
                       ))}
                     </ul>
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <Trophy size={18} />
+                      <span>Prizes and judges</span>
+                    </h3>
+                    <p>{selectedChallenge.guidelines.prizesIntro}</p>
+                    <ul>
+                      {selectedChallenge.guidelines.prizes.map((pz, idx) => (
+                        <li key={idx}>
+                          <strong>{pz.label}:</strong> {pz.amount}
+                        </li>
+                      ))}
+                    </ul>
+                    {selectedChallenge.guidelines.specialAwards.map((aw, idx) => (
+                      <div key={idx} style={{ marginTop: '0.35rem' }}>
+                        <p>
+                          <strong>{aw.title}</strong>
+                        </p>
+                        <p>{aw.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <Award size={18} />
+                      <span>Meet the judges</span>
+                    </h3>
+                    <ul>
+                      {selectedChallenge.judges.map(j => (
+                        <li key={j.id}>
+                          <strong>{j.name}:</strong> {j.role}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <Calendar size={18} />
+                      <span>Key dates</span>
+                    </h3>
+                    <ul>
+                      {selectedChallenge.guidelines.keyDates.map((kd, idx) => (
+                        <li key={idx}>
+                          <strong>{kd.label}</strong> {kd.value}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <ShieldCheck size={18} />
+                      <span>Rules, privacy, and support</span>
+                    </h3>
+                    {selectedChallenge.guidelines.rulesSupport.map((rs, idx) => (
+                      <p key={idx}>{rs}</p>
+                    ))}
+                  </div>
+
+                  <div className="rf-cn-ch-guide-block">
+                    <h3 className="rf-cn-ch-guide-heading">
+                      <span>FAQ&apos;s</span>
+                    </h3>
+                    {selectedChallenge.guidelines.faqs.map((f, idx) => (
+                      <div key={idx} className="rf-cn-ch-faq-item">
+                        <p className="rf-cn-ch-faq-q">{f.q}</p>
+                        <p className="rf-cn-ch-faq-a">{f.a}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rf-cn-ch-guide-section-sep">
+                    <div className="rf-cn-ch-guide-header">
+                      <h3 className="rf-cn-ch-guide-title">Social sharing guidelines</h3>
+                      <p className="rf-cn-ch-guide-sub">
+                        What to include when sharing your submission publicly
+                      </p>
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--rf-cream)' }}>
+                      {selectedChallenge.guidelines.socialSummary}
+                    </p>
+                    <div className="rf-cn-ch-guide-block">
+                      <p className="rf-cn-ch-guide-lead">
+                        → Tips on what makes a great social post:
+                      </p>
+                      <ul>
+                        {selectedChallenge.guidelines.socialTips.map((tip, idx) => (
+                          <li key={idx}>{tip}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="rf-cn-ch-guide-section-sep">
+                    <div className="rf-cn-ch-guide-header">
+                      <h3 className="rf-cn-ch-guide-title">Meet the judges</h3>
+                      <p className="rf-cn-ch-guide-sub">
+                        Industry experts who will evaluate your submissions
+                      </p>
+                    </div>
+                    <div className="rf-cn-ch-judges-grid">
+                      {selectedChallenge.judges.map(judge => {
+                        const isFollowing = followedJudges.includes(judge.id);
+                        return (
+                          <div key={judge.id} className="rf-cn-ch-judge-row">
+                            <div className="rf-cn-ch-judge-left">
+                              <img src={judge.avatar} alt={judge.name} />
+                              <div style={{ minWidth: 0 }}>
+                                <div className="rf-cn-ch-judge-name">{judge.name}</div>
+                                <div className="rf-cn-ch-judge-role">{judge.role}</div>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              className={`rf-cn-ch-judge-follow ${isFollowing ? 'is-following' : ''}`}
+                              onClick={() =>
+                                setFollowedJudges(prev =>
+                                  isFollowing ? prev.filter(id => id !== judge.id) : [...prev, judge.id]
+                                )
+                              }
+                            >
+                              {isFollowing ? 'Following' : 'Follow'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="rf-cn-ch-guide-footer-note">
+                      By submitting to the challenge you agree to the terms &amp; conditions.
+                    </p>
                   </div>
                 </div>
               ) : (
