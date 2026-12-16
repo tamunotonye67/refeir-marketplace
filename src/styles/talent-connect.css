@@ -893,12 +893,12 @@
 
 .rf-cn-topic-card {
   position: relative;
-  flex: 0 0 min(82%, 290px);
-  min-height: 158px;
+  flex: 0 0 min(86%, 325px);
+  min-height: 172px;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 0.95rem 1rem;
+  padding: 1.05rem 1.1rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -938,32 +938,43 @@
 .rf-cn-topic-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.92rem;
+  gap: 0.5rem;
+  font-size: 1.06rem;
   font-weight: 700;
+  min-width: 0;
+  flex: 1;
+}
+
+.rf-cn-topic-title-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.rf-cn-topic-hash-sym {
+  color: rgba(255, 255, 255, 0.52);
+  font-weight: 400;
+  margin-right: 0.25rem;
+}
+
 .rf-cn-topic-badge-sq {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.16);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 800;
   flex: none;
 }
 
 .rf-cn-topic-desc {
-  margin: 0.45rem 0 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.88);
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.9);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -975,7 +986,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
 }
 
 .rf-cn-topic-metrics {
@@ -985,14 +996,14 @@
 }
 
 .rf-cn-topic-val {
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.15;
 }
 
 .rf-cn-topic-lbl {
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .rf-cn-avatar-stack {

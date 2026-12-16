@@ -1485,9 +1485,18 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                         <div className="rf-cn-topic-top">
                           <span className="rf-cn-topic-brand">
                             <span className="rf-cn-topic-badge-sq">{topic.code}</span>
-                            <span>{topic.title}</span>
+                            <span className="rf-cn-topic-title-text">
+                              {topic.title.startsWith('#') ? (
+                                <>
+                                  <span className="rf-cn-topic-hash-sym">#</span>
+                                  {topic.title.slice(1).trimStart()}
+                                </>
+                              ) : (
+                                topic.title
+                              )}
+                            </span>
                           </span>
-                          <ArrowRight size={15} />
+                          <ArrowRight size={16} />
                         </div>
                         <p className="rf-cn-topic-desc">{topic.desc}</p>
                       </div>
