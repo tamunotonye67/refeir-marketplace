@@ -12,7 +12,6 @@ import { HomePage } from './pages/HomePage';
 import { MarketplacePage } from './pages/MarketplacePage';
 import { RegionalPage } from './pages/RegionalPage';
 import { CountriesPage } from './pages/CountriesPage';
-import { TalentProfilePage } from './pages/TalentProfilePage';
 import { ScoutProfilePage } from './pages/ScoutProfilePage';
 import { JobBoardPage } from './pages/JobBoardPage';
 import { TalentConnectPage } from './pages/TalentConnectPage';
@@ -288,7 +287,7 @@ export const App: React.FC = () => {
         );
       }
       return (
-        <TalentProfilePage
+        <MyProfilePage
           talent={talent}
           onBack={() => navigate('/marketplace')}
           onNavigate={navigate}

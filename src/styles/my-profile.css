@@ -21,6 +21,26 @@
   min-width: 0;
 }
 
+.rf-prof-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0;
+  margin-bottom: 0.9rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--rf-slate-400);
+  cursor: pointer;
+  transition: color 130ms ease;
+}
+
+.rf-prof-back-btn:hover {
+  color: var(--rf-cream);
+}
+
 .rf-prof-card {
   background: var(--rf-bg-card);
   border: 1px solid var(--rf-navy-border);

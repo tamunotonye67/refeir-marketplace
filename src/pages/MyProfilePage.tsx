@@ -3,9 +3,12 @@ import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { createMoney, formatLocalizedMoney } from '../data/currencies';
+import { PortfolioItem, Service, TalentProfile } from '../types';
+import { ReferModal } from '../components/referral/ReferModal';
 import '../styles/my-profile.css';
 import '../styles/workspace-pages.css';
 import {
+  ArrowLeft,
   Award,
   BadgeCheck,
   Briefcase,
@@ -16,16 +19,23 @@ import {
   Globe,
   Link2,
   MapPin,
+  MessageSquare,
   Pencil,
   Plus,
   Share2,
+  ShieldCheck,
+  Star,
   Trash2,
   TrendingUp,
-  Video
+  Video,
+  X
 } from 'lucide-react';
 
 interface MyProfilePageProps {
   onNavigate: (path: string) => void;
+  talent?: TalentProfile;
+  onBack?: () => void;
+  onHire?: (talent: TalentProfile, service?: Service) => void;
 }
 
 interface EducationItem {
@@ -57,11 +67,17 @@ interface OtherExpItem {
   description: string;
 }
 
-export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
+export const MyProfilePage: React.FC<MyProfilePageProps> = ({
+  onNavigate,
+  talent,
+  onBack,
+  onHire
+}) => {
   const { currentUser, updateProfile } = useAuth();
   const { servicesList, projectsList } = useMarketplace();
   const { showToast } = useNotification();
 
+  const isExternalTalent = Boolean(talent);
   const userKey = currentUser?.id || 'guest';
   const profileExtKey = `refeir_profile_ext_${userKey}`;
 
@@ -71,6 +87,9 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
   const [workTab, setWorkTab] = useState<'IN_PROGRESS' | 'COMPLETED'>('IN_PROGRESS');
   const [showMoreOther, setShowMoreOther] = useState(false);
   const [expandedCertIds, setExpandedCertIds] = useState<string[]>([]);
+  const [showReferModal, setShowReferModal] = useState(false);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [previewPortfolioItem, setPreviewPortfolioItem] = useState<PortfolioItem | null>(null);
 
   const [workNow, setWorkNow] = useState(() => {
     try {
@@ -210,23 +229,35 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
   const baseName = currentUser
     ? `${currentUser.first_name} ${currentUser.last_name?.charAt(0) || ''}.`.trim()
     : 'Refeir Member';
-  const displayName =
-    activeRole === 'AGENCY'
+  const displayName = talent
+    ? talent.full_name
+    : activeRole === 'AGENCY'
       ? currentUser?.agency_name || baseName
       : activeRole === 'CLIENT'
         ? currentUser?.company_name || baseName
         : baseName;
-  const roleBadgeLabel =
-    activeRole === 'CLIENT'
+  const displayFirstName = displayName.split(' ')[0] || displayName;
+  const displayAvatar = talent ? talent.avatar_url : currentUser?.avatar_url;
+  const roleBadgeLabel = talent
+    ? talent.verification_status === 'PROFESSION_VERIFIED'
+      ? 'Verified Pro'
+      : 'Verified Talent'
+    : activeRole === 'CLIENT'
       ? 'Verified Client'
       : activeRole === 'SCOUT'
         ? 'Verified Scout'
         : activeRole === 'AGENCY'
           ? 'Verified Agency'
           : 'Verified Talent';
-  const initials = currentUser
-    ? `${currentUser.first_name?.charAt(0) || ''}${currentUser.last_name?.charAt(0) || ''}`.toUpperCase() || 'R'
-    : 'R';
+  const initials = talent
+    ? talent.full_name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w.charAt(0).toUpperCase())
+        .join('') || 'R'
+    : currentUser
+      ? `${currentUser.first_name?.charAt(0) || ''}${currentUser.last_name?.charAt(0) || ''}`.toUpperCase() || 'R'
+      : 'R';
   const localTime = useMemo(
     () =>
       new Date().toLocaleTimeString(undefined, {
@@ -263,11 +294,14 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
   };
 
   const myCatalogServices = useMemo(() => {
+    if (talent) {
+      return servicesList.filter(s => s.talent_id === talent.id);
+    }
     const owned = servicesList.filter(
       s => s.talent_id === currentUser?.id || (currentUser?.first_name && s.talent_name.includes(currentUser.first_name))
     );
     return (owned.length > 0 ? owned : servicesList).slice(0, 2);
-  }, [servicesList, currentUser]);
+  }, [servicesList, currentUser, talent]);
 
   const activeWork = useMemo(
     () => projectsList.filter(p => p.status !== 'COMPLETED' && p.status !== 'SETTLED'),
@@ -280,18 +314,32 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
 
   const totalEarnings = formatLocalizedMoney(createMoney(2450, 'USD'), currentUser?.country);
   const localizedRate = formatLocalizedMoney(createMoney(ext.hourlyRateUsd, 'USD'), currentUser?.country);
+  const displayHeadline = talent ? talent.headline : ext.headline;
+  const displayRateLabel = talent
+    ? formatLocalizedMoney(talent.starting_price, currentUser?.country)
+    : `${localizedRate}/hr`;
+  const displayBio = talent ? talent.bio : ext.bio;
+  const displaySkills = talent ? talent.skills : ext.skills;
+  const displayLanguages = talent ? talent.languages : ext.languages;
 
   const copyProfileLink = () => {
     try {
       navigator.clipboard?.writeText(window.location.href);
     } catch {}
-    showToast('Profile link copied', 'Share your Refeir profile URL with clients or scouts.', 'SUCCESS');
+    showToast('Profile link copied', 'Share this Refeir profile URL with clients or scouts.', 'SUCCESS');
   };
 
-  const canEdit = !publicView;
+  const canEdit = !isExternalTalent && !publicView;
 
   return (
     <div className="rf-mp">
+      {isExternalTalent && onBack && (
+        <button type="button" className="rf-prof-back-btn" onClick={onBack}>
+          <ArrowLeft size={15} />
+          <span>Back to Marketplace</span>
+        </button>
+      )}
+
       {/* Main Profile Card */}
       <div className="rf-prof-card">
         {/* Top Header */}
@@ -299,8 +347,8 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
           <div className="rf-prof-identity">
             <div className="rf-prof-avatar-wrap">
               <div className="rf-prof-avatar">
-                {currentUser?.avatar_url ? (
-                  <img src={currentUser.avatar_url} alt={displayName} />
+                {displayAvatar ? (
+                  <img src={displayAvatar} alt={displayName} />
                 ) : (
                   <span>{initials}</span>
                 )}
@@ -327,30 +375,105 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               <div className="rf-prof-location">
                 <MapPin size={15} />
                 <span>
-                  {currentUser?.city ? `${currentUser.city}, ` : ''}
-                  {currentUser?.country || 'Nigeria'} – {localTime} local time
+                  {talent
+                    ? `${talent.city ? `${talent.city}, ` : ''}${talent.country_name} – ${talent.timezone}`
+                    : `${currentUser?.city ? `${currentUser.city}, ` : ''}${currentUser?.country || 'Nigeria'} – ${localTime} local time`}
                 </span>
               </div>
             </div>
           </div>
 
           <div className="rf-prof-header-actions">
-            <div className="rf-prof-header-btns">
-              <button
-                type="button"
-                className="rf-prof-btn-outline"
-                onClick={() => setPublicView(v => !v)}
-              >
-                {publicView ? 'Exit public view' : 'See public view'}
-              </button>
-              <button
-                type="button"
-                className="rf-prof-btn-solid"
-                onClick={() => onNavigate('/settings')}
-              >
-                Profile settings
-              </button>
-            </div>
+            {talent ? (
+              <div className="rf-prof-header-btns">
+                {activeRole === 'CLIENT' || activeRole === 'BUSINESS' ? (
+                  <>
+                    <button
+                      type="button"
+                      className="rf-prof-btn-outline"
+                      onClick={() => onNavigate('/messages')}
+                    >
+                      <MessageSquare size={15} style={{ marginRight: 6, verticalAlign: '-2px' }} />
+                      Message
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-prof-btn-solid"
+                      onClick={() => onHire?.(talent)}
+                    >
+                      Hire {displayFirstName}
+                    </button>
+                  </>
+                ) : activeRole === 'SCOUT' ? (
+                  <>
+                    <button
+                      type="button"
+                      className="rf-prof-btn-outline"
+                      onClick={() => onNavigate('/messages')}
+                    >
+                      <MessageSquare size={15} style={{ marginRight: 6, verticalAlign: '-2px' }} />
+                      Message
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-prof-btn-solid"
+                      onClick={() => {
+                        setSelectedService(null);
+                        setShowReferModal(true);
+                      }}
+                    >
+                      Refer {displayFirstName} ({talent.referral_percentage}%)
+                    </button>
+                  </>
+                ) : activeRole === 'TALENT' || activeRole === 'AGENCY' ? (
+                  <button
+                    type="button"
+                    className="rf-prof-btn-solid"
+                    onClick={() => onNavigate('/messages')}
+                  >
+                    <MessageSquare size={15} style={{ marginRight: 6, verticalAlign: '-2px' }} />
+                    Connect &amp; Collaborate
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="rf-prof-btn-outline"
+                      onClick={() => {
+                        setSelectedService(null);
+                        setShowReferModal(true);
+                      }}
+                    >
+                      Refer &amp; Earn ({talent.referral_percentage}%)
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-prof-btn-solid"
+                      onClick={() => onNavigate(`/register?role=client&talentId=${talent.id}`)}
+                    >
+                      Hire {displayFirstName}
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="rf-prof-header-btns">
+                <button
+                  type="button"
+                  className="rf-prof-btn-outline"
+                  onClick={() => setPublicView(v => !v)}
+                >
+                  {publicView ? 'Exit public view' : 'See public view'}
+                </button>
+                <button
+                  type="button"
+                  className="rf-prof-btn-solid"
+                  onClick={() => onNavigate('/settings')}
+                >
+                  Profile settings
+                </button>
+              </div>
+            )}
             <button type="button" className="rf-prof-share-btn" onClick={copyProfileLink}>
               <span>Share</span>
               <Share2 size={15} />
@@ -363,7 +486,25 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
           {/* Left Sidebar */}
           <aside className="rf-prof-left">
             <div className="rf-prof-stats">
-              {activeRole === 'CLIENT' ? (
+              {talent ? (
+                <>
+                  <div>
+                    <div className="rf-prof-stat-val" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <Star size={15} fill="#FDB022" color="#FDB022" />
+                      <span>{talent.rating}</span>
+                    </div>
+                    <div className="rf-prof-stat-lbl">{talent.reviews_count} reviews</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">{talent.completed_projects}</div>
+                    <div className="rf-prof-stat-lbl">Projects</div>
+                  </div>
+                  <div>
+                    <div className="rf-prof-stat-val">{talent.completion_rate}%</div>
+                    <div className="rf-prof-stat-lbl">Job success</div>
+                  </div>
+                </>
+              ) : activeRole === 'CLIENT' ? (
                 <>
                   <div>
                     <div className="rf-prof-stat-val">
@@ -509,9 +650,29 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               </>
             )}
 
+            {talent && (
+              <div className="rf-prof-credits-box">
+                <h2 className="rf-prof-promo-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <ShieldCheck size={16} color="#108a00" />
+                  <span>
+                    {activeRole === 'SCOUT'
+                      ? `${talent.referral_percentage}% Scout Reward`
+                      : '100% Protected Escrow'}
+                  </span>
+                </h2>
+                <p className="rf-prof-side-muted" style={{ margin: '0.35rem 0 0' }}>
+                  {activeRole === 'SCOUT'
+                    ? `Earn ${talent.referral_percentage}% commission upon milestone completion.`
+                    : 'Milestone funds held safely until you approve delivery.'}
+                </p>
+              </div>
+            )}
+
             <div className="rf-prof-side-sec">
               <div className="rf-prof-side-sec-head">
-                <h3 className="rf-prof-side-sec-title">Hours per week</h3>
+                <h3 className="rf-prof-side-sec-title">
+                  {talent ? 'Availability & Response' : 'Hours per week'}
+                </h3>
                 {canEdit && (
                   <button
                     type="button"
@@ -526,10 +687,14 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                   </button>
                 )}
               </div>
-              <p className="rf-prof-side-sub">{ext.hoursPerWeek}</p>
-              {ext.contractToHire && (
+              <p className="rf-prof-side-sub">
+                {talent ? `Responds ${talent.response_time}` : ext.hoursPerWeek}
+              </p>
+              {(talent || ext.contractToHire) && (
                 <p className="rf-prof-side-muted" style={{ margin: 0 }}>
-                  Open to contract to hire
+                  {talent
+                    ? `${talent.experience_years} years experience • Available for milestones`
+                    : 'Open to contract to hire'}
                 </p>
               )}
             </div>
@@ -538,7 +703,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               <div className="rf-prof-side-sec-head">
                 <h3 className="rf-prof-side-sec-title">Languages</h3>
               </div>
-              {ext.languages.map(lang => (
+              {displayLanguages.map(lang => (
                 <p key={lang} className="rf-prof-side-sub">
                   {lang}
                 </p>
@@ -550,7 +715,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                 <h3 className="rf-prof-side-sec-title">Verifications</h3>
               </div>
               <p className="rf-prof-side-sub" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <span>ID: Verified</span>
+                <span>{talent ? 'ID & Portfolio: Verified' : 'ID: Verified'}</span>
                 <BadgeCheck size={15} className="rf-prof-verified-icon" />
               </p>
               <p className="rf-prof-side-muted" style={{ margin: 0 }}>
@@ -577,32 +742,40 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                   </button>
                 )}
               </div>
-              {ext.education.map(ed => (
-                <div key={ed.id} className="rf-prof-edu-item">
+              {talent ? (
+                <div className="rf-prof-edu-item">
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{ed.school}</div>
-                    <div className="rf-prof-side-muted">{ed.degree}</div>
-                    <div className="rf-prof-side-muted">{ed.years}</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{talent.education}</div>
                   </div>
-                  {canEdit && (
-                    <div className="rf-prof-edu-actions">
-                      <button
-                        type="button"
-                        className="rf-prof-icon-circle"
-                        onClick={() =>
-                          saveExt({
-                            ...ext,
-                            education: ext.education.filter(x => x.id !== ed.id)
-                          })
-                        }
-                        aria-label={`Remove ${ed.school}`}
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  )}
                 </div>
-              ))}
+              ) : (
+                ext.education.map(ed => (
+                  <div key={ed.id} className="rf-prof-edu-item">
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{ed.school}</div>
+                      <div className="rf-prof-side-muted">{ed.degree}</div>
+                      <div className="rf-prof-side-muted">{ed.years}</div>
+                    </div>
+                    {canEdit && (
+                      <div className="rf-prof-edu-actions">
+                        <button
+                          type="button"
+                          className="rf-prof-icon-circle"
+                          onClick={() =>
+                            saveExt({
+                              ...ext,
+                              education: ext.education.filter(x => x.id !== ed.id)
+                            })
+                          }
+                          aria-label={`Remove ${ed.school}`}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </aside>
 
@@ -611,9 +784,9 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             {/* Headline, Rate, Highlights, Bio */}
             <section className="rf-prof-sec">
               <div className="rf-prof-headline-row">
-                <h2 className="rf-prof-headline">{ext.headline}</h2>
+                <h2 className="rf-prof-headline">{displayHeadline}</h2>
                 <div className="rf-prof-rate-wrap">
-                  <span className="rf-prof-rate">{localizedRate}/hr</span>
+                  <span className="rf-prof-rate">{displayRateLabel}</span>
                   {canEdit && (
                     <button
                       type="button"
@@ -642,15 +815,27 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               <div className="rf-prof-highlights">
                 <span className="rf-prof-highlight-chip">
                   <Briefcase size={15} color="#108a00" />
-                  <span>10+ Years of experience</span>
+                  <span>
+                    {talent
+                      ? `${talent.experience_years}+ Years of experience`
+                      : '10+ Years of experience'}
+                  </span>
                 </span>
                 <span className="rf-prof-highlight-chip">
                   <Award size={15} color="#0284c7" />
-                  <span>Certified Refeir Specialist</span>
+                  <span>
+                    {talent
+                      ? `${talent.completion_rate}% Job success`
+                      : 'Certified Refeir Specialist'}
+                  </span>
                 </span>
                 <span className="rf-prof-highlight-chip">
                   <Globe size={15} color="#108a00" />
-                  <span>Worked internationally</span>
+                  <span>
+                    {talent
+                      ? `${talent.completed_projects} completed projects`
+                      : 'Worked internationally'}
+                  </span>
                 </span>
                 <span className="rf-prof-highlight-chip">
                   <Compass size={15} color="#0284c7" />
@@ -659,10 +844,12 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
               </div>
 
               <p className="rf-prof-bio">
-                {bioExpanded || ext.bio.length <= 210 ? ext.bio : `${ext.bio.slice(0, 210)}...`}
+                {bioExpanded || displayBio.length <= 210
+                  ? displayBio
+                  : `${displayBio.slice(0, 210)}...`}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                {ext.bio.length > 210 && (
+                {displayBio.length > 210 && (
                   <button
                     type="button"
                     className="rf-prof-link-green"
@@ -687,146 +874,169 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </section>
 
             {/* Consultations */}
-            <section className="rf-prof-sec">
-              <div className="rf-prof-sec-head">
-                <h2 className="rf-prof-sec-title">Consultations</h2>
-              </div>
-              <div className="rf-prof-consult-box">
-                <div className="rf-prof-consult-left">
-                  <div className="rf-prof-consult-icon">
-                    <Video size={24} />
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '1rem' }}>
-                      Video &amp; Audio
-                      <span className="rf-prof-active-badge">
-                        {ext.consultationsActive ? 'Active' : 'Paused'}
-                      </span>
-                    </div>
-                    <p className="rf-prof-side-muted" style={{ margin: '0.25rem 0 0' }}>
-                      Clients can only see and book active consultations
-                    </p>
-                  </div>
+            {!talent && (
+              <section className="rf-prof-sec">
+                <div className="rf-prof-sec-head">
+                  <h2 className="rf-prof-sec-title">Consultations</h2>
                 </div>
-                {canEdit && (
-                  <button
-                    type="button"
-                    className="rf-prof-icon-circle"
-                    onClick={() =>
-                      saveExt({ ...ext, consultationsActive: !ext.consultationsActive })
-                    }
-                    aria-label="Toggle consultation status"
-                  >
-                    <Pencil size={14} />
-                  </button>
-                )}
-              </div>
-            </section>
+                <div className="rf-prof-consult-box">
+                  <div className="rf-prof-consult-left">
+                    <div className="rf-prof-consult-icon">
+                      <Video size={24} />
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '1rem' }}>
+                        Video &amp; Audio
+                        <span className="rf-prof-active-badge">
+                          {ext.consultationsActive ? 'Active' : 'Paused'}
+                        </span>
+                      </div>
+                      <p className="rf-prof-side-muted" style={{ margin: '0.25rem 0 0' }}>
+                        Clients can only see and book active consultations
+                      </p>
+                    </div>
+                  </div>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="rf-prof-icon-circle"
+                      onClick={() =>
+                        saveExt({ ...ext, consultationsActive: !ext.consultationsActive })
+                      }
+                      aria-label="Toggle consultation status"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* Portfolio */}
-            <section className="rf-prof-sec">
-              <div className="rf-prof-sec-head">
-                <h2 className="rf-prof-sec-title">Portfolio</h2>
-              </div>
-              <div className="rf-prof-tabs">
-                <button
-                  type="button"
-                  className={`rf-prof-tab ${portfolioTab === 'PUBLISHED' ? 'is-active' : ''}`}
-                  onClick={() => setPortfolioTab('PUBLISHED')}
-                >
-                  Published
-                </button>
-                <button
-                  type="button"
-                  className={`rf-prof-tab ${portfolioTab === 'DRAFTS' ? 'is-active' : ''}`}
-                  onClick={() => setPortfolioTab('DRAFTS')}
-                >
-                  Drafts
-                </button>
-              </div>
-              <div className="rf-prof-portfolio-grid">
-                {(portfolioTab === 'PUBLISHED'
-                  ? [
-                      {
-                        title: 'Cross-Border Cargo & Escrow Platform',
-                        img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80'
-                      },
-                      {
-                        title: 'Pan-African Fintech Mobile Design System',
-                        img: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=600&q=80'
-                      },
-                      {
-                        title: 'Brand Identity & Product Launch Kit',
-                        img: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=600&q=80'
-                      }
-                    ]
-                  : [
-                      {
-                        title: 'Telemedicine Consultation Flow (Draft)',
-                        img: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80'
-                      }
-                    ]
-                ).map(item => (
-                  <div key={item.title} className="rf-prof-port-card">
-                    <div className="rf-prof-port-thumb">
-                      <img src={item.img} alt={item.title} />
-                    </div>
+            {(!talent || talent.portfolio.length > 0) && (
+              <section className="rf-prof-sec">
+                <div className="rf-prof-sec-head">
+                  <h2 className="rf-prof-sec-title">Portfolio</h2>
+                </div>
+                {!talent && (
+                  <div className="rf-prof-tabs">
+                    <button
+                      type="button"
+                      className={`rf-prof-tab ${portfolioTab === 'PUBLISHED' ? 'is-active' : ''}`}
+                      onClick={() => setPortfolioTab('PUBLISHED')}
+                    >
+                      Published
+                    </button>
+                    <button
+                      type="button"
+                      className={`rf-prof-tab ${portfolioTab === 'DRAFTS' ? 'is-active' : ''}`}
+                      onClick={() => setPortfolioTab('DRAFTS')}
+                    >
+                      Drafts
+                    </button>
+                  </div>
+                )}
+                <div className="rf-prof-portfolio-grid">
+                  {talent
+                    ? talent.portfolio.map((item: PortfolioItem) => (
+                        <div key={item.id} className="rf-prof-port-card">
+                          <div className="rf-prof-port-thumb">
+                            <img src={item.image_url} alt={item.title} />
+                          </div>
+                          <button
+                            type="button"
+                            className="rf-prof-port-title"
+                            onClick={() => setPreviewPortfolioItem(item)}
+                          >
+                            {item.title}
+                          </button>
+                        </div>
+                      ))
+                    : (portfolioTab === 'PUBLISHED'
+                        ? [
+                            {
+                              title: 'Cross-Border Cargo & Escrow Platform',
+                              img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80'
+                            },
+                            {
+                              title: 'Pan-African Fintech Mobile Design System',
+                              img: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=600&q=80'
+                            },
+                            {
+                              title: 'Brand Identity & Product Launch Kit',
+                              img: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=600&q=80'
+                            }
+                          ]
+                        : [
+                            {
+                              title: 'Telemedicine Consultation Flow (Draft)',
+                              img: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80'
+                            }
+                          ]
+                      ).map(item => (
+                        <div key={item.title} className="rf-prof-port-card">
+                          <div className="rf-prof-port-thumb">
+                            <img src={item.img} alt={item.title} />
+                          </div>
+                          <button
+                            type="button"
+                            className="rf-prof-port-title"
+                            onClick={() => onNavigate('/marketplace')}
+                          >
+                            {item.title}
+                          </button>
+                        </div>
+                      ))}
+                </div>
+              </section>
+            )}
+
+            {/* Work History */}
+            {!talent && (
+              <section className="rf-prof-sec">
+                <div className="rf-prof-sec-head">
+                  <h2 className="rf-prof-sec-title">Work history</h2>
+                </div>
+                <div className="rf-prof-tabs">
+                  <button
+                    type="button"
+                    className={`rf-prof-tab ${workTab === 'IN_PROGRESS' ? 'is-active' : ''}`}
+                    onClick={() => setWorkTab('IN_PROGRESS')}
+                  >
+                    In progress ({activeWork.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={`rf-prof-tab ${workTab === 'COMPLETED' ? 'is-active' : ''}`}
+                    onClick={() => setWorkTab('COMPLETED')}
+                  >
+                    Completed ({completedWork.length})
+                  </button>
+                </div>
+                {(workTab === 'IN_PROGRESS' ? activeWork : completedWork).slice(0, 3).map(proj => (
+                  <div
+                    key={proj.id}
+                    style={{
+                      padding: '0.75rem 0',
+                      borderBottom: '1px solid var(--rf-navy-border)'
+                    }}
+                  >
                     <button
                       type="button"
                       className="rf-prof-port-title"
-                      onClick={() => onNavigate('/marketplace')}
+                      style={{ fontSize: '1rem' }}
+                      onClick={() => onNavigate(`/projects/${proj.id}`)}
                     >
-                      {item.title}
+                      {proj.title}
                     </button>
+                    <div className="rf-prof-side-muted" style={{ marginTop: '0.25rem' }}>
+                      {proj.client_name} • {proj.status.replace(/_/g, ' ')} •{' '}
+                      {formatLocalizedMoney(proj.project_amount, currentUser?.country)}
+                    </div>
                   </div>
                 ))}
-              </div>
-            </section>
-
-            {/* Work History */}
-            <section className="rf-prof-sec">
-              <div className="rf-prof-sec-head">
-                <h2 className="rf-prof-sec-title">Work history</h2>
-              </div>
-              <div className="rf-prof-tabs">
-                <button
-                  type="button"
-                  className={`rf-prof-tab ${workTab === 'IN_PROGRESS' ? 'is-active' : ''}`}
-                  onClick={() => setWorkTab('IN_PROGRESS')}
-                >
-                  In progress ({activeWork.length})
-                </button>
-                <button
-                  type="button"
-                  className={`rf-prof-tab ${workTab === 'COMPLETED' ? 'is-active' : ''}`}
-                  onClick={() => setWorkTab('COMPLETED')}
-                >
-                  Completed ({completedWork.length})
-                </button>
-              </div>
-              {(workTab === 'IN_PROGRESS' ? activeWork : completedWork).slice(0, 3).map(proj => (
-                <div
-                  key={proj.id}
-                  style={{
-                    padding: '0.75rem 0',
-                    borderBottom: '1px solid var(--rf-navy-border)'
-                  }}
-                >
-                  <button
-                    type="button"
-                    className="rf-prof-port-title"
-                    style={{ fontSize: '1rem' }}
-                    onClick={() => onNavigate(`/projects/${proj.id}`)}
-                  >
-                    {proj.title}
-                  </button>
-                  <div className="rf-prof-side-muted" style={{ marginTop: '0.25rem' }}>
-                    {proj.client_name} • {proj.status.replace(/_/g, ' ')} •{' '}
-                    {formatLocalizedMoney(proj.project_amount, currentUser?.country)}
-                  </div>
-                </div>
-              ))}
-            </section>
+              </section>
+            )}
 
             {/* Skills */}
             <section className="rf-prof-sec">
@@ -847,7 +1057,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
                 )}
               </div>
               <div className="rf-prof-skills">
-                {ext.skills.map(sk => (
+                {displaySkills.map(sk => (
                   <span key={sk} className="rf-prof-skill-chip">
                     {sk}
                   </span>
@@ -856,53 +1066,105 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </section>
 
             {/* Service Catalog */}
-            <section className="rf-prof-sec">
-              <div className="rf-prof-sec-head">
-                <h2 className="rf-prof-sec-title">Your service catalog</h2>
-              </div>
-              <p className="rf-prof-side-sub">
-                Packaged services help you highlight your strengths and attract direct bookings on Refeir.
-              </p>
-              <div style={{ marginTop: '0.75rem' }}>
-                <button
-                  type="button"
-                  className="rf-prof-btn-outline"
-                  onClick={() => onNavigate('/my-services')}
-                >
-                  Manage services
-                </button>
-              </div>
-              {myCatalogServices.map(srv => (
-                <div key={srv.id} className="rf-prof-catalog-item">
-                  <div className="rf-prof-catalog-left">
-                    <img src={srv.image_url} alt={srv.title} className="rf-prof-catalog-thumb" />
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>{srv.title}</div>
-                      <div className="rf-prof-side-muted" style={{ marginTop: '0.3rem' }}>
-                        From {formatLocalizedMoney(srv.price, currentUser?.country)} •{' '}
-                        {srv.delivery_days} days delivery
-                      </div>
-                      <div style={{ marginTop: '0.5rem' }}>
-                        <button
-                          type="button"
-                          className="rf-prof-btn-outline"
-                          style={{ padding: '0.35rem 0.9rem', fontSize: '0.8rem' }}
-                          onClick={() => onNavigate('/my-services')}
-                        >
-                          View service
-                        </button>
+            {(!talent || myCatalogServices.length > 0) && (
+              <section className="rf-prof-sec">
+                <div className="rf-prof-sec-head">
+                  <h2 className="rf-prof-sec-title">
+                    {talent ? `Services offered (${myCatalogServices.length})` : 'Your service catalog'}
+                  </h2>
+                </div>
+                <p className="rf-prof-side-sub">
+                  {talent
+                    ? `Direct fixed-scope deliverables protected by Refeir escrow (${talent.referral_percentage}% Scout reward).`
+                    : 'Packaged services help you highlight your strengths and attract direct bookings on Refeir.'}
+                </p>
+                {!talent && (
+                  <div style={{ marginTop: '0.75rem' }}>
+                    <button
+                      type="button"
+                      className="rf-prof-btn-outline"
+                      onClick={() => onNavigate('/my-services')}
+                    >
+                      Manage services
+                    </button>
+                  </div>
+                )}
+                {myCatalogServices.map(srv => (
+                  <div key={srv.id} className="rf-prof-catalog-item">
+                    <div className="rf-prof-catalog-left">
+                      <img src={srv.image_url} alt={srv.title} className="rf-prof-catalog-thumb" />
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>{srv.title}</div>
+                        <div className="rf-prof-side-muted" style={{ marginTop: '0.3rem' }}>
+                          From {formatLocalizedMoney(srv.price, currentUser?.country)} •{' '}
+                          {srv.delivery_days} days delivery
+                        </div>
+                        <div style={{ marginTop: '0.5rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          {talent ? (
+                            <>
+                              {(activeRole === 'CLIENT' || activeRole === 'BUSINESS' || !currentUser) && (
+                                <button
+                                  type="button"
+                                  className="rf-prof-btn-solid"
+                                  style={{ padding: '0.35rem 0.95rem', fontSize: '0.8rem' }}
+                                  onClick={() =>
+                                    onHire
+                                      ? onHire(talent, srv)
+                                      : onNavigate(`/register?role=client&talentId=${talent.id}`)
+                                  }
+                                >
+                                  Hire
+                                </button>
+                              )}
+                              {(activeRole === 'SCOUT' || !currentUser) && (
+                                <button
+                                  type="button"
+                                  className="rf-prof-btn-outline"
+                                  style={{ padding: '0.35rem 0.9rem', fontSize: '0.8rem' }}
+                                  onClick={() => {
+                                    setSelectedService(srv);
+                                    setShowReferModal(true);
+                                  }}
+                                >
+                                  Refer ({srv.referral_percentage}%)
+                                </button>
+                              )}
+                              {(activeRole === 'TALENT' || activeRole === 'AGENCY') && (
+                                <button
+                                  type="button"
+                                  className="rf-prof-btn-outline"
+                                  style={{ padding: '0.35rem 0.9rem', fontSize: '0.8rem' }}
+                                  onClick={() => onNavigate('/messages')}
+                                >
+                                  Message
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="rf-prof-btn-outline"
+                              style={{ padding: '0.35rem 0.9rem', fontSize: '0.8rem' }}
+                              onClick={() => onNavigate('/my-services')}
+                            >
+                              View service
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </section>
+                ))}
+              </section>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Certifications Full Card */}
-      <section className="rf-prof-full-card">
+      {!talent && (
+        <>
+          {/* Certifications Full Card */}
+          <section className="rf-prof-full-card">
         <div className="rf-prof-sec-head" style={{ marginBottom: 0 }}>
           <h2 className="rf-prof-sec-title">Certifications</h2>
           {canEdit && (
@@ -1074,7 +1336,9 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </button>
           </div>
         )}
-      </section>
+          </section>
+        </>
+      )}
 
       {/* Shared Edit Modal */}
       {editModal && (
@@ -1336,6 +1600,55 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({ onNavigate }) => {
             </div>
           </form>
         </div>
+      )}
+
+      {/* Portfolio Item Lightbox Modal */}
+      {previewPortfolioItem && (
+        <div
+          className="rf-ws-modal-backdrop"
+          onClick={() => setPreviewPortfolioItem(null)}
+        >
+          <div className="rf-ws-modal" onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <span className="rf-prof-pill-status is-on">{previewPortfolioItem.category}</span>
+              <button
+                type="button"
+                className="rf-prof-icon-circle"
+                onClick={() => setPreviewPortfolioItem(null)}
+                aria-label="Close project preview"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <img
+              src={previewPortfolioItem.image_url}
+              alt={previewPortfolioItem.title}
+              style={{
+                width: '100%',
+                maxHeight: 300,
+                objectFit: 'cover',
+                borderRadius: 12,
+                marginTop: '0.5rem'
+              }}
+            />
+            <h3 style={{ margin: '0.75rem 0 0.25rem', fontSize: '1.1rem', fontWeight: 700 }}>
+              {previewPortfolioItem.title}
+            </h3>
+            <p className="rf-prof-side-sub" style={{ margin: 0 }}>
+              {previewPortfolioItem.description}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Scout Referral Modal */}
+      {talent && showReferModal && (
+        <ReferModal
+          talent={talent}
+          service={selectedService || undefined}
+          onClose={() => setShowReferModal(false)}
+          onNavigate={onNavigate}
+        />
       )}
     </div>
   );
