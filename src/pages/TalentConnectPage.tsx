@@ -832,16 +832,29 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       seen.add(key);
       all.push(clean);
     };
+    (currentUser?.skills || []).forEach(pushTag);
+    [
+      'JavaScript',
+      'Framer',
+      'Figma',
+      'React',
+      'TypeScript',
+      'Product Design',
+      'UI/UX Design',
+      'Motion Design',
+      'Microsoft Word',
+      'Branding',
+      'Webflow',
+    ].forEach(pushTag);
     TRENDING_TOPICS.forEach(t => pushTag(t.tag));
     SUGGESTED_TOPICS.forEach(t => pushTag(t.tag));
     CHALLENGES_LIST.forEach(c => pushTag(c.tag));
     posts.forEach(p => p.tags.forEach(pushTag));
-    ['productdesign', 'uiux', 'motiondesign', 'branding', 'webdesign', 'frontend', 'illustration'].forEach(pushTag);
 
     const q = tagInputVal.replace(/^#+/, '').trim().toLowerCase();
     if (!q) return all;
     return all.filter(t => t.toLowerCase().includes(q));
-  }, [posts, tagInputVal]);
+  }, [currentUser?.skills, posts, tagInputVal]);
 
   const toggleFollowTopic = (tag: string) => {
     const exists = followedTopics.includes(tag);
@@ -2270,112 +2283,117 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
             </div>
 
             <div className="rf-cn-tags-picker" ref={tagPickerWrapRef}>
-              <div
-                className={`rf-cn-tags-field ${tagDropdownOpen ? 'is-open' : ''}`}
-                onClick={() => {
-                  setTagDropdownOpen(true);
-                  tagModalInputRef.current?.focus();
-                }}
-              >
-                <div className="rf-cn-tags-field-inner">
-                  {pendingTags.map(tag => (
-                    <span key={tag} className="rf-cn-tags-pill">
-                      <span>#{tag}</span>
-                      <button
-                        type="button"
-                        className="rf-cn-tags-pill-rm"
-                        aria-label={`Remove ${tag}`}
-                        onClick={e => {
-                          e.stopPropagation();
-                          togglePendingTag(tag);
-                        }}
-                      >
-                        <X size={12} />
-                      </button>
-                    </span>
-                  ))}
-                  <input
-                    ref={tagModalInputRef}
-                    type="text"
-                    className="rf-cn-tags-field-input"
-                    placeholder={
-                      pendingTags.length === 0
-                        ? 'Add tags to your post'
-                        : pendingTags.length < 3
-                          ? 'Add another tag'
-                          : ''
-                    }
-                    value={tagInputVal}
-                    disabled={pendingTags.length >= 3}
-                    onFocus={() => setTagDropdownOpen(true)}
-                    onChange={e => {
-                      setTagInputVal(e.target.value);
-                      setTagDropdownOpen(true);
-                    }}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter' || e.key === ',') {
-                        e.preventDefault();
-                        addPendingTag(tagInputVal);
-                      } else if (e.key === 'Backspace' && !tagInputVal && pendingTags.length > 0) {
-                        setPendingTags(prev => prev.slice(0, -1));
-                      }
-                    }}
-                  />
-                </div>
-                <button
-                  type="button"
-                  className={`rf-cn-tags-chevron ${tagDropdownOpen ? 'is-open' : ''}`}
-                  aria-label="Toggle tag options"
-                  aria-expanded={tagDropdownOpen}
-                  onClick={e => {
-                    e.stopPropagation();
-                    setTagDropdownOpen(v => !v);
+              <div className="rf-cn-tags-combo">
+                <div
+                  className={`rf-cn-tags-field ${tagDropdownOpen ? 'is-open' : ''}`}
+                  onClick={() => {
+                    setTagDropdownOpen(true);
+                    tagModalInputRef.current?.focus();
                   }}
                 >
-                  <ChevronDown size={17} />
-                </button>
-              </div>
-
-              {tagDropdownOpen && (
-                <div className="rf-cn-tags-dropdown" role="listbox" aria-label="Suggested tags">
-                  {tagInputVal.replace(/^#+/, '').trim() &&
-                    !availableTagOptions.some(
-                      t => t.toLowerCase() === tagInputVal.replace(/^#+/, '').trim().toLowerCase()
-                    ) &&
-                    pendingTags.length < 3 && (
-                      <button
-                        type="button"
-                        className="rf-cn-tags-option is-create"
-                        onClick={() => addPendingTag(tagInputVal)}
-                      >
-                        <span>+ Add #{tagInputVal.replace(/^#+/, '').trim()}</span>
-                      </button>
-                    )}
-
-                  {availableTagOptions.length === 0 && !tagInputVal.trim() ? (
-                    <div className="rf-cn-tags-empty">No suggested tags found.</div>
-                  ) : (
-                    availableTagOptions.map(tag => {
-                      const selected = pendingTags.some(t => t.toLowerCase() === tag.toLowerCase());
-                      const disabledOption = !selected && pendingTags.length >= 3;
-                      return (
+                  <div className="rf-cn-tags-field-inner">
+                    {pendingTags.map(tag => (
+                      <span key={tag} className="rf-cn-tags-pill">
+                        <span>{tag}</span>
                         <button
-                          key={tag}
                           type="button"
-                          role="option"
-                          aria-selected={selected}
-                          disabled={disabledOption}
-                          className={`rf-cn-tags-option ${selected ? 'is-selected' : ''}`}
-                          onClick={() => togglePendingTag(tag)}
+                          className="rf-cn-tags-pill-rm"
+                          aria-label={`Remove ${tag}`}
+                          onClick={e => {
+                            e.stopPropagation();
+                            togglePendingTag(tag);
+                          }}
                         >
-                          <span>#{tag}</span>
-                          {selected && <Check size={15} />}
+                          <X size={12} />
                         </button>
-                      );
-                    })
-                  )}
+                      </span>
+                    ))}
+                    <input
+                      ref={tagModalInputRef}
+                      type="text"
+                      className="rf-cn-tags-field-input"
+                      placeholder={
+                        pendingTags.length === 0
+                          ? 'Add tags to your post'
+                          : pendingTags.length < 3
+                            ? 'Add another tag'
+                            : ''
+                      }
+                      value={tagInputVal}
+                      disabled={pendingTags.length >= 3}
+                      onChange={e => {
+                        setTagInputVal(e.target.value);
+                        setTagDropdownOpen(true);
+                      }}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' || e.key === ',') {
+                          e.preventDefault();
+                          addPendingTag(tagInputVal);
+                        } else if (e.key === 'Backspace' && !tagInputVal && pendingTags.length > 0) {
+                          setPendingTags(prev => prev.slice(0, -1));
+                        }
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className={`rf-cn-tags-chevron ${tagDropdownOpen ? 'is-open' : ''}`}
+                    aria-label="Toggle tag options"
+                    aria-expanded={tagDropdownOpen}
+                    onClick={e => {
+                      e.stopPropagation();
+                      setTagDropdownOpen(v => !v);
+                    }}
+                  >
+                    <ChevronDown size={17} />
+                  </button>
                 </div>
-              )}
+
+                {tagDropdownOpen && (
+                  <div className="rf-cn-tags-dropdown" role="listbox" aria-label="Suggested for you">
+                    <div className="rf-cn-tags-dropdown-label">
+                      {tagInputVal.replace(/^#+/, '').trim() ? 'Matching tags' : 'Suggested for you'}
+                    </div>
+
+                    {tagInputVal.replace(/^#+/, '').trim() &&
+                      !availableTagOptions.some(
+                        t => t.toLowerCase() === tagInputVal.replace(/^#+/, '').trim().toLowerCase()
+                      ) &&
+                      pendingTags.length < 3 && (
+                        <button
+                          type="button"
+                          className="rf-cn-tags-option is-create"
+                          onClick={() => addPendingTag(tagInputVal)}
+                        >
+                          <span>+ Add {tagInputVal.replace(/^#+/, '').trim()}</span>
+                        </button>
+                      )}
+
+                    {availableTagOptions.length === 0 && !tagInputVal.trim() ? (
+                      <div className="rf-cn-tags-empty">No suggested tags found.</div>
+                    ) : (
+                      availableTagOptions.map(tag => {
+                        const selected = pendingTags.some(t => t.toLowerCase() === tag.toLowerCase());
+                        const disabledOption = !selected && pendingTags.length >= 3;
+                        return (
+                          <button
+                            key={tag}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            disabled={disabledOption}
+                            className={`rf-cn-tags-option ${selected ? 'is-selected' : ''}`}
+                            onClick={() => togglePendingTag(tag)}
+                          >
+                            <span>{tag}</span>
+                            {selected && <Check size={15} />}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
 
               <div className="rf-cn-tags-counter">{pendingTags.length}/3</div>
             </div>

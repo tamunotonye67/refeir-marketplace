@@ -2032,6 +2032,10 @@
   gap: 0.4rem;
 }
 
+.rf-cn-tags-combo {
+  position: relative;
+}
+
 .rf-cn-tags-field {
   min-height: 50px;
   width: 100%;
@@ -2049,8 +2053,14 @@
 
 .rf-cn-tags-field.is-open,
 .rf-cn-tags-field:focus-within {
-  border-color: var(--rf-slate-400);
-  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.12);
+  border-color: #1e293b;
+  box-shadow: 0 0 0 1px #1e293b;
+}
+
+[data-theme="dark"] .rf-cn-tags-field.is-open,
+[data-theme="dark"] .rf-cn-tags-field:focus-within {
+  border-color: var(--rf-slate-300);
+  box-shadow: 0 0 0 1px var(--rf-slate-300);
 }
 
 .rf-cn-tags-field-inner {
@@ -2135,32 +2145,39 @@
 
 .rf-cn-tags-dropdown {
   position: absolute;
-  top: calc(100% - 1.3rem);
+  top: calc(100% + 6px);
   left: 0;
   right: 0;
-  z-index: 20;
-  max-height: 210px;
+  z-index: 25;
+  max-height: min(248px, 44vh);
   overflow-y: auto;
   background: var(--rf-bg-card);
   border: 1px solid var(--rf-navy-border);
-  border-radius: 14px;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
-  padding: 0.35rem;
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+  padding: 0.65rem 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
 }
 
+.rf-cn-tags-dropdown-label {
+  padding: 0.35rem 0.75rem 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--rf-slate-400);
+}
+
 .rf-cn-tags-option {
   width: 100%;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
   color: var(--rf-cream);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   font-weight: 500;
-  padding: 0.52rem 0.7rem;
+  padding: 0.72rem 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
