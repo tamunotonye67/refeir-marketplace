@@ -1825,7 +1825,7 @@
 .rf-rail-search-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 995;
+  z-index: 1200;
   background: rgba(15, 23, 42, 0.28);
   display: flex;
   align-items: flex-start;
@@ -1929,8 +1929,8 @@
 
 @media (min-width: 768px) {
   .rf-rail-search-backdrop {
-    left: calc(var(--rf-rail-w, 72px) + 4px);
-    z-index: 945;
+    left: 0;
+    z-index: 1200;
     padding: 1.5rem 2rem;
     justify-content: center;
   }

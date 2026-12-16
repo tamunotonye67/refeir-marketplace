@@ -859,7 +859,7 @@
 .rf-cr-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 1200;
   background: rgba(15, 23, 42, 0.48);
   display: flex;
   align-items: center;
