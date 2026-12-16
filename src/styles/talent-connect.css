@@ -296,36 +296,6 @@
   }
 }
 
-.rf-cn-ai-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 0;
-  background: #22c55e;
-  color: #0b2412;
-  flex: 0 0 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  margin-top: 0.25rem;
-  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.28);
-  transition: transform 140ms ease, background-color 140ms ease;
-}
-
-.rf-cn-ai-btn:hover,
-.rf-cn-ai-btn.is-active {
-  background: #16a34a;
-  color: #ffffff;
-  transform: scale(1.06);
-}
-
-.rf-cn-ai-prompts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
 
 .rf-cn-composer-extras {
   display: flex;

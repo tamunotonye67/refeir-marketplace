@@ -30,7 +30,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
-import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
 import '../styles/talent-connect.css';
 
 interface TalentConnectPageProps {
@@ -431,7 +430,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [tagInputVal, setTagInputVal] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showPollBuilder, setShowPollBuilder] = useState(false);
-  const [showAiStarters, setShowAiStarters] = useState(false);
   const [pollOptA, setPollOptA] = useState('');
   const [pollOptB, setPollOptB] = useState('');
   const [tasteDuration, setTasteDuration] = useState<'2d' | '24h' | '7d'>('2d');
@@ -487,7 +485,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
         !composerHasContentRef.current
       ) {
         setComposerExpanded(false);
-        setShowAiStarters(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
@@ -686,7 +683,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setTagDropdownOpen(false);
     setShowEmojiPicker(false);
     setShowPollBuilder(false);
-    setShowAiStarters(false);
     setFeatureWorkOnProfile(false);
     setPollOptA('');
     setPollOptB('');
@@ -1002,62 +998,15 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 }}
                 rows={showPollBuilder ? 1 : 2}
               />
-              {!showPollBuilder && (
-                <button
-                  type="button"
-                  className={`rf-cn-ai-btn ${showAiStarters ? 'is-active' : ''}`}
-                  aria-label="Draft ideas with Refrica"
-                  title="Draft ideas with Refrica"
-                  onClick={() => {
-                    setComposerExpanded(true);
-                    setShowAiStarters(v => !v);
-                  }}
-                >
-                  <RefeirAiIcon size={16} />
-                </button>
-              )}
             </div>
 
             {(composerExpanded ||
-              showAiStarters ||
               draftImage ||
               draftVideo ||
               draftLottieName ||
               showPollBuilder ||
               draftTags.length > 0) && (
               <div className="rf-cn-composer-extras">
-                {showAiStarters && !showPollBuilder && (
-                  <div className="rf-cn-ai-prompts">
-                    {[
-                      {
-                        label: 'Work in progress',
-                        text: 'Shipping a fresh iteration today — here is what changed between V1 and V2:',
-                      },
-                      {
-                        label: 'Milestone win',
-                        text: 'Wrapped a major client milestone on Refeir this week. Key takeaway from the build:',
-                      },
-                      {
-                        label: 'Taste Test',
-                        text: 'Exploring two visual directions for this brief. Which one lands stronger — Option A or Option B?',
-                        openTaste: true,
-                      },
-                    ].map(starter => (
-                      <button
-                        key={starter.label}
-                        type="button"
-                        className="rf-cn-chip"
-                        onClick={() => {
-                          setDraftText(starter.text);
-                          if (starter.openTaste) setShowPollBuilder(true);
-                          setShowAiStarters(false);
-                        }}
-                      >
-                        {starter.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
 
                 {composerExpanded &&
                   !draftImage &&
