@@ -26,11 +26,13 @@ if (fs.existsSync(indexCssPath)) {
     const trimmed = line.trim();
     if (
       (/^\[data-theme="light"\]\s+(input|textarea)\b/.test(trimmed) ||
+        /^\[data-theme="light"\]\s+:where\(/.test(trimmed) ||
+        /^:root:not\(\[data-theme="dark"\]\)\s+:where\(/.test(trimmed) ||
         /^:root:not\(\[data-theme="dark"\]\)\s+\.rf-(card|modal-content).*?(input|textarea)\b/.test(trimmed)) &&
-      !trimmed.includes(':where(')
+      !trimmed.startsWith(':where(')
     ) {
       errors.push(
-        `src/styles/index.css:${idx + 1}: Global light-theme input/textarea selector must be wrapped in :where(...) and exclude .rf-bare-input so wrapped inputs do not get an inner outline.`
+        `src/styles/index.css:${idx + 1}: Global light-theme input/textarea selector must wrap the ENTIRE selector in :where(...) (0 specificity) and exclude .rf-bare-input.`
       );
     }
   });

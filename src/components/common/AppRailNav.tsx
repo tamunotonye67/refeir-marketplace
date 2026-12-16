@@ -2719,7 +2719,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               <input
                 ref={searchInputRef}
                 type="text"
-                className="rf-rail-search-input"
+                className="rf-rail-search-input rf-bare-input"
                 placeholder={activeRole === 'CLIENT' ? 'Search for freelancers' : 'Search for jobs'}
                 value={railSearchQuery}
                 onChange={e => setRailSearchQuery(e.target.value)}

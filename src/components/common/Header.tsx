@@ -1735,6 +1735,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                             setShowUserMenu(false);
                           }}
                           onChange={e => setHeaderSearchQuery(e.target.value)}
+                          className="rf-bare-input"
                           placeholder={currentUser.active_role === 'CLIENT' ? 'Search for talent' : 'Search for jobs'}
                           aria-label={currentUser.active_role === 'CLIENT' ? 'Search for talent' : 'Search for jobs'}
                           style={{

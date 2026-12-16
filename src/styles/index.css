@@ -686,25 +686,25 @@ code::-webkit-scrollbar-thumb:hover,
   color: #122B1A !important;
 }
 
-/* Inputs on light surfaces (low-specificity fallback via :where so component & bare inputs are never overridden) */
-:root:not([data-theme="dark"]) :where(.rf-card:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-ai-pricing-input)),
-:root:not([data-theme="dark"]) :where(.rf-card:not(.rf-dark-surface) textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
-:root:not([data-theme="dark"]) :where(.rf-card:not(.rf-dark-surface) select),
-:root:not([data-theme="dark"]) :where(.rf-modal-content:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-ai-pricing-input)),
-:root:not([data-theme="dark"]) :where(.rf-modal-content:not(.rf-dark-surface) textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
-:root:not([data-theme="dark"]) :where(.rf-modal-content:not(.rf-dark-surface) select),
-[data-theme="light"] :where(input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input):not(.rf-ai-pricing-input):not(.rf-hc-search-input):not(.rf-cr-search-input):not(.rf-cn-combat-label-wrap input):not(.rf-cn-topics-modal-input):not(.rf-cn-tags-field-input)),
-[data-theme="light"] :where(textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
-[data-theme="light"] :where(select) {
+/* Inputs on light surfaces (zero-specificity fallback via :where so component & bare inputs are never overridden) */
+:where(:root:not([data-theme="dark"]) .rf-card:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-ai-pricing-input)),
+:where(:root:not([data-theme="dark"]) .rf-card:not(.rf-dark-surface) textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
+:where(:root:not([data-theme="dark"]) .rf-card:not(.rf-dark-surface) select),
+:where(:root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-ai-pricing-input)),
+:where(:root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
+:where(:root:not([data-theme="dark"]) .rf-modal-content:not(.rf-dark-surface) select),
+:where([data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input):not(.rf-ai-pricing-input):not(.rf-hc-search-input):not(.rf-cr-search-input):not(.rf-cn-combat-label-wrap input):not(.rf-cn-topics-modal-input):not(.rf-cn-tags-field-input)),
+:where([data-theme="light"] textarea:not(.rf-bare-input):not(.rf-ai-pricing-input):not(.rf-cn-composer-input)),
+:where([data-theme="light"] select) {
   background-color: #FFFFFF;
   color: #0F172A;
   border: 1px solid rgba(18, 43, 26, 0.16);
 }
 
-:root:not([data-theme="dark"]) :where(input:not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input))::placeholder,
-:root:not([data-theme="dark"]) :where(textarea)::placeholder,
-[data-theme="light"] :where(input:not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input))::placeholder,
-[data-theme="light"] :where(textarea)::placeholder {
+:where(:root:not([data-theme="dark"]) input:not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input))::placeholder,
+:where(:root:not([data-theme="dark"]) textarea)::placeholder,
+:where([data-theme="light"] input:not(.rf-bare-input):not(.rf-hero-search-input):not(.rf-hero-expanded-input-wrap input))::placeholder,
+:where([data-theme="light"] textarea)::placeholder {
   color: #94A3B8;
 }
 
