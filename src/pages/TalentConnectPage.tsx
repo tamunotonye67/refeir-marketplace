@@ -359,7 +359,7 @@ const INITIAL_POSTS: ConnectPost[] = [
   },
 ];
 
-const SAFE_EMOJIS = ['🚀', '🔥', '🎨', '💡', '👏', '💼', '🙌', '✅'];
+const SAFE_EMOJIS = ['😍', '🙌', '😊', '👍', '🧠', '💯', '🔥', '🎉', '😂', '🚀'];
 
 const loadStored = <T,>(key: string, fallback: T): T => {
   try {
@@ -409,6 +409,9 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   );
 
   // Composer state
+  const [composerExpanded, setComposerExpanded] = useState(false);
+  const [featureWorkOnProfile, setFeatureWorkOnProfile] = useState(false);
+  const [isDraggingMedia, setIsDraggingMedia] = useState(false);
   const [draftText, setDraftText] = useState('');
   const [draftTags, setDraftTags] = useState<string[]>([]);
   const [showTagInput, setShowTagInput] = useState(false);
@@ -435,10 +438,41 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const composerRef = useRef<HTMLElement | null>(null);
+  const emojiWrapRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const tasteInputARef = useRef<HTMLInputElement | null>(null);
   const tasteInputBRef = useRef<HTMLInputElement | null>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+
+  const composerHasContentRef = useRef(false);
+  composerHasContentRef.current = Boolean(
+    draftText.trim() ||
+      draftImage ||
+      draftVideo ||
+      draftLottieName ||
+      showPollBuilder ||
+      showTagInput ||
+      draftTags.length > 0
+  );
+
+  React.useEffect(() => {
+    const onDocDown = (e: MouseEvent) => {
+      if (emojiWrapRef.current && !emojiWrapRef.current.contains(e.target as Node)) {
+        setShowEmojiPicker(false);
+      }
+      if (
+        composerRef.current &&
+        !composerRef.current.contains(e.target as Node) &&
+        !composerHasContentRef.current
+      ) {
+        setComposerExpanded(false);
+        setShowAiStarters(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocDown);
+    return () => document.removeEventListener('mousedown', onDocDown);
+  }, []);
 
   const dailyBoostLimit = 2;
   const boostsRemaining = Math.max(0, dailyBoostLimit - boostedIds.length);
@@ -451,14 +485,11 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     }
   };
 
-  const handleMediaPick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processMediaFile = (file: File) => {
     if (file.name.endsWith('.json') || file.name.endsWith('.lottie')) {
       setDraftLottieName(file.name);
       setDraftImage(null);
       setDraftVideo(null);
-      e.target.value = '';
       return;
     }
     const reader = new FileReader();
@@ -476,6 +507,12 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleMediaPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    processMediaFile(file);
     e.target.value = '';
   };
 
@@ -536,6 +573,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       avatar: currentUser?.avatar_url || AVATARS.sabrina,
       time: 'Just now',
       isOwn: true,
+      isSubmission: featureWorkOnProfile,
       text: trimmed,
       tags: draftTags,
       mediaType: compareImages
@@ -567,6 +605,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setShowEmojiPicker(false);
     setShowPollBuilder(false);
     setShowAiStarters(false);
+    setFeatureWorkOnProfile(false);
     setPollOptA('');
     setPollOptB('');
     setTasteVisualA(null);
@@ -576,7 +615,13 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setDraftLottieName(null);
     setViewFilter('ALL');
     setSelectedTag(null);
-    showToast('Published to Connect', 'Your post is now live in the feed.', 'SUCCESS');
+    showToast(
+      featureWorkOnProfile ? 'Published & Featured' : 'Published to Connect',
+      featureWorkOnProfile
+        ? 'Your post is live and highlighted for your profile.'
+        : 'Your post is now live in the feed.',
+      'SUCCESS'
+    );
   };
 
   const toggleLike = (postId: string) => {
@@ -811,7 +856,11 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
           )}
 
           {/* Post Composer */}
-          <section className="rf-cn-composer" aria-label="Create a Connect post">
+          <section
+            ref={composerRef}
+            className="rf-cn-composer"
+            aria-label="Create a Connect post"
+          >
             <div className="rf-cn-composer-top">
               <div className="rf-cn-avatar">
                 {currentUser?.avatar_url ? (
@@ -824,7 +873,11 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 className="rf-cn-composer-input"
                 placeholder={`What are you working on, ${firstName}?`}
                 value={draftText}
-                onChange={e => setDraftText(e.target.value)}
+                onFocus={() => setComposerExpanded(true)}
+                onChange={e => {
+                  setComposerExpanded(true);
+                  setDraftText(e.target.value);
+                }}
                 rows={2}
               />
               <button
@@ -832,18 +885,21 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 className={`rf-cn-ai-btn ${showAiStarters ? 'is-active' : ''}`}
                 aria-label="Draft ideas with Refrica"
                 title="Draft ideas with Refrica"
-                onClick={() => setShowAiStarters(v => !v)}
+                onClick={() => {
+                  setComposerExpanded(true);
+                  setShowAiStarters(v => !v);
+                }}
               >
                 <RefeirAiIcon size={16} />
               </button>
             </div>
 
-            {(showAiStarters ||
+            {(composerExpanded ||
+              showAiStarters ||
               draftImage ||
               draftVideo ||
               draftLottieName ||
               showPollBuilder ||
-              showEmojiPicker ||
               showTagInput ||
               draftTags.length > 0) && (
               <div className="rf-cn-composer-extras">
@@ -879,6 +935,46 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     ))}
                   </div>
                 )}
+
+                {composerExpanded &&
+                  !draftImage &&
+                  !draftVideo &&
+                  !draftLottieName &&
+                  !showPollBuilder && (
+                    <div
+                      className={`rf-cn-dropzone ${isDraggingMedia ? 'is-dragover' : ''}`}
+                      onClick={() => fileInputRef.current?.click()}
+                      onDragOver={e => {
+                        e.preventDefault();
+                        setIsDraggingMedia(true);
+                      }}
+                      onDragLeave={() => setIsDraggingMedia(false)}
+                      onDrop={e => {
+                        e.preventDefault();
+                        setIsDraggingMedia(false);
+                        const f = e.dataTransfer.files?.[0];
+                        if (f) processMediaFile(f);
+                      }}
+                    >
+                      <ImageIcon size={22} />
+                      <p className="rf-cn-dropzone-title">
+                        Share progress, updates, or highlights
+                      </p>
+                      <p className="rf-cn-dropzone-sub">
+                        Drop a file or{' '}
+                        <button
+                          type="button"
+                          className="rf-cn-dropzone-browse"
+                          onClick={e => {
+                            e.stopPropagation();
+                            fileInputRef.current?.click();
+                          }}
+                        >
+                          Browse
+                        </button>
+                      </p>
+                    </div>
+                  )}
 
                 {draftImage && (
                   <div className="rf-cn-media-preview">
@@ -1002,21 +1098,6 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   </div>
                 )}
 
-                {showEmojiPicker && (
-                  <div className="rf-cn-emoji-bar" role="listbox" aria-label="Pick emoji">
-                    {SAFE_EMOJIS.map(em => (
-                      <button
-                        key={em}
-                        type="button"
-                        className="rf-cn-emoji-btn"
-                        onClick={() => setDraftText(prev => `${prev}${em}`)}
-                      >
-                        {em}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
                 {(showTagInput || draftTags.length > 0) && (
                   <div className="rf-cn-tag-row">
                     {draftTags.map(t => (
@@ -1046,10 +1127,32 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                     )}
                   </div>
                 )}
+
+                {composerExpanded && (
+                  <div className="rf-cn-composer-post-row">
+                    <button
+                      type="button"
+                      className="rf-cn-post-btn"
+                      disabled={
+                        !draftText.trim() &&
+                        !draftImage &&
+                        !draftVideo &&
+                        !draftLottieName &&
+                        !(showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim())))
+                      }
+                      onClick={() => {
+                        handleCreatePost();
+                        setComposerExpanded(false);
+                      }}
+                    >
+                      Post
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
-            <div className="rf-cn-composer-foot">
+            <div className={`rf-cn-composer-foot ${composerExpanded ? 'is-expanded' : ''}`}>
               <div className="rf-cn-composer-tools">
                 <input
                   ref={fileInputRef}
@@ -1063,7 +1166,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   <button
                     type="button"
                     className={`rf-cn-tool-btn ${draftImage || draftVideo || draftLottieName ? 'is-active' : ''}`}
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => {
+                      setComposerExpanded(true);
+                      fileInputRef.current?.click();
+                    }}
                     aria-label="Add an image/GIF, video, or Lottie file"
                   >
                     <ImageIcon size={17} />
@@ -1079,7 +1185,10 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   <button
                     type="button"
                     className={`rf-cn-tool-btn ${showPollBuilder ? 'is-active' : ''}`}
-                    onClick={() => setShowPollBuilder(v => !v)}
+                    onClick={() => {
+                      setComposerExpanded(true);
+                      setShowPollBuilder(v => !v);
+                    }}
                     aria-label="Taste Test: Share two visuals and let the community vote"
                   >
                     <TasteTestIcon />
@@ -1092,41 +1201,89 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className={`rf-cn-tool-btn ${showEmojiPicker ? 'is-active' : ''}`}
-                  onClick={() => setShowEmojiPicker(v => !v)}
-                  aria-label="Insert emoji"
-                >
-                  <Smile size={17} />
-                </button>
+                <div className="rf-cn-tool-wrap" ref={emojiWrapRef}>
+                  <button
+                    type="button"
+                    className={`rf-cn-tool-btn ${showEmojiPicker ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setComposerExpanded(true);
+                      setShowEmojiPicker(v => !v);
+                    }}
+                    aria-label="Insert emoji"
+                    aria-expanded={showEmojiPicker}
+                  >
+                    <Smile size={17} />
+                  </button>
+
+                  {showEmojiPicker && (
+                    <div className="rf-cn-emoji-popover" role="listbox" aria-label="Pick emoji">
+                      {SAFE_EMOJIS.map(em => (
+                        <button
+                          key={em}
+                          type="button"
+                          className="rf-cn-emoji-btn"
+                          onClick={() => {
+                            setDraftText(prev => `${prev}${em}`);
+                            setShowEmojiPicker(false);
+                          }}
+                        >
+                          {em}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 <span className="rf-cn-tool-divider" aria-hidden="true" />
 
                 <button
                   type="button"
                   className={`rf-cn-tool-btn ${showTagInput ? 'is-active' : ''}`}
-                  onClick={() => setShowTagInput(v => !v)}
+                  onClick={() => {
+                    setComposerExpanded(true);
+                    setShowTagInput(v => !v);
+                  }}
                 >
                   <Hash size={15} />
                   <span>Add tags</span>
                 </button>
               </div>
 
-              <button
-                type="button"
-                className="rf-cn-post-btn"
-                disabled={
-                  !draftText.trim() &&
-                  !draftImage &&
-                  !draftVideo &&
-                  !draftLottieName &&
-                  !(showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim())))
-                }
-                onClick={handleCreatePost}
-              >
-                Post
-              </button>
+              {composerExpanded ? (
+                <div className="rf-cn-feature-row">
+                  <div className="rf-cn-feature-hint">
+                    <span>Want this on your profile?</span>
+                    <strong>Continue as work</strong>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={featureWorkOnProfile}
+                    className="rf-cn-feature-toggle"
+                    onClick={() => setFeatureWorkOnProfile(v => !v)}
+                  >
+                    <span className={`rf-cn-switch ${featureWorkOnProfile ? 'is-on' : ''}`}>
+                      <span className="rf-cn-switch-knob" />
+                    </span>
+                    <span>Feature work on profile</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="rf-cn-post-btn"
+                  disabled={
+                    !draftText.trim() &&
+                    !draftImage &&
+                    !draftVideo &&
+                    !draftLottieName &&
+                    !(showPollBuilder && (tasteVisualA || tasteVisualB || (pollOptA.trim() && pollOptB.trim())))
+                  }
+                  onClick={handleCreatePost}
+                >
+                  Post
+                </button>
+              )}
             </div>
           </section>
 
