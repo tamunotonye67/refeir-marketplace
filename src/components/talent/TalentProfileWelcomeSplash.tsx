@@ -169,15 +169,12 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
               <span>Currently over</span>
               <span className="rf-tws-count-num">{displayCount}</span>
               <span className="rf-tws-rotator" aria-live="polite">
-                {ROTATING_SUB_LABELS.map((label, idx) => (
-                  <span
-                    key={label}
-                    className={`rf-tws-rotator-item ${idx === labelIndex ? 'is-active' : ''}`}
-                    aria-hidden={idx !== labelIndex}
-                  >
-                    {label}
-                  </span>
-                ))}
+                <span
+                  key={ROTATING_SUB_LABELS[labelIndex]}
+                  className="rf-tws-rotator-item"
+                >
+                  {ROTATING_SUB_LABELS[labelIndex]}
+                </span>
               </span>
             </span>
             <span className="rf-tws-plus-pair" aria-hidden="true">
