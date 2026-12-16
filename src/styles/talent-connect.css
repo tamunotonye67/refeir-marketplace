@@ -1794,21 +1794,44 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
-  padding-top: 0.25rem;
+  gap: 1.25rem;
+  padding-top: 0.3rem;
 }
 
-.rf-cn-actions-left,
+.rf-cn-actions-left {
+  flex: 1;
+  min-width: 0;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.rf-cn-thread-body .rf-cn-actions-left {
+  max-width: 380px;
+}
+
 .rf-cn-actions-right {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.85rem;
+  flex: none;
+  gap: 0.75rem;
 }
 
-@media (max-width: 440px) {
+@media (max-width: 520px) {
+  .rf-cn-actions {
+    gap: 0.65rem;
+  }
+
   .rf-cn-actions-left {
-    gap: 0.55rem;
+    max-width: none;
+    gap: 0.35rem;
+  }
+
+  .rf-cn-actions-right {
+    gap: 0.35rem;
   }
 }
 
