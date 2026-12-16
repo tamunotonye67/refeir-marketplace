@@ -101,8 +101,9 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
               Fullstack Software Developer
             </div>
 
+            <div className="rf-tws-preview-name">{previewName}</div>
+
             <div className="rf-tws-preview-meta">
-              <span>{previewName}</span>
               <span className="rf-tws-preview-meta-row">
                 <MapPin size={10} strokeWidth={2.1} />
                 {previewCity} ({previewCountry})
