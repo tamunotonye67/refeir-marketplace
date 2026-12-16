@@ -218,7 +218,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
 
   // Edit modals
   const [editModal, setEditModal] = useState<
-    null | 'HEADLINE' | 'BIO' | 'SKILLS' | 'HOURS' | 'EDU' | 'CERT' | 'EMP' | 'OTHER'
+    null | 'SETUP' | 'HEADLINE' | 'BIO' | 'SKILLS' | 'HOURS' | 'EDU' | 'CERT' | 'EMP' | 'OTHER'
   >(null);
   const [draftHeadline, setDraftHeadline] = useState(ext.headline);
   const [draftRate, setDraftRate] = useState(String(ext.hourlyRateUsd));
@@ -339,17 +339,26 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
 
   const canEdit = !isExternalTalent && !publicView;
 
+  const hasSavedExtProfile = (() => {
+    try {
+      return Boolean(localStorage.getItem(profileExtKey));
+    } catch {
+      return false;
+    }
+  })();
+
   const handleStartSetup = () => {
     try {
       localStorage.setItem(`refeir_talent_welcome_seen_${userKey}`, '1');
     } catch {}
     setHasStartedSetup(true);
+    setEditModal('SETUP');
   };
 
   if (
     !isExternalTalent &&
     currentUser?.active_role === 'TALENT' &&
-    !currentUser?.talent_onboarding_completed &&
+    !hasSavedExtProfile &&
     !hasStartedSetup
   ) {
     return (
@@ -1376,7 +1385,28 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
             onClick={e => e.stopPropagation()}
             onSubmit={e => {
               e.preventDefault();
-              if (editModal === 'HEADLINE') {
+              if (editModal === 'SETUP') {
+                const nextHeadline = draftHeadline.trim() || ext.headline;
+                const nextBio = draftBio.trim() || ext.bio;
+                const rate = Math.max(5, Number(draftRate) || ext.hourlyRateUsd);
+                const nextSkills = draftSkills
+                  .split(',')
+                  .map(s => s.trim())
+                  .filter(Boolean);
+                saveExt({
+                  ...ext,
+                  headline: nextHeadline,
+                  hourlyRateUsd: rate,
+                  bio: nextBio,
+                  hoursPerWeek: draftHours,
+                  skills: nextSkills.length > 0 ? nextSkills : ext.skills
+                });
+                updateProfile({
+                  headline: nextHeadline,
+                  bio: nextBio,
+                  talent_onboarding_completed: true
+                });
+              } else if (editModal === 'HEADLINE') {
                 const rate = Math.max(5, Number(draftRate) || ext.hourlyRateUsd);
                 saveExt({ ...ext, headline: draftHeadline.trim() || ext.headline, hourlyRateUsd: rate });
                 updateProfile({ headline: draftHeadline.trim() || ext.headline });
@@ -1451,26 +1481,87 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
           >
             <div className="rf-ws-card-top">
               <h2 className="rf-ws-card-title">
-                {editModal === 'HEADLINE'
-                  ? 'Edit title & hourly rate'
-                  : editModal === 'BIO'
-                    ? 'Edit overview'
-                    : editModal === 'SKILLS'
-                      ? 'Edit skills'
-                      : editModal === 'HOURS'
-                        ? 'Availability'
-                        : editModal === 'EDU'
-                          ? 'Add education'
-                          : editModal === 'CERT'
-                            ? 'Add certification'
-                            : editModal === 'EMP'
-                              ? 'Add employment'
-                              : 'Add other experience'}
+                {editModal === 'SETUP'
+                  ? 'Set up your talent profile'
+                  : editModal === 'HEADLINE'
+                    ? 'Edit title & hourly rate'
+                    : editModal === 'BIO'
+                      ? 'Edit overview'
+                      : editModal === 'SKILLS'
+                        ? 'Edit skills'
+                        : editModal === 'HOURS'
+                          ? 'Availability'
+                          : editModal === 'EDU'
+                            ? 'Add education'
+                            : editModal === 'CERT'
+                              ? 'Add certification'
+                              : editModal === 'EMP'
+                                ? 'Add employment'
+                                : 'Add other experience'}
               </h2>
               <button type="button" className="rf-ws-btn" onClick={() => setEditModal(null)}>
                 Close
               </button>
             </div>
+
+            {editModal === 'SETUP' && (
+              <>
+                <div className="rf-form-group" style={{ margin: 0 }}>
+                  <label className="rf-label">Professional headline</label>
+                  <input
+                    className="rf-input"
+                    value={draftHeadline}
+                    onChange={e => setDraftHeadline(e.target.value)}
+                    placeholder="e.g. Fullstack Software Developer"
+                    required
+                  />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                  <div className="rf-form-group" style={{ margin: 0 }}>
+                    <label className="rf-label">Hourly rate (USD)</label>
+                    <input
+                      type="number"
+                      min={5}
+                      className="rf-input"
+                      value={draftRate}
+                      onChange={e => setDraftRate(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="rf-form-group" style={{ margin: 0 }}>
+                    <label className="rf-label">Availability</label>
+                    <select
+                      className="rf-select"
+                      value={draftHours}
+                      onChange={e => setDraftHours(e.target.value)}
+                    >
+                      <option value="More than 30 hrs/week">More than 30 hrs/week</option>
+                      <option value="Less than 30 hrs/week">Less than 30 hrs/week</option>
+                      <option value="As needed - open to offers">As needed - open to offers</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="rf-form-group" style={{ margin: 0 }}>
+                  <label className="rf-label">Core skills (comma-separated)</label>
+                  <input
+                    className="rf-input"
+                    value={draftSkills}
+                    onChange={e => setDraftSkills(e.target.value)}
+                    placeholder="e.g. React, TypeScript, Node.js, UI/UX"
+                  />
+                </div>
+                <div className="rf-form-group" style={{ margin: 0 }}>
+                  <label className="rf-label">Overview</label>
+                  <textarea
+                    rows={3}
+                    className="rf-textarea"
+                    value={draftBio}
+                    onChange={e => setDraftBio(e.target.value)}
+                    placeholder="Briefly describe your experience and the projects you want to land..."
+                  />
+                </div>
+              </>
+            )}
 
             {editModal === 'HEADLINE' && (
               <>
