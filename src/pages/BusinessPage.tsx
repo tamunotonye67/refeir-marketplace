@@ -430,14 +430,14 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
           <div className="rf-bz-hero-copy">
             <div className="rf-bz-eyebrow-text">Refeir for Business</div>
             <h1 className="rf-bz-title">
-              Build <span className="rf-bz-title-accent">scout-vetted</span> engineering teams in 48 hours
+              Hire <span className="rf-bz-title-accent">great engineers</span> in just 48 hours
             </h1>
             <div className="rf-bz-subtitle">
-              Deploy senior African engineers, AI architects, and product designers backed by peer endorsements, Trust Vault Escrow, and consolidated global billing.
+              Top African developers and designers, ready to join your team. You only pay when you're happy with the work.
             </div>
             <div className="rf-bz-hero-actions">
               <button type="button" className="rf-bz-btn-primary" onClick={scrollToIntake}>
-                <span>Book a discovery call</span>
+                <span>Talk to us</span>
                 <span className="rf-bz-btn-circle" aria-hidden="true">
                   <ArrowRight size={14} strokeWidth={2.5} />
                 </span>
