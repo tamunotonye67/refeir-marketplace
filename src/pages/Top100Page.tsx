@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -29,7 +29,7 @@ interface Top100Entry {
 }
 
 interface MonthOption {
-  id: 'dec-2026' | 'nov-2026' | 'oct-2026';
+  id: 'dec-2026' | 'nov-2026' | 'oct-2026' | 'sep-2026';
   label: string;
   monthWord: string;
   range: string;
@@ -69,6 +69,16 @@ const MONTHS: MonthOption[] = [
     endDate: 'October 31',
     cutoffTarget: 7200,
     offset: 7,
+  },
+  {
+    id: 'sep-2026',
+    label: 'September 2026',
+    monthWord: 'September',
+    range: 'September 1 – 30',
+    closes: 'Closed Sep 30, 7:00 PM UTC',
+    endDate: 'September 30',
+    cutoffTarget: 6850,
+    offset: 11,
   },
 ];
 
@@ -148,6 +158,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
   const { showToast } = useNotification();
 
   const userKey = currentUser?.id || 'guest';
+  const monthWrapRef = useRef<HTMLDivElement | null>(null);
   const [selectedMonthId, setSelectedMonthId] = useState<MonthOption['id']>('dec-2026');
   const [monthOpen, setMonthOpen] = useState(false);
   const [showHowModal, setShowHowModal] = useState(false);
@@ -166,8 +177,20 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         setShowHowModal(false);
       }
     };
+    const onMouseDown = (e: MouseEvent) => {
+      if (
+        monthWrapRef.current &&
+        !monthWrapRef.current.contains(e.target as Node)
+      ) {
+        setMonthOpen(false);
+      }
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
   }, []);
 
   const month = useMemo(
@@ -317,7 +340,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         </div>
 
         <div className="rf-t100-meta-col">
-          <div className="rf-t100-month-wrap">
+          <div className="rf-t100-month-wrap" ref={monthWrapRef}>
             <button
               type="button"
               className="rf-t100-month-btn"
@@ -343,7 +366,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
                     }}
                   >
                     <span>{opt.label}</span>
-                    {opt.id === month.id && <Check size={14} />}
+                    {opt.id === month.id && <Check size={15} strokeWidth={1.8} />}
                   </button>
                 ))}
               </div>
