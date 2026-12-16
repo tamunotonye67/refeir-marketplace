@@ -535,8 +535,14 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [carouselCanScrollLeft, setCarouselCanScrollLeft] = useState(false);
   const [carouselCanScrollRight, setCarouselCanScrollRight] = useState(true);
+  const [spookBurstKey, setSpookBurstKey] = useState(0);
+  const [spookAnimating, setSpookAnimating] = useState(false);
+  const [postSpookAnim, setPostSpookAnim] = useState<{ id: string; seq: number } | null>(null);
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const spookAudioCtxRef = useRef<AudioContext | null>(null);
+  const spookTimerRef = useRef<number | null>(null);
+  const postSpookTimerRef = useRef<number | null>(null);
 
   const updateCarouselEdges = () => {
     const el = carouselRef.current;
@@ -865,6 +871,81 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     persist(`refeir_connect_likes_${userKey}`, next);
   };
 
+  const playSpookSound = () => {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!spookAudioCtxRef.current || spookAudioCtxRef.current.state === 'closed') {
+        spookAudioCtxRef.current = new AudioCtx();
+      }
+      const ctx = spookAudioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      const now = ctx.currentTime;
+      const oscMain = ctx.createOscillator();
+      const oscAir = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const masterGain = ctx.createGain();
+
+      // Haunting "OoooOOOOooo" spectral glide with vibrato
+      oscMain.type = 'sine';
+      oscMain.frequency.setValueAtTime(520, now);
+      oscMain.frequency.exponentialRampToValueAtTime(690, now + 0.18);
+      oscMain.frequency.exponentialRampToValueAtTime(340, now + 0.58);
+      oscMain.frequency.exponentialRampToValueAtTime(210, now + 0.92);
+
+      oscAir.type = 'triangle';
+      oscAir.frequency.setValueAtTime(260, now);
+      oscAir.frequency.exponentialRampToValueAtTime(345, now + 0.18);
+      oscAir.frequency.exponentialRampToValueAtTime(170, now + 0.92);
+
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(7.2, now);
+      lfoGain.gain.setValueAtTime(28, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(oscMain.frequency);
+
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.exponentialRampToValueAtTime(0.14, now + 0.1);
+      masterGain.gain.exponentialRampToValueAtTime(0.08, now + 0.52);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.94);
+
+      oscMain.connect(masterGain);
+      oscAir.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      lfo.start(now);
+      oscMain.start(now);
+      oscAir.start(now);
+
+      lfo.stop(now + 0.95);
+      oscMain.stop(now + 0.95);
+      oscAir.stop(now + 0.95);
+    } catch {
+      /* ignore Web Audio failures */
+    }
+  };
+
+  const triggerPracticeSpook = () => {
+    playSpookSound();
+    setSpookBurstKey(k => k + 1);
+    setSpookAnimating(true);
+    if (spookTimerRef.current) window.clearTimeout(spookTimerRef.current);
+    spookTimerRef.current = window.setTimeout(() => {
+      setSpookAnimating(false);
+    }, 960);
+    showToast(
+      'Practice a Spook',
+      `Boo! Tap the Ghost icon on any favorite post in your feed to spend one of your ${boostsRemaining}/${dailyBoostLimit} daily spooks.`,
+      'INFO'
+    );
+  };
+
   const toggleBoost = (postId: string) => {
     const active = boostedIds.includes(postId);
     if (!active && boostsRemaining === 0) {
@@ -879,6 +960,12 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     setBoostedIds(next);
     persist(`refeir_connect_boosts_${userKey}`, next);
     if (!active) {
+      playSpookSound();
+      setPostSpookAnim(prev => ({ id: postId, seq: (prev?.seq || 0) + 1 }));
+      if (postSpookTimerRef.current) window.clearTimeout(postSpookTimerRef.current);
+      postSpookTimerRef.current = window.setTimeout(() => {
+        setPostSpookAnim(null);
+      }, 960);
       showToast(
         'Spooked!',
         `${dailyBoostLimit - next.length}/${dailyBoostLimit} spooks available today.`,
@@ -1085,17 +1172,21 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
       <div className="rf-cn-spook-wrap">
         <button
           type="button"
-          className="rf-cn-util-pill rf-cn-spook-pill"
-          onClick={() =>
-            showToast(
-              'Practice a Spook',
-              `Boo! Tap the Ghost icon on any favorite post in your feed to spend one of your ${boostsRemaining}/${dailyBoostLimit} daily spooks.`,
-              'INFO'
-            )
-          }
+          className={`rf-cn-util-pill rf-cn-spook-pill ${spookAnimating ? 'is-practicing' : ''}`}
+          onClick={triggerPracticeSpook}
           aria-label={`${boostsRemaining}/${dailyBoostLimit} spooks available today`}
         >
-          <Ghost size={15} />
+          <span
+            key={`pill-${spookBurstKey}`}
+            className={`rf-cn-spook-icon-stage ${spookAnimating ? 'is-animated' : ''}`}
+          >
+            <Ghost size={15} />
+            {spookBurstKey > 0 && spookAnimating && (
+              <span className="rf-cn-ghost-phantom" aria-hidden="true">
+                <Ghost size={20} />
+              </span>
+            )}
+          </span>
           <span>
             {boostsRemaining}/{dailyBoostLimit} spooks
           </span>
@@ -2312,7 +2403,19 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                             title="Spook post"
                             aria-label="Spook post"
                           >
-                            <Ghost size={15} />
+                            <span
+                              key={postSpookAnim?.id === post.id ? `spook-${postSpookAnim.seq}` : 'idle'}
+                              className={`rf-cn-spook-icon-stage ${
+                                postSpookAnim?.id === post.id ? 'is-animated' : ''
+                              }`}
+                            >
+                              <Ghost size={15} />
+                              {postSpookAnim?.id === post.id && (
+                                <span className="rf-cn-ghost-phantom" aria-hidden="true">
+                                  <Ghost size={19} />
+                                </span>
+                              )}
+                            </span>
                             <span>{post.boosts + (isBoosted ? 1 : 0)}</span>
                           </button>
 
