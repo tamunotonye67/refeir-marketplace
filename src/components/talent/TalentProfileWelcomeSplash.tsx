@@ -33,6 +33,8 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
       className="rf-tws-wrap"
       aria-label="Create your talent profile on Refeir"
     >
+      <div className="rf-tws-bg" aria-hidden="true" />
+
       <div className="rf-tws-grid">
         {/* Left Card: Talent Portrait */}
         <div className="rf-tws-card rf-tws-photo-card">
@@ -118,6 +120,8 @@ export const TalentProfileWelcomeSplash: React.FC<TalentProfileWelcomeSplashProp
           </div>
         </div>
       </div>
+
+      <div className="rf-tws-divider" aria-hidden="true" />
 
       {/* Bottom Statement & Value Props */}
       <div className="rf-tws-footer">

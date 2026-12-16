@@ -3,15 +3,54 @@
    ========================================================================== */
 
 .rf-tws-wrap {
+  position: relative;
+  overflow: hidden;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(0.875rem, 3vw, 1.5rem) clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(2rem, 4.5vw, 3.75rem) clamp(0.875rem, 3vw, 1.75rem) clamp(2.25rem, 5vw, 3.75rem);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1.75rem, 3.5vw, 2.75rem);
+  gap: clamp(1.75rem, 3.5vw, 2.5rem);
   box-sizing: border-box;
+  border-radius: 28px;
+}
+
+.rf-tws-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(ellipse 68% 52% at 50% 34%, rgba(5, 207, 141, 0.11) 0%, rgba(16, 138, 0, 0.03) 48%, transparent 76%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 45%, #000 35%, transparent 92%);
+  mask-image: radial-gradient(ellipse 88% 82% at 50% 45%, #000 35%, transparent 92%);
+}
+
+[data-theme='dark'] .rf-tws-bg {
+  background-image:
+    radial-gradient(ellipse 68% 52% at 50% 34%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 138, 0, 0.04) 48%, transparent 76%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+.rf-tws-wrap > *:not(.rf-tws-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.rf-tws-divider {
+  width: min(560px, 84%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 30%, rgba(5, 207, 141, 0.35) 50%, rgba(15, 23, 42, 0.14) 70%, transparent 100%);
+}
+
+[data-theme='dark'] .rf-tws-divider {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 30%, rgba(5, 207, 141, 0.4) 50%, rgba(255, 255, 255, 0.12) 70%, transparent 100%);
 }
 
 .rf-tws-grid {
