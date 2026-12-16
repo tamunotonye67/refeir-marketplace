@@ -5,6 +5,7 @@ import { useNotification } from '../context/NotificationContext';
 import { createMoney, formatLocalizedMoney } from '../data/currencies';
 import { PortfolioItem, Service, TalentProfile } from '../types';
 import { ReferModal } from '../components/referral/ReferModal';
+import { TalentProfileWelcomeSplash } from '../components/talent/TalentProfileWelcomeSplash';
 import '../styles/my-profile.css';
 import '../styles/workspace-pages.css';
 import {
@@ -88,6 +89,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
   const [showMoreOther, setShowMoreOther] = useState(false);
   const [expandedCertIds, setExpandedCertIds] = useState<string[]>([]);
   const [showReferModal, setShowReferModal] = useState(false);
+  const [hasStartedSetup, setHasStartedSetup] = useState(() => {
+    try {
+      return localStorage.getItem(`refeir_talent_welcome_seen_${userKey}`) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [previewPortfolioItem, setPreviewPortfolioItem] = useState<PortfolioItem | null>(null);
 
@@ -330,6 +338,26 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
   };
 
   const canEdit = !isExternalTalent && !publicView;
+
+  const handleStartSetup = () => {
+    try {
+      localStorage.setItem(`refeir_talent_welcome_seen_${userKey}`, '1');
+    } catch {}
+    setHasStartedSetup(true);
+  };
+
+  if (
+    !isExternalTalent &&
+    currentUser?.active_role === 'TALENT' &&
+    !currentUser?.talent_onboarding_completed &&
+    !hasStartedSetup
+  ) {
+    return (
+      <div className="rf-mp">
+        <TalentProfileWelcomeSplash onStartSetup={handleStartSetup} />
+      </div>
+    );
+  }
 
   return (
     <div className="rf-mp">

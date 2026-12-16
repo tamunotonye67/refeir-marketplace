@@ -17,6 +17,7 @@ import {
   Check
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { TalentProfileWelcomeSplash } from '../talent/TalentProfileWelcomeSplash';
 
 interface RoleOnboardingGateProps {
   targetRole: 'SCOUT' | 'TALENT' | 'CLIENT';
@@ -89,6 +90,9 @@ export const RoleOnboardingGate: React.FC<RoleOnboardingGateProps> = ({
   const [clientAgreed, setClientAgreed] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showTalentSplash, setShowTalentSplash] = useState(
+    () => targetRole === 'TALENT' && !currentUser?.talent_onboarding_completed
+  );
 
   const handleSubmitScout = (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,6 +168,14 @@ export const RoleOnboardingGate: React.FC<RoleOnboardingGateProps> = ({
       onCompleted();
     }, 400);
   };
+
+  if (targetRole === 'TALENT' && showTalentSplash) {
+    return (
+      <div className="rf-container" style={{ paddingTop: '1.5rem', paddingBottom: '4rem' }}>
+        <TalentProfileWelcomeSplash onStartSetup={() => setShowTalentSplash(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="rf-container" style={{ paddingTop: '3.5rem', paddingBottom: '6rem', maxWidth: '820px' }}>
