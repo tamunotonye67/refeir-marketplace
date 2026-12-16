@@ -490,7 +490,35 @@
   color: var(--rf-slate-300);
 }
 
-/* ---------- Modal ---------- */
+/* ---------- Modal & Opt-Out Card ---------- */
+.rf-t100-opted-title {
+  margin: 0;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-t100-rejoin-btn {
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 999px;
+  background: var(--rf-bg-card);
+  color: var(--rf-cream);
+  padding: 0.6rem 1.2rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.rf-t100-rejoin-btn:hover {
+  background: var(--rf-bg-deep);
+  border-color: var(--rf-slate-400);
+}
+
 .rf-t100-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -503,16 +531,17 @@
 }
 
 .rf-t100-modal {
-  width: min(500px, calc(100vw - 1rem));
+  width: min(490px, calc(100vw - 1rem));
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   background: var(--rf-bg-card);
   border: 1px solid var(--rf-navy-border);
-  border-radius: 18px;
-  padding: 1.35rem 1.45rem;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  padding: 1.5rem 1.65rem;
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 1rem;
 }
 
 .rf-t100-modal-head {
@@ -526,6 +555,7 @@
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
+  color: var(--rf-cream);
 }
 
 .rf-t100-modal-close {
@@ -545,15 +575,108 @@
   background: var(--rf-bg-deep);
 }
 
-.rf-t100-how-list {
-  margin: 0;
-  padding-left: 1.15rem;
+.rf-t100-how-sub {
+  margin: -0.35rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--rf-slate-400);
+}
+
+.rf-t100-dots-grid {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0.35rem 0;
+}
+
+.rf-t100-dot {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f1f5f9;
+}
+
+[data-theme="dark"] .rf-t100-dot {
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.rf-t100-dot.is-winner {
+  background: #181a20;
+}
+
+[data-theme="dark"] .rf-t100-dot.is-winner {
+  background: #f8fafc;
+}
+
+.rf-t100-how-steps {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--rf-slate-300);
+  gap: 0.85rem;
+  margin-top: 0.15rem;
+}
+
+.rf-t100-how-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.rf-t100-how-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--rf-navy-border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--rf-slate-400);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+
+.rf-t100-how-step strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  line-height: 1.35;
+}
+
+.rf-t100-how-step p {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--rf-slate-400);
+}
+
+.rf-t100-got-it {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: #181a20;
+  color: #ffffff;
+  padding: 0.85rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.25rem;
+  transition: background-color 140ms ease;
+}
+
+.rf-t100-got-it:hover {
+  background: #0f172a;
+}
+
+[data-theme="dark"] .rf-t100-got-it {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+[data-theme="dark"] .rf-t100-got-it:hover {
+  background: #e2e8f0;
 }
 
 /* ---------- Mobile Responsiveness ---------- */
@@ -576,9 +699,11 @@
     padding: 1rem;
   }
 
-  .rf-t100-get-paid-btn {
+  .rf-t100-get-paid-btn,
+  .rf-t100-rejoin-btn {
     justify-content: center;
     width: 100%;
+    text-align: center;
   }
 
   .rf-t100-table-cols,
@@ -597,10 +722,19 @@
   .rf-t100-role {
     white-space: normal;
   }
+
+  .rf-t100-dots-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+  }
 }
 
 @media (max-width: 360px) {
   .rf-t100 {
     padding: 1rem 0.5rem 3.5rem;
+  }
+
+  .rf-t100-modal {
+    padding: 1.15rem 1rem;
   }
 }

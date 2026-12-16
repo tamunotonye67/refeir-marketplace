@@ -245,11 +245,11 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
       localStorage.setItem(`refeir_top100_optout_${userKey}`, next ? '1' : '0');
     } catch {}
     showToast(
-      next ? 'Opted out of Top 100' : 'Joined Top 100 leaderboard',
       next
-        ? 'Your public rank will remain hidden from monthly Top 100 standings.'
-        : 'Your monthly Refeir earnings will qualify for the Top 100 draw.',
-      'INFO'
+        ? "We've received your opt-out request. We're updating the list in the background."
+        : "You're back on the Top 100 list. Standings are updating in the background.",
+      '',
+      'SUCCESS'
     );
   };
 
@@ -359,10 +359,14 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
             <button type="button" className="rf-t100-text-link" onClick={() => setShowHowModal(true)}>
               How it works
             </button>
-            <span aria-hidden="true">·</span>
-            <button type="button" className="rf-t100-text-link" onClick={handleToggleOptOut}>
-              {optedOut ? 'Opt back in' : 'Opt out'}
-            </button>
+            {!optedOut && (
+              <>
+                <span aria-hidden="true">·</span>
+                <button type="button" className="rf-t100-text-link" onClick={handleToggleOptOut}>
+                  Opt out
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -380,36 +384,52 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Current User Earnings & Cutoff Progress */}
-      <section className="rf-t100-user-card" aria-label="Your monthly standing">
-        <div>
-          <div className="rf-t100-earned-row">
-            <span className="rf-t100-earned-val">
-              ${userMonthlyEarned.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-            <span className="rf-t100-earned-lbl">earned</span>
+      {/* Current User Earnings / Opted Out Status */}
+      {optedOut ? (
+        <section className="rf-t100-user-card" aria-label="Top 100 opt-out status">
+          <div>
+            <h2 className="rf-t100-opted-title">Opted out</h2>
+            <p className="rf-t100-user-note">
+              You won&apos;t appear in this campaign&apos;s rankings.
+            </p>
           </div>
-          <p className="rf-t100-user-note">
-            {optedOut
-              ? 'You are currently opted out of the public Top 100 leaderboard.'
-              : remainingToCutoff > 0
+          <button
+            type="button"
+            className="rf-t100-rejoin-btn"
+            onClick={handleToggleOptOut}
+          >
+            Rejoin list
+          </button>
+        </section>
+      ) : (
+        <section className="rf-t100-user-card" aria-label="Your monthly standing">
+          <div>
+            <div className="rf-t100-earned-row">
+              <span className="rf-t100-earned-val">
+                ${userMonthlyEarned.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
+              <span className="rf-t100-earned-lbl">earned</span>
+            </div>
+            <p className="rf-t100-user-note">
+              {remainingToCutoff > 0
                 ? `You need to earn about $${remainingToCutoff.toLocaleString()} more on Refeir to join the Top 100 this month.`
                 : 'You are currently above the Top 100 threshold for this month!'}
-          </p>
-          <p className="rf-t100-user-note" style={{ marginTop: '0.15rem' }}>
-            Earnings reflect your latest payments. Standings update with the leaderboard.
-          </p>
-        </div>
+            </p>
+            <p className="rf-t100-user-note" style={{ marginTop: '0.15rem' }}>
+              Earnings reflect your latest payments. Standings update with the leaderboard.
+            </p>
+          </div>
 
-        <button
-          type="button"
-          className="rf-t100-get-paid-btn"
-          onClick={() => onNavigate('/wallet')}
-        >
-          <span>Get paid</span>
-          <ArrowUpRight size={16} />
-        </button>
-      </section>
+          <button
+            type="button"
+            className="rf-t100-get-paid-btn"
+            onClick={() => onNavigate('/wallet')}
+          >
+            <span>Get paid</span>
+            <ArrowUpRight size={16} />
+          </button>
+        </section>
+      )}
 
       {/* Leaderboard */}
       <section aria-label={`${month.monthWord} leaderboard`}>
@@ -442,18 +462,18 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
         <div className="rf-t100-list">{runnersUp.map(renderEntryRow)}</div>
       </section>
 
-      {/* How It Works Modal */}
+      {/* How the Top 100 works Modal */}
       {showHowModal && (
         <div
           className="rf-t100-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="How Refeir Top 100 works"
+          aria-label="How the Top 100 works"
           onClick={() => setShowHowModal(false)}
         >
           <div className="rf-t100-modal" onClick={e => e.stopPropagation()}>
             <div className="rf-t100-modal-head">
-              <h2 className="rf-t100-modal-title">How Refeir Top 100 works</h2>
+              <h2 className="rf-t100-modal-title">How the Top 100 works</h2>
               <button
                 type="button"
                 className="rf-t100-modal-close"
@@ -463,24 +483,60 @@ export const Top100Page: React.FC<Top100PageProps> = ({ onNavigate }) => {
                 <X size={18} />
               </button>
             </div>
-            <ul className="rf-t100-how-list">
-              <li>
-                <strong>Real settled earnings:</strong> Only verified payments and released escrow
-                milestones completed on Refeir during the calendar month count toward your rank.
-              </li>
-              <li>
-                <strong>Top 100 prize draw:</strong> Everyone ranked #1 to #100 when the month closes
-                earns an equal entry into that month&apos;s Refeir Top 100 prize draw.
-              </li>
-              <li>
-                <strong>Top 200 visibility:</strong> Talents, studios, and Scouts in positions #101–#200
-                are highlighted right below the cutoff so you can see how close you are to breaking in.
-              </li>
-              <li>
-                <strong>Privacy control:</strong> You can opt out or rejoin the public leaderboard at
-                any time using the link at the top of the page.
-              </li>
-            </ul>
+
+            <p className="rf-t100-how-sub">
+              Winners will be drawn at random from {month.monthWord}&apos;s Top 100 earners.
+            </p>
+
+            {/* 100-entry draw illustration (1 highlighted draw winner dot out of 100) */}
+            <div className="rf-t100-dots-grid" aria-hidden="true">
+              {Array.from({ length: 100 }).map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`rf-t100-dot ${idx === 62 ? 'is-winner' : ''}`}
+                />
+              ))}
+            </div>
+
+            <div className="rf-t100-how-steps">
+              <div className="rf-t100-how-step">
+                <span className="rf-t100-how-num">1</span>
+                <div>
+                  <strong>Earn on Refeir by {month.endDate}, 2026.</strong>
+                  <p>
+                    Qualifying earnings determine your rank. Rankings can change until the campaign
+                    ends.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rf-t100-how-step">
+                <span className="rf-t100-how-num">2</span>
+                <div>
+                  <strong>Finish in the Top 100.</strong>
+                  <p>
+                    Each person gets one entry. All top 100 earners have an equal chance in the
+                    draw.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rf-t100-how-step">
+                <span className="rf-t100-how-num">3</span>
+                <div>
+                  <strong>Prize draw after the campaign ends.</strong>
+                  <p>Prizes to be announced soon.</p>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="rf-t100-got-it"
+              onClick={() => setShowHowModal(false)}
+            >
+              Got it
+            </button>
           </div>
         </div>
       )}
