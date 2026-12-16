@@ -56,6 +56,7 @@ import { ScoutSourcingPage } from './pages/ScoutSourcingPage';
 import { AiWizardsPage } from './pages/AiWizardsPage';
 import { RefricaPage } from './pages/RefricaPage';
 import { Top100Page } from './pages/Top100Page';
+import { RefeirColabPage } from './pages/RefeirColabPage';
 import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
 import { FreeToolsPage } from './pages/FreeToolsPage';
 import { ReviewsPage } from './pages/ReviewsPage';
@@ -709,6 +710,11 @@ export const App: React.FC = () => {
           />
         );
       }
+      case '/colab':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Refeir Colab" onNavigate={navigate} />;
+        }
+        return <RefeirColabPage onNavigate={navigate} />;
       case '/refrica':
         if (!currentUser) {
           return <AuthGateWall pageName="Refrica AI" onNavigate={navigate} />;
@@ -804,6 +810,7 @@ export const App: React.FC = () => {
   const isFooterExcluded =
     isChromelessPage ||
     basePath === '/top-100' ||
+    basePath === '/colab' ||
     basePath === '/refrica' ||
     basePath === '/messages' ||
     basePath === '/post-job' ||

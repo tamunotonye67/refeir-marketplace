@@ -254,7 +254,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               { label: 'Job Feeds', path: '/jobs' },
               { label: 'Proposals and offers', path: '/proposals' },
               { label: 'Saved job posts', path: '/jobs?tab=saved' },
-              { label: 'My services', path: '/my-services' }
+              { label: 'My services', path: '/my-services' },
+              { label: 'Refeir Colab', path: '/colab' }
             ];
 
   const dealsLinks: { label: string; path: string }[] =
@@ -312,6 +313,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     '/work-diaries',
     '/proposals',
     '/my-services',
+    '/colab',
     '/scout-links',
     '/dashboard',
     '/dashboard/talent',

@@ -1,0 +1,417 @@
+/* ==========================================================================
+   Refeir Colab Network (.rf-colab*)
+   ========================================================================== */
+
+.rf-colab {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(0.875rem, 2.5vw, 1.5rem) 4rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* ---------- Hero Banner ---------- */
+.rf-colab-banner {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 2.35rem) clamp(1.25rem, 3.5vw, 2.25rem);
+  background:
+    radial-gradient(ellipse 65% 95% at 88% 45%, rgba(16, 185, 129, 0.36) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 80% at 15% 20%, rgba(16, 138, 0, 0.25) 0%, transparent 65%),
+    linear-gradient(118deg, #0d3b3e 0%, #13535b 48%, #0e3a2b 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.48);
+}
+
+.rf-colab-banner-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+
+.rf-colab-banner-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.rf-colab-back {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 23, 42, 0.28);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.rf-colab-back:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.rf-colab-banner-emblem {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rf-colab-banner-title {
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.rf-colab-banner-sub {
+  margin: 0;
+  font-size: clamp(0.875rem, 1.5vw, 0.975rem);
+  color: rgba(241, 245, 249, 0.88);
+  line-height: 1.4;
+}
+
+.rf-colab-banner-pill {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ecfdf5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---------- 2-Column Role Cards Grid ---------- */
+.rf-colab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.rf-colab-card {
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 18px;
+  background: var(--rf-bg-card);
+  padding: 1.2rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.rf-colab-card:hover {
+  border-color: rgba(16, 138, 0, 0.42);
+  box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.22);
+  transform: translateY(-2px);
+}
+
+.rf-colab-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.rf-colab-seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1b6b63 0%, #0f4c3a 100%);
+  border: 1px solid rgba(102, 187, 42, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.rf-colab-seal.is-sm {
+  width: 28px;
+  height: 28px;
+}
+
+.rf-colab-card-org {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--rf-slate-500);
+  line-height: 1.25;
+}
+
+.rf-colab-card-role {
+  margin: 0.12rem 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  line-height: 1.3;
+}
+
+.rf-colab-card-meta {
+  font-size: 0.84rem;
+  color: var(--rf-slate-500);
+  line-height: 1.35;
+}
+
+.rf-colab-card-foot {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rf-navy-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rf-colab-card-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #108a00;
+  background: rgba(16, 138, 0, 0.08);
+  padding: 0.24rem 0.6rem;
+  border-radius: 9999px;
+}
+
+.rf-colab-btn {
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 9999px;
+  background: var(--rf-bg-card);
+  color: var(--rf-cream);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.5rem 1.35rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.rf-colab-btn:hover {
+  border-color: #108a00;
+  background: rgba(16, 138, 0, 0.08);
+  color: #108a00;
+}
+
+.rf-colab-btn.is-submitted {
+  border-color: #108a00;
+  background: rgba(16, 138, 0, 0.12);
+  color: #108a00;
+}
+
+/* ---------- Detail View (Slide 2) ---------- */
+.rf-colab-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.rf-colab-detail-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.rf-colab-detail-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--rf-cream);
+  line-height: 1.2;
+}
+
+.rf-colab-detail-org-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--rf-navy-border);
+  border-bottom: 1px solid var(--rf-navy-border);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+.rf-colab-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rf-colab-section h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-colab-section p,
+.rf-colab-section li {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--rf-slate-500);
+}
+
+.rf-colab-section ul,
+.rf-colab-section ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rf-colab-section li strong {
+  color: var(--rf-cream);
+}
+
+/* Sticky Right Sidebar Card */
+.rf-colab-side-card {
+  position: sticky;
+  top: 1.25rem;
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 18px;
+  background: var(--rf-bg-card);
+  padding: 1.35rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  box-shadow: 0 12px 30px -22px rgba(15, 23, 42, 0.25);
+}
+
+.rf-colab-side-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-colab-side-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--rf-slate-500);
+}
+
+.rf-colab-side-cta {
+  width: 100%;
+  border: 0;
+  border-radius: 9999px;
+  padding: 0.85rem 1.25rem;
+  background: #0f172a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+[data-theme='dark'] .rf-colab-side-cta {
+  background: #108a00;
+}
+
+.rf-colab-side-cta:hover {
+  transform: translateY(-1px);
+  background: #108a00;
+}
+
+.rf-colab-side-cta.is-submitted {
+  background: rgba(16, 138, 0, 0.14);
+  color: #108a00;
+  border: 1px solid rgba(16, 138, 0, 0.35);
+}
+
+.rf-colab-side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rf-colab-side-lbl {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--rf-slate-500);
+}
+
+.rf-colab-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 0.32rem 0.75rem;
+  border-radius: 9999px;
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-navy-border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+.rf-colab-info-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--rf-cream);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .rf-colab-detail-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .rf-colab-side-card {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-colab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-colab-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
