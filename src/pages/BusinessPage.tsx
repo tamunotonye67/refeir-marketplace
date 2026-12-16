@@ -25,24 +25,24 @@ interface BusinessPageProps {
 
 const FAQS = [
   {
-    q: 'How does Refeir ensure candidate quality without endless interviewing?',
-    a: 'We tap local industry Tech Scouts—active senior leads and CTOs across Lagos, Nairobi, Cape Town, Cairo, and Kigali—who personally endorse talent they have worked with. You receive a curated shortlist of 3 pre-screened candidates within 48 hours instead of reviewing hundreds of unvetted proposals.'
+    q: 'How do I know the engineers are actually good?',
+    a: "Senior engineers and tech leads we trust across Lagos, Nairobi, Cape Town, Cairo, and Kigali vouch for people they've worked with directly. Instead of reading hundreds of resumes, you get 3 strong matches in 48 hours."
   },
   {
-    q: 'How does the Trust Vault Escrow protect our enterprise budget?',
-    a: 'Milestone funds are deposited securely into Trust Vault Escrow prior to sprint kick-off. Funds are only disbursed when your engineering leadership reviews and approves code commits, deliverables, and pull requests. If milestone criteria are not satisfied, revisions are mandatory or funds remain protected.'
+    q: 'How is my money kept safe?',
+    a: "You fund each milestone up front, and we hold it safely in escrow. We only pay out once you've checked the work and signed off on it."
   },
   {
-    q: 'Can we hire contractors full-time or convert them to direct permanent employees?',
-    a: 'Yes. Refeir supports a seamless contract-to-hire model. After an agreed milestone period (typically 6 months), enterprises can transition contractors to direct full-time contracts or use our Employer-of-Record (EOR) partner rails with zero friction.'
+    q: 'Can I hire someone full-time later?',
+    a: "Yes. Start with a contract, and if it's a great fit, you can bring them onto your full-time team anytime—we'll help handle the paperwork."
   },
   {
-    q: 'How does Refeir handle cross-border IP assignment and contractor tax compliance?',
-    a: 'Every engagement includes a comprehensive, enforceable Intellectual Property Assignment agreement and Non-Disclosure Agreement before any work starts. Refeir manages contractor classification, W-8BEN compliance, and provides consolidated monthly tax invoices in USD, EUR, or GBP.'
+    q: 'What about contracts, IP, and taxes?',
+    a: 'We take care of it. Every hire starts with a clear IP agreement and NDA, plus we handle local tax forms and send you one simple monthly invoice in USD, EUR, or GBP.'
   },
   {
-    q: 'What time-zone overlap can our team expect?',
-    a: 'African tech hubs operate between GMT and GMT+3. This provides 5 to 8 hours of daily real-time working overlap with London, Berlin, Amsterdam, and Paris, and 4 to 6 hours of morning overlap with US East Coast (New York, Boston).'
+    q: 'Will our working hours overlap?',
+    a: 'Yes. Most engineers work between GMT and GMT+3, giving you 5–8 hours of live overlap with Europe and the UK, and 4–6 hours each morning with the US East Coast.'
   }
 ];
 
