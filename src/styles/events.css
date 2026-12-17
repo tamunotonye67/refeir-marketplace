@@ -1150,17 +1150,17 @@
   height: 42px;
   border-radius: 10px;
   border: none;
-  background: #2E7D32;
-  color: #FFFFFF;
+  background: #A3F55B;
+  color: #071A0E;
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 12px 26px -6px rgba(46, 125, 50, 0.38);
+  box-shadow: 0 12px 26px -6px rgba(163, 245, 91, 0.45);
   transition: transform 150ms ease, background 150ms ease;
 }
 
 .rf-ev-top-btn:hover {
-  background: #1B5E20;
+  background: #BDF983;
   transform: translateY(-2px);
 }
 
