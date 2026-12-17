@@ -140,40 +140,48 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="rf-bz-page">
-      {/* Creator Tool Partnerships / UGC Machine Hero */}
+      {/* Refeir for Business Hero */}
       <section className="rf-bz-hero-wrap">
         <div className="rf-bz-ugc-hero">
           <div className="rf-bz-hero-copy">
-            <div className="rf-bz-ugc-eyebrow">CREATOR TOOL PARTNERSHIPS</div>
+            <div className="rf-bz-ugc-eyebrow">REFEIR FOR BUSINESS</div>
             <h1 className="rf-bz-ugc-title">
-              Build a professional<br />UGC machine
+              Hire great engineers<br />in just 48 hours
             </h1>
             <p className="rf-bz-ugc-sub">
-              Activate top-earning creative talent to generate proof-driven content (real creations, real workflows, real results) that floods LinkedIn and X with your tool. Reach 1M+ independents.
+              Top African developers, designers, and product talent—vouched for by senior peers and ready to join your team. You only pay when you&apos;re happy with the work.
             </p>
-            <button type="button" className="rf-bz-ugc-cta" onClick={scrollToIntake}>
-              Request partnership
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button type="button" className="rf-bz-ugc-cta" onClick={scrollToIntake}>
+                Start hiring
+              </button>
+              <button type="button" className="rf-bz-btn-ghost" onClick={handleBrowseTalent}>
+                <span>Browse talent</span>
+                <span className="rf-bz-btn-circle-soft" aria-hidden="true">
+                  <ArrowRight size={14} strokeWidth={2.5} />
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div className="rf-bz-ugc-stage" aria-label="Creator partner showcase">
+          <div className="rf-bz-ugc-stage" aria-label="Refeir Business vetted talent showcase">
             <div className="rf-bz-ugc-avatar rf-bz-ugc-av-1">
-              <img src="/images/talent-welcome-2-left.jpg" alt="Adriano, Framer expert on Refeir" />
+              <img src="/images/talent-welcome-2-left.jpg" alt="Tunde A., Engineering Lead" />
             </div>
 
             <div className="rf-bz-ugc-avatar rf-bz-ugc-av-2">
-              <img src="/images/talent-welcome-closeup.jpg" alt="Refeir Partner Program creator" />
+              <img src="/images/talent-welcome-closeup.jpg" alt="Refeir vetted software engineer" />
             </div>
 
             <div className="rf-bz-ugc-avatar rf-bz-ugc-av-3">
-              <img src="/images/talent-welcome-3-right.jpg" alt="Cayo, Rive expert on Refeir" />
+              <img src="/images/talent-welcome-3-right.jpg" alt="Amara N., Refeir vetted product designer" />
             </div>
 
-            {/* Top-Right Social Proof Card */}
+            {/* Top-Right Client Testimonial Card */}
             <div className="rf-bz-ugc-card rf-bz-ugc-tweet">
-              <div className="rf-bz-ugc-tweet-name">Adriano</div>
+              <div className="rf-bz-ugc-tweet-name">Tunde A.</div>
               <div className="rf-bz-ugc-tweet-body">
-                I&apos;ve made $100k+ in the last 12 months as a Framer expert on Refeir. It was one of the best moves of my freelance career!
+                We hired two senior React &amp; Go engineers on Refeir in 48 hours. Zero resume spam—both shipped to production in week one.
               </div>
               <div className="rf-bz-ugc-tweet-meta">
                 <span><MessageCircle size={12} /> 16</span>
@@ -182,33 +190,33 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            {/* Middle-Left Partner Program Card */}
+            {/* Middle-Left Business SLA Card */}
             <div className="rf-bz-ugc-card rf-bz-ugc-program">
-              <div className="rf-bz-ugc-program-kicker">PARTNER PROGRAM</div>
+              <div className="rf-bz-ugc-program-kicker">REFEIR BUSINESS</div>
               <div className="rf-bz-ugc-program-row">
-                <span>Bolt Projects</span>
-                <span className="rf-bz-ugc-program-pill">+55%</span>
+                <span>Client Satisfaction</span>
+                <span className="rf-bz-ugc-program-pill">48h SLA</span>
               </div>
-              <div className="rf-bz-ugc-program-num">804</div>
+              <div className="rf-bz-ugc-program-num">98%</div>
               <svg viewBox="0 0 150 38" width="100%" height="34" fill="none" aria-hidden="true">
                 <path
                   d="M2 32 C26 24, 48 33, 74 22 C96 12, 118 20, 148 4"
-                  stroke="#3B82F6"
+                  stroke="#2E7D32"
                   strokeWidth="1.8"
                   strokeLinecap="round"
                 />
               </svg>
             </div>
 
-            {/* Bottom-Right Expert Card */}
+            {/* Bottom-Right Vetted Talent Badge Card */}
             <div className="rf-bz-ugc-card rf-bz-ugc-expert">
               <div className="rf-bz-ugc-expert-top">
-                <span className="rf-bz-ugc-expert-name">Cayo</span>
-                <span className="rf-bz-ugc-expert-badge">RIVE EXPERT</span>
+                <span className="rf-bz-ugc-expert-name">Amara N.</span>
+                <span className="rf-bz-ugc-expert-badge">REFEIR VETTED</span>
               </div>
               <div className="rf-bz-ugc-expert-rec">
-                <Star size={12} fill="#64748B" color="#64748B" />
-                <span>Recommended 12x</span>
+                <Star size={12} fill="#2E7D32" color="#2E7D32" />
+                <span>Top 1% · 12x Vouched</span>
               </div>
             </div>
           </div>
