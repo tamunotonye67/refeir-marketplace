@@ -825,9 +825,9 @@ export const App: React.FC = () => {
     basePath === '/login' ||
     basePath === '/signup' ||
     basePath === '/register' ||
-    currentPath === '/admin' || 
-    currentPath === '/admin-portal' || 
-    currentPath === '/admin-login' || 
+    basePath === '/admin' || 
+    basePath === '/admin-portal' || 
+    basePath === '/admin-login' || 
     basePath === '/pioneers' || 
     basePath === '/refeir-pioneers' || 
     basePath === '/join-pioneers' ||
