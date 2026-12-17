@@ -703,11 +703,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                   onClick={() => onNavigate('/login')}
                   className="rf-btn rf-btn-primary rf-btn-sm rf-header-login-btn"
                   style={{
-                    fontWeight: 800,
-                    fontSize: '0.84rem',
-                    padding: '0.4rem 1.15rem',
-                    borderRadius: 'var(--rf-radius-md)',
-                    boxShadow: '0 2px 8px rgba(102, 187, 42, 0.3)'
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    padding: '0.5rem 1.3rem',
+                    borderRadius: '999px',
+                    boxShadow: '0 4px 12px rgba(102, 187, 42, 0.28)'
                   }}
                 >
                   <span>Login</span>
@@ -2958,17 +2958,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                   onClick={() => onNavigate('/login')}
                   className="rf-btn rf-btn-ghost rf-btn-sm rf-header-login-btn"
                   style={{
-                    fontWeight: 500,
-                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                    fontSize: '0.86rem',
                     color: isDark ? 'var(--rf-cream)' : '#122B1A',
-                    opacity: 0.85,
                     border: '1px solid var(--rf-bg-card-border)',
-                    padding: '0.38rem 0.9rem',
-                    borderRadius: 'var(--rf-radius-md)',
+                    padding: '0.5rem 1.25rem',
+                    borderRadius: '999px',
                     letterSpacing: '-0.01em'
                   }}
                 >
-                  <LogIn size={13} />
                   <span>Login</span>
                 </button>
 
@@ -2976,15 +2974,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                   onClick={() => onNavigate('/signup')}
                   className="rf-btn rf-btn-primary rf-btn-sm"
                   style={{
-                    fontWeight: 500,
-                    fontSize: '0.84rem',
-                    padding: '0.38rem 1rem',
-                    borderRadius: 'var(--rf-radius-md)',
+                    fontWeight: 600,
+                    fontSize: '0.86rem',
+                    padding: '0.5rem 1.35rem',
+                    borderRadius: '999px',
                     letterSpacing: '-0.01em',
-                    boxShadow: '0 2px 6px rgba(102, 187, 42, 0.25)'
+                    boxShadow: '0 4px 12px rgba(102, 187, 42, 0.28)'
                   }}
                 >
-                  <UserPlus size={13} />
                   <span>Sign Up</span>
                 </button>
               </>
