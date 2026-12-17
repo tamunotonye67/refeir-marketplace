@@ -807,15 +807,21 @@
 }
 
 .rf-bz-quote-mark {
-  display: block;
-  font-size: 2.4rem;
-  line-height: 0.7;
+  position: absolute;
+  top: -26px;
+  left: -14px;
+  font-size: 6.75rem;
+  line-height: 1;
   font-family: Georgia, serif;
-  color: rgba(255, 255, 255, 0.45);
-  margin-bottom: 4px;
+  color: rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
 }
 
 .rf-bz-quote-body blockquote {
+  position: relative;
+  z-index: 1;
   margin: 0 0 10px;
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -824,6 +830,8 @@
 }
 
 .rf-bz-quote-author {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 1px;
