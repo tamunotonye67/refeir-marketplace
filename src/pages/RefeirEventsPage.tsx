@@ -429,6 +429,19 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
     }
   };
 
+  const openChallengeInConnect = (ev: EventChallenge) => {
+    const params = new URLSearchParams({
+      challenge: ev.id,
+      title: ev.title,
+      brand: ev.brand,
+      prize: ev.prize,
+      date: ev.dateLabel,
+      status: ev.status,
+      desc: ev.description,
+    });
+    onNavigate(`/connect?${params.toString()}`);
+  };
+
   const handleSubmitChallengeEntry = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeEvent) return;
@@ -709,7 +722,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                     key={idx}
                     type="button"
                     className={`rf-ev-cal-tile ${cell.lime ? 'is-lime' : ''}`}
-                    onClick={() => setActiveEvent(cell.event)}
+                    onClick={() => openChallengeInConnect(cell.event)}
                     title={`${cell.name} · ${cell.time}`}
                   >
                     <span className="rf-ev-cal-day">{cell.day}</span>
@@ -921,9 +934,9 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                   className="rf-ev-featured-card"
                   role="button"
                   tabIndex={0}
-                  onClick={() => setActiveEvent(FEATURED_EVENT)}
+                  onClick={() => openChallengeInConnect(FEATURED_EVENT)}
                   onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') setActiveEvent(FEATURED_EVENT);
+                    if (e.key === 'Enter' || e.key === ' ') openChallengeInConnect(FEATURED_EVENT);
                   }}
                 >
                   <span className="rf-ev-live-pill">
@@ -945,7 +958,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                   <button
                     type="button"
                     className="rf-ev-featured-link"
-                    onClick={() => setActiveEvent(FEATURED_EVENT)}
+                    onClick={() => openChallengeInConnect(FEATURED_EVENT)}
                   >
                     <span>Join the challenge</span>
                     <span aria-hidden="true">›</span>
@@ -1005,7 +1018,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                   key={ev.id}
                   type="button"
                   className="rf-ev-card"
-                  onClick={() => setActiveEvent(ev)}
+                  onClick={() => openChallengeInConnect(ev)}
                 >
                   <div
                     className="rf-ev-poster"

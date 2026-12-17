@@ -1103,7 +1103,39 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
   const [mutedVideo, setMutedVideo] = useState(true);
   const [showChallengesModal, setShowChallengesModal] = useState(false);
-  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
+  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('challenge');
+  });
+  const [challengeQueryMeta, setChallengeQueryMeta] = useState<{
+    id: string;
+    title?: string;
+    brand?: string;
+    prize?: string;
+    date?: string;
+    status?: string;
+    desc?: string;
+  } | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('challenge');
+    if (!id) return null;
+    return {
+      id,
+      title: params.get('title') || undefined,
+      brand: params.get('brand') || undefined,
+      prize: params.get('prize') || undefined,
+      date: params.get('date') || undefined,
+      status: params.get('status') || undefined,
+      desc: params.get('desc') || undefined,
+    };
+  });
+  const [importedPortfolioUrl, setImportedPortfolioUrl] = useState<string>(() => {
+    return currentUser?.portfolio_url || localStorage.getItem('refeir_imported_portfolio') || '';
+  });
+  const [portfolioImportFailed, setPortfolioImportFailed] = useState(false);
+  const [dismissedPortfolioBanner, setDismissedPortfolioBanner] = useState(false);
+  const [showPortfolioImportModal, setShowPortfolioImportModal] = useState(false);
+  const [portfolioLinkDraft, setPortfolioLinkDraft] = useState('');
   const [challengeTab, setChallengeTab] = useState<'TRENDING' | 'RECENT' | 'SOCIAL' | 'GUIDELINES'>('TRENDING');
   const [rsvpedChallenges, setRsvpedChallenges] = useState<string[]>([]);
   const [followedJudges, setFollowedJudges] = useState<string[]>([]);
@@ -1113,6 +1145,28 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
   const [spookBurstKey, setSpookBurstKey] = useState(0);
   const [spookAnimating, setSpookAnimating] = useState(false);
   const [postSpookAnim, setPostSpookAnim] = useState<{ id: string; seq: number } | null>(null);
+
+  React.useEffect(() => {
+    const syncChallengeFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('challenge');
+      if (id) {
+        setSelectedChallengeId(id);
+        setChallengeQueryMeta({
+          id,
+          title: params.get('title') || undefined,
+          brand: params.get('brand') || undefined,
+          prize: params.get('prize') || undefined,
+          date: params.get('date') || undefined,
+          status: params.get('status') || undefined,
+          desc: params.get('desc') || undefined,
+        });
+        setDismissedPortfolioBanner(false);
+      }
+    };
+    window.addEventListener('popstate', syncChallengeFromUrl);
+    return () => window.removeEventListener('popstate', syncChallengeFromUrl);
+  }, []);
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const spookAudioCtxRef = useRef<AudioContext | null>(null);
@@ -1810,9 +1864,39 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     </div>
   );
 
-  const selectedChallenge = selectedChallengeId
-    ? CHALLENGE_DETAILS[selectedChallengeId] || null
-    : null;
+  const selectedChallenge: ChallengeDetail | null = useMemo(() => {
+    if (!selectedChallengeId) return null;
+    if (CHALLENGE_DETAILS[selectedChallengeId]) {
+      return CHALLENGE_DETAILS[selectedChallengeId];
+    }
+    const isEnded = challengeQueryMeta?.status !== 'LIVE';
+    const baseTemplate = isEnded
+      ? CHALLENGE_DETAILS['topic-figma']
+      : CHALLENGE_DETAILS['topic-build'];
+    const rawTitle =
+      challengeQueryMeta?.title ||
+      selectedChallengeId
+        .split('-')
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+    const brandCode = (challengeQueryMeta?.brand || rawTitle).trim().slice(0, 2).toUpperCase();
+
+    return {
+      ...baseTemplate,
+      id: selectedChallengeId,
+      code: brandCode || 'R',
+      title: rawTitle,
+      desc:
+        challengeQueryMeta?.desc ||
+        baseTemplate.desc,
+      prize: challengeQueryMeta?.prize || '$10K',
+      prizeLabel: 'Cash prize',
+      isEnded,
+      timing: isEnded ? challengeQueryMeta?.date || 'Ended' : '16d left',
+      timingLabel: isEnded ? 'Ended' : 'Remaining',
+      hashtag: selectedChallengeId.replace(/[^a-z0-9]/gi, '').toLowerCase(),
+    };
+  }, [selectedChallengeId, challengeQueryMeta]);
 
   const challengePosts = useMemo(() => {
     if (!selectedChallenge) return [];
@@ -1825,8 +1909,43 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     return selectedChallenge.posts;
   }, [selectedChallenge, challengeTab]);
 
+  const showPortfolioAlert =
+    Boolean(selectedChallenge) &&
+    !dismissedPortfolioBanner &&
+    (!importedPortfolioUrl || portfolioImportFailed);
+
   return (
     <div className="rf-cn">
+      {showPortfolioAlert && (
+        <div className="rf-cn-portfolio-alert" role="status">
+          <div className="rf-cn-portfolio-alert-copy">
+            <strong>We couldn&apos;t import your portfolio</strong>
+            <span>
+              Check that the link opens a public page, then try again. You can also add your work manually.
+            </span>
+          </div>
+          <div className="rf-cn-portfolio-alert-actions">
+            <button
+              type="button"
+              className="rf-cn-portfolio-retry"
+              onClick={() => {
+                setPortfolioLinkDraft(importedPortfolioUrl || '');
+                setShowPortfolioImportModal(true);
+              }}
+            >
+              Try another link
+            </button>
+            <button
+              type="button"
+              className="rf-cn-portfolio-close"
+              aria-label="Dismiss portfolio notice"
+              onClick={() => setDismissedPortfolioBanner(true)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
       <div className="rf-cn-layout">
         {/* Main Feed Column */}
         <div className="rf-cn-main">
@@ -4111,6 +4230,90 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Portfolio Link Import Modal */}
+      {showPortfolioImportModal && (
+        <div
+          className="rf-cn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Import portfolio link"
+          onClick={() => setShowPortfolioImportModal(false)}
+        >
+          <div className="rf-cn-modal" onClick={e => e.stopPropagation()}>
+            <div className="rf-cn-section-head">
+              <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
+                Import your portfolio
+              </h2>
+              <button
+                type="button"
+                className="rf-cn-icon-ghost"
+                aria-label="Close modal"
+                onClick={() => setShowPortfolioImportModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="rf-cn-trending-desc" style={{ margin: '0.25rem 0 0.85rem' }}>
+              Paste a public portfolio URL (GitHub, Behance, Dribbble, or personal site) to attach your work to challenge entries.
+            </p>
+            <form
+              onSubmit={e => {
+                e.preventDefault();
+                const trimmed = portfolioLinkDraft.trim();
+                const isValidPublicUrl =
+                  /^https:\/\/[^\s.]+\.[^\s]+/i.test(trimmed) &&
+                  !/localhost|127\.0\.0\.1/i.test(trimmed);
+                if (!isValidPublicUrl) {
+                  setPortfolioImportFailed(true);
+                  setDismissedPortfolioBanner(false);
+                  setShowPortfolioImportModal(false);
+                  showToast(
+                    'Import unsuccessful',
+                    "We couldn't import that portfolio link. Check that it is a public https:// URL.",
+                    'WARNING'
+                  );
+                  return;
+                }
+                localStorage.setItem('refeir_imported_portfolio', trimmed);
+                setImportedPortfolioUrl(trimmed);
+                setPortfolioImportFailed(false);
+                setDismissedPortfolioBanner(true);
+                setShowPortfolioImportModal(false);
+                showToast('Portfolio Linked!', 'Your public portfolio is ready for challenge submissions.', 'SUCCESS');
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+            >
+              <input
+                type="url"
+                required
+                className="rf-input"
+                placeholder="https://yourportfolio.com"
+                value={portfolioLinkDraft}
+                onChange={e => setPortfolioLinkDraft(e.target.value)}
+                style={{
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--rf-navy-border)',
+                  fontSize: '0.9rem',
+                }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  className="rf-cn-util-pill"
+                  onClick={() => setShowPortfolioImportModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="rf-cn-post-btn">
+                  Import portfolio
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
