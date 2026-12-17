@@ -52,6 +52,8 @@ import {
   CreditCard,
   Users,
   BadgeCheck,
+  Copy,
+  ArrowUpRight,
 } from 'lucide-react';
 
 interface AccountSettingsPageProps {
@@ -1888,27 +1890,236 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
             </nav>
 
             {activeSection === 'REFEIR_MCP' ? (
-              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                  Refeir MCP
-                </h2>
+              <div style={{ flex: '1 1 560px', minWidth: 0 }}>
                 <div
                   style={{
-                    borderRadius: '12px',
+                    borderRadius: '14px',
                     border: '1px solid var(--rf-navy-border)',
                     background: 'var(--rf-bg-surface)',
-                    padding: '1.5rem',
+                    padding: '1.75rem',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.6rem',
+                    gap: '1.5rem',
                   }}
                 >
-                  <div style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                    Model Context Protocol (MCP) Integration
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                      Refeir MCP
+                    </h2>
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+                      Connect your AI tools to Refeir and work directly from your agent chat.
+                    </p>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
-                    Connect your AI tools and coding assistants directly to your Refeir workspace. Configuration details coming next.
-                  </p>
+
+                  {/* PROMPT YOUR AGENT */}
+                  <div>
+                    <div
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.06em',
+                        textTransform: 'uppercase',
+                        color: 'var(--rf-slate-400)',
+                        marginBottom: '0.6rem',
+                      }}
+                    >
+                      PROMPT YOUR AGENT
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        flexWrap: 'wrap',
+                        background: 'var(--rf-bg-deep)',
+                        border: '1px solid var(--rf-navy-border)',
+                        borderRadius: '10px',
+                        padding: '0.55rem 0.65rem 0.55rem 1rem',
+                      }}
+                    >
+                      <code
+                        style={{
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
+                          color: 'var(--rf-cream)',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        Connect to the Refeir MCP server at https://refeir.africa/mcp
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText('Connect to the Refeir MCP server at https://refeir.africa/mcp');
+                          showToast('Copied', 'Refeir MCP prompt copied to clipboard.', 'SUCCESS');
+                        }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
+                          padding: '0.45rem 0.85rem',
+                          borderRadius: '8px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-surface)',
+                          color: 'var(--rf-cream)',
+                          fontSize: '0.84rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Copy size={14} />
+                        <span>Copy</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* CONNECT YOUR TOOLS */}
+                  <div>
+                    <div
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.06em',
+                        textTransform: 'uppercase',
+                        color: 'var(--rf-slate-400)',
+                        marginBottom: '0.65rem',
+                      }}
+                    >
+                      CONNECT YOUR TOOLS
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
+                        gap: '0.75rem',
+                      }}
+                    >
+                      {[
+                        {
+                          name: 'Claude',
+                          url: 'https://claude.ai',
+                          bg: 'rgba(217, 119, 87, 0.12)',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke="#D97757" strokeWidth="2.1" strokeLinecap="round" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          name: 'Codex',
+                          url: 'https://chatgpt.com/codex',
+                          bg: 'rgba(15, 23, 42, 0.06)',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.75" />
+                              <path d="M12 4v8l6.9 4M12 12L5.1 16" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          name: 'Cursor',
+                          url: 'https://cursor.com',
+                          bg: 'rgba(15, 23, 42, 0.08)',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z" fill="#0F172A" />
+                              <path d="M12 22V12L20 6.5" stroke="#FFFFFF" strokeWidth="1.5" />
+                              <path d="M12 12L4 6.5" stroke="#FFFFFF" strokeWidth="1.5" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          name: 'Grokbot',
+                          url: 'https://grok.com',
+                          bg: '#0F172A',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="6.5" stroke="#FFFFFF" strokeWidth="2" />
+                              <path d="M6 18L18 6" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          name: 'Muse',
+                          url: 'https://muse.app',
+                          bg: 'rgba(37, 99, 235, 0.1)',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path d="M4 16L8 7L12 14L16 7L20 16" stroke="#2563EB" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          name: 'Dot',
+                          url: 'https://new.computer',
+                          bg: 'rgba(100, 116, 139, 0.14)',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="12" cy="12" r="7" fill="#94A3B8" />
+                              <circle cx="12" cy="12" r="2.5" fill="#FFFFFF" />
+                            </svg>
+                          ),
+                        },
+                      ].map(tool => (
+                        <button
+                          key={tool.name}
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText('Connect to the Refeir MCP server at https://refeir.africa/mcp');
+                            showToast(
+                              `Connect ${tool.name}`,
+                              `MCP prompt copied — paste it into ${tool.name} to connect.`,
+                              'INFO'
+                            );
+                            window.open(tool.url, '_blank', 'noopener,noreferrer');
+                          }}
+                          style={{
+                            position: 'relative',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.75rem',
+                            padding: '0.85rem 0.95rem',
+                            borderRadius: '12px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-surface)',
+                            color: 'var(--rf-cream)',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            transition: 'border-color 140ms ease, background-color 140ms ease',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              borderRadius: '8px',
+                              background: tool.bg,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {tool.icon}
+                          </span>
+                          <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>{tool.name}</span>
+                          <ArrowUpRight
+                            size={14}
+                            style={{
+                              position: 'absolute',
+                              top: '0.55rem',
+                              right: '0.55rem',
+                              color: 'var(--rf-slate-400)',
+                            }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : activeSection === 'CONNECTED_SERVICES' ? (
