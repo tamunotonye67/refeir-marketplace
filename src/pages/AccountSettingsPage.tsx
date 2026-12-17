@@ -2712,6 +2712,18 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         title: 'Communications from Refeir',
                         items: [
                           { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
+                          { id: 'comm_marketing', label: 'Marketing — Product news, offers and Refeir updates' },
+                          { id: 'comm_profile_suggestions', label: 'Profile suggestions — Ideas to strengthen your profile and visibility' },
+                          { id: 'comm_newsletter', label: 'Newsletter — The latest Refeir stories, features and events' },
+                          { id: 'comm_feed', label: 'Feed notifications — Activity on posts, followers and community' },
+                          { id: 'comm_challenges', label: 'Challenge emails — New challenges and hackathon updates' },
+                          { id: 'comm_availability', label: 'Availability reminders — Prompts to keep your availability current' },
+                          { id: 'comm_support', label: 'Support — Direct replies from the Refeir support team' },
+                          {
+                            id: 'pause_optional_emails',
+                            label: 'Pause all optional emails (Transactional and security messages will still deliver)',
+                            defaultUnchecked: true,
+                          },
                         ],
                       },
                     ].map((section, idx, arr) => (
@@ -2760,7 +2772,15 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
                           {section.items.map(item => {
                             const isDisabled = 'disabled' in item && Boolean(item.disabled);
-                            const isChecked = isDisabled ? true : emailUpdateChecks[item.id] !== false;
+                            const isDefaultUnchecked = 'defaultUnchecked' in item && Boolean(item.defaultUnchecked);
+                            const isPaused = Boolean(emailUpdateChecks['pause_optional_emails']) && section.title === 'Communications from Refeir' && item.id !== 'pause_optional_emails';
+                            const isChecked = isDisabled
+                              ? true
+                              : isDefaultUnchecked
+                                ? Boolean(emailUpdateChecks[item.id])
+                                : isPaused
+                                  ? false
+                                  : emailUpdateChecks[item.id] !== false;
                             return (
                               <label
                                 key={item.id}
@@ -2770,20 +2790,20 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                                   gap: '0.6rem',
                                   fontSize: '0.88rem',
                                   fontWeight: 600,
-                                  color: isDisabled ? 'var(--rf-slate-400)' : 'var(--rf-cream)',
-                                  cursor: isDisabled ? 'not-allowed' : 'pointer',
-                                  opacity: isDisabled ? 0.72 : 1,
+                                  color: isDisabled || isPaused ? 'var(--rf-slate-400)' : 'var(--rf-cream)',
+                                  cursor: isDisabled || isPaused ? 'not-allowed' : 'pointer',
+                                  opacity: isDisabled || isPaused ? 0.72 : 1,
                                 }}
                               >
                                 <input
                                   type="checkbox"
                                   checked={isChecked}
-                                  disabled={isDisabled}
+                                  disabled={isDisabled || isPaused}
                                   onChange={e => {
-                                    if (isDisabled) return;
+                                    if (isDisabled || isPaused) return;
                                     setEmailUpdateChecks(prev => ({ ...prev, [item.id]: e.target.checked }));
                                   }}
-                                  style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: isDisabled ? 'not-allowed' : 'pointer', flexShrink: 0 }}
+                                  style={{ width: '17px', height: '17px', accentColor: '#108a00', cursor: isDisabled || isPaused ? 'not-allowed' : 'pointer', flexShrink: 0 }}
                                 />
                                 <span>{item.label}</span>
                               </label>
@@ -2792,6 +2812,39 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         </div>
                       </div>
                     ))}
+
+                    <div
+                      style={{
+                        borderTop: '1px solid var(--rf-navy-border)',
+                        paddingTop: '1.25rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1rem',
+                      }}
+                    >
+                      <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
+                        Refeir will only communicate via a <span style={{ textDecoration: 'underline' }}>refeir.africa</span> email domain or directly through the Refeir platform. We will never reach out via Telegram, WhatsApp, or similar messaging apps. If you&apos;re ever unsure about the legitimacy of a message, please contact{' '}
+                        <a href="mailto:hello@refeir.africa" style={{ color: 'var(--rf-cream)', textDecoration: 'underline' }}>
+                          hello@refeir.africa
+                        </a>{' '}
+                        to verify.
+                      </p>
+
+                      <div>
+                        <button
+                          type="button"
+                          className="rf-btn rf-btn-primary"
+                          onClick={() => {
+                            try {
+                              localStorage.setItem('refeir_email_update_prefs_v1', JSON.stringify(emailUpdateChecks));
+                            } catch {}
+                            showToast('Preferences Saved', 'Your email update preferences have been updated.', 'SUCCESS');
+                          }}
+                        >
+                          Save preferences
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
