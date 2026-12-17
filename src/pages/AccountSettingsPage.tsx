@@ -118,7 +118,18 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   });
   const [emailUpdateRecruitingScope, setEmailUpdateRecruitingScope] = useState('Only jobs I post');
   const [emailUpdateContractsScope, setEmailUpdateContractsScope] = useState('Only talents I hire');
-  const [emailUpdateChecks, setEmailUpdateChecks] = useState<Record<string, boolean>>({});
+  const [emailUpdateChecks, setEmailUpdateChecks] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem('refeir_email_update_prefs_v1');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return {};
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('refeir_email_update_prefs_v1', JSON.stringify(emailUpdateChecks));
+    } catch {}
+  }, [emailUpdateChecks]);
   const [memberSearch, setMemberSearch] = useState('');
   const [memberTeamFilter, setMemberTeamFilter] = useState('All teams');
   const [memberTeamSearch, setMemberTeamSearch] = useState('');
@@ -3062,22 +3073,6 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         </a>{' '}
                         to verify.
                       </p>
-
-                      <div>
-                        <button
-                          type="button"
-                          className="rf-btn rf-btn-primary"
-                          style={{ borderRadius: '9999px', padding: '0.62rem 1.35rem', fontWeight: 600 }}
-                          onClick={() => {
-                            try {
-                              localStorage.setItem('refeir_email_update_prefs_v1', JSON.stringify(emailUpdateChecks));
-                            } catch {}
-                            showToast('Preferences Saved', 'Your email update preferences have been updated.', 'SUCCESS');
-                          }}
-                        >
-                          Save preferences
-                        </button>
-                      </div>
                     </div>
                   </div>
                 )}
