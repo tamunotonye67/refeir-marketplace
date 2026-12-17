@@ -469,7 +469,12 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 Payments
               </button>
 
-              <div className="rf-ev-nav-item" onClick={e => e.stopPropagation()}>
+              <div
+                className="rf-ev-nav-item"
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => setOpenDropdown('PARTNERSHIPS')}
+                onMouseLeave={() => setOpenDropdown(prev => (prev === 'PARTNERSHIPS' ? null : prev))}
+              >
                 <button
                   type="button"
                   className={`rf-ev-nav-link ${openDropdown === 'PARTNERSHIPS' ? 'is-open' : ''}`}
@@ -478,7 +483,6 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                   }
                 >
                   <span>Partnerships</span>
-                  <ChevronDown size={14} />
                 </button>
                 {openDropdown === 'PARTNERSHIPS' && (
                   <div className="rf-ev-dropdown">
@@ -512,14 +516,18 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 )}
               </div>
 
-              <div className="rf-ev-nav-item" onClick={e => e.stopPropagation()}>
+              <div
+                className="rf-ev-nav-item"
+                onClick={e => e.stopPropagation()}
+                onMouseEnter={() => setOpenDropdown('LABS')}
+                onMouseLeave={() => setOpenDropdown(prev => (prev === 'LABS' ? null : prev))}
+              >
                 <button
                   type="button"
                   className={`rf-ev-nav-link ${openDropdown === 'LABS' ? 'is-open' : ''}`}
                   onClick={() => setOpenDropdown(prev => (prev === 'LABS' ? null : 'LABS'))}
                 >
                   <span>Refeir Colab</span>
-                  <ChevronDown size={14} />
                 </button>
                 {openDropdown === 'LABS' && (
                   <div className="rf-ev-dropdown">

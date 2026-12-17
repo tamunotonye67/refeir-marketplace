@@ -75,11 +75,11 @@
   appearance: none;
   background: none;
   border: none;
-  padding: 0.35rem 0.25rem;
+  padding: 0.4rem 0.25rem;
   font-family: var(--rf-font-sans);
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -104,7 +104,7 @@
 /* Dropdown Popover */
 .rf-ev-dropdown {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 10px);
   left: -14px;
   width: min(calc(100vw - 32px), 258px);
   background: #FFFFFF;
@@ -114,6 +114,15 @@
   box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.05);
   z-index: 80;
   animation: rfFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-ev-dropdown::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 0;
+  right: 0;
+  height: 14px;
 }
 
 .rf-ev-dropdown::before {
