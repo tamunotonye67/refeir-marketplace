@@ -220,7 +220,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         }
       } else if (v.typeMismatch && target instanceof HTMLInputElement && target.type === 'email') {
         message = 'That does not look like a valid email address.';
-      } else if (v.tooShort) {
+      } else if (
+        v.tooShort &&
+        (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
+      ) {
         message = `Please enter at least ${target.minLength} characters.`;
       }
 
