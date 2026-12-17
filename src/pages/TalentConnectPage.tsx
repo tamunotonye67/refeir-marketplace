@@ -1916,7 +1916,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     (!importedPortfolioUrl || portfolioImportFailed);
 
   return (
-    <div className="rf-cn">
+    <>
       {showPortfolioAlert && (
         <div className="rf-cn-portfolio-alert" role="status">
           <div className="rf-cn-portfolio-alert-copy">
@@ -1947,6 +1947,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
           </div>
         </div>
       )}
+      <div className="rf-cn">
       <div className="rf-cn-layout">
         {/* Main Feed Column */}
         <div className="rf-cn-main">
@@ -4480,6 +4481,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };
