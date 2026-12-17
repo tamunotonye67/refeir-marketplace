@@ -385,21 +385,11 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
   const [entryUrl, setEntryUrl] = useState('');
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [countdown, setCountdown] = useState(() => {
-    const targetMs = Date.now() + (16 * 86400 + 11 * 3600 + 24 * 60 + 45) * 1000;
-    return { targetMs, days: 16, hours: 11, minutes: 24, seconds: 45 };
-  });
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setCountdown(prev => {
-        const diff = Math.max(0, Math.floor((prev.targetMs - Date.now()) / 1000));
-        const days = Math.floor(diff / 86400);
-        const hours = Math.floor((diff % 86400) / 3600);
-        const minutes = Math.floor((diff % 3600) / 60);
-        const seconds = diff % 60;
-        return { ...prev, days, hours, minutes, seconds };
-      });
+      setNowMs(Date.now());
     }, 1000);
     return () => window.clearInterval(timer);
   }, []);
@@ -562,11 +552,107 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
     );
   }, [filterMode, searchQuery]);
 
+  const mostRecentOngoing = useMemo(() => {
+    const year = currentDate.getFullYear();
+    const monthIndex = currentDate.getMonth();
+    const dayOfMonth = currentDate.getDate();
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+    const monthlySchedule = [
+      {
+        startDay: 1,
+        endDay: 8,
+        eyebrow: 'R I V E',
+        accentWord: 'REALM',
+        mainWord: 'CHALLENGE',
+        event: FEATURED_EVENT,
+      },
+      {
+        startDay: 8,
+        endDay: 10,
+        eyebrow: 'R I V E',
+        accentWord: 'REALM',
+        mainWord: 'CHALLENGE',
+        event: FEATURED_EVENT,
+      },
+      {
+        startDay: 10,
+        endDay: 15,
+        eyebrow: 'S Q U A R E S P A C E',
+        accentWord: 'FUTURE',
+        mainWord: 'CHALLENGE',
+        event: PAST_EVENTS[0],
+      },
+      {
+        startDay: 15,
+        endDay: 22,
+        eyebrow: 'F I G M A',
+        accentWord: 'WEAVE',
+        mainWord: 'CHALLENGE',
+        event: PAST_EVENTS[1],
+      },
+      {
+        startDay: 22,
+        endDay: 24,
+        eyebrow: 'C A P C U T',
+        accentWord: 'SEEDANCE',
+        mainWord: 'CHALLENGE',
+        event: PAST_EVENTS[2],
+      },
+      {
+        startDay: 24,
+        endDay: 26,
+        eyebrow: 'R I V E',
+        accentWord: 'REALM',
+        mainWord: 'CHALLENGE',
+        event: FEATURED_EVENT,
+      },
+      {
+        startDay: 26,
+        endDay: daysInMonth,
+        eyebrow: 'R E F E I R',
+        accentWord: 'COLAB',
+        mainWord: 'CHALLENGE',
+        event: PAST_EVENTS[17] ?? FEATURED_EVENT,
+      },
+    ];
+
+    let active = monthlySchedule[0];
+    for (const item of monthlySchedule) {
+      if (dayOfMonth >= item.startDay) {
+        active = item;
+      }
+    }
+
+    const endDayClamped = Math.min(active.endDay, daysInMonth);
+    const targetMs = new Date(year, monthIndex, endDayClamped, 23, 59, 59).getTime();
+
+    return {
+      ...active,
+      targetMs,
+      liveEvent: {
+        ...active.event,
+        status: 'LIVE' as const,
+        dateLabel: `Live · Ends ${currentDate.toLocaleString('en-US', { month: 'short' })} ${endDayClamped}`,
+      },
+    };
+  }, [currentDate]);
+
+  const countdown = useMemo(() => {
+    const diff = Math.max(0, Math.floor((mostRecentOngoing.targetMs - nowMs) / 1000));
+    return {
+      days: Math.floor(diff / 86400),
+      hours: Math.floor((diff % 86400) / 3600),
+      minutes: Math.floor((diff % 3600) / 60),
+      seconds: diff % 60,
+    };
+  }, [mostRecentOngoing.targetMs, nowMs]);
+
   const showFeatured =
     filterMode !== 'PAST' &&
     (!searchQuery.trim() ||
-      FEATURED_EVENT.title.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
-      FEATURED_EVENT.brand.toLowerCase().includes(searchQuery.trim().toLowerCase()));
+      mostRecentOngoing.liveEvent.title.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+      mostRecentOngoing.liveEvent.brand.toLowerCase().includes(searchQuery.trim().toLowerCase()));
 
   const handleJoinCommunity = () => {
     if (currentUser) {
@@ -1002,9 +1088,9 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                   className="rf-ev-featured-card"
                   role="button"
                   tabIndex={0}
-                  onClick={() => openChallengeInConnect(FEATURED_EVENT)}
+                  onClick={() => openChallengeInConnect(mostRecentOngoing.liveEvent)}
                   onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') openChallengeInConnect(FEATURED_EVENT);
+                    if (e.key === 'Enter' || e.key === ' ') openChallengeInConnect(mostRecentOngoing.liveEvent);
                   }}
                 >
                   <div className="rf-ev-countdown" aria-label="Time remaining">
@@ -1028,9 +1114,9 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                       <span className="rf-ev-countdown-lbl">Sec</span>
                     </div>
                   </div>
-                  <div className="rf-ev-featured-eyebrow">{FEATURED_EVENT.brand}</div>
-                  <div className="rf-ev-featured-amber">REALM</div>
-                  <div className="rf-ev-featured-main">CHALLENGE</div>
+                  <div className="rf-ev-featured-eyebrow">{mostRecentOngoing.eyebrow}</div>
+                  <div className="rf-ev-featured-amber">{mostRecentOngoing.accentWord}</div>
+                  <div className="rf-ev-featured-main">{mostRecentOngoing.mainWord}</div>
                   <div className="rf-ev-powered">
                     <span>Powered by</span>
                     <RefeirLogo isLight={true} size="sm" className="rf-ev-powered-logo" />
@@ -1038,12 +1124,12 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 </div>
 
                 <div className="rf-ev-featured-meta">
-                  <h3 className="rf-ev-featured-title">{FEATURED_EVENT.title}</h3>
+                  <h3 className="rf-ev-featured-title">{mostRecentOngoing.liveEvent.title}</h3>
                   <p className="rf-ev-featured-sub">Join to submit</p>
                   <button
                     type="button"
                     className="rf-ev-featured-link"
-                    onClick={() => openChallengeInConnect(FEATURED_EVENT)}
+                    onClick={() => openChallengeInConnect(mostRecentOngoing.liveEvent)}
                   >
                     <span>Join the challenge</span>
                     <span aria-hidden="true">›</span>
