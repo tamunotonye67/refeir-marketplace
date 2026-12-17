@@ -796,27 +796,32 @@ export const Top100Page: React.FC<Top100PageProps> = ({
 
             <div className="rf-t100-prizes-item">
               <div className="rf-t100-prizes-visual" aria-hidden="true">
-                <svg width="64" height="44" viewBox="0 0 64 44" fill="none">
-                  {/* Kraft Merch Box */}
-                  <rect x="5" y="7" width="16" height="14" rx="2" fill="#E6C9A8" stroke="#C49A6C" strokeWidth="1.2" />
-                  <path d="M5 11H21" stroke="#C49A6C" strokeWidth="1.1" />
-                  <rect x="9" y="13" width="8" height="5" rx="1" fill="#1E293B" />
-                  {/* Cap & Mug */}
-                  <circle cx="30" cy="14" r="5" fill="#1E293B" />
-                  <path d="M25 14C25 11.5 27.5 10 30 10C32.5 10 35 11.5 35 14H25Z" fill="#334155" />
-                  <rect x="40" y="7" width="14" height="16" rx="2.5" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
-                  <path d="M54 11H56.5C57.9 11 59 12.1 59 13.5V16.5C59 17.9 57.9 19 56.5 19H54" stroke="#CBD5E1" strokeWidth="1.3" />
-                  <path d="M40 20H54V22.5C54 23.3 53.3 24 52.5 24H41.5C40.7 24 40 23.3 40 22.5V20Z" fill="#D9B38C" />
-                  <circle cx="47" cy="14" r="2" fill="#2E7D32" />
-                  {/* Totes & Notebook */}
-                  <rect x="9" y="28" width="9" height="11" rx="1.5" fill="#0F172A" />
-                  <path d="M11.5 28V25.8C11.5 24.8 12.4 24 13.5 24C14.6 24 15.5 24.8 15.5 25.8V28" stroke="#0F172A" strokeWidth="1.2" />
-                  <rect x="21" y="28" width="9" height="11" rx="1.5" fill="#1E293B" />
-                  <path d="M23.5 28V25.8C23.5 24.8 24.4 24 25.5 24C26.6 24 27.5 24.8 27.5 25.8V28" stroke="#1E293B" strokeWidth="1.2" />
-                  <rect x="34" y="28" width="16" height="11" rx="1.8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+                <svg width="52" height="44" viewBox="0 0 52 44" fill="none">
+                  {/* Treasure chest lid */}
+                  <path
+                    d="M8 17C8 10.9249 12.9249 6 19 6H33C39.0751 6 44 10.9249 44 17V20H8V17Z"
+                    fill="#92400E"
+                    stroke="#78350F"
+                    strokeWidth="1.4"
+                  />
+                  {/* Wood grain & gold bands on lid */}
+                  <path d="M16 6.2V20M36 6.2V20" stroke="#FBBF24" strokeWidth="2.4" />
+                  <path d="M8 15H44" stroke="#B45309" strokeWidth="1.1" />
+                  {/* Chest base */}
+                  <rect x="8" y="20" width="36" height="18" rx="3" fill="#B45309" stroke="#78350F" strokeWidth="1.4" />
+                  {/* Gold trim bands on base */}
+                  <path d="M16 20V38M36 20V38" stroke="#F59E0B" strokeWidth="2.4" />
+                  <rect x="8" y="19" width="36" height="3.2" rx="1" fill="#FBBF24" />
+                  {/* Center gold lock plate */}
+                  <rect x="21.5" y="17" width="9" height="10" rx="2.2" fill="#FDE047" stroke="#D97706" strokeWidth="1.3" />
+                  <circle cx="26" cy="21.5" r="1.4" fill="#78350F" />
+                  <path d="M26 22.5V24.6" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" />
+                  {/* Emerald & gold coins accent */}
+                  <circle cx="20.5" cy="12" r="2.2" fill="#22C55E" />
+                  <circle cx="31.5" cy="12" r="2.2" fill="#FDE047" />
                 </svg>
               </div>
-              <div className="rf-t100-prizes-name">Refeir Merch Box</div>
+              <div className="rf-t100-prizes-name">Refeir Treasure Box</div>
               <div className="rf-t100-prizes-count">2 prizes</div>
             </div>
           </div>
