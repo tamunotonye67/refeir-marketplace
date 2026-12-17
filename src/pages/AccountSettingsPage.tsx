@@ -46,7 +46,12 @@ import {
   ChevronUp,
   MoreHorizontal,
   Search,
-  SlidersHorizontal
+  SlidersHorizontal,
+  HelpCircle,
+  Code2,
+  CreditCard,
+  Users,
+  BadgeCheck,
 } from 'lucide-react';
 
 interface AccountSettingsPageProps {
@@ -64,10 +69,10 @@ interface TeamMemberRecord {
   roleSummary?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'REFEIR_MCP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
-  const { currentUser, updateProfile } = useAuth();
+  const { currentUser, updateProfile, logout } = useAuth();
   const { getUserWallet, setDefaultPayoutMethod, deletePayoutMethod } = useMarketplace();
   const { showToast, addAppNotification } = useNotification();
 
@@ -1701,27 +1706,63 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     );
   }
 
-  const settingsNavItems: { label: string; section?: SettingsSection; path?: string }[] = [
-    { label: 'My info', section: 'MY_INFO' },
+  type SidebarNavItem = {
+    label: string;
+    icon: React.ElementType;
+    section?: SettingsSection;
+    path?: string;
+    action?: () => void;
+  };
+
+  const settingsNavGroups: { group: string; items: SidebarNavItem[] }[] = [
     {
-      label: isTalent
-        ? 'Get Paid & Payouts'
-        : isScout
-          ? 'Payouts & Commissions'
-          : isAgency
-            ? 'Billing & Payouts'
-            : 'Billing & Payments',
-      section: 'BILLING',
+      group: 'GLOBAL',
+      items: [
+        { label: 'My info', icon: User, section: 'MY_INFO' },
+        { label: 'Password & Security', icon: Lock, section: 'PASSWORD_SECURITY' },
+        { label: 'Notification Settings', icon: Mail, section: 'NOTIFICATION_SETTINGS' },
+        { label: 'Membership', icon: CreditCard, section: 'MEMBERSHIP' },
+        { label: 'Refeir MCP', icon: Code2, section: 'REFEIR_MCP' },
+        { label: 'Connected Services', icon: Globe, section: 'CONNECTED_SERVICES' },
+      ],
     },
-    { label: 'Password & Security', section: 'PASSWORD_SECURITY' },
-    ...(isClient || isAgency ? [{ label: 'Teams & Members', section: 'TEAMS' as SettingsSection }] : []),
-    { label: 'Membership', section: 'MEMBERSHIP' },
-    ...(isTalent ? [{ label: 'Profile Settings', path: '/profile-settings' }] : []),
-    { label: 'My Referrals', path: isClient ? '/client-referrals' : '/scout-links' },
-    { label: 'Identity Verification', section: 'IDENTITY_VERIFICATION' },
-    { label: 'Notification Settings', section: 'NOTIFICATION_SETTINGS' },
-    { label: 'Tax Information', section: 'TAX_INFO' },
-    { label: 'Connected Services', section: 'CONNECTED_SERVICES' },
+    {
+      group: 'WORKSPACE',
+      items: [
+        {
+          label: isTalent
+            ? 'Get Paid & Payouts'
+            : isScout
+              ? 'Payouts & Commissions'
+              : isAgency
+                ? 'Billing & Payouts'
+                : 'Billing & Payments',
+          icon: CreditCard,
+          section: 'BILLING',
+        },
+        ...(isClient || isAgency
+          ? [{ label: 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection }]
+          : []),
+        ...(isTalent ? [{ label: 'Profile Settings', icon: SlidersHorizontal, path: '/profile-settings' }] : []),
+        { label: 'My Referrals', icon: Star, path: isClient ? '/client-referrals' : '/scout-links' },
+        { label: 'Identity Verification', icon: BadgeCheck, section: 'IDENTITY_VERIFICATION' },
+        { label: 'Tax Information', icon: FileText, section: 'TAX_INFO' },
+      ],
+    },
+    {
+      group: 'OTHER',
+      items: [
+        { label: 'Help', icon: HelpCircle, path: '/help' },
+        {
+          label: 'Log out',
+          icon: LogOut,
+          action: async () => {
+            await logout();
+            onNavigate('/');
+          },
+        },
+      ],
+    },
   ];
 
     const fullName = `${personalForm.first_name} ${personalForm.last_name}`.trim() || 'Taylor Tamunotonye';
@@ -1783,47 +1824,94 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
             <nav
               aria-label="Settings sections"
               style={{
-                flex: '0 0 210px',
+                flex: '0 0 230px',
                 maxWidth: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                borderLeft: '1px solid var(--rf-navy-border)',
+                gap: '1.25rem',
               }}
             >
-              {settingsNavItems.map(item => {
-                const isActive = item.section === activeSection;
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => {
-                      if (item.path) {
-                        onNavigate(item.path);
-                      } else if (item.section) {
-                        setActiveSection(item.section);
-                      }
-                    }}
+              {settingsNavGroups.map(group => (
+                <div key={group.group} style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                  <div
                     style={{
-                      border: 0,
-                      borderLeft: isActive ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
-                      marginLeft: '-1.5px',
-                      background: 'transparent',
-                      color: isActive ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
-                      fontFamily: 'inherit',
-                      fontSize: '0.9rem',
-                      fontWeight: isActive ? 600 : 500,
-                      textAlign: 'left',
-                      padding: '0.58rem 0 0.58rem 1rem',
-                      cursor: 'pointer',
+                      fontSize: '0.7rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.07em',
+                      textTransform: 'uppercase',
+                      color: 'var(--rf-slate-400)',
+                      padding: '0 0.75rem 0.25rem',
                     }}
                   >
-                    {item.label}
-                  </button>
-                );
-              })}
+                    {group.group}
+                  </div>
+                  {group.items.map(item => {
+                    const Icon = item.icon;
+                    const isActive = item.section === activeSection;
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          if (item.action) {
+                            item.action();
+                          } else if (item.path) {
+                            onNavigate(item.path);
+                          } else if (item.section) {
+                            setActiveSection(item.section);
+                          }
+                        }}
+                        style={{
+                          border: 0,
+                          borderRadius: '10px',
+                          background: isActive ? 'rgba(148, 163, 184, 0.14)' : 'transparent',
+                          color: isActive ? 'var(--rf-cream)' : 'var(--rf-slate-300)',
+                          fontFamily: 'inherit',
+                          fontSize: '0.9rem',
+                          fontWeight: isActive ? 600 : 500,
+                          textAlign: 'left',
+                          padding: '0.58rem 0.75rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.7rem',
+                          transition: 'background-color 140ms ease, color 140ms ease',
+                        }}
+                      >
+                        <Icon size={17} strokeWidth={1.75} />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
 
-            {activeSection === 'CONNECTED_SERVICES' ? (
+            {activeSection === 'REFEIR_MCP' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Refeir MCP
+                </h2>
+                <div
+                  style={{
+                    borderRadius: '12px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-surface)',
+                    padding: '1.5rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.6rem',
+                  }}
+                >
+                  <div style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Model Context Protocol (MCP) Integration
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
+                    Connect your AI tools and coding assistants directly to your Refeir workspace. Configuration details coming next.
+                  </p>
+                </div>
+              </div>
+            ) : activeSection === 'CONNECTED_SERVICES' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                   Connected services

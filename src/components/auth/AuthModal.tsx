@@ -80,7 +80,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onSuccess,
   onNavigate,
 }) => {
-  const { login, signup, loginWithSocial } = useAuth();
+  const { login, signup, loginWithSocial, geoLocation } = useAuth();
+  const isNonAfricaIp = Boolean(geoLocation && !geoLocation.isAfrica);
 
   const [mode, setMode] = useState<'LOGIN' | 'SIGNUP'>(initialMode);
   const [signupStep, setSignupStep] = useState<'ROLE' | 'FORM'>('ROLE');
@@ -107,6 +108,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [loadingSocial, setLoadingSocial] = useState<SocialAuthProvider | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
+
+  useEffect(() => {
+    if (!geoLocation) return;
+    if (!geoLocation.isAfrica) {
+      if (isAfricaRestrictedRole(selectedRole)) {
+        setSelectedRole('CLIENT');
+      }
+      if (geoLocation.countryName) {
+        const match = GLOBAL_COUNTRIES.find(
+          c => c.name.toLowerCase() === geoLocation.countryName.toLowerCase() || c.code === geoLocation.countryCode
+        );
+        if (match) setCountry(match.name);
+      }
+    } else if (geoLocation.countryName) {
+      const match = AFRICAN_REGISTRATION_COUNTRIES.find(
+        c => c.name.toLowerCase() === geoLocation.countryName.toLowerCase() || c.code === geoLocation.countryCode
+      );
+      if (match) setCountry(match.name);
+    }
+  }, [geoLocation, selectedRole]);
 
   useEffect(() => {
     if (isOpen) {
@@ -476,15 +497,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="rf-uw-role-grid" role="radiogroup" aria-label="Account type">
               {ROLE_OPTIONS.map(opt => {
                 const Icon = opt.icon;
-                const isSelected = selectedRole === opt.role;
+                const isLocked = isNonAfricaIp && isAfricaRestrictedRole(opt.role);
+                const isSelected = selectedRole === opt.role && !isLocked;
                 return (
                   <button
                     key={opt.role}
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
+                    disabled={isLocked}
                     className={`rf-uw-role-card${isSelected ? ' is-selected' : ''}`}
-                    onClick={() => setSelectedRole(opt.role)}
+                    style={isLocked ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+                    onClick={() => {
+                      if (!isLocked) setSelectedRole(opt.role);
+                    }}
                   >
                     <div className="rf-uw-role-card-top">
                       <span className="rf-uw-role-icon">
@@ -495,10 +521,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </span>
                     </div>
                     <div className="rf-uw-role-card-title">{opt.title}</div>
+                    {isLocked && (
+                      <div style={{ fontSize: '0.72rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem' }}>
+                        Africa only
+                      </div>
+                    )}
                   </button>
                 );
               })}
             </div>
+
+            {isNonAfricaIp && geoLocation?.countryName && (
+              <p style={{ margin: '0.75rem 0 0', fontSize: '0.78rem', color: 'var(--rf-slate-400)', textAlign: 'center' }}>
+                Detected location: <strong>{geoLocation.countryName}</strong>. Talent, Scout, and Agency accounts are open to Africa only; Clients can register from anywhere.
+              </p>
+            )}
 
             <button
               type="button"

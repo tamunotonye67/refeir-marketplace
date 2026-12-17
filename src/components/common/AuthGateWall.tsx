@@ -60,7 +60,8 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   onSuccess,
   onClose,
 }) => {
-  const { login, signup, loginWithSocial, checkEmailAuthProvider } = useAuth();
+  const { login, signup, loginWithSocial, checkEmailAuthProvider, geoLocation } = useAuth();
+  const isNonAfricaIp = Boolean(geoLocation && !geoLocation.isAfrica);
 
   const [activeTab, setActiveTab] = useState<'LOGIN' | 'SIGNUP'>(
     talentToHire ? 'SIGNUP' : initialTab
@@ -78,6 +79,26 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   const [dialCode, setDialCode] = useState('+234');
   const [role, setRole] = useState<'SCOUT' | 'TALENT' | 'AGENCY' | 'CLIENT'>(initialRole);
   const [country, setCountry] = useState('Nigeria');
+
+  React.useEffect(() => {
+    if (!geoLocation) return;
+    if (!geoLocation.isAfrica) {
+      if (isAfricaRestrictedRole(role)) {
+        setRole('CLIENT');
+      }
+      if (geoLocation.countryName) {
+        const match = GLOBAL_COUNTRIES.find(
+          c => c.name.toLowerCase() === geoLocation.countryName.toLowerCase() || c.code === geoLocation.countryCode
+        );
+        if (match) setCountry(match.name);
+      }
+    } else if (geoLocation.countryName) {
+      const match = AFRICAN_REGISTRATION_COUNTRIES.find(
+        c => c.name.toLowerCase() === geoLocation.countryName.toLowerCase() || c.code === geoLocation.countryCode
+      );
+      if (match) setCountry(match.name);
+    }
+  }, [geoLocation, role]);
   const [submitting, setSubmitting] = useState(false);
   const [pendingSocialLogin, setPendingSocialLogin] = useState<{
     provider: SocialAuthProvider;
@@ -781,8 +802,11 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
 
               <button
                 type="button"
+                disabled={isNonAfricaIp}
                 className="rf-min-role-card"
+                style={isNonAfricaIp ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
                 onClick={() => {
+                  if (isNonAfricaIp) return;
                   setRole('TALENT');
                   setSignupStep('FORM');
                 }}
@@ -794,13 +818,18 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                   <span>I&apos;m a freelancer</span>
                   <ArrowRight size={16} />
                 </span>
-                <p className="rf-min-role-desc">Find jobs &amp; get paid directly</p>
+                <p className="rf-min-role-desc">
+                  {isNonAfricaIp ? 'Available in Africa only' : 'Find jobs & get paid directly'}
+                </p>
               </button>
 
               <button
                 type="button"
+                disabled={isNonAfricaIp}
                 className="rf-min-role-card"
+                style={isNonAfricaIp ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
                 onClick={() => {
+                  if (isNonAfricaIp) return;
                   setRole('AGENCY');
                   setSignupStep('FORM');
                 }}
@@ -812,13 +841,18 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                   <span>I&apos;m an agency</span>
                   <ArrowRight size={16} />
                 </span>
-                <p className="rf-min-role-desc">Pitch teams &amp; manage client projects</p>
+                <p className="rf-min-role-desc">
+                  {isNonAfricaIp ? 'Available in Africa only' : 'Pitch teams & manage client projects'}
+                </p>
               </button>
 
               <button
                 type="button"
+                disabled={isNonAfricaIp}
                 className="rf-min-role-card"
+                style={isNonAfricaIp ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
                 onClick={() => {
+                  if (isNonAfricaIp) return;
                   setRole('SCOUT');
                   setSignupStep('FORM');
                 }}
@@ -830,9 +864,17 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                   <span>I&apos;m a scout</span>
                   <ArrowRight size={16} />
                 </span>
-                <p className="rf-min-role-desc">Refer vetted talent &amp; earn 10%</p>
+                <p className="rf-min-role-desc">
+                  {isNonAfricaIp ? 'Available in Africa only' : 'Refer vetted talent & earn 10%'}
+                </p>
               </button>
             </div>
+
+            {isNonAfricaIp && geoLocation?.countryName && (
+              <p style={{ margin: '0.25rem 0 0.75rem', fontSize: '0.82rem', color: '#64748b', textAlign: 'center' }}>
+                Detected location: <strong>{geoLocation.countryName}</strong>. Talent, Scout, and Agency roles are restricted to Africa; Clients can join from anywhere.
+              </p>
+            )}
 
             <div style={{ fontSize: '0.9rem', color: '#475569' }}>
               Already have an account?{' '}

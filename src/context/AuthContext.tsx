@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole, VerificationStatus } from '../types';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { isAfricanCountry, isAfricaRestrictedRole } from '../data/countries';
+import { detectVisitorLocation, IpGeoResult } from '../utils/ipGeolocation';
 
 const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=400&q=80';
 
@@ -12,6 +13,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   authError: string | null;
+  geoLocation: IpGeoResult | null;
   switchRole: (role: UserRole) => void;
   login: (email: string, password?: string) => Promise<void> | void;
   loginWithSocial: (provider: SocialAuthProvider, preferredRole?: UserRole, emailHint?: string) => Promise<void>;
@@ -73,6 +75,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [geoLocation, setGeoLocation] = useState<IpGeoResult | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    detectVisitorLocation().then(res => {
+      if (mounted && res) setGeoLocation(res);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // Sync state to localStorage for offline / persistence
   useEffect(() => {
@@ -452,6 +465,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: !!currentUser,
         isLoading,
         authError,
+        geoLocation,
         switchRole,
         login,
         loginWithSocial,
