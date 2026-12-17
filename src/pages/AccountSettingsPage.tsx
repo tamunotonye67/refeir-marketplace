@@ -2930,11 +2930,6 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           { id: 'comm_challenges', label: 'Challenge emails — New challenges and hackathon updates' },
                           { id: 'comm_availability', label: 'Availability reminders — Prompts to keep your availability current' },
                           { id: 'comm_support', label: 'Support — Direct replies from the Refeir support team' },
-                          {
-                            id: 'pause_optional_emails',
-                            label: 'Pause all optional emails (Transactional and security messages will still deliver)',
-                            defaultUnchecked: true,
-                          },
                         ],
                       },
                     ].map((section, idx, arr) => (
@@ -3027,12 +3022,39 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     <div
                       style={{
                         borderTop: '1px solid var(--rf-navy-border)',
-                        paddingTop: '1.25rem',
+                        paddingTop: '1.35rem',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '1rem',
+                        gap: '1.25rem',
                       }}
                     >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '1rem',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            Pause all optional emails
+                          </div>
+                          <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)', marginTop: '0.15rem' }}>
+                            Transactional and security messages will still deliver.
+                          </div>
+                        </div>
+                        {renderToggle(
+                          Boolean(emailUpdateChecks['pause_optional_emails']),
+                          () =>
+                            setEmailUpdateChecks(prev => ({
+                              ...prev,
+                              pause_optional_emails: !prev['pause_optional_emails'],
+                            })),
+                          'Pause all optional emails'
+                        )}
+                      </div>
+
                       <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
                         Refeir will only communicate via a <span style={{ textDecoration: 'underline' }}>refeir.africa</span> email domain or directly through the Refeir platform. We will never reach out via Telegram, WhatsApp, or similar messaging apps. If you&apos;re ever unsure about the legitimacy of a message, please contact{' '}
                         <a href="mailto:hello@refeir.africa" style={{ color: 'var(--rf-cream)', textDecoration: 'underline' }}>
@@ -3045,6 +3067,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         <button
                           type="button"
                           className="rf-btn rf-btn-primary"
+                          style={{ borderRadius: '9999px', padding: '0.62rem 1.35rem', fontWeight: 600 }}
                           onClick={() => {
                             try {
                               localStorage.setItem('refeir_email_update_prefs_v1', JSON.stringify(emailUpdateChecks));
