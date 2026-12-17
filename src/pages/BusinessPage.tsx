@@ -52,6 +52,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
   const resultsRef = useRef<HTMLDivElement | null>(null);
+  const [resultsVisible, setResultsVisible] = useState(false);
   const [resultCounts, setResultCounts] = useState({
     teams: 0,
     projects: 0,
@@ -64,6 +65,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
+      setResultsVisible(true);
       setResultCounts({ teams: 150, projects: 320, success: 95, hours: 48 });
       return;
     }
@@ -74,13 +76,14 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
     const runCountUp = () => {
       if (started) return;
       started = true;
-      const duration = 650;
+      setResultsVisible(true);
+      const duration = 1150;
       const startTime = performance.now();
 
       const tick = (now: number) => {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
+        const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
         setResultCounts({
           teams: Math.round(150 * eased),
           projects: Math.round(320 * eased),
@@ -108,7 +111,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
     observer.observe(target);
 
@@ -340,7 +343,10 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
             </button>
           </div>
 
-          <div className="rf-bz-results-stats" ref={resultsRef}>
+          <div
+            className={`rf-bz-results-stats${resultsVisible ? ' is-visible' : ''}`}
+            ref={resultsRef}
+          >
             <div className="rf-bz-result-stat">
               <span className="rf-bz-result-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
