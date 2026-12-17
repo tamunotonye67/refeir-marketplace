@@ -9,7 +9,7 @@
   background: #FFFFFF;
   color: #0F172A;
   font-family: var(--rf-font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ── Top Navigation ─────────────────────────────────────────────────────── */
@@ -520,6 +520,78 @@
   border-width: 5px 5px 0 0;
   border-style: solid;
   border-color: #E2F932 transparent transparent transparent;
+}
+
+/* ── Sticky Right-to-Left Marquee Ticker ────────────────────────────────── */
+.rf-ev-sticky-marquee {
+  position: sticky;
+  top: 57px;
+  z-index: 55;
+  width: 100%;
+  background: #0B1210;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 3px 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  padding: 0.72rem 0;
+}
+
+.rf-ev-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: rfEvMarquee 34s linear infinite;
+  will-change: transform;
+}
+
+.rf-ev-sticky-marquee:hover .rf-ev-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes rfEvMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.rf-ev-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-right: 2rem;
+}
+
+.rf-ev-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: rgba(248, 250, 252, 0.92);
+  letter-spacing: -0.01em;
+}
+
+.rf-ev-marquee-item svg {
+  color: #D9F93D;
+  flex-shrink: 0;
+}
+
+.rf-ev-marquee-sep {
+  color: rgba(255, 255, 255, 0.28);
+  font-size: 0.75rem;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-ev-marquee-track {
+    animation: none;
+  }
 }
 
 /* ── Ongoing Split Section (Week at a glance + Featured Challenge) ──────── */

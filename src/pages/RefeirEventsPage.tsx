@@ -4,15 +4,20 @@ import {
   ArrowUp,
   ArrowUpRight,
   Award,
+  Bell,
+  BookOpen,
   Calendar,
   CheckCircle2,
   ChevronDown,
   Clock,
+  Compass,
   MapPin,
   Menu,
   Search,
+  Ticket,
   Trophy,
   Users,
+  Video,
   X,
 } from 'lucide-react';
 import { RefeirLogo } from '../components/common/RefeirLogo';
@@ -718,6 +723,60 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Sticky Right-to-Left Marquee Ticker */}
+      <div className="rf-ev-sticky-marquee" aria-label="Event highlights">
+        <div className="rf-ev-marquee-track">
+          {[0, 1].map(loopIdx => (
+            <div
+              key={loopIdx}
+              className="rf-ev-marquee-group"
+              aria-hidden={loopIdx === 1}
+            >
+              <span className="rf-ev-marquee-item">
+                <Users size={15} strokeWidth={2} />
+                <span>Group mentorship</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <BookOpen size={15} strokeWidth={2} />
+                <span>Digital products</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <Ticket size={15} strokeWidth={2} />
+                <span>Event ticketing</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <Bell size={15} strokeWidth={2} />
+                <span>Event reminders</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <Video size={15} strokeWidth={2} />
+                <span>Live conferencing</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <Award size={15} strokeWidth={2} />
+                <span>One-on-one mentorship</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <Trophy size={15} strokeWidth={2} />
+                <span>Creator challenges</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <Compass size={15} strokeWidth={2} />
+                <span>Community showcases</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <main className="rf-ev-main">
 
