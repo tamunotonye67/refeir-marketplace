@@ -565,6 +565,27 @@
   padding: 1.15rem 0;
 }
 
+.rf-ev-sticky-marquee::before,
+.rf-ev-sticky-marquee::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(48px, 9vw, 140px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rf-ev-sticky-marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, #0B1210 0%, rgba(11, 18, 16, 0.88) 45%, transparent 100%);
+}
+
+.rf-ev-sticky-marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, #0B1210 0%, rgba(11, 18, 16, 0.88) 45%, transparent 100%);
+}
+
 .rf-ev-marquee-track {
   display: flex;
   align-items: center;
