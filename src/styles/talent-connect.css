@@ -3706,14 +3706,37 @@
 /* ── Portfolio Import Warning Top Banner ────────────────────────────────── */
 .rf-cn-portfolio-alert {
   width: 100%;
-  background: #F1F5F9;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  padding: 0.85rem 1.5rem;
+  max-width: 1120px;
+  margin: 0 auto 1.15rem;
+  background: linear-gradient(135deg, #FFFDF7 0%, #FEF9EE 100%);
+  border: 1px solid rgba(217, 119, 6, 0.24);
+  border-left: 4px solid #D97706;
+  border-radius: 14px;
+  padding: 0.9rem 1.2rem;
+  box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.12);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   box-sizing: border-box;
+}
+
+.rf-cn-portfolio-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.rf-cn-portfolio-alert-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(246, 178, 26, 0.18);
+  color: #D97706;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .rf-cn-portfolio-alert-copy {

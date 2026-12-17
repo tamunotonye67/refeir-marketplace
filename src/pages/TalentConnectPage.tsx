@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -1918,11 +1919,16 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     <div className="rf-cn">
       {showPortfolioAlert && (
         <div className="rf-cn-portfolio-alert" role="status">
-          <div className="rf-cn-portfolio-alert-copy">
-            <strong>We couldn&apos;t import your portfolio</strong>
-            <span>
-              Check that the link opens a public page, then try again. You can also add your work manually.
+          <div className="rf-cn-portfolio-alert-left">
+            <span className="rf-cn-portfolio-alert-icon" aria-hidden="true">
+              <AlertCircle size={17} strokeWidth={2.2} />
             </span>
+            <div className="rf-cn-portfolio-alert-copy">
+              <strong>We couldn&apos;t import your portfolio</strong>
+              <span>
+                Check that the link opens a public page, then try again. You can also add your work manually.
+              </span>
+            </div>
           </div>
           <div className="rf-cn-portfolio-alert-actions">
             <button
