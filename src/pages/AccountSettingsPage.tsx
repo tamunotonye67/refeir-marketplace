@@ -1958,12 +1958,12 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           wordBreak: 'break-word',
                         }}
                       >
-                        Connect to the Refeir MCP server at https://refeir.africa/mcp
+                        Connect to the Refeir MCP server at https://refeir.com/mcp
                       </code>
                       <button
                         type="button"
                         onClick={() => {
-                          navigator.clipboard?.writeText('Connect to the Refeir MCP server at https://refeir.africa/mcp');
+                          navigator.clipboard?.writeText('Connect to the Refeir MCP server at https://refeir.com/mcp');
                           showToast('Copied', 'Refeir MCP prompt copied to clipboard.', 'SUCCESS');
                         }}
                         style={{
@@ -2080,7 +2080,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           key={tool.name}
                           type="button"
                           onClick={() => {
-                            navigator.clipboard?.writeText('Connect to the Refeir MCP server at https://refeir.africa/mcp');
+                            navigator.clipboard?.writeText('Connect to the Refeir MCP server at https://refeir.com/mcp');
                             showToast(
                               `Connect ${tool.name}`,
                               `MCP prompt copied — paste it into ${tool.name} to connect.`,
@@ -3067,9 +3067,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       </div>
 
                       <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
-                        Refeir will only communicate via a <span style={{ textDecoration: 'underline' }}>refeir.africa</span> email domain or directly through the Refeir platform. We will never reach out via Telegram, WhatsApp, or similar messaging apps. If you&apos;re ever unsure about the legitimacy of a message, please contact{' '}
-                        <a href="mailto:hello@refeir.africa" style={{ color: 'var(--rf-cream)', textDecoration: 'underline' }}>
-                          hello@refeir.africa
+                        Refeir will only communicate via a <span style={{ textDecoration: 'underline' }}>refeir.com</span> email domain or directly through the Refeir platform. We will never reach out via Telegram, WhatsApp, or similar messaging apps. If you&apos;re ever unsure about the legitimacy of a message, please contact{' '}
+                        <a href="mailto:hello@refeir.com" style={{ color: 'var(--rf-cream)', textDecoration: 'underline' }}>
+                          hello@refeir.com
                         </a>{' '}
                         to verify.
                       </p>
