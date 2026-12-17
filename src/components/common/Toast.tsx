@@ -9,49 +9,42 @@ export const Toast: React.FC = () => {
 
   const accentColor =
     activeToast.type === 'SUCCESS' || activeToast.type === 'REWARD'
-      ? '#16a34a'
+      ? '#2E7D32'
       : activeToast.type === 'ERROR'
-      ? '#ef4444'
+      ? '#DC2626'
       : activeToast.type === 'WARNING'
-      ? '#f59e0b'
-      : '#3b82f6';
+      ? '#D97706'
+      : '#2E7D32';
+
+  const iconBg =
+    activeToast.type === 'SUCCESS' || activeToast.type === 'REWARD'
+      ? 'rgba(46, 125, 50, 0.12)'
+      : activeToast.type === 'ERROR'
+      ? 'rgba(220, 38, 38, 0.10)'
+      : activeToast.type === 'WARNING'
+      ? 'rgba(246, 178, 26, 0.18)'
+      : 'rgba(102, 187, 42, 0.14)';
 
   const getIcon = () => {
     switch (activeToast.type) {
       case 'SUCCESS':
-        return <CheckCircle2 size={18} color="#16a34a" strokeWidth={2.3} />;
+        return <CheckCircle2 size={18} color="#2E7D32" strokeWidth={2.3} />;
       case 'ERROR':
-        return <AlertCircle size={18} color="#ef4444" strokeWidth={2.3} />;
+        return <AlertCircle size={18} color="#DC2626" strokeWidth={2.3} />;
       case 'REWARD':
-        return <Award size={18} color="#16a34a" strokeWidth={2.3} />;
+        return <Award size={18} color="#2E7D32" strokeWidth={2.3} />;
       case 'WARNING':
-        return <AlertCircle size={18} color="#f59e0b" strokeWidth={2.3} />;
+        return <AlertCircle size={18} color="#D97706" strokeWidth={2.3} />;
       default:
-        return <Info size={18} color="#3b82f6" strokeWidth={2.3} />;
+        return <Info size={18} color="#2E7D32" strokeWidth={2.3} />;
     }
   };
 
   return (
     <div
+      className="rf-toast-card rf-toast"
       style={{
-        position: 'fixed',
-        bottom: '20px',
-        right: '20px',
-        zIndex: 9999,
-        background: 'rgba(15, 23, 42, 0.94)',
-        backdropFilter: 'blur(14px)',
-        WebkitBackdropFilter: 'blur(14px)',
-        border: '1px solid rgba(255, 255, 255, 0.12)',
-        borderLeft: `4px solid ${accentColor}`,
-        borderRadius: '14px',
-        padding: '0.875rem 1rem',
-        boxShadow: '0 20px 44px -12px rgba(0, 0, 0, 0.42)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.75rem',
-        width: 'min(calc(100vw - 24px), 380px)',
-        boxSizing: 'border-box',
-        animation: 'rfFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
+        borderLeft: `4px solid ${accentColor}`
       }}
       role="alert"
     >
@@ -60,7 +53,7 @@ export const Toast: React.FC = () => {
           width: '34px',
           height: '34px',
           borderRadius: '10px',
-          background: `${accentColor}1f`,
+          background: iconBg,
           display: 'grid',
           placeItems: 'center',
           flexShrink: 0
@@ -69,44 +62,17 @@ export const Toast: React.FC = () => {
         {getIcon()}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <h4
-          style={{
-            margin: '0 0 2px',
-            fontSize: '0.875rem',
-            fontWeight: 700,
-            color: '#f8fafc',
-            lineHeight: 1.25
-          }}
-        >
+        <h4 className="rf-toast-title">
           {activeToast.title}
         </h4>
-        <p
-          style={{
-            margin: 0,
-            fontSize: '0.8125rem',
-            color: '#cbd5e1',
-            lineHeight: 1.4
-          }}
-        >
+        <p className="rf-toast-message">
           {activeToast.message}
         </p>
       </div>
       <button
         type="button"
         onClick={clearToast}
-        style={{
-          appearance: 'none',
-          background: 'rgba(255, 255, 255, 0.08)',
-          border: 'none',
-          borderRadius: '8px',
-          width: '26px',
-          height: '26px',
-          display: 'grid',
-          placeItems: 'center',
-          color: '#94a3b8',
-          cursor: 'pointer',
-          flexShrink: 0
-        }}
+        className="rf-toast-close"
         aria-label="Close notification"
       >
         <X size={14} />

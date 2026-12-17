@@ -180,7 +180,143 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   useEffect(() => {
-    let lastHandledTick = 0;
+    let lastFocusTick = 0;
+    const activeFieldErrors = new WeakMap<
+      HTMLElement,
+      { borderTarget: HTMLElement; errorEl: HTMLElement; textEl: HTMLElement }
+    >();
+
+    const getFriendlyValidationMessage = (
+      target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    ) => {
+      const v = target.validity;
+      const labelText =
+        target.getAttribute('aria-label') ||
+        target.getAttribute('placeholder') ||
+        'this field';
+
+      if (v.valueMissing) {
+        if (target instanceof HTMLInputElement && target.type === 'email') {
+          return 'Please enter your email address.';
+        }
+        if (target instanceof HTMLInputElement && target.type === 'password') {
+          return 'Please enter your password.';
+        }
+        if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+          return 'Please check this box to continue.';
+        }
+        return `Please fill out ${labelText.toLowerCase().includes('enter') ? 'this field' : labelText}.`;
+      }
+      if (v.typeMismatch && target instanceof HTMLInputElement && target.type === 'email') {
+        return 'That does not look like a valid email address.';
+      }
+      if (v.typeMismatch && target instanceof HTMLInputElement && target.type === 'url') {
+        return 'Please enter a valid URL (e.g. https://...).';
+      }
+      if (
+        v.tooShort &&
+        (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
+      ) {
+        return `Please enter at least ${target.minLength} characters.`;
+      }
+      return target.validationMessage || 'Please check this field and try again.';
+    };
+
+    const resolveAnchors = (
+      target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    ): { borderTarget: HTMLElement; insertAnchor: HTMLElement } => {
+      const parent = target.parentElement;
+      const isCheckable =
+        target instanceof HTMLInputElement &&
+        (target.type === 'checkbox' || target.type === 'radio');
+
+      let borderTarget: HTMLElement = target;
+      if (target.classList.contains('rf-bare-input') && parent) {
+        borderTarget = parent;
+      }
+
+      let insertAnchor: HTMLElement = borderTarget;
+      if (isCheckable && parent && parent.tagName === 'LABEL') {
+        insertAnchor = parent;
+      } else if (parent) {
+        const parentStyle = window.getComputedStyle(parent);
+        if (
+          parentStyle.display.includes('flex') &&
+          parentStyle.flexDirection === 'row' &&
+          parent.children.length <= 4
+        ) {
+          insertAnchor = parent;
+        }
+      }
+
+      return { borderTarget, insertAnchor };
+    };
+
+    const clearFieldError = (target: HTMLElement) => {
+      const existing = activeFieldErrors.get(target);
+      if (!existing) return;
+      existing.borderTarget.classList.remove('rf-field-invalid-target');
+      existing.borderTarget.removeAttribute('aria-invalid');
+      if (existing.errorEl.parentElement) {
+        existing.errorEl.remove();
+      }
+      activeFieldErrors.delete(target);
+    };
+
+    const showFieldError = (
+      target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    ) => {
+      const message = getFriendlyValidationMessage(target);
+      const existing = activeFieldErrors.get(target);
+      if (existing && existing.errorEl.isConnected) {
+        existing.textEl.textContent = message;
+        return;
+      }
+
+      clearFieldError(target);
+      const { borderTarget, insertAnchor } = resolveAnchors(target);
+
+      const errorEl = document.createElement('div');
+      errorEl.className = 'rf-inline-field-error';
+      errorEl.setAttribute('role', 'alert');
+
+      const iconSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      iconSvg.setAttribute('width', '14');
+      iconSvg.setAttribute('height', '14');
+      iconSvg.setAttribute('viewBox', '0 0 24 24');
+      iconSvg.setAttribute('fill', 'none');
+      iconSvg.setAttribute('stroke', 'currentColor');
+      iconSvg.setAttribute('stroke-width', '2.25');
+      iconSvg.setAttribute('stroke-linecap', 'round');
+      iconSvg.setAttribute('stroke-linejoin', 'round');
+      iconSvg.setAttribute('aria-hidden', 'true');
+
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', '12');
+      circle.setAttribute('cy', '12');
+      circle.setAttribute('r', '10');
+      const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line1.setAttribute('x1', '12');
+      line1.setAttribute('y1', '8');
+      line1.setAttribute('x2', '12');
+      line1.setAttribute('y2', '12');
+      const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line2.setAttribute('x1', '12');
+      line2.setAttribute('y1', '16');
+      line2.setAttribute('x2', '12.01');
+      line2.setAttribute('y2', '16');
+      iconSvg.append(circle, line1, line2);
+
+      const textEl = document.createElement('span');
+      textEl.textContent = message;
+
+      errorEl.append(iconSvg, textEl);
+      borderTarget.classList.add('rf-field-invalid-target');
+      borderTarget.setAttribute('aria-invalid', 'true');
+      insertAnchor.insertAdjacentElement('afterend', errorEl);
+
+      activeFieldErrors.set(target, { borderTarget, errorEl, textEl });
+    };
 
     const handleInvalid = (e: Event) => {
       const target = e.target;
@@ -195,44 +331,53 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       // Suppress native browser validation speech bubble across the entire site
       e.preventDefault();
 
+      showFieldError(target);
+
       const now = Date.now();
-      if (now - lastHandledTick < 80) {
+      if (now - lastFocusTick >= 80) {
+        lastFocusTick = now;
+        target.focus({ preventScroll: false });
+      }
+    };
+
+    const handleFieldEdit = (e: Event) => {
+      const target = e.target;
+      if (
+        !(target instanceof HTMLInputElement) &&
+        !(target instanceof HTMLTextAreaElement) &&
+        !(target instanceof HTMLSelectElement)
+      ) {
         return;
       }
-      lastHandledTick = now;
 
-      target.focus({ preventScroll: false });
+      if (!activeFieldErrors.has(target)) return;
 
-      const v = target.validity;
-      const labelText =
-        target.getAttribute('aria-label') ||
-        target.getAttribute('placeholder') ||
-        'this field';
-
-      let message = target.validationMessage || 'Please check this field and try again.';
-      if (v.valueMissing) {
-        if (target instanceof HTMLInputElement && target.type === 'email') {
-          message = 'Please enter your email address.';
-        } else if (target instanceof HTMLInputElement && target.type === 'password') {
-          message = 'Please enter your password.';
-        } else {
-          message = `Please fill out ${labelText.toLowerCase().includes('enter') ? 'this field' : labelText}.`;
-        }
-      } else if (v.typeMismatch && target instanceof HTMLInputElement && target.type === 'email') {
-        message = 'That does not look like a valid email address.';
-      } else if (
-        v.tooShort &&
-        (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
-      ) {
-        message = `Please enter at least ${target.minLength} characters.`;
+      if (target.checkValidity()) {
+        clearFieldError(target);
+      } else {
+        showFieldError(target);
       }
+    };
 
-      triggerToastOnly('Action needed', message, 'WARNING');
+    const handleFormReset = (e: Event) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      form.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el instanceof HTMLElement) {
+          clearFieldError(el);
+        }
+      });
     };
 
     document.addEventListener('invalid', handleInvalid, true);
+    document.addEventListener('input', handleFieldEdit, true);
+    document.addEventListener('change', handleFieldEdit, true);
+    document.addEventListener('reset', handleFormReset, true);
     return () => {
       document.removeEventListener('invalid', handleInvalid, true);
+      document.removeEventListener('input', handleFieldEdit, true);
+      document.removeEventListener('change', handleFieldEdit, true);
+      document.removeEventListener('reset', handleFormReset, true);
       if (toastTimerRef.current) {
         window.clearTimeout(toastTimerRef.current);
       }

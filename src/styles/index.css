@@ -808,4 +808,131 @@ code::-webkit-scrollbar-thumb:hover,
   background: rgba(102, 187, 42, 0.65) !important;
 }
 
+/* ==========================================================================
+   GLOBAL INLINE FIELD VALIDATION
+   Highlights the invalid field/wrapper in crisp red and renders the helper
+   message directly below it instead of a detached toast prompt.
+   ========================================================================== */
+.rf-field-invalid-target:not(.rf-bare-input) {
+  border-color: #DC2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
+}
 
+.rf-inline-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.06);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  color: #B91C1C;
+  font-family: var(--rf-font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  animation: rfFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-inline-field-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #DC2626;
+}
+
+[data-theme="dark"] .rf-inline-field-error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.32);
+  color: #FCA5A5;
+}
+
+[data-theme="dark"] .rf-inline-field-error svg {
+  color: #F87171;
+}
+
+/* ==========================================================================
+   REFEIR-BRANDED LIGHT TOAST NOTIFICATIONS
+   ========================================================================== */
+.rf-toast-card {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4FAF5 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(46, 125, 50, 0.18);
+  border-radius: 14px;
+  padding: 0.875rem 1rem;
+  box-shadow: 0 18px 40px -12px rgba(15, 46, 30, 0.16), 0 4px 12px rgba(15, 46, 30, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(calc(100vw - 24px), 380px);
+  box-sizing: border-box;
+  animation: rfFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-toast-title {
+  margin: 0 0 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #122B1A;
+  line-height: 1.25;
+}
+
+.rf-toast-message {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.rf-toast-close {
+  appearance: none;
+  background: rgba(18, 43, 26, 0.06);
+  border: none;
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: #2C4A36;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.rf-toast-close:hover {
+  background: rgba(46, 125, 50, 0.14);
+  color: #122B1A;
+}
+
+[data-theme="dark"] .rf-toast-card {
+  background: linear-gradient(135deg, rgba(15, 46, 30, 0.96) 0%, rgba(18, 43, 26, 0.96) 100%);
+  border-color: rgba(102, 187, 42, 0.28);
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .rf-toast-title {
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .rf-toast-message {
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .rf-toast-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .rf-toast-close:hover {
+  background: rgba(102, 187, 42, 0.22);
+  color: #FFFFFF;
+}
