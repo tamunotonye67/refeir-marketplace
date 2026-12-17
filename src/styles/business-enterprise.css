@@ -2459,8 +2459,23 @@
 .rf-bz-ugc-stage {
   position: relative;
   width: 100%;
-  min-height: 410px;
+  min-height: 465px;
   display: block;
+}
+
+@keyframes rfBzUgcFloatA {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes rfBzUgcFloatB {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(6px); }
+}
+
+@keyframes rfBzUgcFloatC {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
 }
 
 .rf-bz-ugc-avatar {
@@ -2468,6 +2483,7 @@
   border-radius: 999px;
   padding: 3px;
   box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.22);
+  will-change: transform;
 }
 
 .rf-bz-ugc-avatar img {
@@ -2479,27 +2495,30 @@
 }
 
 .rf-bz-ugc-av-1 {
-  width: 148px;
-  height: 148px;
-  top: 22px;
-  left: 112px;
+  width: 172px;
+  height: 172px;
+  top: 52px;
+  left: 102px;
   background: linear-gradient(135deg, #FDE047 0%, #E9D5FF 100%);
+  animation: rfBzUgcFloatA 6.4s ease-in-out infinite;
 }
 
 .rf-bz-ugc-av-2 {
-  width: 146px;
-  height: 146px;
-  bottom: 18px;
-  left: 110px;
+  width: 170px;
+  height: 170px;
+  bottom: 6px;
+  left: 142px;
   background: linear-gradient(135deg, #FDBA74 0%, #F9A8D4 100%);
+  animation: rfBzUgcFloatB 7.2s ease-in-out infinite;
 }
 
 .rf-bz-ugc-av-3 {
-  width: 152px;
-  height: 152px;
-  top: 132px;
-  right: 48px;
+  width: 176px;
+  height: 176px;
+  top: 175px;
+  right: 44px;
   background: linear-gradient(135deg, #FDE68A 0%, #DDD6FE 100%);
+  animation: rfBzUgcFloatC 6.8s ease-in-out infinite;
 }
 
 .rf-bz-ugc-av-3 img {
@@ -2516,34 +2535,36 @@
   box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.16);
   box-sizing: border-box;
   z-index: 4;
+  will-change: transform;
 }
 
 .rf-bz-ugc-tweet {
   top: 0;
-  right: 12px;
-  width: min(100%, 248px);
-  padding: 0.95rem 1rem;
+  right: 8px;
+  width: min(100%, 268px);
+  padding: 1.05rem 1.1rem;
+  animation: rfBzUgcFloatB 5.8s ease-in-out infinite;
 }
 
 .rf-bz-ugc-tweet-name {
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: #0F172A;
   margin-bottom: 0.35rem;
 }
 
 .rf-bz-ugc-tweet-body {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   line-height: 1.45;
   color: #334155;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.6rem;
 }
 
 .rf-bz-ugc-tweet-meta {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  font-size: 0.72rem;
+  gap: 0.9rem;
+  font-size: 0.74rem;
   color: #64748B;
 }
 
@@ -2554,19 +2575,20 @@
 }
 
 .rf-bz-ugc-program {
-  top: 175px;
+  top: 222px;
   left: 0;
-  width: 172px;
-  padding: 0.75rem 0.85rem;
+  width: 194px;
+  padding: 0.85rem 0.95rem;
+  animation: rfBzUgcFloatA 6.8s ease-in-out infinite;
 }
 
 .rf-bz-ugc-program-kicker {
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #64748B;
   text-transform: uppercase;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.32rem;
 }
 
 .rf-bz-ugc-program-row {
@@ -2574,34 +2596,38 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: #0F172A;
   margin-bottom: 0.25rem;
+  white-space: nowrap;
 }
 
 .rf-bz-ugc-program-pill {
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: rgba(46, 125, 50, 0.14);
   color: #2E7D32;
-  font-size: 0.64rem;
+  font-size: 0.65rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .rf-bz-ugc-program-num {
   font-family: var(--rf-font-display);
-  font-size: 1.65rem;
+  font-size: 1.8rem;
   font-weight: 600;
   color: #0F172A;
   line-height: 1;
 }
 
 .rf-bz-ugc-expert {
-  bottom: 24px;
+  bottom: 36px;
   right: 0;
-  width: 210px;
-  padding: 0.72rem 0.85rem;
+  width: 224px;
+  padding: 0.82rem 0.95rem;
+  animation: rfBzUgcFloatC 6.1s ease-in-out infinite;
 }
 
 .rf-bz-ugc-expert-top {
@@ -2609,33 +2635,41 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.42rem;
 }
 
 .rf-bz-ugc-expert-name {
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: #0F172A;
 }
 
 .rf-bz-ugc-expert-badge {
-  padding: 3px 7px;
+  padding: 3px 8px;
   border-radius: 7px;
   border: 1px solid rgba(15, 23, 42, 0.1);
   background: #F8FAF9;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #0F172A;
+  white-space: nowrap;
 }
 
 .rf-bz-ugc-expert-rec {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: #475569;
   font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-bz-ugc-avatar,
+  .rf-bz-ugc-card {
+    animation: none;
+  }
 }
 
 @media (max-width: 960px) {
@@ -2646,51 +2680,51 @@
   }
 
   .rf-bz-ugc-stage {
-    max-width: 480px;
+    max-width: 500px;
     margin: 0 auto;
   }
 }
 
 @media (max-width: 640px) {
   .rf-bz-ugc-stage {
-    min-height: 360px;
+    min-height: 390px;
   }
 
   .rf-bz-ugc-av-1 {
-    width: 112px;
-    height: 112px;
-    left: 68px;
-    top: 26px;
+    width: 124px;
+    height: 124px;
+    left: 56px;
+    top: 38px;
   }
 
   .rf-bz-ugc-av-2 {
-    width: 110px;
-    height: 110px;
-    left: 56px;
-    bottom: 24px;
+    width: 122px;
+    height: 122px;
+    left: 84px;
+    bottom: 8px;
   }
 
   .rf-bz-ugc-av-3 {
-    width: 116px;
-    height: 116px;
+    width: 128px;
+    height: 128px;
     right: 16px;
-    top: 120px;
+    top: 152px;
   }
 
   .rf-bz-ugc-tweet {
-    width: 200px;
+    width: 210px;
     right: 0;
-    padding: 0.75rem;
+    padding: 0.78rem;
   }
 
   .rf-bz-ugc-program {
-    width: 146px;
-    top: 148px;
+    width: 166px;
+    top: 184px;
   }
 
   .rf-bz-ugc-expert {
-    width: 180px;
-    bottom: 10px;
+    width: 194px;
+    bottom: 24px;
   }
 }
 
