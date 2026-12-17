@@ -3711,8 +3711,14 @@
   border: none;
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   border-radius: 0;
-  padding: 1.05rem 1.25rem;
   box-shadow: none;
+  box-sizing: border-box;
+}
+
+.rf-cn-portfolio-alert-inner {
+  max-width: 1130px;
+  margin: 0 auto;
+  padding: 1.05rem 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3721,8 +3727,8 @@
 }
 
 @media (min-width: 768px) {
-  .rf-cn-portfolio-alert {
-    padding: 1.15rem 2rem;
+  .rf-cn-portfolio-alert-inner {
+    padding: 1.15rem 1.5rem;
   }
 }
 

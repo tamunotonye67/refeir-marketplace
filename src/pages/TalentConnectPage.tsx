@@ -1919,31 +1919,33 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
     <>
       {showPortfolioAlert && (
         <div className="rf-cn-portfolio-alert" role="status">
-          <div className="rf-cn-portfolio-alert-copy">
-            <strong>We couldn&apos;t import your portfolio</strong>
-            <span>
-              Check that the link opens a public page, then try again. You can also add your work manually.
-            </span>
-          </div>
-          <div className="rf-cn-portfolio-alert-actions">
-            <button
-              type="button"
-              className="rf-cn-portfolio-retry"
-              onClick={() => {
-                setPortfolioLinkDraft(importedPortfolioUrl || '');
-                setShowPortfolioImportModal(true);
-              }}
-            >
-              Try another link
-            </button>
-            <button
-              type="button"
-              className="rf-cn-portfolio-close"
-              aria-label="Dismiss portfolio notice"
-              onClick={() => setDismissedPortfolioBanner(true)}
-            >
-              <X size={16} />
-            </button>
+          <div className="rf-cn-portfolio-alert-inner">
+            <div className="rf-cn-portfolio-alert-copy">
+              <strong>We couldn&apos;t import your portfolio</strong>
+              <span>
+                Check that the link opens a public page, then try again. You can also add your work manually.
+              </span>
+            </div>
+            <div className="rf-cn-portfolio-alert-actions">
+              <button
+                type="button"
+                className="rf-cn-portfolio-retry"
+                onClick={() => {
+                  setPortfolioLinkDraft(importedPortfolioUrl || '');
+                  setShowPortfolioImportModal(true);
+                }}
+              >
+                Try another link
+              </button>
+              <button
+                type="button"
+                className="rf-cn-portfolio-close"
+                aria-label="Dismiss portfolio notice"
+                onClick={() => setDismissedPortfolioBanner(true)}
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
         </div>
       )}
