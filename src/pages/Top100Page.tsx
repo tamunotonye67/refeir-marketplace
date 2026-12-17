@@ -1033,21 +1033,25 @@ export const Top100Page: React.FC<Top100PageProps> = ({
 
         <div className="rf-t100-list">{top100.map(renderEntryRow)}</div>
 
-        {/* Top 100 Cutoff Banner */}
-        <div className="rf-t100-cutoff" role="note" aria-label="Top 100 cutoff">
-          <h3 className="rf-t100-cutoff-title">Top 100 cutoff</h3>
-          <p className="rf-t100-cutoff-desc">
-            The final Top 100 earners each receive one equal entry in the prize draw. Rankings can
-            change until {month.endDate}.
-          </p>
-        </div>
+        {/* Top 100 Cutoff Banner & 101–200 Runners-Up (active month only) */}
+        {month.id === 'dec-2026' && (
+          <>
+            <div className="rf-t100-cutoff" role="note" aria-label="Top 100 cutoff">
+              <h3 className="rf-t100-cutoff-title">Top 100 cutoff</h3>
+              <p className="rf-t100-cutoff-desc">
+                The final Top 100 earners each receive one equal entry in the prize draw. Rankings can
+                change until {month.endDate}.
+              </p>
+            </div>
 
-        <div className="rf-t100-table-cols">
-          <span>Rank</span>
-          <span>{boardMeta.columnLabel}</span>
-        </div>
+            <div className="rf-t100-table-cols">
+              <span>Rank</span>
+              <span>{boardMeta.columnLabel}</span>
+            </div>
 
-        <div className="rf-t100-list">{runnersUp.map(renderEntryRow)}</div>
+            <div className="rf-t100-list">{runnersUp.map(renderEntryRow)}</div>
+          </>
+        )}
       </section>
 
       {/* How the Top 100 works Modal */}
