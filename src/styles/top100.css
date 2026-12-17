@@ -485,6 +485,52 @@
   font-weight: 600;
 }
 
+.rf-t100-rank-wreath {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.rf-t100-rank-wreath-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rf-font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rf-t100-rank-wreath.is-rank-1 .rf-t100-rank-wreath-num {
+  color: #D97706;
+}
+
+.rf-t100-rank-wreath.is-rank-2 .rf-t100-rank-wreath-num {
+  color: #64748B;
+}
+
+.rf-t100-rank-wreath.is-rank-3 .rf-t100-rank-wreath-num {
+  color: #C2410C;
+}
+
+[data-theme="dark"] .rf-t100-rank-wreath.is-rank-1 .rf-t100-rank-wreath-num {
+  color: #FCD34D;
+}
+
+[data-theme="dark"] .rf-t100-rank-wreath.is-rank-2 .rf-t100-rank-wreath-num {
+  color: #E2E8F0;
+}
+
+[data-theme="dark"] .rf-t100-rank-wreath.is-rank-3 .rf-t100-rank-wreath-num {
+  color: #FDBA74;
+}
+
 .rf-t100-delta {
   display: inline-flex;
   align-items: center;

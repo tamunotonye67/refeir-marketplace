@@ -598,9 +598,56 @@ export const Top100Page: React.FC<Top100PageProps> = ({
       onClick={() => openEntryProfile(entry)}
     >
       <div className="rf-t100-rank-cell">
-        <span className={`rf-t100-rank-num ${entry.rank <= 10 ? 'is-top' : ''}`}>
-          {entry.rank}
-        </span>
+        {entry.rank <= 3 ? (
+          <span
+            className={`rf-t100-rank-wreath is-rank-${entry.rank}`}
+            aria-label={`Rank ${entry.rank}`}
+          >
+            <svg width="38" height="32" viewBox="0 0 38 32" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id={`wreath-grad-${entry.rank}`} x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+                  {entry.rank === 1 ? (
+                    <>
+                      <stop offset="0%" stopColor="#FCD34D" />
+                      <stop offset="100%" stopColor="#D97706" />
+                    </>
+                  ) : entry.rank === 2 ? (
+                    <>
+                      <stop offset="0%" stopColor="#CBD5E1" />
+                      <stop offset="100%" stopColor="#64748B" />
+                    </>
+                  ) : (
+                    <>
+                      <stop offset="0%" stopColor="#FDBA74" />
+                      <stop offset="100%" stopColor="#B45309" />
+                    </>
+                  )}
+                </linearGradient>
+              </defs>
+              {/* Left laurel branch */}
+              <g fill={`url(#wreath-grad-${entry.rank})`}>
+                <ellipse cx="10.2" cy="5.5" rx="2.6" ry="1.35" transform="rotate(-38 10.2 5.5)" />
+                <ellipse cx="7.6" cy="9.5" rx="2.7" ry="1.35" transform="rotate(-24 7.6 9.5)" />
+                <ellipse cx="6.4" cy="14" rx="2.8" ry="1.35" transform="rotate(-8 6.4 14)" />
+                <ellipse cx="6.7" cy="18.6" rx="2.7" ry="1.35" transform="rotate(10 6.7 18.6)" />
+                <ellipse cx="8.3" cy="23" rx="2.6" ry="1.35" transform="rotate(28 8.3 23)" />
+                <ellipse cx="11.2" cy="26.5" rx="2.5" ry="1.3" transform="rotate(42 11.2 26.5)" />
+                {/* Right laurel branch */}
+                <ellipse cx="27.8" cy="5.5" rx="2.6" ry="1.35" transform="rotate(38 27.8 5.5)" />
+                <ellipse cx="30.4" cy="9.5" rx="2.7" ry="1.35" transform="rotate(24 30.4 9.5)" />
+                <ellipse cx="31.6" cy="14" rx="2.8" ry="1.35" transform="rotate(8 31.6 14)" />
+                <ellipse cx="31.3" cy="18.6" rx="2.7" ry="1.35" transform="rotate(-10 31.3 18.6)" />
+                <ellipse cx="29.7" cy="23" rx="2.6" ry="1.35" transform="rotate(-28 29.7 23)" />
+                <ellipse cx="26.8" cy="26.5" rx="2.5" ry="1.3" transform="rotate(-42 26.8 26.5)" />
+              </g>
+            </svg>
+            <span className="rf-t100-rank-wreath-num">{entry.rank}</span>
+          </span>
+        ) : (
+          <span className={`rf-t100-rank-num ${entry.rank <= 10 ? 'is-top' : ''}`}>
+            {entry.rank}
+          </span>
+        )}
         {typeof entry.delta === 'number' && (
           <span className={`rf-t100-delta ${entry.delta < 0 ? 'is-down' : 'is-up'}`}>
             <svg
