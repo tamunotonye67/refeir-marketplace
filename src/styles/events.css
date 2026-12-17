@@ -106,11 +106,14 @@
   position: absolute;
   top: calc(100% + 10px);
   left: -14px;
-  width: min(calc(100vw - 32px), 258px);
+  width: min(calc(100vw - 32px), 264px);
   background: #FFFFFF;
   border: 1px solid rgba(15, 23, 42, 0.09);
   border-radius: 16px;
-  padding: 0.5rem;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
   box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.05);
   z-index: 80;
   animation: rfFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -144,11 +147,11 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 11px;
-  padding: 0.65rem 0.78rem;
+  padding: 0.72rem 0.82rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: 0.22rem;
   transition: border-color 150ms ease, background 150ms ease;
 }
 
