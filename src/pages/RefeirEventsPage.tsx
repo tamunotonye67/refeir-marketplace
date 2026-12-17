@@ -721,7 +721,13 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
 
         {/* Featured Active Challenge */}
         {showFeatured && (
-          <section className="rf-ev-featured-wrap" aria-label="Featured challenge">
+          <section className="rf-ev-featured-wrap" aria-label="Ongoing challenges">
+            <h2
+              className="rf-ev-section-title"
+              style={{ textAlign: 'center', marginBottom: '1.5rem' }}
+            >
+              Ongoing
+            </h2>
             <div
               className="rf-ev-featured-card"
               role="button"
