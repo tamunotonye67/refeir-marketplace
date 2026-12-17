@@ -1018,8 +1018,12 @@ export const Top100Page: React.FC<Top100PageProps> = ({
       {/* Leaderboard */}
       <section aria-label={`${month.monthWord} leaderboard`}>
         <div className="rf-t100-board-head">
-          <h2 className="rf-t100-board-title">{month.monthWord} leaderboard</h2>
-          <span className="rf-t100-updated">{updatedLabel}</span>
+          <h2 className="rf-t100-board-title">
+            {month.id === 'dec-2026' ? `${month.monthWord} leaderboard` : `${month.monthWord} Top 100`}
+          </h2>
+          <span className="rf-t100-updated">
+            {month.id === 'dec-2026' ? updatedLabel : `Closed · ${month.endDate}, 2026`}
+          </span>
         </div>
 
         <div className="rf-t100-table-cols">

@@ -152,6 +152,10 @@ export function loadTop100Prizes(): Record<Top100MonthId, Top100MonthPrizeConfig
             Array.isArray(parsed[id]?.slots) && parsed[id]!.slots.length === 3
               ? parsed[id]!.slots
               : merged[id].slots,
+          winners:
+            Array.isArray(parsed[id]?.winners) && parsed[id]!.winners!.length > 0
+              ? parsed[id]!.winners
+              : merged[id].winners,
         };
       }
     });
