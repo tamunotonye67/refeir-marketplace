@@ -1035,7 +1035,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
         <div className="rf-ev-footer-inner">
           <div className="rf-ev-footer-grid">
             <div>
-              <RefeirLogo variant="symbol" size="lg" showTagline={false} />
+              <RefeirLogo variant="full" size="md" showTagline={false} />
             </div>
 
             <div>
