@@ -473,6 +473,77 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
     };
   }, [currentDate]);
 
+  const weekAtAGlanceRows = useMemo(() => {
+    const weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'];
+    const palette = ['#2E9E75', '#4F46E5', '#EA580C', '#BE185D', '#0284C7'];
+    const weeklyTemplates = [
+      [
+        {
+          title: 'AM – Rive Realm Challenge Kickoff',
+          venue: 'Refeir Live Stage · Lagos & Remote',
+          time: '9:00AM',
+        },
+        {
+          title: 'Pan-African Design Critique Night (By Reservation)',
+          venue: 'Refeir Studio Hub, Victoria Island',
+          time: '4:00pm',
+        },
+      ],
+      [
+        {
+          title: 'Scout & Talent Conference Day',
+          venue: 'Venue: Landmark Centre, Lagos',
+          time: 'Time: 9:00AM',
+        },
+      ],
+      [
+        {
+          title: 'Portfolio Fair & Creative Showcase',
+          venue: 'Refeir Colab Lounge',
+          time: '10:00AM',
+        },
+      ],
+      [
+        {
+          title: 'Ecosystem Hub Tours',
+          venue: 'Muster point to be announced',
+          time: '',
+        },
+      ],
+      [
+        {
+          title: 'Refeir Builder Fest',
+          venue: 'Balmoral Event Center, Lagos',
+          time: '10:00AM',
+        },
+      ],
+    ];
+
+    return [-2, -1, 0, 1, 2].map((offset, idx) => {
+      const date = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth(),
+        currentDate.getDate() + offset
+      );
+      const dayNumber = date.getDate();
+      const monthName = date.toLocaleString('en-US', { month: 'long' });
+      const epochDay = Math.floor(
+        Date.UTC(date.getFullYear(), date.getMonth(), dayNumber) / 86_400_000
+      );
+      const templateIdx = ((epochDay % weeklyTemplates.length) + weeklyTemplates.length) % weeklyTemplates.length;
+
+      return {
+        key: `${date.getFullYear()}-${date.getMonth()}-${dayNumber}`,
+        weekday: weekdayLabels[date.getDay()],
+        day: String(dayNumber),
+        month: `${monthName}, ${date.getFullYear()}`,
+        color: palette[idx % palette.length],
+        isToday: offset === 0,
+        items: weeklyTemplates[templateIdx],
+      };
+    });
+  }, [currentDate]);
+
   useEffect(() => {
     const closeMenus = () => setOpenDropdown(null);
     window.addEventListener('click', closeMenus);
@@ -875,79 +946,11 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 </div>
 
                 <div className="rf-ev-week-list">
-                  {[
-                    {
-                      weekday: 'Tue',
-                      day: '15',
-                      month: 'December, 2026',
-                      color: '#2E9E75',
-                      items: [
-                        {
-                          title: 'AM – Rive Realm Challenge Kickoff',
-                          venue: 'Refeir Live Stage · Lagos & Remote',
-                          time: '9:00AM',
-                        },
-                        {
-                          title: 'Pan-African Design Critique Night (By Reservation)',
-                          venue: 'Refeir Studio Hub, Victoria Island',
-                          time: '4:00pm',
-                        },
-                      ],
-                    },
-                    {
-                      weekday: 'Wed',
-                      day: '16',
-                      month: 'December, 2026',
-                      color: '#4F46E5',
-                      items: [
-                        {
-                          title: 'Scout & Talent Conference Day',
-                          venue: 'Venue: Landmark Centre, Lagos',
-                          time: 'Time: 9:00AM',
-                        },
-                      ],
-                    },
-                    {
-                      weekday: 'Thur',
-                      day: '17',
-                      month: 'December, 2026',
-                      color: '#EA580C',
-                      items: [
-                        {
-                          title: 'Portfolio Fair & Creative Showcase',
-                          venue: 'Refeir Colab Lounge',
-                          time: '10:00AM',
-                        },
-                      ],
-                    },
-                    {
-                      weekday: 'Fri',
-                      day: '18',
-                      month: 'December, 2026',
-                      color: '#BE185D',
-                      items: [
-                        {
-                          title: 'Ecosystem Hub Tours',
-                          venue: 'Muster point to be announced',
-                          time: '',
-                        },
-                      ],
-                    },
-                    {
-                      weekday: 'Sat',
-                      day: '19',
-                      month: 'December, 2026',
-                      color: '#0284C7',
-                      items: [
-                        {
-                          title: 'Refeir Builder Fest',
-                          venue: 'Balmoral Event Center, Lagos',
-                          time: '10:00AM',
-                        },
-                      ],
-                    },
-                  ].map(row => (
-                    <div key={row.day} className="rf-ev-week-row">
+                  {weekAtAGlanceRows.map(row => (
+                    <div
+                      key={row.key}
+                      className={`rf-ev-week-row${row.isToday ? ' is-today' : ''}`}
+                    >
                       <div className="rf-ev-week-date">
                         <div className="rf-ev-week-date-top">
                           <span

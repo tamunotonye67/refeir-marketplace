@@ -1289,11 +1289,11 @@
   }
 
   .rf-ev-week-card {
-    padding: 1.35rem 1rem;
+    padding: 0.5rem 0;
   }
 
   .rf-ev-week-row {
-    grid-template-columns: 96px 1fr;
+    grid-template-columns: 92px minmax(0, 1fr);
     gap: 0.75rem;
   }
 
@@ -1336,5 +1336,21 @@
 
   .rf-ev-cal-time {
     font-size: 0.46rem;
+  }
+
+  .rf-ev-week-row {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+
+  .rf-ev-week-date {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .rf-ev-week-events {
+    padding-left: 0.75rem;
   }
 }
