@@ -413,6 +413,66 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const [currentDate, setCurrentDate] = useState(() => new Date());
+
+  useEffect(() => {
+    const syncDate = window.setInterval(() => {
+      const now = new Date();
+      setCurrentDate(prev =>
+        prev.getDate() === now.getDate() &&
+        prev.getMonth() === now.getMonth() &&
+        prev.getFullYear() === now.getFullYear()
+          ? prev
+          : now
+      );
+    }, 60_000);
+    return () => window.clearInterval(syncDate);
+  }, []);
+
+  const calendarWindow = useMemo(() => {
+    const year = currentDate.getFullYear();
+    const monthIndex = currentDate.getMonth();
+    const dayOfMonth = currentDate.getDate();
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+    const monthName = currentDate.toLocaleString('en-US', { month: 'long' });
+    const monthLower = monthName.toLowerCase();
+    const yearShort = String(year).slice(-2);
+
+    // Show days 1..20 during the first 10 days; after 10 days have passed, shift to the remaining 20 days of the month
+    const startDay =
+      dayOfMonth <= 10 ? 1 : Math.max(1, Math.min(dayOfMonth, daysInMonth - 19));
+
+    const eventByDay = new Map<
+      number,
+      { day: number; name: string; time: string; lime: boolean; event: EventChallenge }
+    >([
+      [8, { day: 8, name: 'Rive Kickoff', time: '10:00', lime: false, event: FEATURED_EVENT }],
+      [10, { day: 10, name: 'Design Mock', time: '9:00/14:00', lime: true, event: PAST_EVENTS[0] }],
+      [15, { day: 15, name: 'Scout Pitch', time: '10:00', lime: false, event: PAST_EVENTS[1] }],
+      [22, { day: 22, name: 'Builder Jam', time: '10:00', lime: false, event: PAST_EVENTS[2] }],
+      [24, { day: 24, name: 'Live Demo', time: '9:00/14:00', lime: true, event: FEATURED_EVENT }],
+      [26, { day: 26, name: 'Colab Sync', time: '13:30', lime: false, event: PAST_EVENTS[17] }],
+    ]);
+
+    const cells = Array.from({ length: 20 }, (_, idx) => {
+      const day = startDay + idx;
+      return {
+        day,
+        isToday: day === dayOfMonth,
+        eventSlot: eventByDay.get(day) ?? null,
+      };
+    });
+
+    return {
+      monthName,
+      monthLower,
+      yearShort,
+      startDay,
+      endDay: startDay + 19,
+      cells,
+    };
+  }, [currentDate]);
+
   useEffect(() => {
     const closeMenus = () => setOpenDropdown(null);
     window.addEventListener('click', closeMenus);
@@ -706,56 +766,43 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
             </button>
           </div>
 
-          <div className="rf-ev-cal-poster" aria-label="December events calendar">
+          <div
+            className="rf-ev-cal-poster"
+            aria-label={`${calendarWindow.monthName} events calendar (days ${calendarWindow.startDay}–${calendarWindow.endDay})`}
+          >
             <div className="rf-ev-cal-header">
-              <div className="rf-ev-cal-month">december</div>
+              <div className="rf-ev-cal-month">{calendarWindow.monthLower}</div>
               <div className="rf-ev-cal-word">events</div>
             </div>
 
             <div className="rf-ev-cal-grid">
-              {[
-                null,
-                { day: 8, name: 'Rive Kickoff', time: '10:00', lime: false, event: FEATURED_EVENT },
-                null,
-                { day: 10, name: 'Design Mock', time: '9:00/14:00', lime: true, event: PAST_EVENTS[0] },
-                null,
-                null,
-                { day: 15, name: 'Scout Pitch', time: '10:00', lime: false, event: PAST_EVENTS[1] },
-                null,
-                null,
-                null,
-                null,
-                null,
-                { day: 22, name: 'Builder Jam', time: '10:00', lime: false, event: PAST_EVENTS[2] },
-                null,
-                { day: 24, name: 'Live Demo', time: '9:00/14:00', lime: true, event: FEATURED_EVENT },
-                null,
-                { day: 26, name: 'Colab Sync', time: '13:30', lime: false, event: PAST_EVENTS[17] },
-                null,
-                null,
-                null,
-              ].map((cell, idx) =>
-                cell ? (
+              {calendarWindow.cells.map(({ day, isToday, eventSlot }) =>
+                eventSlot ? (
                   <button
-                    key={idx}
+                    key={day}
                     type="button"
-                    className={`rf-ev-cal-tile ${cell.lime ? 'is-lime' : ''}`}
-                    onClick={() => openChallengeInConnect(cell.event)}
-                    title={`${cell.name} · ${cell.time}`}
+                    className={`rf-ev-cal-tile ${eventSlot.lime ? 'is-lime' : ''}${isToday ? ' is-today' : ''}`}
+                    onClick={() => openChallengeInConnect(eventSlot.event)}
+                    title={`${calendarWindow.monthName} ${day}: ${eventSlot.name} · ${eventSlot.time}`}
                   >
-                    <span className="rf-ev-cal-day">{cell.day}</span>
-                    <span className="rf-ev-cal-name">{cell.name}</span>
-                    <span className="rf-ev-cal-time">{cell.time}</span>
+                    <span className="rf-ev-cal-day">{day}</span>
+                    <span className="rf-ev-cal-name">{eventSlot.name}</span>
+                    <span className="rf-ev-cal-time">{eventSlot.time}</span>
                   </button>
                 ) : (
-                  <div key={idx} className="rf-ev-cal-empty" aria-hidden="true" />
+                  <div
+                    key={day}
+                    className={`rf-ev-cal-empty${isToday ? ' is-today' : ''}`}
+                    title={`${calendarWindow.monthName} ${day} · No events`}
+                    aria-hidden="true"
+                  />
                 )
               )}
             </div>
 
             <div className="rf-ev-cal-brand">
               <span>REFEIR</span>
-              <span className="rf-ev-cal-badge">26</span>
+              <span className="rf-ev-cal-badge">{calendarWindow.yearShort}</span>
             </div>
           </div>
         </div>

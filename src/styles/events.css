@@ -1309,3 +1309,32 @@
     width: 100%;
   }
 }
+
+@media (max-width: 380px) {
+  .rf-ev-cal-poster {
+    padding: 1rem 0.5rem 0.9rem;
+  }
+
+  .rf-ev-cal-grid {
+    gap: 4px;
+  }
+
+  .rf-ev-cal-empty,
+  .rf-ev-cal-tile {
+    border-radius: 8px;
+    padding: 0.2rem 0.15rem;
+  }
+
+  .rf-ev-cal-day {
+    font-size: 0.98rem;
+    margin-bottom: 0.14rem;
+  }
+
+  .rf-ev-cal-name {
+    font-size: 0.48rem;
+  }
+
+  .rf-ev-cal-time {
+    font-size: 0.46rem;
+  }
+}
