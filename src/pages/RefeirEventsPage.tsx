@@ -957,22 +957,27 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                     if (e.key === 'Enter' || e.key === ' ') openChallengeInConnect(FEATURED_EVENT);
                   }}
                 >
-                  <span className="rf-ev-live-pill">
-                    <span className="rf-ev-live-dot" />
-                    <span>LIVE · {FEATURED_EVENT.prize}</span>
-                    <span aria-hidden="true">·</span>
-                    <span
-                      style={{
-                        fontVariantNumeric: 'tabular-nums',
-                        color: '#E2F932',
-                        fontWeight: 800,
-                      }}
-                    >
-                      {countdown.days}d {String(countdown.hours).padStart(2, '0')}h{' '}
-                      {String(countdown.minutes).padStart(2, '0')}m{' '}
-                      {String(countdown.seconds).padStart(2, '0')}s
-                    </span>
-                  </span>
+                  <div className="rf-ev-countdown" aria-label="Time remaining">
+                    <div className="rf-ev-countdown-unit">
+                      <span className="rf-ev-countdown-val">{countdown.days}</span>
+                      <span className="rf-ev-countdown-lbl">Days</span>
+                    </div>
+                    <span className="rf-ev-countdown-sep" aria-hidden="true">:</span>
+                    <div className="rf-ev-countdown-unit">
+                      <span className="rf-ev-countdown-val">{String(countdown.hours).padStart(2, '0')}</span>
+                      <span className="rf-ev-countdown-lbl">Hrs</span>
+                    </div>
+                    <span className="rf-ev-countdown-sep" aria-hidden="true">:</span>
+                    <div className="rf-ev-countdown-unit">
+                      <span className="rf-ev-countdown-val">{String(countdown.minutes).padStart(2, '0')}</span>
+                      <span className="rf-ev-countdown-lbl">Min</span>
+                    </div>
+                    <span className="rf-ev-countdown-sep" aria-hidden="true">:</span>
+                    <div className="rf-ev-countdown-unit">
+                      <span className="rf-ev-countdown-val">{String(countdown.seconds).padStart(2, '0')}</span>
+                      <span className="rf-ev-countdown-lbl">Sec</span>
+                    </div>
+                  </div>
                   <div className="rf-ev-featured-eyebrow">{FEATURED_EVENT.brand}</div>
                   <div className="rf-ev-featured-amber">REALM</div>
                   <div className="rf-ev-featured-main">CHALLENGE</div>

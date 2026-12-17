@@ -804,6 +804,56 @@
   box-shadow: 0 32px 64px -18px rgba(15, 23, 42, 0.44);
 }
 
+.rf-ev-countdown {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 3;
+}
+
+.rf-ev-countdown-unit {
+  min-width: 40px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.rf-ev-countdown-val {
+  font-family: var(--rf-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
+
+.rf-ev-countdown-lbl {
+  margin-top: 3px;
+  font-size: 0.56rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.rf-ev-countdown-sep {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.42);
+  padding-bottom: 8px;
+}
+
 .rf-ev-live-pill {
   position: absolute;
   top: 14px;
