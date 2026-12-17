@@ -958,7 +958,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
             </div>
 
             <div className="rf-ev-cal-brand">
-              <span>REFEIR</span>
+              <span className="rf-ev-cal-brand-text">EVENTS</span>
               <span className="rf-ev-cal-badge">{calendarWindow.yearShort}</span>
             </div>
           </div>
