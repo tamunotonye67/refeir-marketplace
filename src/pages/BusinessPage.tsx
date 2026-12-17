@@ -134,10 +134,12 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
             <div className="rf-bz-stat-card rf-bz-stat-right">
               <div className="rf-bz-stat-copy">
                 <strong>Top 1%</strong>
-                <span>Scout-vetted</span>
+                <span>Refeir-vetted</span>
               </div>
               <span className="rf-bz-stat-icon" aria-hidden="true">
-                <Users size={15} strokeWidth={2.4} />
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M12 2.25 4.5 5.4v6.1c0 4.95 3.2 9.52 7.5 10.75 4.3-1.23 7.5-5.8 7.5-10.75V5.4L12 2.25zm4.18 7.82-4.72 4.72a.95.95 0 0 1-1.34 0l-2.3-2.3a.95.95 0 1 1 1.34-1.34l1.63 1.63 4.05-4.05a.95.95 0 0 1 1.34 1.34z" />
+                </svg>
               </span>
             </div>
 
