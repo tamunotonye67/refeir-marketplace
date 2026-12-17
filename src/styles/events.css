@@ -1023,15 +1023,45 @@
   gap: 0.45rem;
   border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 999px;
-  padding: 0.42rem 0.9rem;
+  padding: 0.32rem 0.42rem 0.32rem 1rem;
   background: #F8FAF9;
-  min-width: 210px;
+  width: min(100%, 320px);
+  min-width: min(100%, 280px);
   max-width: 100%;
+  box-sizing: border-box;
 }
 
 .rf-ev-search-wrap:focus-within {
   border-color: #2E7D32;
   background: #FFFFFF;
+}
+
+.rf-ev-search-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: #0F172A;
+}
+
+.rf-ev-search-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.rf-ev-search-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0F172A;
 }
 
 .rf-ev-grid {
@@ -1310,6 +1340,11 @@
 
   .rf-ev-search-wrap {
     width: 100%;
+    min-width: 0;
+  }
+
+  .rf-ev-search-input {
+    font-size: 1rem;
   }
 }
 

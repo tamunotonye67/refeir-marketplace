@@ -379,6 +379,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [filterMode, setFilterMode] = useState<'ALL' | 'LIVE' | 'PAST'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [appliedSearchQuery, setAppliedSearchQuery] = useState('');
   const [activeEvent, setActiveEvent] = useState<EventChallenge | null>(null);
   const [joinedIds, setJoinedIds] = useState<string[]>([]);
   const [entryTitle, setEntryTitle] = useState('');
@@ -540,18 +541,6 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
     return () => window.removeEventListener('click', closeMenus);
   }, []);
 
-  const filteredPastEvents = useMemo(() => {
-    if (filterMode === 'LIVE') return [];
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return PAST_EVENTS;
-    return PAST_EVENTS.filter(
-      ev =>
-        ev.title.toLowerCase().includes(q) ||
-        ev.brand.toLowerCase().includes(q) ||
-        ev.category.toLowerCase().includes(q)
-    );
-  }, [filterMode, searchQuery]);
-
   const mostRecentOngoing = useMemo(() => {
     const year = currentDate.getFullYear();
     const monthIndex = currentDate.getMonth();
@@ -638,6 +627,24 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
     };
   }, [currentDate]);
 
+  const filteredPastEvents = useMemo(() => {
+    const q = appliedSearchQuery.trim().toLowerCase();
+    const matches = (ev: EventChallenge) =>
+      !q ||
+      ev.title.toLowerCase().includes(q) ||
+      ev.brand.toLowerCase().includes(q) ||
+      ev.category.toLowerCase().includes(q);
+
+    if (filterMode === 'LIVE') {
+      return matches(mostRecentOngoing.liveEvent) ? [mostRecentOngoing.liveEvent] : [];
+    }
+    if (filterMode === 'PAST') {
+      return PAST_EVENTS.filter(matches);
+    }
+    const rest = PAST_EVENTS.filter(ev => ev.id !== mostRecentOngoing.liveEvent.id);
+    return [mostRecentOngoing.liveEvent, ...rest].filter(matches);
+  }, [filterMode, appliedSearchQuery, mostRecentOngoing.liveEvent]);
+
   const countdown = useMemo(() => {
     const diff = Math.max(0, Math.floor((mostRecentOngoing.targetMs - nowMs) / 1000));
     return {
@@ -650,9 +657,9 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
 
   const showFeatured =
     filterMode !== 'PAST' &&
-    (!searchQuery.trim() ||
-      mostRecentOngoing.liveEvent.title.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
-      mostRecentOngoing.liveEvent.brand.toLowerCase().includes(searchQuery.trim().toLowerCase()));
+    (!appliedSearchQuery.trim() ||
+      mostRecentOngoing.liveEvent.title.toLowerCase().includes(appliedSearchQuery.trim().toLowerCase()) ||
+      mostRecentOngoing.liveEvent.brand.toLowerCase().includes(appliedSearchQuery.trim().toLowerCase()));
 
   const handleJoinCommunity = () => {
     if (currentUser) {
@@ -1140,10 +1147,16 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
           </section>
         )}
 
-        {/* All Past Events & Filter Toolbar */}
-        <section aria-label="All past events">
+        {/* All Events & Filter Toolbar */}
+        <section aria-label="Events directory">
           <div className="rf-ev-section-head">
-            <h2 className="rf-ev-section-title">All past events</h2>
+            <h2 className="rf-ev-section-title">
+              {filterMode === 'LIVE'
+                ? 'Ongoing event'
+                : filterMode === 'PAST'
+                  ? 'All past events'
+                  : 'All events'}
+            </h2>
 
             <div className="rf-ev-toolbar">
               <button
@@ -1168,17 +1181,29 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 Past challenges ({PAST_EVENTS.length})
               </button>
 
-              <div className="rf-ev-search-wrap">
-                <Search size={15} color="#64748B" />
+              <form
+                className="rf-ev-search-wrap"
+                onSubmit={e => {
+                  e.preventDefault();
+                  setAppliedSearchQuery(searchQuery.trim());
+                }}
+              >
                 <input
                   type="search"
-                  className="rf-bare-input"
+                  className="rf-bare-input rf-ev-search-input"
                   placeholder="Search challenges..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  style={{ fontSize: '0.84rem', width: '100%' }}
+                  aria-label="Search challenges"
                 />
-              </div>
+                <button
+                  type="submit"
+                  className="rf-ev-search-btn"
+                  aria-label="Submit search"
+                >
+                  <Search size={16} />
+                </button>
+              </form>
             </div>
           </div>
 
@@ -1262,18 +1287,16 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
               ))}
             </div>
           ) : (
-            filterMode !== 'LIVE' && (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '3rem 1rem',
-                  color: '#64748B',
-                  fontSize: '0.95rem',
-                }}
-              >
-                No challenges matched &ldquo;{searchQuery}&rdquo;.
-              </div>
-            )
+            <div
+              style={{
+                textAlign: 'center',
+                padding: '3rem 1rem',
+                color: '#64748B',
+                fontSize: '0.95rem',
+              }}
+            >
+              No challenges matched &ldquo;{appliedSearchQuery}&rdquo;.
+            </div>
           )}
         </section>
       </main>
