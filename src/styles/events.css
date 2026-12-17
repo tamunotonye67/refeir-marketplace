@@ -922,10 +922,10 @@
 }
 
 .rf-ev-card-title {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: #334155;
-  line-height: 1.38;
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: #1E293B;
+  line-height: 1.4;
   transition: color 150ms ease;
 }
 
