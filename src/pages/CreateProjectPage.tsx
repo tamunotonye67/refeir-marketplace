@@ -154,8 +154,23 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
   const [countryModalOpen, setCountryModalOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [tempCountry, setTempCountry] = useState('');
-  const [standardPreviewOpen, setStandardPreviewOpen] = useState(false);
   const [customContractName, setCustomContractName] = useState('');
+  const [selectCustomModalOpen, setSelectCustomModalOpen] = useState(false);
+  const [uploadContractModalOpen, setUploadContractModalOpen] = useState(false);
+  const [workspaceContracts, setWorkspaceContracts] = useState<
+    Array<{ id: string; name: string; description: string; fileName: string }>
+  >(() => {
+    try {
+      const raw = localStorage.getItem('refeir_workspace_contracts_v1');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return [];
+  });
+  const [tempWorkspaceContractId, setTempWorkspaceContractId] = useState('');
+  const [uploadContractName, setUploadContractName] = useState('');
+  const [uploadContractDesc, setUploadContractDesc] = useState('');
+  const [uploadContractFileName, setUploadContractFileName] = useState('');
+  const [uploadSaveToWorkspace, setUploadSaveToWorkspace] = useState(false);
   const [additionalTermsOpen, setAdditionalTermsOpen] = useState(false);
   const [additionalTerms, setAdditionalTerms] = useState('');
 
@@ -277,12 +292,43 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
     showToast('Recipient added', `${created.firstName} ${created.lastName} selected.`, 'SUCCESS');
   };
 
-  const handleCustomContractUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handlePickContractFile = (file?: File | null) => {
     if (!file) return;
-    setCustomContractName(file.name);
+    setUploadContractFileName(file.name);
+    if (!uploadContractName.trim()) {
+      setUploadContractName(file.name.replace(/\.[^/.]+$/, ''));
+    }
+  };
+
+  const handleUseUploadedContract = (e: React.FormEvent) => {
+    e.preventDefault();
+    const label = uploadContractName.trim() || uploadContractFileName || 'Custom Contract.pdf';
+    if (!uploadContractFileName) {
+      showToast('PDF required', 'Please upload or drop a .pdf contract file.', 'ERROR');
+      return;
+    }
+    if (uploadSaveToWorkspace) {
+      const doc = {
+        id: `doc-${Date.now()}`,
+        name: label,
+        description: uploadContractDesc.trim(),
+        fileName: uploadContractFileName,
+      };
+      const next = [doc, ...workspaceContracts];
+      setWorkspaceContracts(next);
+      try {
+        localStorage.setItem('refeir_workspace_contracts_v1', JSON.stringify(next));
+      } catch {}
+    }
+    setCustomContractName(label);
     setContractOption('CUSTOM');
-    showToast('Contract attached', `${file.name} uploaded.`, 'SUCCESS');
+    setUploadContractModalOpen(false);
+    setSelectCustomModalOpen(false);
+    setUploadContractName('');
+    setUploadContractDesc('');
+    setUploadContractFileName('');
+    setUploadSaveToWorkspace(false);
+    showToast('Contract attached', `"${label}" selected for this project.`, 'SUCCESS');
   };
 
   const handleSaveDraft = () => {
@@ -1091,16 +1137,13 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
                 </div>
 
                 {/* Option C: Upload custom contract */}
-                <label
+                <div
                   className={`rf-proj-contract-card ${contractOption === 'CUSTOM' ? 'is-selected' : ''}`}
-                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setContractOption('CUSTOM');
+                    setSelectCustomModalOpen(true);
+                  }}
                 >
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx"
-                    style={{ display: 'none' }}
-                    onChange={handleCustomContractUpload}
-                  />
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                       <span className={`rf-proj-radio ${contractOption === 'CUSTOM' ? 'is-checked' : ''}`}>
@@ -1110,30 +1153,49 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
                         {customContractName ? `Custom: ${customContractName}` : 'Upload a custom contract'}
                       </span>
                     </div>
-                    <Upload size={14} style={{ color: 'var(--rf-slate-400)' }} />
+                    {customContractName && (
+                      <span className="rf-proj-text-btn">Change</span>
+                    )}
                   </div>
-                </label>
+                </div>
               </div>
 
-              <button
-                type="button"
-                className="rf-inv-btn-outline"
-                style={{ marginTop: '0.9rem', fontSize: '0.8rem', padding: '0.42rem 0.9rem' }}
-                onClick={() => setAdditionalTermsOpen(v => !v)}
-              >
-                <Plus size={14} />
-                <span>Additional terms (optional)</span>
-              </button>
-
-              {additionalTermsOpen && (
-                <div className="rf-inv-textarea-box" style={{ marginTop: '0.75rem' }}>
-                  <textarea
-                    rows={3}
-                    className="rf-bare-input rf-inv-textarea"
-                    placeholder="Add custom IP, confidentiality, or termination clauses..."
-                    value={additionalTerms}
-                    onChange={e => setAdditionalTerms(e.target.value)}
-                  />
+              {!additionalTermsOpen ? (
+                <button
+                  type="button"
+                  className="rf-inv-btn-outline"
+                  style={{ marginTop: '0.9rem', fontSize: '0.8rem', padding: '0.42rem 0.9rem', backgroundColor: 'var(--rf-bg-deep)' }}
+                  onClick={() => setAdditionalTermsOpen(true)}
+                >
+                  <Plus size={14} />
+                  <span>Additional terms (optional)</span>
+                </button>
+              ) : (
+                <div style={{ marginTop: '1.15rem', paddingTop: '1rem', borderTop: '1px solid var(--rf-bg-card-border)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Additional terms (optional)
+                    </div>
+                    <button
+                      type="button"
+                      className="rf-proj-text-btn"
+                      onClick={() => setAdditionalTermsOpen(false)}
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <p className="rf-inv-helper-text" style={{ marginTop: '0.25rem', marginBottom: '0.65rem' }}>
+                    Add extra terms for specific situations. These will be added to your selected contract and override existing terms.
+                  </p>
+                  <div className="rf-inv-textarea-box">
+                    <textarea
+                      rows={3}
+                      className="rf-bare-input rf-inv-textarea"
+                      placeholder="Add terms here"
+                      value={additionalTerms}
+                      onChange={e => setAdditionalTerms(e.target.value)}
+                    />
+                  </div>
                 </div>
               )}
             </div>
@@ -1368,36 +1430,245 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
       )}
 
       {/* ========================================================
-          MODAL 3: STANDARD AGREEMENT PREVIEW
+          MODAL 3A: SELECT A CUSTOM CONTRACT
           ======================================================== */}
-      {standardPreviewOpen && (
-        <div className="rf-inv-modal-backdrop" onClick={() => setStandardPreviewOpen(false)}>
+      {selectCustomModalOpen && (
+        <div className="rf-inv-modal-backdrop" onClick={() => setSelectCustomModalOpen(false)}>
           <div className="rf-inv-modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
             <div className="rf-inv-modal-head">
-              <div>
-                <h3 className="rf-inv-modal-title">Standard Refeir Service Agreement</h3>
-                <p className="rf-inv-modal-sub">Independent contractor terms &amp; IP assignment</p>
-              </div>
-              <button type="button" className="rf-inv-icon-btn" onClick={() => setStandardPreviewOpen(false)} aria-label="Close">
+              <h3 className="rf-inv-modal-title">Select a custom contract</h3>
+              <button type="button" className="rf-inv-icon-btn" onClick={() => setSelectCustomModalOpen(false)} aria-label="Close">
                 <X size={18} />
               </button>
             </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-300)', lineHeight: 1.55, display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              <p style={{ margin: 0 }}>
-                <strong>1. Scope of Services.</strong> Contractor agrees to deliver the services described under &ldquo;{projectName || 'this Project'}&rdquo; in accordance with the agreed schedule.
-              </p>
-              <p style={{ margin: 0 }}>
-                <strong>2. Compensation &amp; Payment.</strong> Client agrees to pay {formatUSD(parsedRate)}{rateSuffix} via Refeir {paymentModel === 'ESCROW' ? 'Escrow' : 'Invoice Billing'}.
-              </p>
-              <p style={{ margin: 0 }}>
-                <strong>3. Intellectual Property.</strong> Upon full payment, all deliverables created specifically for the project transfer to Client.
-              </p>
+
+            <div className="rf-inv-modal-body">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectCustomModalOpen(false);
+                  setUploadContractModalOpen(true);
+                }}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.7rem',
+                  padding: '0.75rem 0.9rem',
+                  borderRadius: '10px',
+                  border: '1px solid var(--rf-bg-card-border)',
+                  backgroundColor: 'var(--rf-bg-deep)',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  marginBottom: '1.1rem',
+                }}
+              >
+                <span
+                  style={{
+                    width: '26px',
+                    height: '26px',
+                    borderRadius: '9999px',
+                    backgroundColor: 'var(--rf-bg-surface)',
+                    border: '1px solid var(--rf-bg-card-border)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'var(--rf-cream)',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Plus size={14} />
+                </span>
+                <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Upload custom contract{' '}
+                  <span style={{ fontWeight: 400, color: 'var(--rf-slate-400)' }}>(.pdf file)</span>
+                </span>
+              </button>
+
+              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--rf-slate-300)', marginBottom: '0.55rem' }}>
+                Workspace documents
+              </div>
+
+              {workspaceContracts.length === 0 ? (
+                <div
+                  style={{
+                    border: '1px solid var(--rf-bg-card-border)',
+                    borderRadius: '12px',
+                    padding: '1.75rem 1.25rem',
+                    textAlign: 'center',
+                    backgroundColor: 'var(--rf-bg-surface)',
+                  }}
+                >
+                  <FileText size={24} style={{ color: 'var(--rf-slate-400)', margin: '0 auto 0.65rem' }} />
+                  <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Add once, send to many
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', marginTop: '0.3rem', maxWidth: '300px', marginInline: 'auto', lineHeight: 1.45 }}>
+                    Saving documents to your workspace allows your team to send templated documents to your contacts
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '200px', overflowY: 'auto' }}>
+                  {workspaceContracts.map(doc => (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      className={`rf-proj-contract-card ${tempWorkspaceContractId === doc.id ? 'is-selected' : ''}`}
+                      style={{ textAlign: 'left', padding: '0.75rem 0.9rem' }}
+                      onClick={() => setTempWorkspaceContractId(doc.id)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--rf-cream)' }}>{doc.name}</div>
+                        <span style={{ fontSize: '0.74rem', color: 'var(--rf-slate-400)' }}>{doc.fileName}</span>
+                      </div>
+                      {doc.description && (
+                        <div style={{ fontSize: '0.76rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem' }}>
+                          {doc.description}
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="rf-inv-modal-foot">
+                <button type="button" className="rf-inv-btn-outline" onClick={() => setSelectCustomModalOpen(false)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="rf-inv-btn-dark"
+                  disabled={!tempWorkspaceContractId}
+                  style={{ opacity: tempWorkspaceContractId ? 1 : 0.4 }}
+                  onClick={() => {
+                    const found = workspaceContracts.find(d => d.id === tempWorkspaceContractId);
+                    if (!found) return;
+                    setCustomContractName(found.name);
+                    setContractOption('CUSTOM');
+                    setSelectCustomModalOpen(false);
+                  }}
+                >
+                  Select contract
+                </button>
+              </div>
             </div>
-            <div className="rf-inv-modal-foot">
-              <button type="button" className="rf-inv-btn-dark" onClick={() => setStandardPreviewOpen(false)}>
-                Close preview
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          MODAL 3B: UPLOAD CONTRACT (.pdf)
+          ======================================================== */}
+      {uploadContractModalOpen && (
+        <div className="rf-inv-modal-backdrop" onClick={() => setUploadContractModalOpen(false)}>
+          <div className="rf-inv-modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className="rf-inv-modal-head">
+              <h3 className="rf-inv-modal-title">Upload contract</h3>
+              <button type="button" className="rf-inv-icon-btn" onClick={() => setUploadContractModalOpen(false)} aria-label="Close">
+                <X size={18} />
               </button>
             </div>
+
+            <form onSubmit={handleUseUploadedContract} className="rf-inv-modal-body">
+              <div style={{ marginBottom: '0.85rem' }}>
+                <label className="rf-inv-field-label">Contract name</label>
+                <div className="rf-inv-input-box">
+                  <input
+                    type="text"
+                    className="rf-bare-input rf-inv-text-input"
+                    placeholder="NDA Agreement"
+                    value={uploadContractName}
+                    onChange={e => setUploadContractName(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '0.85rem' }}>
+                <label className="rf-inv-field-label">Contract description</label>
+                <div className="rf-inv-textarea-box">
+                  <textarea
+                    rows={3}
+                    className="rf-bare-input rf-inv-textarea"
+                    placeholder="Non-disclosure agreement for preliminary discussions"
+                    value={uploadContractDesc}
+                    onChange={e => setUploadContractDesc(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <label
+                className="rf-inv-upload-dropzone"
+                style={{ marginBottom: '0.85rem', padding: '1.65rem 1rem' }}
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => {
+                  e.preventDefault();
+                  handlePickContractFile(e.dataTransfer.files?.[0]);
+                }}
+              >
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  style={{ display: 'none' }}
+                  onChange={e => handlePickContractFile(e.target.files?.[0])}
+                />
+                <Upload size={20} style={{ color: 'var(--rf-cream)' }} />
+                {uploadContractFileName ? (
+                  <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-leaf-green)' }}>
+                    {uploadContractFileName}
+                  </span>
+                ) : (
+                  <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Drop your file here, or <span style={{ textDecoration: 'underline' }}>browse</span>
+                  </span>
+                )}
+                <span style={{ fontSize: '0.74rem', color: 'var(--rf-slate-400)' }}>
+                  Accepted file types: .pdf
+                </span>
+                <span
+                  style={{
+                    marginTop: '0.35rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
+                    padding: '0.2rem 0.6rem',
+                    borderRadius: '9999px',
+                    backgroundColor: 'var(--rf-bg-surface)',
+                    border: '1px solid var(--rf-bg-card-border)',
+                    fontSize: '0.72rem',
+                    color: 'var(--rf-slate-400)',
+                  }}
+                >
+                  <HelpCircle size={12} />
+                  <span>No need to set signature fields</span>
+                </span>
+              </label>
+
+              <label className="rf-inv-checkbox-row" style={{ alignItems: 'flex-start' }}>
+                <input
+                  type="checkbox"
+                  checked={uploadSaveToWorkspace}
+                  onChange={e => setUploadSaveToWorkspace(e.target.checked)}
+                />
+                <span className="rf-inv-checkbox-box" style={{ marginTop: '2px' }}>
+                  {uploadSaveToWorkspace && <Check size={12} strokeWidth={3} />}
+                </span>
+                <div>
+                  <div className="rf-inv-checkbox-label" style={{ fontWeight: 600 }}>Save to workspace</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
+                    Reuse this contract on future projects.
+                  </div>
+                </div>
+              </label>
+
+              <div className="rf-inv-modal-foot">
+                <button type="button" className="rf-inv-btn-outline" onClick={() => setUploadContractModalOpen(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="rf-inv-btn-dark">
+                  Use contract
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
