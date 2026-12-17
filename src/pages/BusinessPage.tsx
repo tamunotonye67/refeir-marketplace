@@ -547,7 +547,11 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
               className="rf-bz-quote-avatar"
             />
             <div className="rf-bz-quote-body">
-              <span className="rf-bz-quote-mark" aria-hidden="true">&ldquo;</span>
+              <span className="rf-bz-quote-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <path d="M10 7.5A4.5 4.5 0 0 0 5.5 12v1.25c0 .97.78 1.75 1.75 1.75H9a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 9 20H6.5A4.5 4.5 0 0 1 2 15.5V12a8 8 0 0 1 8-8v3.5zm12 0A4.5 4.5 0 0 0 17.5 12v1.25c0 .97.78 1.75 1.75 1.75H21a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 21 20h-2.5A4.5 4.5 0 0 1 14 15.5V12a8 8 0 0 1 8-8v3.5z" />
+                </svg>
+              </span>
               <blockquote>
                 Refeir matched us with two senior engineers in two days. They shipped our new release ahead of schedule.
               </blockquote>
