@@ -2474,7 +2474,7 @@
 .rf-bz-ugc-stage {
   position: relative;
   width: 100%;
-  min-height: 465px;
+  min-height: 505px;
   display: block;
 }
 
@@ -2510,28 +2510,28 @@
 }
 
 .rf-bz-ugc-av-1 {
-  width: 172px;
-  height: 172px;
-  top: 52px;
-  left: 102px;
+  width: 164px;
+  height: 164px;
+  top: 28px;
+  left: 72px;
   background: linear-gradient(135deg, #FDE047 0%, #E9D5FF 100%);
   animation: rfBzUgcFloatA 6.4s ease-in-out infinite;
 }
 
 .rf-bz-ugc-av-2 {
-  width: 170px;
-  height: 170px;
-  bottom: 6px;
-  left: 142px;
+  width: 162px;
+  height: 162px;
+  bottom: 8px;
+  left: 106px;
   background: linear-gradient(135deg, #FDBA74 0%, #F9A8D4 100%);
   animation: rfBzUgcFloatB 7.2s ease-in-out infinite;
 }
 
 .rf-bz-ugc-av-3 {
-  width: 176px;
-  height: 176px;
-  top: 175px;
-  right: 44px;
+  width: 166px;
+  height: 166px;
+  top: 220px;
+  right: 36px;
   background: linear-gradient(135deg, #FDE68A 0%, #DDD6FE 100%);
   animation: rfBzUgcFloatC 6.8s ease-in-out infinite;
 }
@@ -2542,12 +2542,12 @@
 
 .rf-bz-ugc-card {
   position: absolute;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 14px;
-  box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   box-sizing: border-box;
   z-index: 4;
   will-change: transform;
@@ -2555,9 +2555,9 @@
 
 .rf-bz-ugc-tweet {
   top: 0;
-  right: 8px;
-  width: min(100%, 268px);
-  padding: 1.05rem 1.1rem;
+  right: 14px;
+  width: min(100%, 262px);
+  padding: 1rem 1.05rem;
   animation: rfBzUgcFloatB 5.8s ease-in-out infinite;
 }
 
@@ -2571,7 +2571,7 @@
 .rf-bz-ugc-tweet-body {
   font-size: 0.76rem;
   line-height: 1.45;
-  color: #334155;
+  color: #1E293B;
   margin-bottom: 0.6rem;
 }
 
@@ -2580,7 +2580,7 @@
   align-items: center;
   gap: 0.9rem;
   font-size: 0.74rem;
-  color: #64748B;
+  color: #475569;
 }
 
 .rf-bz-ugc-tweet-meta span {
@@ -2590,9 +2590,9 @@
 }
 
 .rf-bz-ugc-program {
-  top: 222px;
+  top: 248px;
   left: 0;
-  width: 194px;
+  width: 192px;
   padding: 0.85rem 0.95rem;
   animation: rfBzUgcFloatA 6.8s ease-in-out infinite;
 }
@@ -2601,7 +2601,7 @@
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #64748B;
+  color: #475569;
   text-transform: uppercase;
   margin-bottom: 0.32rem;
 }
@@ -2638,9 +2638,9 @@
 }
 
 .rf-bz-ugc-expert {
-  bottom: 36px;
+  bottom: 40px;
   right: 0;
-  width: 224px;
+  width: 218px;
   padding: 0.82rem 0.95rem;
   animation: rfBzUgcFloatC 6.1s ease-in-out infinite;
 }
@@ -2663,7 +2663,7 @@
   padding: 3px 8px;
   border-radius: 7px;
   border: 1px solid rgba(15, 23, 42, 0.1);
-  background: #F8FAF9;
+  background: rgba(248, 250, 249, 0.85);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2676,7 +2676,7 @@
   align-items: center;
   gap: 4px;
   font-size: 0.72rem;
-  color: #475569;
+  color: #334155;
   font-weight: 500;
 }
 
@@ -2695,50 +2695,50 @@
   }
 
   .rf-bz-ugc-stage {
-    max-width: 500px;
+    max-width: 520px;
     margin: 0 auto;
   }
 }
 
 @media (max-width: 640px) {
   .rf-bz-ugc-stage {
-    min-height: 390px;
+    min-height: 430px;
   }
 
   .rf-bz-ugc-av-1 {
-    width: 124px;
-    height: 124px;
-    left: 56px;
-    top: 38px;
+    width: 118px;
+    height: 118px;
+    left: 36px;
+    top: 24px;
   }
 
   .rf-bz-ugc-av-2 {
-    width: 122px;
-    height: 122px;
-    left: 84px;
-    bottom: 8px;
+    width: 116px;
+    height: 116px;
+    left: 62px;
+    bottom: 10px;
   }
 
   .rf-bz-ugc-av-3 {
-    width: 128px;
-    height: 128px;
-    right: 16px;
-    top: 152px;
+    width: 120px;
+    height: 120px;
+    right: 12px;
+    top: 190px;
   }
 
   .rf-bz-ugc-tweet {
-    width: 210px;
+    width: 204px;
     right: 0;
     padding: 0.78rem;
   }
 
   .rf-bz-ugc-program {
-    width: 166px;
-    top: 184px;
+    width: 162px;
+    top: 215px;
   }
 
   .rf-bz-ugc-expert {
-    width: 194px;
+    width: 186px;
     bottom: 24px;
   }
 }
