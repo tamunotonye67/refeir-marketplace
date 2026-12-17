@@ -105,12 +105,12 @@
 .rf-ev-dropdown {
   position: absolute;
   top: calc(100% + 12px);
-  left: -16px;
-  width: min(calc(100vw - 32px), 310px);
+  left: -14px;
+  width: min(calc(100vw - 32px), 258px);
   background: #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 18px;
-  padding: 0.85rem;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 16px;
+  padding: 0.5rem;
   box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.05);
   z-index: 80;
   animation: rfFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -120,12 +120,12 @@
   content: '';
   position: absolute;
   top: -7px;
-  left: 42px;
+  left: 38px;
   width: 12px;
   height: 12px;
   background: #FFFFFF;
-  border-top: 1px solid rgba(15, 23, 42, 0.08);
-  border-left: 1px solid rgba(15, 23, 42, 0.08);
+  border-top: 1px solid rgba(15, 23, 42, 0.09);
+  border-left: 1px solid rgba(15, 23, 42, 0.09);
   transform: rotate(45deg);
 }
 
@@ -133,18 +133,19 @@
   width: 100%;
   text-align: left;
   background: transparent;
-  border: none;
-  border-radius: 12px;
-  padding: 0.75rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 0.65rem 0.78rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  transition: background 150ms ease;
+  gap: 0.18rem;
+  transition: border-color 150ms ease, background 150ms ease;
 }
 
 .rf-ev-dropdown-item:hover {
-  background: #F4FAF5;
+  border-color: #2E7D32;
+  background: rgba(46, 125, 50, 0.03);
 }
 
 .rf-ev-dropdown-title {
