@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole, VerificationStatus } from '../types';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { isAfricanCountry, isAfricaRestrictedRole } from '../data/countries';
 
 const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=400&q=80';
 
@@ -147,6 +148,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const switchRole = async (newRole: UserRole) => {
     if (!currentUser) return;
+    if (isAfricaRestrictedRole(newRole) && !isAfricanCountry(currentUser.country)) {
+      setAuthError(
+        'Talent, Scout, and Agency roles are currently restricted to users based in Africa. Clients can operate from anywhere in the world.'
+      );
+      return;
+    }
     const updatedRoles = currentUser.roles.includes(newRole) ? currentUser.roles : [...currentUser.roles, newRole];
     const updated: User = {
       ...currentUser,
@@ -225,6 +232,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signup = async (userData: Partial<User> & { password?: string }) => {
     setAuthError(null);
+    const requestedRole = userData.active_role || userData.roles?.[0] || 'CLIENT';
+    const targetCountry = userData.country || 'Nigeria';
+    if (isAfricaRestrictedRole(requestedRole) && !isAfricanCountry(targetCountry)) {
+      const msg =
+        'Registration as a Talent, Scout, or Agency is strictly limited to Africa. Clients can register from any part of the world.';
+      setAuthError(msg);
+      throw new Error(msg);
+    }
     const fullName = `${userData.first_name || ''} ${userData.last_name || ''}`.trim() || 'New Member';
 
     if (isSupabaseConfigured && userData.password && userData.email) {

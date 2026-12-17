@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { TalentProfileWelcomeSplash } from '../talent/TalentProfileWelcomeSplash';
+import { isAfricanCountry, isAfricaRestrictedRole } from '../../data/countries';
 
 interface RoleOnboardingGateProps {
   targetRole: 'SCOUT' | 'TALENT' | 'CLIENT';
@@ -93,6 +94,55 @@ export const RoleOnboardingGate: React.FC<RoleOnboardingGateProps> = ({
   const [showTalentSplash, setShowTalentSplash] = useState(
     () => targetRole === 'TALENT' && !currentUser?.talent_onboarding_completed
   );
+
+  if (
+    isAfricaRestrictedRole(targetRole) &&
+    currentUser &&
+    !isAfricanCountry(currentUser.country)
+  ) {
+    return (
+      <div
+        style={{
+          minHeight: '70vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '2rem 1rem',
+        }}
+      >
+        <div
+          className="rf-card"
+          style={{
+            maxWidth: '520px',
+            width: '100%',
+            padding: '2rem',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '0.85rem',
+          }}
+        >
+          <Globe2 size={32} color="var(--rf-leaf-green)" />
+          <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+            Africa-Only Role Eligibility
+          </h2>
+          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-300)', lineHeight: 1.55 }}>
+            Talent, Scout, and Agency accounts are strictly limited to residents in Africa. Your account is registered in{' '}
+            <strong>{currentUser.country}</strong>, so you can hire globally as a <strong>Client</strong> from anywhere in the world.
+          </p>
+          <button
+            type="button"
+            className="rf-btn rf-btn-primary"
+            style={{ marginTop: '0.5rem' }}
+            onClick={() => onNavigate('/dashboards')}
+          >
+            Continue as Client
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmitScout = (e: React.FormEvent) => {
     e.preventDefault();

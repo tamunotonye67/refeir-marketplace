@@ -19,7 +19,12 @@ import {
   CheckCircle2,
   X,
 } from 'lucide-react';
-import { GLOBAL_COUNTRIES } from '../../data/countries';
+import {
+  GLOBAL_COUNTRIES,
+  AFRICAN_REGISTRATION_COUNTRIES,
+  isAfricanCountry,
+  isAfricaRestrictedRole,
+} from '../../data/countries';
 import { formatMoney } from '../../data/currencies';
 import { TalentProfile } from '../../types';
 import { RefeirLogo } from './RefeirLogo';
@@ -189,6 +194,11 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
   const handleSignupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || submitting) return;
+    const resolvedCountry =
+      isAfricaRestrictedRole(role) && !isAfricanCountry(country) ? 'Nigeria' : country;
+    if (isAfricaRestrictedRole(role) && !isAfricanCountry(resolvedCountry)) {
+      return;
+    }
     setSubmitting(true);
     try {
       const fName = firstName.trim() || name.trim().split(' ')[0] || 'User';
@@ -202,7 +212,7 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
         phone: phone ? `${dialCode} ${phone}` : undefined,
         roles: [role],
         active_role: role,
-        country,
+        country: resolvedCountry,
       });
       completeNavigation();
     } finally {
@@ -997,15 +1007,20 @@ export const AuthGateWall: React.FC<AuthGateWallProps> = ({
                 <select
                   id="rf-min-country"
                   className="rf-min-input no-icon"
-                  value={country}
+                  value={isAfricaRestrictedRole(role) && !isAfricanCountry(country) ? 'Nigeria' : country}
                   onChange={e => setCountry(e.target.value)}
                 >
-                  {GLOBAL_COUNTRIES.map(c => (
+                  {(isAfricaRestrictedRole(role) ? AFRICAN_REGISTRATION_COUNTRIES : GLOBAL_COUNTRIES).map(c => (
                     <option key={c.code} value={c.name}>
                       {c.name}
                     </option>
                   ))}
                 </select>
+                {isAfricaRestrictedRole(role) && (
+                  <p style={{ margin: '0.35rem 0 0', fontSize: '0.75rem', color: '#64748b' }}>
+                    Talent, Scout, and Agency accounts are open to Africa only. Clients can register from anywhere in the world.
+                  </p>
+                )}
               </div>
 
               <label className="rf-min-check">

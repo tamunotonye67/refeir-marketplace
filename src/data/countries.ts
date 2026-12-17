@@ -325,3 +325,32 @@ export function getCountryByName(name: string): CountryInfo | undefined {
   if (!name) return undefined;
   return GLOBAL_COUNTRIES.find(c => c.name.toLowerCase() === name.toLowerCase());
 }
+
+export const AFRICAN_REGISTRATION_COUNTRIES: CountryInfo[] = GLOBAL_COUNTRIES.filter(
+  c => c.region === 'AFRICA'
+);
+
+export function isAfricanCountry(countryNameOrCode?: string | null): boolean {
+  if (!countryNameOrCode) return false;
+  const normalized = countryNameOrCode.trim().toLowerCase();
+  if (!normalized) return false;
+
+  const inGlobalAfrica = AFRICAN_REGISTRATION_COUNTRIES.some(
+    c => c.name.toLowerCase() === normalized || c.code.toLowerCase() === normalized
+  );
+  if (inGlobalAfrica) return true;
+
+  return AFRICAN_COUNTRIES.some(
+    c =>
+      c.name.toLowerCase() === normalized ||
+      c.iso_code.toLowerCase() === normalized ||
+      c.iso3_code.toLowerCase() === normalized ||
+      c.id.toLowerCase() === normalized
+  );
+}
+
+export function isAfricaRestrictedRole(role?: string | null): boolean {
+  const upper = (role || '').toUpperCase();
+  return upper === 'TALENT' || upper === 'SCOUT' || upper === 'AGENCY';
+}
+

@@ -17,7 +17,12 @@ import {
 import { useAuth, SocialAuthProvider } from '../../context/AuthContext';
 import { UserRole } from '../../types';
 import { RefeirLogo } from '../common/RefeirLogo';
-import { GLOBAL_COUNTRIES } from '../../data/countries';
+import {
+  GLOBAL_COUNTRIES,
+  AFRICAN_REGISTRATION_COUNTRIES,
+  isAfricanCountry,
+  isAfricaRestrictedRole,
+} from '../../data/countries';
 import { SOCIAL_AUTH_PROVIDERS } from './SocialAuthButtons';
 import { TwoFactorChallenge } from './TwoFactorChallenge';
 
@@ -230,6 +235,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
     if (!agreedToTerms) {
       setErrorMsg('Please agree to the Terms of Service and Privacy Policy to continue.');
+      return;
+    }
+    if (isAfricaRestrictedRole(selectedRole) && !isAfricanCountry(country)) {
+      setErrorMsg(
+        'Talent, Scout, and Agency registration is restricted to Africa. Clients can register from any part of the world.'
+      );
       return;
     }
 
@@ -612,24 +623,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <select
                   id="rf-signup-country"
                   className="rf-uw-input rf-uw-select"
-                  value={country}
+                  value={isAfricaRestrictedRole(selectedRole) && !isAfricanCountry(country) ? 'Nigeria' : country}
                   onChange={e => setCountry(e.target.value)}
                 >
                   <optgroup label="Pan-African Markets">
-                    {GLOBAL_COUNTRIES.filter(c => c.region === 'AFRICA').map(c => (
+                    {AFRICAN_REGISTRATION_COUNTRIES.map(c => (
                       <option key={c.code} value={c.name}>
                         {c.flag} {c.name}
                       </option>
                     ))}
                   </optgroup>
-                  <optgroup label="Global Client Markets">
-                    {GLOBAL_COUNTRIES.filter(c => c.region === 'GLOBAL').map(c => (
-                      <option key={c.code} value={c.name}>
-                        {c.flag} {c.name}
-                      </option>
-                    ))}
-                  </optgroup>
+                  {selectedRole === 'CLIENT' && (
+                    <optgroup label="Global Client Markets">
+                      {GLOBAL_COUNTRIES.filter(c => c.region === 'GLOBAL').map(c => (
+                        <option key={c.code} value={c.name}>
+                          {c.flag} {c.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
+                {isAfricaRestrictedRole(selectedRole) && (
+                  <p style={{ margin: '0.35rem 0 0', fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
+                    Talent, Scout, and Agency accounts are open to residents in Africa only. Clients can register worldwide.
+                  </p>
+                )}
               </div>
 
               <label className="rf-uw-terms">
