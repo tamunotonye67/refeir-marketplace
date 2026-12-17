@@ -724,13 +724,6 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
         {/* Ongoing: Week at a glance (left) + Featured Challenge (right) */}
         {showFeatured && (
           <section className="rf-ev-ongoing-section" aria-label="Ongoing challenges">
-            <h2
-              className="rf-ev-section-title"
-              style={{ textAlign: 'center', marginBottom: '2rem' }}
-            >
-              Ongoing
-            </h2>
-
             <div className="rf-ev-ongoing-split">
               <div className="rf-ev-week-card" aria-label="Week at a glance">
                 <div className="rf-ev-week-head">
@@ -853,6 +846,12 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
               </div>
 
               <div className="rf-ev-featured-wrap">
+                <h2
+                  className="rf-ev-section-title"
+                  style={{ textAlign: 'left', marginBottom: '1.25rem' }}
+                >
+                  Ongoing
+                </h2>
                 <div
                   className="rf-ev-featured-card"
                   role="button"
