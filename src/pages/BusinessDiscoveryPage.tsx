@@ -28,76 +28,28 @@ const TEAM_OPTIONS = [
     title: 'Full engineering pod',
     desc: '2–4 vetted engineers + designer ready to ship together.',
     icon: Layers,
-    usualTeam: '1 Tech Lead + 2 Senior Engineers + 1 DevOps',
-    samplePeople: [
-      {
-        name: 'Kwame Mensah',
-        role: 'Staff Cloud Lead · Ghana',
-        avatar: 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=120&q=80'
-      },
-      {
-        name: 'Amara Diallo',
-        role: 'Senior Fullstack · Senegal',
-        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80'
-      }
-    ]
+    usualTeam: '1 Tech Lead + 2 Senior Engineers + 1 DevOps'
   },
   {
     id: 'solo',
     title: '1–2 senior engineers',
     desc: 'Plug experienced builders straight into your existing team.',
     icon: Users,
-    usualTeam: '1–2 Senior Specialists matched to your stack',
-    samplePeople: [
-      {
-        name: 'Babatunde Adeleke',
-        role: 'DevOps & Backend · Nigeria',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80'
-      },
-      {
-        name: 'Zola Dlamini',
-        role: 'Frontend Lead · South Africa',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'
-      }
-    ]
+    usualTeam: '1–2 Senior Specialists matched to your stack'
   },
   {
     id: 'ai',
     title: 'AI & data build',
     desc: 'LLM workflows, agents, and backend data pipelines.',
     icon: Zap,
-    usualTeam: '1 AI Engineer + 1 Backend / Data Engineer',
-    samplePeople: [
-      {
-        name: 'Kofi Boateng',
-        role: 'ML & LLM Engineer · Ghana',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80'
-      },
-      {
-        name: 'Nadia Mwangi',
-        role: 'Data Pipelines · Kenya',
-        avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&q=80'
-      }
-    ]
+    usualTeam: '1 AI Engineer + 1 Backend / Data Engineer'
   },
   {
     id: 'design',
     title: 'Product design & UI',
     desc: 'Senior product designers and design systems.',
     icon: Compass,
-    usualTeam: '1 Lead Product Designer + UI Systems support',
-    samplePeople: [
-      {
-        name: 'Zola Dlamini',
-        role: 'Lead Product Designer · SA',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'
-      },
-      {
-        name: 'Tunde Adeyemi',
-        role: 'Design Systems · Nigeria',
-        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80'
-      }
-    ]
+    usualTeam: '1 Lead Product Designer + UI Systems support'
   }
 ] as const;
 
@@ -366,19 +318,8 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                 return (
                   <div className="rf-bd-team-preview">
                     <div className="rf-bd-team-preview-head">
-                      <span>Who&rsquo;s usually in this team</span>
+                      <span>Usually includes</span>
                       <strong>{selectedTeam.usualTeam}</strong>
-                    </div>
-                    <div className="rf-bd-sample-people">
-                      {selectedTeam.samplePeople.map((person) => (
-                        <div key={person.name} className="rf-bd-sample-person">
-                          <img src={person.avatar} alt={person.name} loading="lazy" />
-                          <div>
-                            <strong>{person.name}</strong>
-                            <span>{person.role}</span>
-                          </div>
-                        </div>
-                      ))}
                     </div>
                   </div>
                 );
