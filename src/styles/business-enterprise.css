@@ -2146,8 +2146,8 @@
 .rf-bz-ledge-figure {
   position: relative;
   z-index: 3;
-  width: min(88%, 350px);
-  margin: 0 auto -18px;
+  width: min(96%, 430px);
+  margin: 0 auto -22px;
   pointer-events: none;
   user-select: none;
 }
