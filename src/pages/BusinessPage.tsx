@@ -274,13 +274,17 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
               <span>Chipper</span>
             </div>
 
-            {/* Interswitch */}
-            <div className="rf-bz-brand-item" aria-label="Interswitch">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="8.5" cy="12" r="5" fill="#E11D48" />
-                <circle cx="15.5" cy="12" r="5" stroke="#00425F" strokeWidth="2.6" />
-              </svg>
-              <span>Interswitch</span>
+            {/* GAMAT Fx */}
+            <div className="rf-bz-brand-item" aria-label="GAMAT Fx">
+              <img
+                src="/gamatfx-logo.svg"
+                alt=""
+                aria-hidden="true"
+                className="rf-bz-brand-img"
+              />
+              <span>
+                GAMAT <span style={{ color: '#dc3545' }}>Fx</span>
+              </span>
             </div>
 
             {/* BarterBay */}
