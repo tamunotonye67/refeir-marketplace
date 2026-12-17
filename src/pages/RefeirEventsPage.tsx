@@ -1033,7 +1033,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                   <div className="rf-ev-featured-main">CHALLENGE</div>
                   <div className="rf-ev-powered">
                     <span>Powered by</span>
-                    <strong>Refeir</strong>
+                    <RefeirLogo isLight={true} size="sm" className="rf-ev-powered-logo" />
                   </div>
                 </div>
 
