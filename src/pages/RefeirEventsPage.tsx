@@ -987,7 +987,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 className={`rf-ev-filter-pill ${filterMode === 'LIVE' ? 'is-active' : ''}`}
                 onClick={() => setFilterMode('LIVE')}
               >
-                Live now (1)
+                Ongoing (1)
               </button>
               <button
                 type="button"
