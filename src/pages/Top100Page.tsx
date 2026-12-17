@@ -775,7 +775,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({
             <button type="button" className="rf-t100-text-link" onClick={() => setShowHowModal(true)}>
               How it works
             </button>
-            {status === 'active' && (
+            {month.id === 'dec-2026' && status === 'active' && (
               <>
                 <span aria-hidden="true">·</span>
                 <button type="button" className="rf-t100-text-link" onClick={handleOptOut}>
