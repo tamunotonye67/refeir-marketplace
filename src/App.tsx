@@ -566,10 +566,16 @@ export const App: React.FC = () => {
         const initialRole = (roleParam === 'CLIENT' || roleParam === 'TALENT' || roleParam === 'SCOUT')
           ? (roleParam as 'CLIENT' | 'TALENT' | 'SCOUT')
           : 'CLIENT';
+        const rawRedirect = getQueryParam(currentPath, 'redirect');
+        const safeRedirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '';
         const talentId = getQueryParam(currentPath, 'talentId');
         const targetTalent = talentId ? (talentList.find(t => t.id === talentId) || SEED_TALENT.find(t => t.id === talentId)) : null;
 
         if (currentUser && currentUser.active_role === 'CLIENT') {
+          if (safeRedirect) {
+            navigate(safeRedirect);
+            return null;
+          }
           if (targetTalent) {
             navigate(`/talent/${targetTalent.id}`);
             return null;
@@ -588,7 +594,9 @@ export const App: React.FC = () => {
             talentToHire={targetTalent}
             onNavigate={navigate}
             onSuccess={() => {
-              if (targetTalent) {
+              if (safeRedirect) {
+                navigate(safeRedirect);
+              } else if (targetTalent) {
                 navigate(`/talent/${targetTalent.id}`);
               } else if (initialRole === 'CLIENT' && hasPendingPricingBrief()) {
                 navigate('/post-job');
@@ -599,8 +607,14 @@ export const App: React.FC = () => {
           />
         );
       }
-      case '/login':
+      case '/login': {
+        const rawLoginRedirect = getQueryParam(currentPath, 'redirect');
+        const safeLoginRedirect = rawLoginRedirect.startsWith('/') && !rawLoginRedirect.startsWith('//') ? rawLoginRedirect : '';
         if (currentUser) {
+          if (safeLoginRedirect) {
+            navigate(safeLoginRedirect);
+            return null;
+          }
           if (currentUser.active_role === 'CLIENT') {
             if (window.location.pathname !== '/dashboards') {
               window.history.replaceState({}, '', '/dashboards');
@@ -617,9 +631,10 @@ export const App: React.FC = () => {
             pageName="Refeir Account"
             initialTab="LOGIN"
             onNavigate={navigate}
-            onSuccess={() => navigate('/')}
+            onSuccess={() => navigate(safeLoginRedirect || '/')}
           />
         );
+      }
       case '/admin-login':
         if (currentUser && currentUser.roles.includes('ADMIN')) {
           return <AdminPortalPage onNavigate={navigate} />;

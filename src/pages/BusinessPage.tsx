@@ -55,7 +55,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
 
   const handleBrowseTalent = () => {
     if (!currentUser) {
-      onNavigate('/signup?redirect=/marketplace');
+      onNavigate('/signup?role=CLIENT&skipRole=1&redirect=/marketplace');
       return;
     }
     onNavigate('/marketplace');

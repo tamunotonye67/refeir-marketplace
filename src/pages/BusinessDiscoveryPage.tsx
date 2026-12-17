@@ -167,7 +167,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
 
   const handleSubmit = () => {
     if (!currentUser) {
-      onNavigate('/signup?redirect=/business/start');
+      onNavigate('/signup?role=CLIENT&skipRole=1&redirect=/business/start');
       return;
     }
     try {
@@ -675,7 +675,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                     <button
                       type="button"
                       className="rf-bd-btn-next"
-                      onClick={() => onNavigate('/signup?redirect=/business/start')}
+                      onClick={() => onNavigate('/signup?role=CLIENT&skipRole=1&redirect=/business/start')}
                     >
                       Sign up <ArrowRight size={15} />
                     </button>
