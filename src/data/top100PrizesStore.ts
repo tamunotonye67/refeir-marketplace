@@ -10,6 +10,12 @@ export interface Top100PrizeSlot {
   countLabel: string;
 }
 
+export interface Top100WinnerEntry {
+  name: string;
+  prize: string;
+  avatar: string;
+}
+
 export interface Top100MonthPrizeConfig {
   monthId: Top100MonthId;
   monthLabel: string;
@@ -17,6 +23,7 @@ export interface Top100MonthPrizeConfig {
   prizesAnnounced: boolean;
   note: string;
   slots: [Top100PrizeSlot, Top100PrizeSlot, Top100PrizeSlot];
+  winners?: Top100WinnerEntry[];
 }
 
 export const TOP100_PRIZES_STORAGE_KEY = 'refeir_top100_prizes_v1';
@@ -60,6 +67,23 @@ export const DEFAULT_TOP100_PRIZES: Record<Top100MonthId, Top100MonthPrizeConfig
     prizesAnnounced: true,
     note: 'November prizes. Winners are drawn with an equal chance at random from the top 100.',
     slots: createDefaultSlots(),
+    winners: [
+      {
+        name: 'Amina Diallo',
+        prize: '$500 Cash',
+        avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=240&auto=format&fit=crop&q=80',
+      },
+      {
+        name: 'Chidi Nwosu',
+        prize: 'Apple AirPods Pro 3',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&auto=format&fit=crop&q=80',
+      },
+      {
+        name: 'Kwame Boateng',
+        prize: 'Refeir Treasure Box',
+        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&auto=format&fit=crop&q=80',
+      },
+    ],
   },
   'oct-2026': {
     monthId: 'oct-2026',
@@ -68,6 +92,23 @@ export const DEFAULT_TOP100_PRIZES: Record<Top100MonthId, Top100MonthPrizeConfig
     prizesAnnounced: true,
     note: 'October prizes. Winners are drawn with an equal chance at random from the top 100.',
     slots: createDefaultSlots(),
+    winners: [
+      {
+        name: 'Wanjiku Kamau',
+        prize: '$500 Cash',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=240&auto=format&fit=crop&q=80',
+      },
+      {
+        name: 'Tariq Al-Mansoor',
+        prize: 'Apple AirPods Pro 3',
+        avatar: 'https://images.unsplash.com/photo-1507152832244-10d45c7eda57?w=240&auto=format&fit=crop&q=80',
+      },
+      {
+        name: 'Zainab Adeyemi',
+        prize: 'Refeir Treasure Box',
+        avatar: 'https://images.unsplash.com/photo-1589156280159-27698a70f29e?w=240&auto=format&fit=crop&q=80',
+      },
+    ],
   },
   'sep-2026': {
     monthId: 'sep-2026',
@@ -76,6 +117,23 @@ export const DEFAULT_TOP100_PRIZES: Record<Top100MonthId, Top100MonthPrizeConfig
     prizesAnnounced: true,
     note: 'September prizes. Winners are drawn with an equal chance at random from the top 100.',
     slots: createDefaultSlots(),
+    winners: [
+      {
+        name: 'Nia Mwangi',
+        prize: '$500 Cash',
+        avatar: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=240&auto=format&fit=crop&q=80',
+      },
+      {
+        name: 'Tshepo Mohlala',
+        prize: 'Apple AirPods Pro 3',
+        avatar: 'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?w=240&auto=format&fit=crop&q=80',
+      },
+      {
+        name: 'Kelechi Okafor',
+        prize: 'Refeir Treasure Box',
+        avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=240&auto=format&fit=crop&q=80',
+      },
+    ],
   },
 };
 

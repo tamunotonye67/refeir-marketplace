@@ -787,8 +787,27 @@ export const Top100Page: React.FC<Top100PageProps> = ({
         </div>
       </header>
 
-      {/* Monthly Prizes (controlled from Admin Portal -> Top 100 Prizes) */}
-      {activePrizeConfig.prizesAnnounced ? (
+      {/* Past Month Winners OR Active Month Prizes */}
+      {activePrizeConfig.winners && activePrizeConfig.winners.length > 0 ? (
+        <section className="rf-t100-winners-section" aria-label={`${month.monthWord} winners`}>
+          <h2 className="rf-t100-winners-heading">{month.monthWord} winners</h2>
+          <div className="rf-t100-winners-grid">
+            {activePrizeConfig.winners.map(winner => (
+              <div key={winner.name} className="rf-t100-winner-item">
+                <img
+                  src={winner.avatar}
+                  alt={winner.name}
+                  className="rf-t100-winner-avatar"
+                />
+                <div className="rf-t100-winner-meta">
+                  <div className="rf-t100-winner-name">{winner.name}</div>
+                  <div className="rf-t100-winner-prize">{winner.prize}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : activePrizeConfig.prizesAnnounced ? (
         <section className="rf-t100-prizes-showcase" aria-label={`${month.monthWord} prizes`}>
           <div className="rf-t100-prizes-grid">
             {activePrizeConfig.slots.map(slot => (
@@ -851,8 +870,8 @@ export const Top100Page: React.FC<Top100PageProps> = ({
         </section>
       )}
 
-      {/* Current User Earnings / Opted Out / Updating Rank Status */}
-      {status === 'opted_out' ? (
+      {/* Current User Earnings / Opted Out / Updating Rank Status (active month only) */}
+      {month.id === 'dec-2026' && (status === 'opted_out' ? (
         <section className="rf-t100-user-card" aria-label="Top 100 opt-out status">
           <div>
             <h2 className="rf-t100-opted-title">Opted out</h2>
@@ -994,7 +1013,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({
             )}
           </div>
         </section>
-      )}
+      ))}
 
       {/* Leaderboard */}
       <section aria-label={`${month.monthWord} leaderboard`}>
