@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   X,
   Plus,
+  Minus,
+  Info,
   ChevronDown,
   ChevronUp,
   Check,
@@ -142,6 +144,18 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
   const [dueOption, setDueOption] = useState<DueOption>('upon_receipt');
   const [dueOpen, setDueOpen] = useState(false);
   const [customDueDate, setCustomDueDate] = useState('');
+
+  // Hourly-specific state
+  const [estimatedHours, setEstimatedHours] = useState(0);
+  const [hourlyDisclaimerOpen, setHourlyDisclaimerOpen] = useState(false);
+
+  // Flexible-specific state
+  const [scheduledInvoices, setScheduledInvoices] = useState<
+    Array<{ id: string; sendDate: string; amountStr: string }>
+  >([]);
+  const [deliverables, setDeliverables] = useState<
+    Array<{ id: string; title: string; description: string }>
+  >([{ id: 'deliv-1', title: '', description: '' }]);
 
   // Options: Link to existing job
   const [linkJobChecked, setLinkJobChecked] = useState(true);
@@ -714,226 +728,513 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
                 </div>
               </div>
 
-              {/* Frequency & Rate */}
-              <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
-                <div>
-                  <label className="rf-inv-field-label">Frequency issued</label>
-                  <div className="rf-inv-dropdown-wrap" ref={freqRef}>
-                    <button
-                      type="button"
-                      className="rf-inv-select-trigger"
-                      onClick={() => setFreqOpen(v => !v)}
-                    >
-                      <span>{frequency}</span>
-                      {freqOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    </button>
-                    {freqOpen && (
-                      <div className="rf-inv-popover">
-                        {(['Weekly', 'Bi-weekly', 'Monthly'] as FrequencyType[]).map(f => (
-                          <button
-                            key={f}
-                            type="button"
-                            className={`rf-inv-popover-item rf-inv-due-opt ${frequency === f ? 'is-selected' : ''}`}
-                            onClick={() => {
-                              setFrequency(f);
-                              setFreqOpen(false);
-                            }}
-                          >
-                            <span>{f}</span>
-                            {frequency === f && <Check size={14} />}
-                          </button>
-                        ))}
+              {billingType === 'FIXED' && (
+                <>
+                  {/* Frequency & Rate */}
+                  <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
+                    <div>
+                      <label className="rf-inv-field-label">Frequency issued</label>
+                      <div className="rf-inv-dropdown-wrap" ref={freqRef}>
+                        <button
+                          type="button"
+                          className="rf-inv-select-trigger"
+                          onClick={() => setFreqOpen(v => !v)}
+                        >
+                          <span>{frequency}</span>
+                          {freqOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                        </button>
+                        {freqOpen && (
+                          <div className="rf-inv-popover">
+                            {(['Weekly', 'Bi-weekly', 'Monthly'] as FrequencyType[]).map(f => (
+                              <button
+                                key={f}
+                                type="button"
+                                className={`rf-inv-popover-item rf-inv-due-opt ${frequency === f ? 'is-selected' : ''}`}
+                                onClick={() => {
+                                  setFrequency(f);
+                                  setFreqOpen(false);
+                                }}
+                              >
+                                <span>{f}</span>
+                                {frequency === f && <Check size={14} />}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </div>
+                    </div>
 
-                <div>
-                  <label className="rf-inv-field-label" htmlFor="proj-rate-input">
-                    Rate
-                  </label>
-                  <div className="rf-inv-input-box rf-inv-currency-box">
-                    <span className="rf-inv-currency-prefix" style={{ color: 'var(--rf-slate-400)', fontSize: '0.78rem' }}>
-                      USD
-                    </span>
-                    <input
-                      id="proj-rate-input"
-                      type="text"
-                      inputMode="decimal"
-                      className="rf-bare-input rf-inv-text-input"
-                      placeholder="0.00"
-                      value={rateStr}
-                      onChange={e => setRateStr(e.target.value)}
-                    />
-                    <span style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', flexShrink: 0 }}>
-                      {rateSuffix}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Start date */}
-              <div style={{ marginTop: '1rem' }}>
-                <label className="rf-inv-field-label" htmlFor="proj-start-date" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <span>Start date</span>
-                  <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
-                </label>
-                <div className="rf-inv-input-box">
-                  <input
-                    id="proj-start-date"
-                    type="date"
-                    className="rf-bare-input rf-inv-text-input"
-                    value={startDate}
-                    onChange={e => setStartDate(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {/* Issue invoice on & First invoice date */}
-              <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
-                <div>
-                  <label className="rf-inv-field-label">Issue invoice on</label>
-                  <div className="rf-inv-dropdown-wrap" ref={issueRef}>
-                    <button
-                      type="button"
-                      className="rf-inv-select-trigger"
-                      onClick={() => setIssueDayOpen(v => !v)}
-                    >
-                      <span style={{ color: issueDay ? 'var(--rf-cream)' : 'var(--rf-slate-400)' }}>
-                        {issueDay || 'Select an option'}
-                      </span>
-                      {issueDayOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    </button>
-                    {issueDayOpen && (
-                      <div className="rf-inv-popover">
-                        {WEEKDAYS.map(day => (
-                          <button
-                            key={day}
-                            type="button"
-                            className={`rf-inv-popover-item rf-inv-due-opt ${issueDay === day ? 'is-selected' : ''}`}
-                            onClick={() => {
-                              setIssueDay(day);
-                              setIssueDayOpen(false);
-                            }}
-                          >
-                            <span>{day}</span>
-                            {issueDay === day && <Check size={14} />}
-                          </button>
-                        ))}
+                    <div>
+                      <label className="rf-inv-field-label" htmlFor="proj-rate-input">
+                        Rate
+                      </label>
+                      <div className="rf-inv-input-box rf-inv-currency-box">
+                        <span className="rf-inv-currency-prefix" style={{ color: 'var(--rf-slate-400)', fontSize: '0.78rem' }}>
+                          USD
+                        </span>
+                        <input
+                          id="proj-rate-input"
+                          type="text"
+                          inputMode="decimal"
+                          className="rf-bare-input rf-inv-text-input"
+                          placeholder="0.00"
+                          value={rateStr}
+                          onChange={e => setRateStr(e.target.value)}
+                        />
+                        <span style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', flexShrink: 0 }}>
+                          {rateSuffix}
+                        </span>
                       </div>
-                    )}
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <label className="rf-inv-field-label">First invoice date</label>
-                  <div
-                    className="rf-inv-input-box"
-                    style={{ backgroundColor: 'var(--rf-bg-deep)', color: 'var(--rf-slate-400)' }}
-                  >
-                    <span style={{ fontSize: '0.84rem' }}>
-                      {issueDay ? firstInvoiceDateDisplay : 'Select an option'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Add end date */}
-              <div style={{ marginTop: '0.85rem' }}>
-                <label className="rf-inv-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={addEndDate}
-                    onChange={e => setAddEndDate(e.target.checked)}
-                  />
-                  <span className="rf-inv-checkbox-box">
-                    {addEndDate && <Check size={12} strokeWidth={3} />}
-                  </span>
-                  <span className="rf-inv-checkbox-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <span>Add end date</span>
-                    <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
-                  </span>
-                </label>
-
-                {addEndDate && (
-                  <div className="rf-inv-input-box" style={{ marginTop: '0.6rem' }}>
-                    <input
-                      type="date"
-                      className="rf-bare-input rf-inv-text-input"
-                      value={endDate}
-                      onChange={e => setEndDate(e.target.value)}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* First invoice payment & Amount */}
-              <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
-                <div>
-                  <label className="rf-inv-field-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <span>First invoice payment</span>
-                    <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
-                  </label>
-                  <div className="rf-inv-dropdown-wrap" ref={firstPayRef}>
-                    <button
-                      type="button"
-                      className="rf-inv-select-trigger"
-                      onClick={() => setFirstPaymentOpen(v => !v)}
-                    >
-                      <span>{firstPaymentType}</span>
-                      {firstPaymentOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    </button>
-                    {firstPaymentOpen && (
-                      <div className="rf-inv-popover">
-                        {(['Full amount', 'Custom amount'] as const).map(opt => (
-                          <button
-                            key={opt}
-                            type="button"
-                            className={`rf-inv-popover-item rf-inv-due-opt ${firstPaymentType === opt ? 'is-selected' : ''}`}
-                            onClick={() => {
-                              setFirstPaymentType(opt);
-                              setFirstPaymentOpen(false);
-                            }}
-                          >
-                            <span>{opt}</span>
-                            {firstPaymentType === opt && <Check size={14} />}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="rf-inv-field-label">Amount</label>
-                  {firstPaymentType === 'Custom amount' ? (
-                    <div className="rf-inv-input-box rf-inv-currency-box">
-                      <span className="rf-inv-currency-prefix">$</span>
+                  {/* Start date */}
+                  <div style={{ marginTop: '1rem' }}>
+                    <label className="rf-inv-field-label" htmlFor="proj-start-date" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <span>Start date</span>
+                      <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
+                    </label>
+                    <div className="rf-inv-input-box">
                       <input
-                        type="text"
-                        inputMode="decimal"
+                        id="proj-start-date"
+                        type="date"
                         className="rf-bare-input rf-inv-text-input"
-                        placeholder="0.00"
-                        value={customFirstAmountStr}
-                        onChange={e => setCustomFirstAmountStr(e.target.value)}
+                        value={startDate}
+                        onChange={e => setStartDate(e.target.value)}
                       />
                     </div>
-                  ) : (
-                    <div
-                      className="rf-inv-input-box"
-                      style={{ backgroundColor: 'var(--rf-bg-deep)', color: 'var(--rf-slate-400)' }}
-                    >
-                      <span style={{ fontSize: '0.86rem', fontVariantNumeric: 'tabular-nums' }}>
-                        {formatUSD(firstPaymentAmount)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
+                  </div>
 
-              {/* Invoices due */}
+                  {/* Issue invoice on & First invoice date */}
+                  <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
+                    <div>
+                      <label className="rf-inv-field-label">Issue invoice on</label>
+                      <div className="rf-inv-dropdown-wrap" ref={issueRef}>
+                        <button
+                          type="button"
+                          className="rf-inv-select-trigger"
+                          onClick={() => setIssueDayOpen(v => !v)}
+                        >
+                          <span style={{ color: issueDay ? 'var(--rf-cream)' : 'var(--rf-slate-400)' }}>
+                            {issueDay || 'Select an option'}
+                          </span>
+                          {issueDayOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                        </button>
+                        {issueDayOpen && (
+                          <div className="rf-inv-popover">
+                            {WEEKDAYS.map(day => (
+                              <button
+                                key={day}
+                                type="button"
+                                className={`rf-inv-popover-item rf-inv-due-opt ${issueDay === day ? 'is-selected' : ''}`}
+                                onClick={() => {
+                                  setIssueDay(day);
+                                  setIssueDayOpen(false);
+                                }}
+                              >
+                                <span>{day}</span>
+                                {issueDay === day && <Check size={14} />}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="rf-inv-field-label">First invoice date</label>
+                      <div
+                        className="rf-inv-input-box"
+                        style={{ backgroundColor: 'var(--rf-bg-deep)', color: 'var(--rf-slate-400)' }}
+                      >
+                        <span style={{ fontSize: '0.84rem' }}>
+                          {issueDay ? firstInvoiceDateDisplay : 'Select an option'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Add end date */}
+                  <div style={{ marginTop: '0.85rem' }}>
+                    <label className="rf-inv-checkbox-row">
+                      <input
+                        type="checkbox"
+                        checked={addEndDate}
+                        onChange={e => setAddEndDate(e.target.checked)}
+                      />
+                      <span className="rf-inv-checkbox-box">
+                        {addEndDate && <Check size={12} strokeWidth={3} />}
+                      </span>
+                      <span className="rf-inv-checkbox-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <span>Add end date</span>
+                        <span className="rf-proj-tip-wrap">
+                          <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
+                          <span className="rf-proj-tip-box">
+                            If no end date is specified, the project will end 1 year from the start date but can be ended at any time.
+                          </span>
+                        </span>
+                      </span>
+                    </label>
+
+                    {addEndDate && (
+                      <div className="rf-inv-input-box" style={{ marginTop: '0.6rem' }}>
+                        <input
+                          type="date"
+                          className="rf-bare-input rf-inv-text-input"
+                          value={endDate}
+                          onChange={e => setEndDate(e.target.value)}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* First invoice payment & Amount */}
+                  <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
+                    <div>
+                      <label className="rf-inv-field-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <span>First invoice payment</span>
+                        <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
+                      </label>
+                      <div className="rf-inv-dropdown-wrap" ref={firstPayRef}>
+                        <button
+                          type="button"
+                          className="rf-inv-select-trigger"
+                          onClick={() => setFirstPaymentOpen(v => !v)}
+                        >
+                          <span>{firstPaymentType}</span>
+                          {firstPaymentOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                        </button>
+                        {firstPaymentOpen && (
+                          <div className="rf-inv-popover">
+                            {(['Full amount', 'Custom amount'] as const).map(opt => (
+                              <button
+                                key={opt}
+                                type="button"
+                                className={`rf-inv-popover-item rf-inv-due-opt ${firstPaymentType === opt ? 'is-selected' : ''}`}
+                                onClick={() => {
+                                  setFirstPaymentType(opt);
+                                  setFirstPaymentOpen(false);
+                                }}
+                              >
+                                <span>{opt}</span>
+                                {firstPaymentType === opt && <Check size={14} />}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="rf-inv-field-label">Amount</label>
+                      {firstPaymentType === 'Custom amount' ? (
+                        <div className="rf-inv-input-box rf-inv-currency-box">
+                          <span className="rf-inv-currency-prefix">$</span>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className="rf-bare-input rf-inv-text-input"
+                            placeholder="0.00"
+                            value={customFirstAmountStr}
+                            onChange={e => setCustomFirstAmountStr(e.target.value)}
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          className="rf-inv-input-box"
+                          style={{ backgroundColor: 'var(--rf-bg-deep)', color: 'var(--rf-slate-400)' }}
+                        >
+                          <span style={{ fontSize: '0.86rem', fontVariantNumeric: 'tabular-nums' }}>
+                            {formatUSD(firstPaymentAmount)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {billingType === 'HOURLY' && (
+                <>
+                  {/* Frequency, Hourly rate, Estimated hours */}
+                  <div className="rf-proj-hourly-3col" style={{ marginTop: '1rem' }}>
+                    <div>
+                      <label className="rf-inv-field-label">Frequency</label>
+                      <div className="rf-inv-dropdown-wrap" ref={freqRef}>
+                        <button
+                          type="button"
+                          className="rf-inv-select-trigger"
+                          onClick={() => setFreqOpen(v => !v)}
+                        >
+                          <span>{frequency}</span>
+                          {freqOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                        </button>
+                        {freqOpen && (
+                          <div className="rf-inv-popover">
+                            {(['Weekly', 'Bi-weekly', 'Monthly'] as FrequencyType[]).map(f => (
+                              <button
+                                key={f}
+                                type="button"
+                                className={`rf-inv-popover-item rf-inv-due-opt ${frequency === f ? 'is-selected' : ''}`}
+                                onClick={() => {
+                                  setFrequency(f);
+                                  setFreqOpen(false);
+                                }}
+                              >
+                                <span>{f}</span>
+                                {frequency === f && <Check size={14} />}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="rf-inv-field-label" htmlFor="proj-hourly-rate">
+                        Hourly rate
+                      </label>
+                      <div className="rf-inv-input-box rf-inv-currency-box">
+                        <span className="rf-inv-currency-prefix" style={{ color: 'var(--rf-slate-400)', fontSize: '0.78rem' }}>
+                          USD
+                        </span>
+                        <input
+                          id="proj-hourly-rate"
+                          type="text"
+                          inputMode="decimal"
+                          className="rf-bare-input rf-inv-text-input"
+                          placeholder=""
+                          value={rateStr}
+                          onChange={e => setRateStr(e.target.value)}
+                        />
+                        <span style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', flexShrink: 0 }}>/hr</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="rf-inv-field-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <span>Estimated hours</span>
+                        <span className="rf-proj-tip-wrap">
+                          <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
+                          <span className="rf-proj-tip-box">
+                            Enter the number of hours you expect to be put into the project. Actual hours worked will be submitted by the freelancer to generate the invoice.
+                          </span>
+                        </span>
+                      </label>
+                      <div className="rf-inv-qty-box">
+                        <input
+                          type="number"
+                          min={0}
+                          className="rf-bare-input rf-inv-qty-input"
+                          value={estimatedHours}
+                          onChange={e => setEstimatedHours(Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
+                          aria-label="Estimated hours"
+                        />
+                        <div className="rf-inv-qty-steppers">
+                          <button
+                            type="button"
+                            className="rf-inv-qty-btn"
+                            onClick={() => setEstimatedHours(h => Math.max(0, h - 1))}
+                            aria-label="Decrease hours"
+                          >
+                            <Minus size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            className="rf-inv-qty-btn"
+                            onClick={() => setEstimatedHours(h => h + 1)}
+                            aria-label="Increase hours"
+                          >
+                            <Plus size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Start date & End date */}
+                  <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
+                    <div>
+                      <label className="rf-inv-field-label" htmlFor="proj-hourly-start">
+                        Start date
+                      </label>
+                      <div className="rf-inv-input-box">
+                        <input
+                          id="proj-hourly-start"
+                          type="date"
+                          className="rf-bare-input rf-inv-text-input"
+                          value={startDate}
+                          onChange={e => setStartDate(e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="rf-inv-field-label" htmlFor="proj-hourly-end">
+                        End date
+                      </label>
+                      <div
+                        className="rf-inv-input-box"
+                        style={{ opacity: addEndDate ? 1 : 0.55 }}
+                      >
+                        <input
+                          id="proj-hourly-end"
+                          type="date"
+                          disabled={!addEndDate}
+                          className="rf-bare-input rf-inv-text-input"
+                          value={endDate}
+                          onChange={e => setEndDate(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Add end date */}
+                  <div style={{ marginTop: '0.85rem' }}>
+                    <label className="rf-inv-checkbox-row">
+                      <input
+                        type="checkbox"
+                        checked={addEndDate}
+                        onChange={e => setAddEndDate(e.target.checked)}
+                      />
+                      <span className="rf-inv-checkbox-box">
+                        {addEndDate && <Check size={12} strokeWidth={3} />}
+                      </span>
+                      <span className="rf-inv-checkbox-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <span>Add end date</span>
+                        <span className="rf-proj-tip-wrap">
+                          <HelpCircle size={13} style={{ color: 'var(--rf-slate-400)' }} />
+                          <span className="rf-proj-tip-box">
+                            If no end date is specified, the project will end 1 year from the start date but can be ended at any time.
+                          </span>
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </>
+              )}
+
+              {billingType === 'FLEXIBLE' && (
+                <>
+                  {/* Start date & End date (optional) */}
+                  <div className="rf-inv-two-col" style={{ marginTop: '1rem' }}>
+                    <div>
+                      <label className="rf-inv-field-label" htmlFor="proj-flex-start">
+                        Start date
+                      </label>
+                      <div className="rf-inv-input-box">
+                        <input
+                          id="proj-flex-start"
+                          type="date"
+                          className="rf-bare-input rf-inv-text-input"
+                          value={startDate}
+                          onChange={e => setStartDate(e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="rf-inv-field-label" htmlFor="proj-flex-end">
+                        End date <span style={{ color: 'var(--rf-slate-400)', fontWeight: 400 }}>(optional)</span>
+                      </label>
+                      <div className="rf-inv-input-box">
+                        <input
+                          id="proj-flex-end"
+                          type="date"
+                          className="rf-bare-input rf-inv-text-input"
+                          value={endDate}
+                          onChange={e => {
+                            setEndDate(e.target.value);
+                            setAddEndDate(Boolean(e.target.value));
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Scheduled invoices (optional) */}
+                  <div style={{ marginTop: '1.15rem' }}>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Scheduled invoices <span style={{ color: 'var(--rf-slate-400)', fontWeight: 400 }}>(optional)</span>
+                    </div>
+                    <p className="rf-inv-helper-text" style={{ marginTop: '0.2rem', marginBottom: '0.65rem' }}>
+                      Choose when each invoice is sent to the client and when it is due.
+                    </p>
+
+                    {scheduledInvoices.length > 0 && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginBottom: '0.65rem' }}>
+                        {scheduledInvoices.map(inv => (
+                          <div
+                            key={inv.id}
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: '1fr 1fr auto',
+                              gap: '0.5rem',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <div className="rf-inv-input-box">
+                              <input
+                                type="date"
+                                className="rf-bare-input rf-inv-text-input"
+                                value={inv.sendDate}
+                                onChange={e =>
+                                  setScheduledInvoices(prev =>
+                                    prev.map(x => (x.id === inv.id ? { ...x, sendDate: e.target.value } : x))
+                                  )
+                                }
+                              />
+                            </div>
+                            <div className="rf-inv-input-box rf-inv-currency-box">
+                              <span className="rf-inv-currency-prefix">$</span>
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="rf-bare-input rf-inv-text-input"
+                                placeholder="0.00"
+                                value={inv.amountStr}
+                                onChange={e =>
+                                  setScheduledInvoices(prev =>
+                                    prev.map(x => (x.id === inv.id ? { ...x, amountStr: e.target.value } : x))
+                                  )
+                                }
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              className="rf-inv-icon-btn"
+                              onClick={() => setScheduledInvoices(prev => prev.filter(x => x.id !== inv.id))}
+                              aria-label="Remove scheduled invoice"
+                            >
+                              <X size={15} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      className="rf-proj-circle-add-btn"
+                      onClick={() =>
+                        setScheduledInvoices(prev => [
+                          ...prev,
+                          { id: `sinv-${Date.now()}`, sendDate: startDate, amountStr: '' },
+                        ])
+                      }
+                    >
+                      <span className="rf-proj-circle-plus"><Plus size={14} /></span>
+                      <span>Add an invoice</span>
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {/* Invoices due / Invoice due */}
               <div style={{ marginTop: '1rem' }}>
-                <label className="rf-inv-field-label">Invoices due</label>
+                <label className="rf-inv-field-label">
+                  {billingType === 'HOURLY' ? 'Invoice due' : 'Invoices due'}
+                </label>
                 <div className="rf-inv-dropdown-wrap" ref={dueRef}>
                   <button
                     type="button"
@@ -973,6 +1274,107 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
                   </div>
                 )}
               </div>
+
+              {/* Hourly Disclaimer Banner */}
+              {billingType === 'HOURLY' && (
+                <div className="rf-proj-info-banner">
+                  <button
+                    type="button"
+                    className="rf-proj-info-banner-head"
+                    onClick={() => setHourlyDisclaimerOpen(v => !v)}
+                    aria-expanded={hourlyDisclaimerOpen}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <Info size={16} />
+                      <span>Disclaimer about hourly rate projects</span>
+                    </span>
+                    {hourlyDisclaimerOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  </button>
+
+                  {hourlyDisclaimerOpen && (
+                    <div className="rf-proj-info-banner-body">
+                      <p style={{ margin: 0 }}>
+                        For invoice billing with hourly submissions, <strong>payment is not secured upfront.</strong> Clients pay after hours are submitted. For new relationships, we recommend using an escrow project, where funds are held securely until the work is completed.
+                      </p>
+                      <button
+                        type="button"
+                        className="rf-proj-info-banner-link"
+                        onClick={() => {
+                          setPaymentModel('ESCROW');
+                          showToast('Switched to Escrow', 'Payment method updated to Escrow payments.', 'INFO');
+                        }}
+                      >
+                        Switch to an escrow project
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Flexible Deliverables Builder */}
+              {billingType === 'FLEXIBLE' && (
+                <div style={{ marginTop: '1.15rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {deliverables.map((del, idx) => (
+                      <div key={del.id} className="rf-proj-deliv-card">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem' }}>
+                          <div className="rf-inv-input-box" style={{ flex: 1 }}>
+                            <input
+                              type="text"
+                              className="rf-bare-input rf-inv-text-input"
+                              placeholder="Deliverable title"
+                              value={del.title}
+                              onChange={e =>
+                                setDeliverables(prev =>
+                                  prev.map(d => (d.id === del.id ? { ...d, title: e.target.value } : d))
+                                )
+                              }
+                            />
+                          </div>
+                          {deliverables.length > 1 && (
+                            <button
+                              type="button"
+                              className="rf-inv-icon-btn"
+                              onClick={() => setDeliverables(prev => prev.filter(d => d.id !== del.id))}
+                              aria-label={`Remove deliverable ${idx + 1}`}
+                            >
+                              <X size={15} />
+                            </button>
+                          )}
+                        </div>
+                        <div className="rf-inv-textarea-box">
+                          <textarea
+                            rows={3}
+                            className="rf-bare-input rf-inv-textarea"
+                            placeholder="A clear, concise deliverable description"
+                            value={del.description}
+                            onChange={e =>
+                              setDeliverables(prev =>
+                                prev.map(d => (d.id === del.id ? { ...d, description: e.target.value } : d))
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="rf-proj-circle-add-btn"
+                    style={{ marginTop: '0.85rem' }}
+                    onClick={() =>
+                      setDeliverables(prev => [
+                        ...prev,
+                        { id: `deliv-${Date.now()}`, title: '', description: '' },
+                      ])
+                    }
+                  >
+                    <span className="rf-proj-circle-plus"><Plus size={14} /></span>
+                    <span>Add another deliverable</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* 3. Options */}
@@ -1211,21 +1613,23 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
             <h2 className="rf-proj-summary-heading">Details</h2>
             <div className="rf-inv-divider" style={{ margin: '0.85rem 0 1.5rem' }} />
 
-            {/* Big rate readout */}
-            <div className="rf-proj-summary-rate">
-              {parsedRate > 0 ? (
-                <span>
-                  {formatUSD(parsedRate)}
-                  <span style={{ fontWeight: 600, color: 'var(--rf-slate-400)' }}>{rateSuffix}</span>
-                </span>
-              ) : (
-                <span className="rf-proj-rate-placeholder">
-                  <span>$</span>
-                  <span className="rf-proj-rate-pill" />
-                  <span>{rateSuffix || '/wk'}</span>
-                </span>
-              )}
-            </div>
+            {/* Big rate readout (hidden for Flexible unless invoices scheduled) */}
+            {billingType !== 'FLEXIBLE' && (
+              <div className="rf-proj-summary-rate">
+                {parsedRate > 0 ? (
+                  <span>
+                    {formatUSD(parsedRate)}
+                    <span style={{ fontWeight: 600, color: 'var(--rf-slate-400)' }}>{rateSuffix}</span>
+                  </span>
+                ) : (
+                  <span className="rf-proj-rate-placeholder">
+                    <span>$</span>
+                    <span className="rf-proj-rate-pill" />
+                    <span>{rateSuffix || '/wk'}</span>
+                  </span>
+                )}
+              </div>
+            )}
 
             <div className="rf-proj-summary-title">
               {projectName.trim() || 'Project'}
@@ -1249,38 +1653,67 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
               <div className="rf-proj-summary-card-title">
                 {paymentModel === 'ESCROW' ? 'Escrow milestone' : 'Invoices'}
               </div>
-              <div className="rf-proj-summary-card-sub">
-                {paymentModel === 'ESCROW'
-                  ? 'Funded upfront and released upon milestone approval'
-                  : `Automatically sent ${frequency.toLowerCase()}, ${DUE_LABELS[dueOption].toLowerCase()}`}
-              </div>
 
-              <div className="rf-proj-kv-list">
-                <div className="rf-proj-kv-row">
-                  <span>Rate</span>
-                  <span>{formatUSD(parsedRate)}{rateSuffix}</span>
-                </div>
-                <div className="rf-proj-kv-row">
-                  <span>Invoice issue day</span>
-                  <span>{issueDay || '-'}</span>
-                </div>
-                <div className="rf-proj-kv-row">
-                  <span>First invoice date</span>
-                  <span>{firstInvoiceDateDisplay}</span>
-                </div>
-                <div className="rf-proj-kv-row">
-                  <span>First payment</span>
-                  <span>{formatUSD(firstPaymentAmount)}</span>
-                </div>
-                <div className="rf-proj-kv-row">
-                  <span>Platform fee</span>
-                  <span>{parsedRate > 0 ? formatUSD(Math.max(5, parsedRate * 0.05)) : 'To be calculated'}</span>
-                </div>
-                <div className="rf-proj-kv-row">
-                  <span>Processing fee</span>
-                  <span>Calculated at checkout</span>
-                </div>
-              </div>
+              {billingType === 'FLEXIBLE' ? (
+                scheduledInvoices.length === 0 ? (
+                  <div className="rf-proj-summary-card-sub" style={{ marginBottom: 0 }}>
+                    No invoices scheduled.
+                  </div>
+                ) : (
+                  <div className="rf-proj-kv-list" style={{ marginTop: '0.65rem' }}>
+                    {scheduledInvoices.map((inv, idx) => (
+                      <div key={inv.id} className="rf-proj-kv-row">
+                        <span>Invoice #{idx + 1} ({inv.sendDate || 'TBD'})</span>
+                        <span>{formatUSD(parseFloat(inv.amountStr || '0') || 0)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )
+              ) : (
+                <>
+                  <div className="rf-proj-summary-card-sub">
+                    {paymentModel === 'ESCROW'
+                      ? 'Funded upfront and released upon milestone approval'
+                      : `Automatically sent ${frequency.toLowerCase()}, ${DUE_LABELS[dueOption].toLowerCase()}`}
+                  </div>
+
+                  <div className="rf-proj-kv-list">
+                    <div className="rf-proj-kv-row">
+                      <span>{billingType === 'HOURLY' ? 'Hourly rate' : 'Rate'}</span>
+                      <span>{formatUSD(parsedRate)}{rateSuffix}</span>
+                    </div>
+                    {billingType === 'HOURLY' ? (
+                      <div className="rf-proj-kv-row">
+                        <span>Estimated hours</span>
+                        <span>{estimatedHours} hrs</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="rf-proj-kv-row">
+                          <span>Invoice issue day</span>
+                          <span>{issueDay || '-'}</span>
+                        </div>
+                        <div className="rf-proj-kv-row">
+                          <span>First invoice date</span>
+                          <span>{firstInvoiceDateDisplay}</span>
+                        </div>
+                        <div className="rf-proj-kv-row">
+                          <span>First payment</span>
+                          <span>{formatUSD(firstPaymentAmount)}</span>
+                        </div>
+                      </>
+                    )}
+                    <div className="rf-proj-kv-row">
+                      <span>Platform fee</span>
+                      <span>{parsedRate > 0 ? formatUSD(Math.max(5, parsedRate * 0.05)) : 'To be calculated'}</span>
+                    </div>
+                    <div className="rf-proj-kv-row">
+                      <span>Processing fee</span>
+                      <span>Calculated at checkout</span>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </section>

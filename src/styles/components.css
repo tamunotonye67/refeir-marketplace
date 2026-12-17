@@ -15971,6 +15971,148 @@ textarea.rf-ai-pricing-input:hover,
   }
 }
 
+/* Hourly & Flexible Billing Controls */
+.rf-proj-hourly-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.rf-proj-tip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+}
+
+.rf-proj-tip-box {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 245px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background-color: #0F172A;
+  color: #F8FAFC;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+  z-index: 60;
+}
+
+.rf-proj-tip-wrap:hover .rf-proj-tip-box,
+.rf-proj-tip-wrap:focus-within .rf-proj-tip-box {
+  opacity: 1;
+}
+
+.rf-proj-info-banner {
+  margin-top: 1.15rem;
+  border: 1px solid #60A5FA;
+  border-radius: 12px;
+  background-color: rgba(59, 130, 246, 0.04);
+  overflow: hidden;
+}
+
+.rf-proj-info-banner-head {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #1D4ED8;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+[data-theme="dark"] .rf-proj-info-banner-head {
+  color: #93C5FD;
+}
+
+.rf-proj-info-banner-body {
+  padding: 0 1rem 0.95rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #1E40AF;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+[data-theme="dark"] .rf-proj-info-banner-body {
+  color: #BFDBFE;
+}
+
+.rf-proj-info-banner-link {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1D4ED8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .rf-proj-info-banner-link {
+  color: #93C5FD;
+}
+
+.rf-proj-deliv-card {
+  padding: 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--rf-bg-card-border);
+  background-color: var(--rf-bg-deep);
+}
+
+.rf-proj-circle-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+  cursor: pointer;
+}
+
+.rf-proj-circle-plus {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid var(--rf-bg-card-border);
+  background-color: var(--rf-bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rf-slate-300);
+}
+
+.rf-proj-circle-add-btn:hover .rf-proj-circle-plus {
+  background-color: var(--rf-bg-deep);
+  color: var(--rf-cream);
+}
+
+@media (max-width: 720px) {
+  .rf-proj-hourly-3col {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 
 
