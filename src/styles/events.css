@@ -329,7 +329,7 @@
   margin: 0 0 1rem;
   font-family: var(--rf-font-display);
   font-size: clamp(3rem, 6vw, 5.15rem);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.04em;
   line-height: 1.02;
   color: #FFFFFF;
