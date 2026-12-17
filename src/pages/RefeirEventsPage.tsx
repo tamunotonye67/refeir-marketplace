@@ -518,7 +518,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                   className={`rf-ev-nav-link ${openDropdown === 'LABS' ? 'is-open' : ''}`}
                   onClick={() => setOpenDropdown(prev => (prev === 'LABS' ? null : 'LABS'))}
                 >
-                  <span>Refeir Labs</span>
+                  <span>Refeir Colab</span>
                   <ChevronDown size={14} />
                 </button>
                 {openDropdown === 'LABS' && (
@@ -528,7 +528,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                       className="rf-ev-dropdown-item"
                       onClick={() => {
                         setOpenDropdown(null);
-                        onNavigate('/ai-wizards');
+                        onNavigate('/colab');
                       }}
                     >
                       <span className="rf-ev-dropdown-title">Creative Human Data</span>
@@ -557,7 +557,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                     >
                       <span className="rf-ev-dropdown-title">Research</span>
                       <span className="rf-ev-dropdown-desc">
-                        Refeir Labs benchmark results and field notes on creative evaluation at scale.
+                        Refeir Colab benchmark results and field notes on creative evaluation at scale.
                       </span>
                     </button>
                   </div>
@@ -635,9 +635,9 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
             <button
               type="button"
               className="rf-ev-footer-link"
-              onClick={() => onNavigate('/ai-wizards')}
+              onClick={() => onNavigate('/colab')}
             >
-              Refeir Labs
+              Refeir Colab
             </button>
             <button
               type="button"
@@ -1135,7 +1135,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 <ul className="rf-ev-footer-list">
                   <li><button type="button" className="rf-ev-footer-link" onClick={() => setFilterMode('ALL')}>Events &amp; Challenges</button></li>
                   <li><button type="button" className="rf-ev-footer-link" onClick={() => onNavigate('/partnerships')}>Partnerships</button></li>
-                  <li><button type="button" className="rf-ev-footer-link" onClick={() => onNavigate('/ai-wizards')}>Refeir Labs</button></li>
+                  <li><button type="button" className="rf-ev-footer-link" onClick={() => onNavigate('/colab')}>Refeir Colab</button></li>
                   <li><button type="button" className="rf-ev-footer-link" onClick={() => onNavigate('/blog')}>Blog</button></li>
                   <li><button type="button" className="rf-ev-footer-link" onClick={() => onNavigate('/help')}>Help Center</button></li>
                   <li><button type="button" className="rf-ev-footer-link" onClick={() => onNavigate('/referrals')}>Referrals</button></li>
