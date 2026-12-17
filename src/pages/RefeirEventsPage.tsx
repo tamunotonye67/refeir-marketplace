@@ -655,12 +655,6 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
     };
   }, [mostRecentOngoing.targetMs, nowMs]);
 
-  const showFeatured =
-    filterMode !== 'PAST' &&
-    (!appliedSearchQuery.trim() ||
-      mostRecentOngoing.liveEvent.title.toLowerCase().includes(appliedSearchQuery.trim().toLowerCase()) ||
-      mostRecentOngoing.liveEvent.brand.toLowerCase().includes(appliedSearchQuery.trim().toLowerCase()));
-
   const handleJoinCommunity = () => {
     if (currentUser) {
       onNavigate('/connect');
@@ -1029,8 +1023,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
       <main className="rf-ev-main">
 
         {/* Ongoing: Week at a glance (left) + Featured Challenge (right) */}
-        {showFeatured && (
-          <section className="rf-ev-ongoing-section" aria-label="Ongoing challenges">
+        <section className="rf-ev-ongoing-section" aria-label="Ongoing challenges">
             <div className="rf-ev-ongoing-split">
               <div className="rf-ev-week-card" aria-label="Week at a glance">
                 <div className="rf-ev-week-head">
@@ -1145,7 +1138,6 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
               </div>
             </div>
           </section>
-        )}
 
         {/* All Events & Filter Toolbar */}
         <section aria-label="Events directory">
