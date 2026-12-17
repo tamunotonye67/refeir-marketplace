@@ -641,20 +641,75 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
       </header>
 
       <main className="rf-ev-main">
-        {/* Editorial Hero */}
-        <section className="rf-ev-hero">
-          <h1 className="rf-ev-hero-title">Refeir Events</h1>
-          <p className="rf-ev-hero-sub">
-            Don&apos;t miss a single event or challenge, powered by Refeir.
-          </p>
-          <button
-            type="button"
-            className="rf-ev-hero-cta"
-            onClick={handleJoinCommunity}
-          >
-            <span>Join the community</span>
-            <ArrowUpRight size={16} />
-          </button>
+        {/* Editorial Split Hero */}
+        <section className="rf-ev-hero-split">
+          <div className="rf-ev-hero">
+            <h1 className="rf-ev-hero-title">Refeir Events</h1>
+            <p className="rf-ev-hero-sub">
+              Don&apos;t miss a single event or challenge, powered by Refeir.
+            </p>
+            <button
+              type="button"
+              className="rf-ev-hero-cta"
+              onClick={handleJoinCommunity}
+            >
+              <span>Join the community</span>
+              <ArrowUpRight size={16} />
+            </button>
+          </div>
+
+          <div className="rf-ev-cal-poster" aria-label="December events calendar">
+            <div className="rf-ev-cal-header">
+              <div className="rf-ev-cal-month">december</div>
+              <div className="rf-ev-cal-word">events</div>
+            </div>
+
+            <div className="rf-ev-cal-grid">
+              {[
+                null,
+                { day: 8, name: 'Rive Kickoff', time: '10:00', lime: false, event: FEATURED_EVENT },
+                null,
+                { day: 10, name: 'Design Mock', time: '9:00/14:00', lime: true, event: PAST_EVENTS[0] },
+                null,
+                null,
+                { day: 15, name: 'Scout Pitch', time: '10:00', lime: false, event: PAST_EVENTS[1] },
+                null,
+                null,
+                null,
+                null,
+                null,
+                { day: 22, name: 'Builder Jam', time: '10:00', lime: false, event: PAST_EVENTS[2] },
+                null,
+                { day: 24, name: 'Live Demo', time: '9:00/14:00', lime: true, event: FEATURED_EVENT },
+                null,
+                { day: 26, name: 'Colab Sync', time: '13:30', lime: false, event: PAST_EVENTS[17] },
+                null,
+                null,
+                null,
+              ].map((cell, idx) =>
+                cell ? (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`rf-ev-cal-tile ${cell.lime ? 'is-lime' : ''}`}
+                    onClick={() => setActiveEvent(cell.event)}
+                    title={`${cell.name} · ${cell.time}`}
+                  >
+                    <span className="rf-ev-cal-day">{cell.day}</span>
+                    <span className="rf-ev-cal-name">{cell.name}</span>
+                    <span className="rf-ev-cal-time">{cell.time}</span>
+                  </button>
+                ) : (
+                  <div key={idx} className="rf-ev-cal-empty" aria-hidden="true" />
+                )
+              )}
+            </div>
+
+            <div className="rf-ev-cal-brand">
+              <span>REFEIR</span>
+              <span className="rf-ev-cal-badge">26</span>
+            </div>
+          </div>
         </section>
 
         {/* Featured Active Challenge */}
