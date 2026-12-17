@@ -9,6 +9,14 @@ import { CountryFlag } from '../components/common/CountryFlag';
 import { formatMoney } from '../data/currencies';
 import { CountryMarketplaceStatus } from '../types';
 import {
+  loadTop100Prizes,
+  saveTop100Prizes,
+  resetTop100Prizes,
+  Top100MonthId,
+  Top100MonthPrizeConfig,
+  Top100PrizeKind,
+} from '../data/top100PrizesStore';
+import {
   Shield,
   Settings,
   Globe2,
@@ -117,6 +125,7 @@ export type AdminWebsiteTab =
   | 'DISPUTES' 
   | 'COUNTRIES' 
   | 'TEAM' 
+  | 'TOP100_PRIZES'
   | 'SETTINGS';
 
 export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = () => {} }) => {
@@ -156,6 +165,8 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
         AIRFEE: 'DISPUTES',
         COUNTRIES: 'COUNTRIES',
         TEAM: 'TEAM',
+        TOP100_PRIZES: 'TOP100_PRIZES',
+        PRIZES: 'TOP100_PRIZES',
         SETTINGS: 'SETTINGS',
         AUDIT: 'SETTINGS',
         FRAUD: 'SETTINGS'
@@ -169,6 +180,10 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
   };
 
   const [activeTab, setActiveTabState] = useState<AdminWebsiteTab>(getSavedActiveTab);
+  const [top100Prizes, setTop100Prizes] = useState<Record<Top100MonthId, Top100MonthPrizeConfig>>(
+    () => loadTop100Prizes()
+  );
+  const [selectedPrizeMonth, setSelectedPrizeMonth] = useState<Top100MonthId>('dec-2026');
 
   const setActiveTab = (newTab: AdminWebsiteTab) => {
     setActiveTabState(newTab);
@@ -967,6 +982,14 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
             <Users size={14} />
             <span>Staff & Team</span>
             <span className="rf-admin-badge-count">{teamMembers.length}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('TOP100_PRIZES')}
+            className={`rf-admin-tab-btn ${activeTab === 'TOP100_PRIZES' ? 'is-active' : ''}`}
+          >
+            <Award size={14} />
+            <span>Top 100 Prizes</span>
           </button>
 
           <button
@@ -2991,6 +3014,255 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
             </div>
           </div>
         )}
+
+        {/* ========================================================
+            TAB: TOP 100 PRIZES CONTROL
+            ======================================================== */}
+        {activeTab === 'TOP100_PRIZES' && (() => {
+          const activeCfg = top100Prizes[selectedPrizeMonth];
+          const monthIds: Top100MonthId[] = ['dec-2026', 'nov-2026', 'oct-2026', 'sep-2026'];
+
+          const updateActiveMonth = (updater: (prev: Top100MonthPrizeConfig) => Top100MonthPrizeConfig) => {
+            setTop100Prizes(prev => {
+              const next = {
+                ...prev,
+                [selectedPrizeMonth]: updater(prev[selectedPrizeMonth]),
+              };
+              saveTop100Prizes(next);
+              return next;
+            });
+          };
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div
+                style={{
+                  backgroundColor: 'var(--rf-bg-surface)',
+                  border: '1px solid var(--rf-bg-card-border)',
+                  borderRadius: 'var(--rf-radius-lg)',
+                  padding: '1.5rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--rf-cream)' }}>
+                      Top 100 Monthly Prizes Control
+                    </h2>
+                    <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: 'var(--rf-slate-400)' }}>
+                      Control whether prizes are announced or hidden behind &ldquo;Prizes to be announced soon&rdquo;, and edit the 3 prize slots shown on /top-100.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="rf-btn rf-btn-secondary"
+                      style={{ fontSize: '0.8rem', gap: '0.35rem' }}
+                      onClick={() => {
+                        const fresh = resetTop100Prizes();
+                        setTop100Prizes(fresh);
+                        showToast('Prizes Reset', 'Top 100 prize settings restored to defaults.', 'INFO');
+                      }}
+                    >
+                      <span>Reset Defaults</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="rf-btn rf-btn-primary"
+                      style={{ fontSize: '0.8rem', fontWeight: 700, gap: '0.35rem' }}
+                      onClick={() => onNavigate('/top-100')}
+                    >
+                      <span>Preview /top-100</span>
+                      <ExternalLink size={13} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Month selector */}
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+                  {monthIds.map(id => {
+                    const m = top100Prizes[id];
+                    const isSelected = id === selectedPrizeMonth;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setSelectedPrizeMonth(id)}
+                        className={`rf-btn ${isSelected ? 'rf-btn-primary' : 'rf-btn-secondary'}`}
+                        style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 600 }}
+                      >
+                        {m.monthLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Announcement Status Toggle */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1rem',
+                    padding: '1rem 1.15rem',
+                    borderRadius: '12px',
+                    border: '1px solid var(--rf-bg-card-border)',
+                    backgroundColor: 'var(--rf-bg-card)',
+                    marginBottom: '1.25rem',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                      {activeCfg.prizesAnnounced
+                        ? `${activeCfg.monthWord} prizes are ANNOUNCED (live on /top-100)`
+                        : `${activeCfg.monthWord} prizes are UNANNOUNCED ("Prizes to be announced soon")`}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem' }}>
+                      Toggle off to display the &ldquo;Prizes to be announced soon&rdquo; placeholder banner for {activeCfg.monthWord}.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextState = !activeCfg.prizesAnnounced;
+                      updateActiveMonth(curr => ({ ...curr, prizesAnnounced: nextState }));
+                      showToast(
+                        nextState ? 'Prizes Published' : 'Prizes Hidden',
+                        nextState
+                          ? `${activeCfg.monthWord} prizes are now live on /top-100.`
+                          : `${activeCfg.monthWord} now shows "Prizes to be announced soon".`,
+                        'SUCCESS'
+                      );
+                    }}
+                    className={`rf-btn ${activeCfg.prizesAnnounced ? 'rf-btn-primary' : 'rf-btn-secondary'}`}
+                    style={{ fontSize: '0.8rem', fontWeight: 700, minWidth: '170px', justifyContent: 'center' }}
+                  >
+                    {activeCfg.prizesAnnounced ? 'Announced · Click to Hide' : 'Hidden · Click to Announce'}
+                  </button>
+                </div>
+
+                {/* 3 Editable Prize Slots */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: '1rem',
+                    marginBottom: '1.25rem',
+                  }}
+                >
+                  {activeCfg.slots.map((slot, idx) => (
+                    <div
+                      key={slot.id}
+                      style={{
+                        padding: '1rem',
+                        borderRadius: '12px',
+                        border: '1px solid var(--rf-bg-card-border)',
+                        backgroundColor: 'var(--rf-bg-card)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.65rem',
+                        minWidth: 0,
+                      }}
+                    >
+                      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--rf-leaf-green)', textTransform: 'uppercase' }}>
+                        Prize Slot {idx + 1}
+                      </div>
+
+                      <div className="rf-form-group" style={{ margin: 0 }}>
+                        <label className="rf-label">Visual Type</label>
+                        <select
+                          className="rf-select"
+                          value={slot.kind}
+                          onChange={e => {
+                            const kind = e.target.value as Top100PrizeKind;
+                            updateActiveMonth(curr => {
+                              const nextSlots = [...curr.slots] as Top100MonthPrizeConfig['slots'];
+                              nextSlots[idx] = { ...nextSlots[idx], kind };
+                              return { ...curr, slots: nextSlots };
+                            });
+                          }}
+                        >
+                          <option value="CASH">Cash Amount</option>
+                          <option value="AIRPODS">Apple AirPods Pro 3</option>
+                          <option value="TREASURE_BOX">Refeir Treasure Box</option>
+                        </select>
+                      </div>
+
+                      {slot.kind === 'CASH' && (
+                        <div className="rf-form-group" style={{ margin: 0 }}>
+                          <label className="rf-label">Cash Amount</label>
+                          <input
+                            type="text"
+                            className="rf-input"
+                            value={slot.amountLabel || ''}
+                            placeholder="$500"
+                            onChange={e => {
+                              const val = e.target.value;
+                              updateActiveMonth(curr => {
+                                const nextSlots = [...curr.slots] as Top100MonthPrizeConfig['slots'];
+                                nextSlots[idx] = { ...nextSlots[idx], amountLabel: val };
+                                return { ...curr, slots: nextSlots };
+                              });
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      <div className="rf-form-group" style={{ margin: 0 }}>
+                        <label className="rf-label">Prize Title</label>
+                        <input
+                          type="text"
+                          className="rf-input"
+                          value={slot.name}
+                          onChange={e => {
+                            const val = e.target.value;
+                            updateActiveMonth(curr => {
+                              const nextSlots = [...curr.slots] as Top100MonthPrizeConfig['slots'];
+                              nextSlots[idx] = { ...nextSlots[idx], name: val };
+                              return { ...curr, slots: nextSlots };
+                            });
+                          }}
+                        />
+                      </div>
+
+                      <div className="rf-form-group" style={{ margin: 0 }}>
+                        <label className="rf-label">Count Label</label>
+                        <input
+                          type="text"
+                          className="rf-input"
+                          value={slot.countLabel}
+                          placeholder="2 prizes"
+                          onChange={e => {
+                            const val = e.target.value;
+                            updateActiveMonth(curr => {
+                              const nextSlots = [...curr.slots] as Top100MonthPrizeConfig['slots'];
+                              nextSlots[idx] = { ...nextSlots[idx], countLabel: val };
+                              return { ...curr, slots: nextSlots };
+                            });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Monthly Draw Note */}
+                <div className="rf-form-group" style={{ margin: 0 }}>
+                  <label className="rf-label">Monthly Draw Note</label>
+                  <input
+                    type="text"
+                    className="rf-input"
+                    value={activeCfg.note}
+                    onChange={e => {
+                      const val = e.target.value;
+                      updateActiveMonth(curr => ({ ...curr, note: val }));
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ========================================================

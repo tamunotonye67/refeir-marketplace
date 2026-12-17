@@ -14,6 +14,12 @@ import { SEED_TALENT } from '../data/seedTalent';
 import { SEED_SCOUTS } from '../data/seedScouts';
 import { createMoney } from '../data/currencies';
 import { ScoutProfile, TalentProfile } from '../types';
+import {
+  loadTop100Prizes,
+  TOP100_PRIZES_UPDATED_EVENT,
+  Top100MonthId,
+  Top100MonthPrizeConfig,
+} from '../data/top100PrizesStore';
 import '../styles/top100.css';
 
 interface Top100PageProps {
@@ -513,6 +519,22 @@ export const Top100Page: React.FC<Top100PageProps> = ({
     );
   };
 
+  const [prizeConfigs, setPrizeConfigs] = useState<Record<Top100MonthId, Top100MonthPrizeConfig>>(
+    () => loadTop100Prizes()
+  );
+
+  useEffect(() => {
+    const syncPrizes = () => setPrizeConfigs(loadTop100Prizes());
+    window.addEventListener('storage', syncPrizes);
+    window.addEventListener(TOP100_PRIZES_UPDATED_EVENT, syncPrizes);
+    return () => {
+      window.removeEventListener('storage', syncPrizes);
+      window.removeEventListener(TOP100_PRIZES_UPDATED_EVENT, syncPrizes);
+    };
+  }, []);
+
+  const activePrizeConfig = prizeConfigs[month.id];
+
   const handleRejoin = () => {
     try {
       localStorage.setItem(rejoinDoneStorageKey, String(Date.now() + 2800));
@@ -765,69 +787,53 @@ export const Top100Page: React.FC<Top100PageProps> = ({
         </div>
       </header>
 
-      {/* Monthly Prizes (replaces "Prizes to be announced soon" once announced) */}
-      {month.prizesAnnounced ? (
+      {/* Monthly Prizes (controlled from Admin Portal -> Top 100 Prizes) */}
+      {activePrizeConfig.prizesAnnounced ? (
         <section className="rf-t100-prizes-showcase" aria-label={`${month.monthWord} prizes`}>
           <div className="rf-t100-prizes-grid">
-            <div className="rf-t100-prizes-item">
-              <div className="rf-t100-prizes-visual">
-                <span className="rf-t100-prizes-amount">$500</span>
+            {activePrizeConfig.slots.map(slot => (
+              <div key={slot.id} className="rf-t100-prizes-item">
+                <div className="rf-t100-prizes-visual" aria-hidden={slot.kind !== 'CASH'}>
+                  {slot.kind === 'CASH' ? (
+                    <span className="rf-t100-prizes-amount">{slot.amountLabel || '$500'}</span>
+                  ) : slot.kind === 'AIRPODS' ? (
+                    <svg width="48" height="44" viewBox="0 0 48 44" fill="none">
+                      <rect x="6" y="13" width="36" height="26" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
+                      <path d="M6 21H42" stroke="#E2E8F0" strokeWidth="1.2" />
+                      <rect x="20" y="19" width="8" height="2.4" rx="1.2" fill="#CBD5E1" />
+                      <circle cx="24" cy="27" r="1.4" fill="#22C55E" />
+                      <ellipse cx="16.5" cy="9.5" rx="4.2" ry="3.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+                      <rect x="14.6" y="11" width="3.2" height="8" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" />
+                      <ellipse cx="31.5" cy="9.5" rx="4.2" ry="3.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+                      <rect x="30.2" y="11" width="3.2" height="8" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" />
+                    </svg>
+                  ) : (
+                    <svg width="52" height="44" viewBox="0 0 52 44" fill="none">
+                      <path
+                        d="M8 17C8 10.9249 12.9249 6 19 6H33C39.0751 6 44 10.9249 44 17V20H8V17Z"
+                        fill="#92400E"
+                        stroke="#78350F"
+                        strokeWidth="1.4"
+                      />
+                      <path d="M16 6.2V20M36 6.2V20" stroke="#FBBF24" strokeWidth="2.4" />
+                      <path d="M8 15H44" stroke="#B45309" strokeWidth="1.1" />
+                      <rect x="8" y="20" width="36" height="18" rx="3" fill="#B45309" stroke="#78350F" strokeWidth="1.4" />
+                      <path d="M16 20V38M36 20V38" stroke="#F59E0B" strokeWidth="2.4" />
+                      <rect x="8" y="19" width="36" height="3.2" rx="1" fill="#FBBF24" />
+                      <rect x="21.5" y="17" width="9" height="10" rx="2.2" fill="#FDE047" stroke="#D97706" strokeWidth="1.3" />
+                      <circle cx="26" cy="21.5" r="1.4" fill="#78350F" />
+                      <path d="M26 22.5V24.6" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" />
+                      <circle cx="20.5" cy="12" r="2.2" fill="#22C55E" />
+                      <circle cx="31.5" cy="12" r="2.2" fill="#FDE047" />
+                    </svg>
+                  )}
+                </div>
+                <div className="rf-t100-prizes-name">{slot.name}</div>
+                <div className="rf-t100-prizes-count">{slot.countLabel}</div>
               </div>
-              <div className="rf-t100-prizes-name">Cash</div>
-              <div className="rf-t100-prizes-count">2 prizes</div>
-            </div>
-
-            <div className="rf-t100-prizes-item">
-              <div className="rf-t100-prizes-visual" aria-hidden="true">
-                <svg width="48" height="44" viewBox="0 0 48 44" fill="none">
-                  <rect x="6" y="13" width="36" height="26" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
-                  <path d="M6 21H42" stroke="#E2E8F0" strokeWidth="1.2" />
-                  <rect x="20" y="19" width="8" height="2.4" rx="1.2" fill="#CBD5E1" />
-                  <circle cx="24" cy="27" r="1.4" fill="#22C55E" />
-                  <ellipse cx="16.5" cy="9.5" rx="4.2" ry="3.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
-                  <rect x="14.6" y="11" width="3.2" height="8" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" />
-                  <ellipse cx="31.5" cy="9.5" rx="4.2" ry="3.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
-                  <rect x="30.2" y="11" width="3.2" height="8" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" />
-                </svg>
-              </div>
-              <div className="rf-t100-prizes-name">Apple AirPods Pro 3</div>
-              <div className="rf-t100-prizes-count">2 prizes</div>
-            </div>
-
-            <div className="rf-t100-prizes-item">
-              <div className="rf-t100-prizes-visual" aria-hidden="true">
-                <svg width="52" height="44" viewBox="0 0 52 44" fill="none">
-                  {/* Treasure chest lid */}
-                  <path
-                    d="M8 17C8 10.9249 12.9249 6 19 6H33C39.0751 6 44 10.9249 44 17V20H8V17Z"
-                    fill="#92400E"
-                    stroke="#78350F"
-                    strokeWidth="1.4"
-                  />
-                  {/* Wood grain & gold bands on lid */}
-                  <path d="M16 6.2V20M36 6.2V20" stroke="#FBBF24" strokeWidth="2.4" />
-                  <path d="M8 15H44" stroke="#B45309" strokeWidth="1.1" />
-                  {/* Chest base */}
-                  <rect x="8" y="20" width="36" height="18" rx="3" fill="#B45309" stroke="#78350F" strokeWidth="1.4" />
-                  {/* Gold trim bands on base */}
-                  <path d="M16 20V38M36 20V38" stroke="#F59E0B" strokeWidth="2.4" />
-                  <rect x="8" y="19" width="36" height="3.2" rx="1" fill="#FBBF24" />
-                  {/* Center gold lock plate */}
-                  <rect x="21.5" y="17" width="9" height="10" rx="2.2" fill="#FDE047" stroke="#D97706" strokeWidth="1.3" />
-                  <circle cx="26" cy="21.5" r="1.4" fill="#78350F" />
-                  <path d="M26 22.5V24.6" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" />
-                  {/* Emerald & gold coins accent */}
-                  <circle cx="20.5" cy="12" r="2.2" fill="#22C55E" />
-                  <circle cx="31.5" cy="12" r="2.2" fill="#FDE047" />
-                </svg>
-              </div>
-              <div className="rf-t100-prizes-name">Refeir Treasure Box</div>
-              <div className="rf-t100-prizes-count">2 prizes</div>
-            </div>
+            ))}
           </div>
-          <p className="rf-t100-prizes-note">
-            {month.monthWord} prizes. Winners are drawn with an equal chance at random from the top 100.
-          </p>
+          <p className="rf-t100-prizes-note">{activePrizeConfig.note}</p>
         </section>
       ) : (
         <section className="rf-t100-prize-card" aria-label="Monthly prize draw">
