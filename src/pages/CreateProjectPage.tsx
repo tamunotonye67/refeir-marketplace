@@ -188,8 +188,9 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
   const [additionalTermsOpen, setAdditionalTermsOpen] = useState(false);
   const [additionalTerms, setAdditionalTerms] = useState('');
 
-  // Review & Sign Modal
+  // Review & Sign Modal & Unsaved Draft Modal
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [discardModalOpen, setDiscardModalOpen] = useState(false);
   const [signatureName, setSignatureName] = useState(() =>
     currentUser ? `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() : ''
   );
@@ -372,6 +373,46 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
     showToast('Project draft saved', 'Saved to your local drafts.', 'SUCCESS');
   };
 
+  const hasUnsavedChanges = useMemo(() => {
+    return (
+      role !== 'CONTRACTOR' ||
+      Boolean(selectedRecipient) ||
+      Boolean(projectName.trim()) ||
+      Boolean(scopeText.trim()) ||
+      Boolean(rateStr.trim()) ||
+      paymentModel !== 'INVOICE' ||
+      billingType !== 'FIXED' ||
+      estimatedHours > 0 ||
+      scheduledInvoices.length > 0 ||
+      deliverables.some(d => d.title.trim() || d.description.trim()) ||
+      Boolean(selectedJobTitle) ||
+      contractOption !== 'STANDARD' ||
+      Boolean(additionalTerms.trim())
+    );
+  }, [
+    role,
+    selectedRecipient,
+    projectName,
+    scopeText,
+    rateStr,
+    paymentModel,
+    billingType,
+    estimatedHours,
+    scheduledInvoices,
+    deliverables,
+    selectedJobTitle,
+    contractOption,
+    additionalTerms,
+  ]);
+
+  const handleCloseClick = () => {
+    if (hasUnsavedChanges) {
+      setDiscardModalOpen(true);
+    } else {
+      onNavigate('/top-100');
+    }
+  };
+
   const handleOpenReview = () => {
     if (!selectedRecipient) {
       showToast('Select recipient', 'Choose or add who you are working with.', 'ERROR');
@@ -433,7 +474,7 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
           <button
             type="button"
             className="rf-inv-close-btn"
-            onClick={() => onNavigate('/top-100')}
+            onClick={handleCloseClick}
             aria-label="Close project creator"
             title="Close"
           >
@@ -2160,6 +2201,54 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          MODAL 5: SAVE AS A DRAFT? (ON CLOSE WITH UNSAVED CHANGES)
+          ======================================================== */}
+      {discardModalOpen && (
+        <div className="rf-inv-modal-backdrop" onClick={() => setDiscardModalOpen(false)}>
+          <div className="rf-inv-modal rf-inv-modal-sm" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className="rf-inv-modal-head" style={{ marginBottom: '0.85rem' }}>
+              <div>
+                <h3 className="rf-inv-modal-title">Save as a draft?</h3>
+                <p className="rf-inv-modal-sub">Do you want to save this proposal as draft?</p>
+              </div>
+              <button
+                type="button"
+                className="rf-inv-icon-btn"
+                onClick={() => setDiscardModalOpen(false)}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="rf-inv-modal-foot" style={{ justifyContent: 'center', marginTop: '1rem' }}>
+              <button
+                type="button"
+                className="rf-inv-btn-dark"
+                onClick={() => {
+                  handleSaveDraft();
+                  setDiscardModalOpen(false);
+                  onNavigate('/top-100');
+                }}
+              >
+                Save as draft
+              </button>
+              <button
+                type="button"
+                className="rf-inv-btn-outline"
+                onClick={() => {
+                  setDiscardModalOpen(false);
+                  onNavigate('/top-100');
+                }}
+              >
+                Continue without saving
+              </button>
+            </div>
           </div>
         </div>
       )}
