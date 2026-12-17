@@ -385,6 +385,24 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
   const [entryUrl, setEntryUrl] = useState('');
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [countdown, setCountdown] = useState(() => {
+    const targetMs = Date.now() + (16 * 86400 + 11 * 3600 + 24 * 60 + 45) * 1000;
+    return { targetMs, days: 16, hours: 11, minutes: 24, seconds: 45 };
+  });
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCountdown(prev => {
+        const diff = Math.max(0, Math.floor((prev.targetMs - Date.now()) / 1000));
+        const days = Math.floor(diff / 86400);
+        const hours = Math.floor((diff % 86400) / 3600);
+        const minutes = Math.floor((diff % 3600) / 60);
+        const seconds = diff % 60;
+        return { ...prev, days, hours, minutes, seconds };
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -941,7 +959,19 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 >
                   <span className="rf-ev-live-pill">
                     <span className="rf-ev-live-dot" />
-                    Live · {FEATURED_EVENT.prize} · {FEATURED_EVENT.countdown}
+                    <span>LIVE · {FEATURED_EVENT.prize}</span>
+                    <span aria-hidden="true">·</span>
+                    <span
+                      style={{
+                        fontVariantNumeric: 'tabular-nums',
+                        color: '#E2F932',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {countdown.days}d {String(countdown.hours).padStart(2, '0')}h{' '}
+                      {String(countdown.minutes).padStart(2, '0')}m{' '}
+                      {String(countdown.seconds).padStart(2, '0')}s
+                    </span>
                   </span>
                   <div className="rf-ev-featured-eyebrow">{FEATURED_EVENT.brand}</div>
                   <div className="rf-ev-featured-amber">REALM</div>
