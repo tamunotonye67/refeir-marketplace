@@ -658,6 +658,7 @@
   color: #ffffff;
   line-height: 1.1;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .rf-bz-result-stat span:last-child {

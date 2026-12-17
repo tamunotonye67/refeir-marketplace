@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Briefcase,
   ShieldCheck,
@@ -50,6 +50,73 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  const [resultCounts, setResultCounts] = useState({
+    teams: 0,
+    projects: 0,
+    success: 0,
+    hours: 0
+  });
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setResultCounts({ teams: 150, projects: 320, success: 95, hours: 48 });
+      return;
+    }
+
+    let frameId = 0;
+    let started = false;
+
+    const runCountUp = () => {
+      if (started) return;
+      started = true;
+      const duration = 650;
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setResultCounts({
+          teams: Math.round(150 * eased),
+          projects: Math.round(320 * eased),
+          success: Math.round(95 * eased),
+          hours: Math.round(48 * eased)
+        });
+        if (progress < 1) {
+          frameId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      frameId = window.requestAnimationFrame(tick);
+    };
+
+    const target = resultsRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      runCountUp();
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          runCountUp();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(target);
+
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frameId);
+    };
+  }, []);
 
   const scrollToIntake = () => {
     onNavigate('/business/start');
@@ -273,7 +340,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
             </button>
           </div>
 
-          <div className="rf-bz-results-stats">
+          <div className="rf-bz-results-stats" ref={resultsRef}>
             <div className="rf-bz-result-stat">
               <span className="rf-bz-result-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
@@ -285,7 +352,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
                   <path d="M22.5 19.2c0-2.2-1.7-3.8-4-4 .6.9 1 2.1 1 3.5v.8h3v-.3z" opacity="0.85" />
                 </svg>
               </span>
-              <strong>150+</strong>
+              <strong>{resultCounts.teams}+</strong>
               <span>Happy Teams</span>
             </div>
             <div className="rf-bz-result-stat">
@@ -295,7 +362,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
                   <path d="M2 13v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6h-8v1.2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V13H2z" />
                 </svg>
               </span>
-              <strong>320+</strong>
+              <strong>{resultCounts.projects}+</strong>
               <span>Projects Done</span>
             </div>
             <div className="rf-bz-result-stat">
@@ -308,14 +375,14 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
                   <path d="M3.5 11.8a1.1 1.1 0 0 1-.2-1.5l4.2-4.2a1.1 1.1 0 0 1 1.5 0l3.2 2.9 5.3-5.3H15a1 1 0 1 1 0-2h5.2a1 1 0 0 1 1 1V8a1 1 0 1 1-2 0V5.4l-6.1 6.1a1.1 1.1 0 0 1-1.5 0L8.4 8.6l-3.4 3.4a1.1 1.1 0 0 1-1.5-.2z" />
                 </svg>
               </span>
-              <strong>95%</strong>
+              <strong>{resultCounts.success}%</strong>
               <span>Success Rate</span>
             </div>
             <div className="rf-bz-result-stat">
               <span className="rf-bz-result-icon" aria-hidden="true">
                 <Star size={18} fill="currentColor" strokeWidth={2} />
               </span>
-              <strong>48h</strong>
+              <strong>{resultCounts.hours}h</strong>
               <span>Match Speed</span>
             </div>
           </div>
