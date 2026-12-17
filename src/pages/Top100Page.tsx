@@ -6,6 +6,7 @@ import {
   Gift,
   Link2,
   X,
+  Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -865,6 +866,21 @@ export const Top100Page: React.FC<Top100PageProps> = ({
             <h2 className="rf-t100-prize-title">Prizes to be announced soon</h2>
             <p className="rf-t100-prize-desc">
               Finish in the Top 100 for a chance to win. Check back for the prize reveal.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* 2x Qualifying Earnings Banner (active month only) */}
+      {month.id === 'dec-2026' && (
+        <section className="rf-t100-multiplier-card" aria-label="2x qualifying earnings boost">
+          <span className="rf-t100-multiplier-icon" aria-hidden="true">
+            <Zap size={17} fill="currentColor" strokeWidth={1.75} />
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <h2 className="rf-t100-multiplier-title">2x qualifying earnings</h2>
+            <p className="rf-t100-multiplier-desc">
+              Qualifying earnings received December 15 – 22 (UTC) count 2x toward your campaign rank.
             </p>
           </div>
         </section>

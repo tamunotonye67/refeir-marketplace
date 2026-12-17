@@ -300,6 +300,45 @@
   line-height: 1.35;
 }
 
+/* ---------- 2x Qualifying Earnings Banner ---------- */
+.rf-t100-multiplier-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1.05rem 1.35rem;
+  border-radius: 14px;
+  border: 1px solid var(--rf-navy-border);
+  background: #F8FAFC;
+}
+
+[data-theme="dark"] .rf-t100-multiplier-card {
+  background: var(--rf-bg-card);
+}
+
+.rf-t100-multiplier-icon {
+  color: #6366F1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.rf-t100-multiplier-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  line-height: 1.3;
+}
+
+.rf-t100-multiplier-desc {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--rf-slate-400);
+  line-height: 1.45;
+}
+
 /* ---------- Prize & User Earnings Cards ---------- */
 .rf-t100-prize-card {
   display: flex;
