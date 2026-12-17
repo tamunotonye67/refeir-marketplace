@@ -656,30 +656,36 @@
 
 .rf-bd-edit-btn {
   appearance: none;
-  border: 1px solid #d1dfd3;
-  background: #ffffff;
+  border: 1px solid rgba(46, 125, 50, 0.14);
+  background: rgba(46, 125, 50, 0.08);
   color: #2e7d32;
   border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
   flex-shrink: 0;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 
 .rf-bd-edit-btn:hover {
   border-color: #2e7d32;
-  background: rgba(46, 125, 50, 0.08);
+  background: rgba(46, 125, 50, 0.14);
+  transform: translateY(-1px);
 }
 
 [data-theme='dark'] .rf-bd-edit-btn {
-  background: rgba(163, 245, 91, 0.1);
-  border-color: rgba(163, 245, 91, 0.25);
+  background: rgba(163, 245, 91, 0.12);
+  border-color: rgba(163, 245, 91, 0.24);
   color: #a3f55b;
+}
+
+[data-theme='dark'] .rf-bd-edit-btn:hover {
+  border-color: #a3f55b;
+  background: rgba(163, 245, 91, 0.2);
 }
 
 .rf-bd-auth-card h3 {

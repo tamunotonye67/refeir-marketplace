@@ -599,7 +599,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
               <span className="rf-bd-kicker">Step 5 of 6 · Review</span>
               <h1 className="rf-bd-title">Review your request</h1>
               <p className="rf-bd-subtitle">
-                Everything look right? Tap Edit on anything you want to change, or add a quick note below.
+                Everything look right? Tap the pen icon on anything you want to change, or add a quick note below.
               </p>
             </div>
 
@@ -612,9 +612,11 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                     <button
                       type="button"
                       className="rf-bd-edit-btn"
+                      aria-label="Edit team setup"
+                      title="Edit team setup"
                       onClick={() => editFromReview(1)}
                     >
-                      <Pencil size={11} /> Edit
+                      <Pencil size={13} strokeWidth={2.2} />
                     </button>
                   </div>
                 </div>
@@ -625,9 +627,11 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                     <button
                       type="button"
                       className="rf-bd-edit-btn"
+                      aria-label="Edit role or project"
+                      title="Edit role or project"
                       onClick={() => editFromReview(1)}
                     >
-                      <Pencil size={11} /> Edit
+                      <Pencil size={13} strokeWidth={2.2} />
                     </button>
                   </div>
                 </div>
@@ -638,9 +642,11 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                     <button
                       type="button"
                       className="rf-bd-edit-btn"
+                      aria-label="Edit skills"
+                      title="Edit skills"
                       onClick={() => editFromReview(2)}
                     >
-                      <Pencil size={11} /> Edit
+                      <Pencil size={13} strokeWidth={2.2} />
                     </button>
                   </div>
                 </div>
@@ -651,9 +657,11 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                     <button
                       type="button"
                       className="rf-bd-edit-btn"
+                      aria-label="Edit timeline"
+                      title="Edit timeline"
                       onClick={() => editFromReview(3)}
                     >
-                      <Pencil size={11} /> Edit
+                      <Pencil size={13} strokeWidth={2.2} />
                     </button>
                   </div>
                 </div>
@@ -664,9 +672,11 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                     <button
                       type="button"
                       className="rf-bd-edit-btn"
+                      aria-label="Edit budget"
+                      title="Edit budget"
                       onClick={() => editFromReview(4)}
                     >
-                      <Pencil size={11} /> Edit
+                      <Pencil size={13} strokeWidth={2.2} />
                     </button>
                   </div>
                 </div>
