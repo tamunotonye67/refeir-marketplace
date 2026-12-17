@@ -3668,7 +3668,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               <button
                 type="button"
                 className="rf-cn-ch-side-link"
-                onClick={() => setShowChallengesModal(true)}
+                onClick={() => onNavigate('/events')}
               >
                 <span className="rf-cn-ch-side-link-left">
                   <Layers size={16} />
@@ -3750,7 +3750,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
               <button
                 type="button"
                 className="rf-cn-view-all"
-                onClick={() => setShowChallengesModal(true)}
+                onClick={() => onNavigate('/events')}
               >
                 View all
               </button>
@@ -3759,7 +3759,7 @@ export const TalentConnectPage: React.FC<TalentConnectPageProps> = ({ onNavigate
             <button
               type="button"
               className="rf-cn-challenge-row"
-              onClick={() => setShowChallengesModal(true)}
+              onClick={() => onNavigate('/events')}
             >
               <div className="rf-cn-challenge-left">
                 <span className="rf-cn-challenge-logo">R</span>

@@ -58,6 +58,7 @@ import { AiWizardsPage } from './pages/AiWizardsPage';
 import { RefricaPage } from './pages/RefricaPage';
 import { Top100Page } from './pages/Top100Page';
 import { RefeirColabPage } from './pages/RefeirColabPage';
+import { RefeirEventsPage } from './pages/RefeirEventsPage';
 import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
 import { FreeToolsPage } from './pages/FreeToolsPage';
 import { ReviewsPage } from './pages/ReviewsPage';
@@ -737,6 +738,9 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Refeir Colab" onNavigate={navigate} />;
         }
         return <RefeirColabPage onNavigate={navigate} />;
+      case '/events':
+      case '/challenges':
+        return <RefeirEventsPage onNavigate={navigate} />;
       case '/refrica':
         if (!currentUser) {
           return <AuthGateWall pageName="Refrica AI" onNavigate={navigate} />;
@@ -828,7 +832,9 @@ export const App: React.FC = () => {
     basePath === '/refeir-pioneers' || 
     basePath === '/join-pioneers' ||
     basePath === '/business/start' ||
-    basePath === '/enterprise/start';
+    basePath === '/enterprise/start' ||
+    basePath === '/events' ||
+    basePath === '/challenges';
 
   // Internal workspace, chat, dashboard, verification, and settings pages where a marketing footer is completely unnecessary
   const isFooterExcluded =
