@@ -348,11 +348,12 @@
   color: #071A0E;
   border: none;
   border-radius: 999px;
-  min-height: 58px;
-  padding: 1.05rem 2.25rem;
-  font-size: 1.02rem;
+  min-height: 70px;
+  padding: 1.35rem 2.45rem;
+  font-size: 1.08rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+  max-width: 100%;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
