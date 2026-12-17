@@ -7,6 +7,8 @@ import {
   Calendar,
   CheckCircle2,
   ChevronDown,
+  Clock,
+  MapPin,
   Menu,
   Search,
   Trophy,
@@ -719,48 +721,173 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
 
       <main className="rf-ev-main">
 
-        {/* Featured Active Challenge */}
+        {/* Ongoing: Week at a glance (left) + Featured Challenge (right) */}
         {showFeatured && (
-          <section className="rf-ev-featured-wrap" aria-label="Ongoing challenges">
+          <section className="rf-ev-ongoing-section" aria-label="Ongoing challenges">
             <h2
               className="rf-ev-section-title"
-              style={{ textAlign: 'center', marginBottom: '1.5rem' }}
+              style={{ textAlign: 'center', marginBottom: '2rem' }}
             >
               Ongoing
             </h2>
-            <div
-              className="rf-ev-featured-card"
-              role="button"
-              tabIndex={0}
-              onClick={() => setActiveEvent(FEATURED_EVENT)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') setActiveEvent(FEATURED_EVENT);
-              }}
-            >
-              <span className="rf-ev-live-pill">
-                <span className="rf-ev-live-dot" />
-                Live · {FEATURED_EVENT.prize} · {FEATURED_EVENT.countdown}
-              </span>
-              <div className="rf-ev-featured-eyebrow">{FEATURED_EVENT.brand}</div>
-              <div className="rf-ev-featured-amber">REALM</div>
-              <div className="rf-ev-featured-main">CHALLENGE</div>
-              <div className="rf-ev-powered">
-                <span>Powered by</span>
-                <strong>Refeir</strong>
-              </div>
-            </div>
 
-            <div className="rf-ev-featured-meta">
-              <h2 className="rf-ev-featured-title">{FEATURED_EVENT.title}</h2>
-              <p className="rf-ev-featured-sub">Join to submit</p>
-              <button
-                type="button"
-                className="rf-ev-featured-link"
-                onClick={() => setActiveEvent(FEATURED_EVENT)}
-              >
-                <span>Join the challenge</span>
-                <span aria-hidden="true">›</span>
-              </button>
+            <div className="rf-ev-ongoing-split">
+              <div className="rf-ev-week-card" aria-label="Week at a glance">
+                <div className="rf-ev-week-head">
+                  <span className="rf-ev-week-dot" aria-hidden="true" />
+                  <span>Week at a glance</span>
+                </div>
+
+                <div className="rf-ev-week-list">
+                  {[
+                    {
+                      weekday: 'Tue',
+                      day: '15',
+                      month: 'December, 2026',
+                      color: '#2E9E75',
+                      items: [
+                        {
+                          title: 'AM – Rive Realm Challenge Kickoff',
+                          venue: 'Refeir Live Stage · Lagos & Remote',
+                          time: '9:00AM',
+                        },
+                        {
+                          title: 'Pan-African Design Critique Night (By Reservation)',
+                          venue: 'Refeir Studio Hub, Victoria Island',
+                          time: '4:00pm',
+                        },
+                      ],
+                    },
+                    {
+                      weekday: 'Wed',
+                      day: '16',
+                      month: 'December, 2026',
+                      color: '#4F46E5',
+                      items: [
+                        {
+                          title: 'Scout & Talent Conference Day',
+                          venue: 'Venue: Landmark Centre, Lagos',
+                          time: 'Time: 9:00AM',
+                        },
+                      ],
+                    },
+                    {
+                      weekday: 'Thur',
+                      day: '17',
+                      month: 'December, 2026',
+                      color: '#EA580C',
+                      items: [
+                        {
+                          title: 'Portfolio Fair & Creative Showcase',
+                          venue: 'Refeir Colab Lounge',
+                          time: '10:00AM',
+                        },
+                      ],
+                    },
+                    {
+                      weekday: 'Fri',
+                      day: '18',
+                      month: 'December, 2026',
+                      color: '#BE185D',
+                      items: [
+                        {
+                          title: 'Ecosystem Hub Tours',
+                          venue: 'Muster point to be announced',
+                          time: '',
+                        },
+                      ],
+                    },
+                    {
+                      weekday: 'Sat',
+                      day: '19',
+                      month: 'December, 2026',
+                      color: '#0284C7',
+                      items: [
+                        {
+                          title: 'Refeir Builder Fest',
+                          venue: 'Balmoral Event Center, Lagos',
+                          time: '10:00AM',
+                        },
+                      ],
+                    },
+                  ].map(row => (
+                    <div key={row.day} className="rf-ev-week-row">
+                      <div className="rf-ev-week-date">
+                        <div className="rf-ev-week-date-top">
+                          <span
+                            className="rf-ev-week-pill"
+                            style={{ background: row.color }}
+                          >
+                            {row.weekday}
+                          </span>
+                          <span className="rf-ev-week-day">{row.day}</span>
+                        </div>
+                        <span className="rf-ev-week-month">{row.month}</span>
+                      </div>
+
+                      <div
+                        className="rf-ev-week-events"
+                        style={{ borderLeftColor: row.color }}
+                      >
+                        {row.items.map(item => (
+                          <div key={item.title}>
+                            <div className="rf-ev-week-item-title">{item.title}</div>
+                            {item.venue && (
+                              <div className="rf-ev-week-item-meta">
+                                <MapPin size={12} color={row.color} style={{ flexShrink: 0 }} />
+                                <span>{item.venue}</span>
+                              </div>
+                            )}
+                            {item.time && (
+                              <div className="rf-ev-week-item-meta">
+                                <Clock size={12} color={row.color} style={{ flexShrink: 0 }} />
+                                <span>{item.time}</span>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rf-ev-featured-wrap">
+                <div
+                  className="rf-ev-featured-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setActiveEvent(FEATURED_EVENT)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') setActiveEvent(FEATURED_EVENT);
+                  }}
+                >
+                  <span className="rf-ev-live-pill">
+                    <span className="rf-ev-live-dot" />
+                    Live · {FEATURED_EVENT.prize} · {FEATURED_EVENT.countdown}
+                  </span>
+                  <div className="rf-ev-featured-eyebrow">{FEATURED_EVENT.brand}</div>
+                  <div className="rf-ev-featured-amber">REALM</div>
+                  <div className="rf-ev-featured-main">CHALLENGE</div>
+                  <div className="rf-ev-powered">
+                    <span>Powered by</span>
+                    <strong>Refeir</strong>
+                  </div>
+                </div>
+
+                <div className="rf-ev-featured-meta">
+                  <h3 className="rf-ev-featured-title">{FEATURED_EVENT.title}</h3>
+                  <p className="rf-ev-featured-sub">Join to submit</p>
+                  <button
+                    type="button"
+                    className="rf-ev-featured-link"
+                    onClick={() => setActiveEvent(FEATURED_EVENT)}
+                  >
+                    <span>Join the challenge</span>
+                    <span aria-hidden="true">›</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
         )}
