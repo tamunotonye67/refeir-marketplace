@@ -2396,12 +2396,12 @@
    CREATOR TOOL PARTNERSHIPS HERO (UGC MACHINE COLLAGE)
    ========================================================================== */
 .rf-bz-ugc-hero {
-  max-width: 1200px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 6.25rem 1.5rem 3.25rem;
+  padding: 6.25rem 1rem 3.25rem;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr);
+  gap: 2rem;
   align-items: center;
   position: relative;
   z-index: 2;
