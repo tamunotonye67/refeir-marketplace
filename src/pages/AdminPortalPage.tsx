@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { AFRICAN_COUNTRIES } from '../data/countries';
 import { CountryFlag } from '../components/common/CountryFlag';
+import { RefeirLogo } from '../components/common/RefeirLogo';
 import { formatMoney } from '../data/currencies';
 import { CountryMarketplaceStatus } from '../types';
 import {
@@ -740,39 +741,21 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
         <div className="rf-admin-sidebar-head">
           <div
             onClick={() => onNavigate('/')}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', minWidth: 0 }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', minWidth: 0 }}
             title="Return to Marketplace"
           >
-            <div
-              style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '8px',
-                backgroundColor: 'rgba(46, 125, 50, 0.14)',
-                border: '1px solid var(--rf-leaf-green)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--rf-leaf-green)',
-                flexShrink: 0,
-              }}
-            >
-              <Shield size={16} />
-            </div>
-            <span style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em' }}>
-              Refeir
-            </span>
+            <RefeirLogo variant="full" size="sm" isLight={theme === 'dark'} />
             <span
               style={{
-                fontSize: '0.625rem',
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                padding: '0.15rem 0.45rem',
-                borderRadius: '4px',
-                backgroundColor: 'rgba(46, 125, 50, 0.12)',
-                border: '1px solid rgba(46, 125, 50, 0.35)',
-                color: 'var(--rf-leaf-green)',
+                fontSize: '0.6875rem',
+                fontWeight: 600,
+                letterSpacing: '0.02em',
+                padding: '0.12rem 0.42rem',
+                borderRadius: '5px',
+                backgroundColor: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-bg-card-border)',
+                color: 'var(--rf-slate-400)',
+                flexShrink: 0,
               }}
             >
               Admin
@@ -1031,60 +1014,47 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
               <Menu size={17} />
             </button>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', minWidth: 0, overflow: 'hidden' }}>
-              <span className="rf-admin-topbar-desktop-only" style={{ color: 'var(--rf-slate-400)', fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8125rem', minWidth: 0, overflow: 'hidden' }}>
+              <span className="rf-admin-topbar-desktop-only" style={{ color: 'var(--rf-slate-400)', fontWeight: 500 }}>
                 {activeMeta.group}
               </span>
-              <ChevronRight size={13} className="rf-admin-topbar-desktop-only" style={{ color: 'var(--rf-slate-400)' }} />
-              <span style={{ fontWeight: 700, color: 'var(--rf-cream)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <span className="rf-admin-topbar-desktop-only" style={{ color: 'var(--rf-slate-400)', opacity: 0.5 }}>
+                /
+              </span>
+              <span style={{ fontWeight: 600, color: 'var(--rf-cream)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {activeMeta.title}
               </span>
             </div>
-
-            <div
-              className="rf-admin-topbar-desktop-only"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                fontSize: '0.72rem',
-                color: 'var(--rf-slate-400)',
-                marginLeft: '0.5rem',
-                padding: '0.2rem 0.6rem',
-                borderRadius: '9999px',
-                backgroundColor: 'var(--rf-bg-deep)',
-                border: '1px solid var(--rf-bg-card-border)',
-              }}
-            >
-              <span
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--rf-leaf-green)',
-                  boxShadow: '0 0 6px var(--rf-leaf-green)',
-                }}
-              />
-              <span style={{ fontWeight: 600 }}>54 Countries Live</span>
-            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+            <span
+              className="rf-admin-topbar-desktop-only"
+              style={{
+                fontSize: '0.75rem',
+                color: 'var(--rf-slate-400)',
+                fontWeight: 500,
+                marginRight: '0.35rem',
+              }}
+            >
+              54 countries
+            </span>
+
             <button
               type="button"
               onClick={toggleTheme}
-              className="rf-btn rf-btn-icon"
               style={{
-                width: '34px',
-                height: '34px',
+                width: '32px',
+                height: '32px',
                 borderRadius: '8px',
                 border: '1px solid var(--rf-bg-card-border)',
-                backgroundColor: 'var(--rf-bg-deep)',
-                color: 'var(--rf-cream)',
+                backgroundColor: 'transparent',
+                color: 'var(--rf-slate-300)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                transition: 'background-color 150ms ease, color 150ms ease',
               }}
               title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
             >
@@ -1094,20 +1064,22 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="rf-btn"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.35rem',
-                padding: '0.38rem 0.78rem',
+                height: '32px',
+                padding: '0 0.75rem',
                 fontSize: '0.75rem',
-                fontWeight: 700,
-                backgroundColor: 'rgba(46, 125, 50, 0.1)',
-                border: '1px solid var(--rf-leaf-green)',
-                color: 'var(--rf-leaf-green)',
+                fontWeight: 600,
+                backgroundColor: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-bg-card-border)',
+                color: 'var(--rf-cream)',
                 borderRadius: '8px',
+                cursor: 'pointer',
+                transition: 'background-color 150ms ease, border-color 150ms ease',
               }}
-              title="Exit Admin Console and Return to Marketplace"
+              title="Return to Marketplace"
             >
               <ArrowLeft size={13} />
               <span>Marketplace</span>
@@ -1120,7 +1092,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
           {/* Clean Section Header */}
           <div className="rf-admin-page-head">
             <div style={{ minWidth: 0 }}>
-              <h1 style={{ fontSize: '1.55rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em', margin: 0 }}>
+              <h1 style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--rf-cream)', letterSpacing: '-0.025em', margin: 0 }}>
                 {activeMeta.title}
               </h1>
               <p style={{ color: 'var(--rf-slate-400)', fontSize: '0.84rem', margin: '0.25rem 0 0', maxWidth: '640px' }}>
@@ -1128,19 +1100,44 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
               </p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <div className="rf-admin-stat-pill">
-                <span style={{ color: 'var(--rf-slate-400)' }}>Africa GMV:</span>
-                <span style={{ fontWeight: 800, color: 'var(--rf-cream)', fontFamily: 'var(--rf-font-mono)' }}>₦48.6M</span>
-              </div>
+            {(activeTab === 'OVERVIEW' || activeTab === 'ANALYTICS') && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <div className="rf-admin-stat-pill">
+                  <span style={{ color: 'var(--rf-slate-400)' }}>Africa GMV</span>
+                  <span style={{ fontWeight: 700, color: 'var(--rf-cream)', fontVariantNumeric: 'tabular-nums' }}>₦48.6M</span>
+                </div>
 
-              <div className="rf-admin-stat-pill">
-                <span style={{ color: 'var(--rf-slate-400)' }}>Pending:</span>
-                <span style={{ fontWeight: 800, color: pendingPioneersCount + pendingKycCount > 0 ? '#F4B942' : 'var(--rf-leaf-green)' }}>
-                  {pendingPioneersCount + pendingKycCount} Items
-                </span>
+                <div className="rf-admin-stat-pill">
+                  <span style={{ color: 'var(--rf-slate-400)' }}>Pending</span>
+                  <span style={{ fontWeight: 700, color: pendingPioneersCount + pendingKycCount > 0 ? '#D97706' : 'var(--rf-leaf-green)', fontVariantNumeric: 'tabular-nums' }}>
+                    {pendingPioneersCount + pendingKycCount}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
+
+            {activeTab === 'TOP100_PRIZES' && (
+              <button
+                type="button"
+                onClick={() => onNavigate('/top-100')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  padding: '0.42rem 0.85rem',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  borderRadius: '8px',
+                  border: '1px solid var(--rf-bg-card-border)',
+                  backgroundColor: 'var(--rf-bg-surface)',
+                  color: 'var(--rf-cream)',
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Open /top-100</span>
+                <ExternalLink size={13} />
+              </button>
+            )}
           </div>
 
         {/* ========================================================
