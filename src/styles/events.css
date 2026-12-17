@@ -392,21 +392,21 @@
 }
 
 .rf-ev-cal-month {
-  font-family: 'Syne', 'Sora', var(--rf-font-sans);
-  font-size: clamp(1.1rem, 1.8vw, 1.38rem);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.94);
-  line-height: 1.05;
-  margin-bottom: 0.05rem;
+  font-family: 'Helvetica Neue', Helvetica, 'Arimo', Arial, sans-serif;
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  color: rgba(255, 255, 255, 0.96);
+  line-height: 1;
+  margin-bottom: -0.1rem;
 }
 
 .rf-ev-cal-word {
-  font-family: 'Syne', 'Sora', var(--rf-font-display);
-  font-size: clamp(2.85rem, 4.8vw, 4rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 0.92;
+  font-family: 'Helvetica Neue', Helvetica, 'Arimo', Arial, sans-serif;
+  font-size: clamp(3.25rem, 5.4vw, 4.55rem);
+  font-weight: 400;
+  letter-spacing: -0.062em;
+  line-height: 0.88;
   color: #FFFFFF;
 }
 
