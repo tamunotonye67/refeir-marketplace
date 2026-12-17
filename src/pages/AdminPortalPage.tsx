@@ -3402,6 +3402,205 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                   />
                 </div>
               </div>
+
+              {/* 2x Qualifying Earnings Boost Controls */}
+              <div
+                style={{
+                  backgroundColor: 'var(--rf-bg-surface)',
+                  border: '1px solid var(--rf-bg-card-border)',
+                  borderRadius: 'var(--rf-radius-lg)',
+                  padding: '1.5rem',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1rem',
+                    marginBottom: activeCfg.boostEnabled ? '1rem' : 0,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--rf-cream)' }}>
+                      2x Qualifying Earnings Boost
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)', marginTop: '0.2rem' }}>
+                      Show or hide the 2x earnings promo banner on /top-100 and edit its dates or message.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextBoost = !activeCfg.boostEnabled;
+                      updateActiveMonth(curr => ({
+                        ...curr,
+                        boostEnabled: nextBoost,
+                        boostTitle: curr.boostTitle || '2x qualifying earnings',
+                        boostDesc:
+                          curr.boostDesc ||
+                          'Qualifying earnings received December 15 – 22 (UTC) count 2x toward your campaign rank.',
+                      }));
+                      showToast(
+                        nextBoost ? '2x Boost Enabled' : '2x Boost Hidden',
+                        nextBoost
+                          ? `2x qualifying earnings banner is now live for ${activeCfg.monthWord}.`
+                          : `2x qualifying earnings banner is now hidden for ${activeCfg.monthWord}.`,
+                        'SUCCESS'
+                      );
+                    }}
+                    className={`rf-btn ${activeCfg.boostEnabled ? 'rf-btn-primary' : 'rf-btn-secondary'}`}
+                    style={{ fontSize: '0.8rem', fontWeight: 700, minWidth: '170px', justifyContent: 'center' }}
+                  >
+                    {activeCfg.boostEnabled ? 'Boost Active · Click to Hide' : 'Boost Off · Click to Enable'}
+                  </button>
+                </div>
+
+                {activeCfg.boostEnabled && (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div className="rf-form-group" style={{ margin: 0 }}>
+                      <label className="rf-label">Boost Title</label>
+                      <input
+                        type="text"
+                        className="rf-input"
+                        value={activeCfg.boostTitle || ''}
+                        placeholder="2x qualifying earnings"
+                        onChange={e => {
+                          const val = e.target.value;
+                          updateActiveMonth(curr => ({ ...curr, boostTitle: val }));
+                        }}
+                      />
+                    </div>
+                    <div className="rf-form-group" style={{ margin: 0 }}>
+                      <label className="rf-label">Boost Description</label>
+                      <input
+                        type="text"
+                        className="rf-input"
+                        value={activeCfg.boostDesc || ''}
+                        placeholder="Qualifying earnings received December 15 – 22 (UTC) count 2x toward your campaign rank."
+                        onChange={e => {
+                          const val = e.target.value;
+                          updateActiveMonth(curr => ({ ...curr, boostDesc: val }));
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Past-Month Winners Editor */}
+              {activeCfg.winners && activeCfg.winners.length > 0 && (
+                <div
+                  style={{
+                    backgroundColor: 'var(--rf-bg-surface)',
+                    border: '1px solid var(--rf-bg-card-border)',
+                    borderRadius: 'var(--rf-radius-lg)',
+                    padding: '1.5rem',
+                  }}
+                >
+                  <div style={{ marginBottom: '1rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: 'var(--rf-cream)' }}>
+                      {activeCfg.monthWord} Winners
+                    </h3>
+                    <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
+                      Edit the 3 prize winners shown when {activeCfg.monthLabel} is selected on /top-100.
+                    </p>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                      gap: '1rem',
+                    }}
+                  >
+                    {activeCfg.winners.map((w, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          padding: '1rem',
+                          borderRadius: '12px',
+                          border: '1px solid var(--rf-bg-card-border)',
+                          backgroundColor: 'var(--rf-bg-card)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.65rem',
+                          minWidth: 0,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                          <img
+                            src={w.avatar}
+                            alt={w.name}
+                            style={{ width: '32px', height: '32px', borderRadius: '999px', objectFit: 'cover', flexShrink: 0 }}
+                          />
+                          <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--rf-leaf-green)', textTransform: 'uppercase' }}>
+                            Winner {idx + 1}
+                          </span>
+                        </div>
+
+                        <div className="rf-form-group" style={{ margin: 0 }}>
+                          <label className="rf-label">Winner Name</label>
+                          <input
+                            type="text"
+                            className="rf-input"
+                            value={w.name}
+                            onChange={e => {
+                              const val = e.target.value;
+                              updateActiveMonth(curr => {
+                                const nextWinners = [...(curr.winners || [])];
+                                nextWinners[idx] = { ...nextWinners[idx], name: val };
+                                return { ...curr, winners: nextWinners };
+                              });
+                            }}
+                          />
+                        </div>
+
+                        <div className="rf-form-group" style={{ margin: 0 }}>
+                          <label className="rf-label">Prize Won</label>
+                          <input
+                            type="text"
+                            className="rf-input"
+                            value={w.prize}
+                            onChange={e => {
+                              const val = e.target.value;
+                              updateActiveMonth(curr => {
+                                const nextWinners = [...(curr.winners || [])];
+                                nextWinners[idx] = { ...nextWinners[idx], prize: val };
+                                return { ...curr, winners: nextWinners };
+                              });
+                            }}
+                          />
+                        </div>
+
+                        <div className="rf-form-group" style={{ margin: 0 }}>
+                          <label className="rf-label">Avatar URL</label>
+                          <input
+                            type="url"
+                            className="rf-input"
+                            value={w.avatar}
+                            onChange={e => {
+                              const val = e.target.value;
+                              updateActiveMonth(curr => {
+                                const nextWinners = [...(curr.winners || [])];
+                                nextWinners[idx] = { ...nextWinners[idx], avatar: val };
+                                return { ...curr, winners: nextWinners };
+                              });
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           );
         })()}

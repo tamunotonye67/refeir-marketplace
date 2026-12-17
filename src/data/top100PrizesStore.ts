@@ -22,6 +22,9 @@ export interface Top100MonthPrizeConfig {
   monthWord: string;
   prizesAnnounced: boolean;
   note: string;
+  boostEnabled?: boolean;
+  boostTitle?: string;
+  boostDesc?: string;
   slots: [Top100PrizeSlot, Top100PrizeSlot, Top100PrizeSlot];
   winners?: Top100WinnerEntry[];
 }
@@ -58,6 +61,9 @@ export const DEFAULT_TOP100_PRIZES: Record<Top100MonthId, Top100MonthPrizeConfig
     monthWord: 'December',
     prizesAnnounced: true,
     note: 'December prizes. Winners are drawn with an equal chance at random from the top 100.',
+    boostEnabled: true,
+    boostTitle: '2x qualifying earnings',
+    boostDesc: 'Qualifying earnings received December 15 – 22 (UTC) count 2x toward your campaign rank.',
     slots: createDefaultSlots(),
   },
   'nov-2026': {
