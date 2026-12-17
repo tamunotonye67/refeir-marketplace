@@ -811,13 +811,13 @@
 
 .rf-bz-quote-mark {
   position: absolute;
-  top: -76px;
-  right: 22px;
-  font-size: clamp(13rem, 18vw, 17.5rem);
-  line-height: 0.85;
+  top: -24px;
+  left: 88px;
+  font-size: clamp(11rem, 15vw, 14rem);
+  line-height: 0.9;
   font-family: Georgia, serif;
-  color: rgba(255, 255, 255, 0.09);
-  transform: rotate(8deg);
+  color: rgba(255, 255, 255, 0.16);
+  transform: rotate(-8deg);
   pointer-events: none;
   user-select: none;
   z-index: 0;
