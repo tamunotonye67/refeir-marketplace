@@ -479,19 +479,9 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
               <MoreHorizontal size={18} />
             </button>
             {moreMenuOpen && (
-              <div className="rf-inv-popover" style={{ left: 'auto', right: 0, width: '170px' }}>
+              <div className="rf-inv-popover" style={{ left: 'auto', right: 0, width: '150px' }}>
                 <button type="button" className="rf-inv-popover-item" onClick={handleSaveDraft}>
                   Save draft
-                </button>
-                <button
-                  type="button"
-                  className="rf-inv-popover-item"
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    onNavigate('/top-100');
-                  }}
-                >
-                  Exit without saving
                 </button>
               </div>
             )}
