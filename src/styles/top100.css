@@ -470,14 +470,21 @@
 .rf-t100-rank-cell {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  width: 38px;
   gap: 0.2rem;
 }
 
 .rf-t100-rank-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  text-align: center;
   font-size: 0.96rem;
   font-weight: 500;
   color: var(--rf-slate-400);
+  font-variant-numeric: tabular-nums;
 }
 
 .rf-t100-rank-num.is-top {
