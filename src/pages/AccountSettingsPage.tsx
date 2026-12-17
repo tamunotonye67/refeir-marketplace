@@ -1901,7 +1901,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
             </nav>
 
             {activeSection === 'REFEIR_MCP' ? (
-              <div style={{ flex: '1 1 560px', minWidth: 0 }}>
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Refeir MCP
+                </h2>
+
                 <div
                   style={{
                     borderRadius: '14px',
@@ -1913,14 +1917,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     gap: '1.5rem',
                   }}
                 >
-                  <div>
-                    <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
-                      Refeir MCP
-                    </h2>
-                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
-                      Connect your AI tools to Refeir and work directly from your agent chat.
-                    </p>
-                  </div>
+                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+                    Connect your AI tools to Refeir and work directly from your agent chat.
+                  </p>
 
                   {/* PROMPT YOUR AGENT */}
                   <div>
