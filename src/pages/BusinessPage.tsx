@@ -146,7 +146,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
           <div className="rf-bz-hero-copy">
             <div className="rf-bz-ugc-eyebrow">REFEIR FOR BUSINESS</div>
             <h1 className="rf-bz-ugc-title">
-              Hire great engineers<br />in just 48 hours
+              Build your professional<br />team in just 48 hours
             </h1>
             <p className="rf-bz-ugc-sub">
               Top African developers, designers, and product talent—vouched for by senior peers and ready to join your team. You only pay when you&apos;re happy with the work.
