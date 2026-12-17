@@ -784,6 +784,7 @@
 
 .rf-bz-quote-side {
   position: relative;
+  overflow: hidden;
   padding: 34px 48px 34px 36px;
   background: linear-gradient(135deg, #4b8f29 0%, #3a7520 100%);
   display: flex;
@@ -793,6 +794,8 @@
 }
 
 .rf-bz-quote-avatar {
+  position: relative;
+  z-index: 1;
   width: 82px;
   height: 82px;
   border-radius: 999px;
@@ -802,18 +805,19 @@
 }
 
 .rf-bz-quote-body {
-  position: relative;
+  position: static;
   min-width: 0;
 }
 
 .rf-bz-quote-mark {
   position: absolute;
-  top: -26px;
-  left: -14px;
-  font-size: 6.75rem;
-  line-height: 1;
+  top: -76px;
+  right: 22px;
+  font-size: clamp(13rem, 18vw, 17.5rem);
+  line-height: 0.85;
   font-family: Georgia, serif;
-  color: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.09);
+  transform: rotate(8deg);
   pointer-events: none;
   user-select: none;
   z-index: 0;
