@@ -426,16 +426,16 @@
 }
 
 .rf-ev-cal-day {
-  font-family: var(--rf-font-display);
-  font-size: clamp(1.05rem, 2vw, 1.35rem);
-  font-weight: 500;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.48rem);
+  font-weight: 700;
   line-height: 1;
-  margin-bottom: 0.22rem;
+  margin-bottom: 0.24rem;
 }
 
 .rf-ev-cal-name {
-  font-size: 0.56rem;
-  font-weight: 600;
+  font-size: 0.58rem;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
   max-width: 100%;
@@ -445,9 +445,9 @@
 }
 
 .rf-ev-cal-time {
-  font-size: 0.53rem;
-  font-weight: 500;
-  opacity: 0.78;
+  font-size: 0.55rem;
+  font-weight: 700;
+  opacity: 0.86;
   line-height: 1.15;
 }
 
