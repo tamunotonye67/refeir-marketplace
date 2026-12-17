@@ -2440,13 +2440,15 @@
   color: #FFFFFF;
   border: none;
   border-radius: 999px;
-  padding: 0.85rem 1.65rem;
-  font-size: 0.92rem;
-  font-weight: 600;
+  padding: 1.05rem 2.15rem;
+  min-height: 54px;
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.55rem;
   transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
@@ -2454,6 +2456,19 @@
   background: #2E7D32;
   transform: translateY(-1px);
   box-shadow: 0 12px 26px -10px rgba(46, 125, 50, 0.35);
+}
+
+.rf-bz-ugc-hero .rf-bz-btn-ghost {
+  min-height: 54px;
+  padding: 0.5rem 0.6rem 0.5rem 1.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  gap: 0.85rem;
+}
+
+.rf-bz-ugc-hero .rf-bz-btn-circle-soft {
+  width: 36px;
+  height: 36px;
 }
 
 .rf-bz-ugc-stage {
