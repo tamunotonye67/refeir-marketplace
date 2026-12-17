@@ -135,6 +135,22 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
       localStorage.setItem('refeir_email_update_prefs_v1', JSON.stringify(emailUpdateChecks));
     } catch {}
   }, [emailUpdateChecks]);
+  const [connectedServices, setConnectedServices] = useState<
+    Record<string, { connected: boolean; accountLabel: string; connectedAt: string }>
+  >(() => {
+    try {
+      const raw = localStorage.getItem('refeir_connected_services_v1');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return {};
+  });
+  const [connectingServiceId, setConnectingServiceId] = useState<string | null>(null);
+  const [serviceHandleInput, setServiceHandleInput] = useState('');
+  useEffect(() => {
+    try {
+      localStorage.setItem('refeir_connected_services_v1', JSON.stringify(connectedServices));
+    } catch {}
+  }, [connectedServices]);
   const [memberSearch, setMemberSearch] = useState('');
   const [memberTeamFilter, setMemberTeamFilter] = useState('All teams');
   const [memberTeamSearch, setMemberTeamSearch] = useState('');
@@ -2375,53 +2391,416 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 );
               })()
             ) : activeSection === 'CONNECTED_SERVICES' ? (
-              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                  Connected services
-                </h2>
+              (() => {
+                const defaultEmail = currentUser?.email || 'member@refeir.com';
+                const defaultSlug =
+                  `${currentUser?.first_name || ''}${currentUser?.last_name ? `-${currentUser.last_name}` : ''}`
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]+/g, '') || 'refeir-member';
 
-                <div
-                  style={{
-                    background: 'var(--rf-bg-deep)',
-                    border: '1px solid var(--rf-navy-border)',
-                    borderRadius: '16px',
-                    padding: '4rem 1.5rem',
-                    minHeight: '300px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                    gap: '1rem',
-                  }}
-                >
-                  {/* Open Portfolio Briefcase SVG */}
-                  <svg width="112" height="104" viewBox="0 0 112 104" fill="none" aria-hidden="true">
-                    {/* Top handle */}
-                    <path d="M51 16C51 13.7909 52.7909 12 55 12H57C59.2091 12 61 13.7909 61 16V20H51V16Z" stroke="#f59e0b" strokeWidth="2.5" />
-                    {/* Open back flap */}
-                    <path d="M26 20H86L76 52H36L26 20Z" fill="#b45309" />
-                    <path d="M28 20H84L76 46H36L28 20Z" fill="#c2410c" />
-                    {/* Side accordion folds */}
-                    <path d="M24 44L36 46V86H24V44Z" fill="#7c2d12" />
-                    <path d="M88 44L76 46V86H88V44Z" fill="#7c2d12" />
-                    {/* Front pocket */}
-                    <rect x="20" y="46" width="72" height="40" rx="3" fill="#9a3412" />
-                    <rect x="24" y="46" width="64" height="40" rx="2" fill="#b45309" />
-                    {/* Clasp */}
-                    <rect x="52" y="56" width="8" height="12" rx="2" fill="#fde047" />
-                    <circle cx="56" cy="63" r="1.5" fill="#92400e" />
-                    {/* Clean green accent lines */}
-                    <line x1="56" y1="31" x2="56" y2="39" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
-                    <line x1="47" y1="34" x2="51" y2="40" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
-                    <line x1="65" y1="34" x2="61" y2="40" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
-                  </svg>
+                const serviceGroups: {
+                  title: string;
+                  items: {
+                    id: string;
+                    name: string;
+                    description: string;
+                    placeholder: string;
+                    defaultValue: string;
+                    bg: string;
+                    icon: React.ReactNode;
+                  }[];
+                }[] = [
+                  {
+                    title: 'Sign-in & Identity',
+                    items: [
+                      {
+                        id: 'google',
+                        name: 'Google',
+                        description: 'Sign in with Google and link your primary Google account.',
+                        placeholder: 'you@gmail.com',
+                        defaultValue: defaultEmail,
+                        bg: 'rgba(66, 133, 244, 0.1)',
+                        icon: (
+                          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09Z" />
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z" />
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62Z" />
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'github',
+                        name: 'GitHub',
+                        description: 'Verify your developer profile and import public repositories.',
+                        placeholder: '@github-username',
+                        defaultValue: `@${defaultSlug}`,
+                        bg: 'rgba(15, 23, 42, 0.08)',
+                        icon: (
+                          <svg width="20" height="20" viewBox="0 0 1024 1024" fill="none" aria-hidden="true">
+                            <path
+                              fillRule="evenodd"
+                              clipRule="evenodd"
+                              d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"
+                              transform="scale(64)"
+                              fill="currentColor"
+                            />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'linkedin',
+                        name: 'LinkedIn',
+                        description: 'Verify work history and import your professional experience.',
+                        placeholder: 'linkedin.com/in/your-name',
+                        defaultValue: `linkedin.com/in/${defaultSlug}`,
+                        bg: 'rgba(10, 102, 194, 0.12)',
+                        icon: (
+                          <svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M218.123 218.127h-37.931v-59.403c0-14.165-.253-32.4-19.728-32.4-19.756 0-22.779 15.434-22.779 31.369v60.43h-37.93V95.967h36.413v16.694h.51a39.907 39.907 0 0 1 35.928-19.733c38.445 0 45.533 25.288 45.533 58.186l-.016 67.013ZM56.955 79.27c-12.157.002-22.014-9.852-22.016-22.009-.002-12.157 9.851-22.014 22.008-22.016 12.157-.003 22.014 9.851 22.016 22.008A22.013 22.013 0 0 1 56.955 79.27m18.966 138.858H37.95V95.967h37.97v122.16ZM237.033.018H18.89C8.58-.098.125 8.161-.001 18.471v219.053c.122 10.315 8.576 18.582 18.89 18.474h218.144c10.336.128 18.823-8.139 18.966-18.474V18.454c-.147-10.33-8.635-18.588-18.966-18.453"
+                              fill="#0A66C2"
+                            />
+                          </svg>
+                        ),
+                      },
+                    ],
+                  },
+                  {
+                    title: 'Portfolio Imports',
+                    items: [
+                      {
+                        id: 'dribbble',
+                        name: 'Dribbble',
+                        description: 'Pull design shots directly into your Refeir portfolio.',
+                        placeholder: 'dribbble.com/your-handle',
+                        defaultValue: `dribbble.com/${defaultSlug}`,
+                        bg: 'rgba(234, 76, 137, 0.12)',
+                        icon: (
+                          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <circle cx="16" cy="16" r="16" fill="#ffabe7" />
+                            <path fillRule="evenodd" clipRule="evenodd" d="M3 15.9976C3 8.8228 8.81861 3 16 3C23.1819 3 29 8.82805 29 16.0024C29 23.1772 23.1814 29 16 29H14.9455V28.9531C8.2617 28.416 3 22.8178 3 15.9976ZM16.3233 26.8867C22.1898 26.7156 26.891 21.9051 26.891 16.0024C26.891 9.99097 22.0156 5.1086 16 5.1086C9.98391 5.1086 5.10898 9.98681 5.10898 15.9976C5.10898 22.0082 9.98834 26.8867 16 26.8867H16.3233Z" fill="#b8509a" />
+                            <path fillRule="evenodd" clipRule="evenodd" d="M15.1774 11.4919C18.3601 10.9172 21.2971 9.13207 23.3058 6.59106L24.9603 7.89856C22.639 10.8351 19.2503 12.8992 15.5519 13.567C13.7102 13.899 11.8181 13.9102 9.97124 13.5716C8.12939 13.2433 6.35208 12.5821 4.74463 11.6168L5.83052 9.8092C7.21568 10.641 8.75086 11.2125 10.3439 11.4962C11.9374 11.7886 13.5744 11.7809 15.1772 11.4919" fill="#b8509a" />
+                            <path fillRule="evenodd" clipRule="evenodd" d="M9.54309 26.6889C11.3436 17.5014 20.7066 12.4275 28.364 14.5146L27.8093 16.5489C21.3092 14.7773 13.1728 19.1338 11.6127 27.0943L9.54309 26.6889Z" fill="#b8509a" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'behance',
+                        name: 'Behance',
+                        description: 'Import case studies and visual projects from Behance.',
+                        placeholder: 'behance.net/your-handle',
+                        defaultValue: `behance.net/${defaultSlug}`,
+                        bg: 'rgba(23, 105, 255, 0.12)',
+                        icon: (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="#1769FF" aria-hidden="true">
+                            <path d="M16.969 16.927a2.561 2.561 0 0 0 1.901.677 2.501 2.501 0 0 0 1.531-.475c.362-.235.636-.584.779-.99h2.585a5.091 5.091 0 0 1-1.9 2.896 5.292 5.292 0 0 1-3.091.88 5.839 5.839 0 0 1-2.284-.433 4.871 4.871 0 0 1-1.723-1.211 5.657 5.657 0 0 1-1.08-1.874 7.057 7.057 0 0 1-.383-2.393c-.005-.8.129-1.595.396-2.349a5.313 5.313 0 0 1 5.088-3.604 4.87 4.87 0 0 1 2.376.563c.661.362 1.231.87 1.668 1.485a6.2 6.2 0 0 1 .943 2.133c.194.821.263 1.666.205 2.508h-7.699c-.063.79.184 1.574.688 2.187ZM6.947 4.084a8.065 8.065 0 0 1 1.928.198 4.29 4.29 0 0 1 1.49.638c.418.303.748.711.958 1.182.241.579.357 1.203.341 1.83a3.506 3.506 0 0 1-.506 1.961 3.726 3.726 0 0 1-1.503 1.287 3.588 3.588 0 0 1 2.027 1.437c.464.747.697 1.615.67 2.494a4.593 4.593 0 0 1-.423 2.032 3.945 3.945 0 0 1-1.163 1.413 5.114 5.114 0 0 1-1.683.807 7.135 7.135 0 0 1-1.928.259H0V4.084h6.947Zm-.235 12.9c.308.004.616-.029.916-.099a2.18 2.18 0 0 0 .766-.332c.228-.158.411-.371.534-.619.142-.317.208-.663.191-1.009a2.08 2.08 0 0 0-.642-1.715 2.618 2.618 0 0 0-1.696-.505h-3.54v4.279h3.471Zm13.635-5.967a2.13 2.13 0 0 0-1.654-.619 2.336 2.336 0 0 0-1.163.259 2.474 2.474 0 0 0-.738.62 2.359 2.359 0 0 0-.396.792c-.074.239-.12.485-.137.734h4.769a3.239 3.239 0 0 0-.679-1.785l-.002-.001Zm-13.813-.648a2.254 2.254 0 0 0 1.423-.433c.399-.355.607-.88.56-1.413a1.916 1.916 0 0 0-.178-.891 1.298 1.298 0 0 0-.495-.533 1.851 1.851 0 0 0-.711-.274 3.966 3.966 0 0 0-.835-.073H3.241v3.631h3.293v-.014ZM21.62 5.122h-5.976v1.527h5.976V5.122Z" />
+                          </svg>
+                        ),
+                      },
+                    ],
+                  },
+                  {
+                    title: 'Workflow & Alerts',
+                    items: [
+                      {
+                        id: 'google-calendar',
+                        name: 'Google Calendar',
+                        description: 'Sync discovery calls, interviews, and milestone deadlines.',
+                        placeholder: 'you@gmail.com',
+                        defaultValue: defaultEmail,
+                        bg: 'rgba(25, 103, 210, 0.1)',
+                        icon: (
+                          <svg width="20" height="20" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+                            <rect x="121" y="121" width="270" height="270" fill="#FFFFFF" />
+                            <path d="M390.736 512L512 390.736L451.368 380.392L390.736 390.736L379.67 446.196L390.736 512Z" fill="#EA4335" />
+                            <path d="M0 390.736V471.578C0 493.912 18.088 512 40.42 512H121.264L133.714 451.368L121.264 390.736L55.198 380.392L0 390.736Z" fill="#188038" />
+                            <path d="M512 121.264V40.42C512 18.088 493.912 0 471.58 0H390.736C383.36 30.072 379.671 52.2027 379.67 66.392C379.67 80.58 383.359 98.8707 390.736 121.264C417.556 128.944 437.767 132.784 451.368 132.784C464.969 132.784 485.18 128.945 512 121.264Z" fill="#1967D2" />
+                            <path d="M512 121.264H390.736V390.736H512V121.264Z" fill="#FBBC04" />
+                            <path d="M390.736 390.736H121.264V512H390.736V390.736Z" fill="#34A853" />
+                            <path d="M390.736 0H40.422C18.088 0 0 18.088 0 40.42V390.736H121.264V121.264H390.736V0Z" fill="#4285F4" />
+                            <path d="M176.54 330.308C166.468 323.504 159.494 313.568 155.688 300.428L179.066 290.796C181.186 298.88 184.891 305.145 190.182 309.592C195.436 314.038 201.836 316.228 209.314 316.228C216.959 316.228 223.527 313.903 229.018 309.254C234.51 304.606 237.272 298.678 237.272 291.504C237.272 284.16 234.375 278.164 228.582 273.516C222.788 268.868 215.512 266.544 206.822 266.544H193.314V243.404H205.44C212.917 243.404 219.216 241.382 224.336 237.338C229.456 233.298 232.016 227.772 232.016 220.732C232.016 214.468 229.726 209.482 225.146 205.744C220.566 202.004 214.77 200.118 207.73 200.118C200.858 200.118 195.402 201.938 191.36 205.608C187.319 209.289 184.282 213.937 182.534 219.116L159.394 209.482C162.458 200.792 168.084 193.112 176.336 186.476C184.588 179.84 195.132 176.506 207.932 176.506C217.398 176.506 225.92 178.326 233.466 181.996C241.01 185.668 246.938 190.754 251.216 197.222C255.496 203.722 257.616 210.998 257.616 219.082C257.616 227.334 255.63 234.308 251.656 240.034C247.682 245.76 242.796 250.138 237.002 253.204V254.584C244.483 257.669 250.982 262.735 255.798 269.238C260.682 275.806 263.142 283.654 263.142 292.818C263.142 301.978 260.816 310.164 256.168 317.338C251.52 324.514 245.088 330.172 236.934 334.282C228.75 338.392 219.554 340.482 209.348 340.482C197.524 340.514 186.612 337.112 176.54 330.308ZM320.132 214.298L294.466 232.858L281.632 213.39L327.678 180.176H345.328V336.842H320.132V214.298Z" fill="#4285F4" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'slack',
+                        name: 'Slack',
+                        description: 'Send job invites and milestone alerts to your Slack workspace.',
+                        placeholder: '#refeir-alerts',
+                        defaultValue: '#refeir-alerts',
+                        bg: 'rgba(224, 30, 90, 0.08)',
+                        icon: (
+                          <svg width="20" height="20" viewBox="0 0 2447.6 2452.5" aria-hidden="true">
+                            <g clipRule="evenodd" fillRule="evenodd">
+                              <path d="m897.4 0c-135.3.1-244.8 109.9-244.7 245.2-.1 135.3 109.5 245.1 244.8 245.2h244.8v-245.1c.1-135.3-109.5-245.1-244.9-245.3zm0 654h-652.6c-135.3.1-244.9 109.9-244.8 245.2-.2 135.3 109.4 245.1 244.7 245.3h652.7c135.3-.1 244.9-109.9 244.8-245.2.1-135.4-109.5-245.2-244.8-245.3z" fill="#36c5f0" />
+                              <path d="m2447.6 899.2c.1-135.3-109.5-245.1-244.8-245.2-135.3.1-244.9 109.9-244.8 245.2v245.3h244.8c135.3-.1 244.9-109.9 244.8-245.3zm-652.7 0v-654c.1-135.2-109.4-245-244.7-245.2-135.3.1-244.9 109.9-244.8 245.2v654c-.2 135.3 109.4 245.1 244.7 245.3 135.3-.1 244.9-109.9 244.8-245.3z" fill="#2eb67d" />
+                              <path d="m1550.1 2452.5c135.3-.1 244.9-109.9 244.8-245.2.1-135.3-109.5-245.1-244.8-245.2h-244.8v245.2c-.1 135.2 109.5 245 244.8 245.2zm0-654.1h652.7c135.3-.1 244.9-109.9 244.8-245.2.2-135.3-109.4-245.1-244.7-245.3h-652.7c-135.3.1-244.9 109.9-244.8 245.2-.1 135.4 109.4 245.2 244.7 245.3z" fill="#ecb22e" />
+                              <path d="m0 1553.2c-.1 135.3 109.5 245.1 244.8 245.2 135.3-.1 244.9-109.9 244.8-245.2v-245.2h-244.8c-135.3.1-244.9 109.9-244.8 245.2zm652.7 0v654c-.2 135.3 109.4 245.1 244.7 245.3 135.3-.1 244.9-109.9 244.8-245.2v-653.9c.2-135.3-109.4-245.1-244.7-245.3-135.4 0-244.9 109.8-244.8 245.1z" fill="#e01e5a" />
+                            </g>
+                          </svg>
+                        ),
+                      },
+                    ],
+                  },
+                ];
 
-                  <div style={{ fontSize: '0.96rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
-                    You have no connected services yet
+                const connectedCount = Object.values(connectedServices).filter(s => s?.connected).length;
+
+                return (
+                  <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <div>
+                        <h2 style={{ margin: '0 0 0.35rem', fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Connected services
+                        </h2>
+                        <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                          Link your accounts, import portfolio work, and sync workspace alerts with Refeir.
+                        </p>
+                      </div>
+
+                      <span
+                        style={{
+                          padding: '0.32rem 0.75rem',
+                          borderRadius: '9999px',
+                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          background: connectedCount > 0 ? 'rgba(16, 185, 129, 0.14)' : 'var(--rf-bg-surface)',
+                          color: connectedCount > 0 ? '#10B981' : 'var(--rf-slate-400)',
+                          border: connectedCount > 0 ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid var(--rf-navy-border)',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {connectedCount} connected
+                      </span>
+                    </div>
+
+                    {serviceGroups.map(group => (
+                      <div key={group.title} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                        <div
+                          style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            letterSpacing: '0.06em',
+                            textTransform: 'uppercase',
+                            color: 'var(--rf-slate-400)',
+                          }}
+                        >
+                          {group.title}
+                        </div>
+
+                        <div
+                          style={{
+                            borderRadius: '14px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-surface)',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {group.items.map((service, idx) => {
+                            const state = connectedServices[service.id];
+                            const isConnected = !!state?.connected;
+                            const isEditing = connectingServiceId === service.id;
+
+                            return (
+                              <div
+                                key={service.id}
+                                style={{
+                                  padding: '1rem 1.25rem',
+                                  borderBottom: idx < group.items.length - 1 ? '1px solid var(--rf-navy-border)' : 'none',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '0.85rem',
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '1rem',
+                                    flexWrap: 'wrap',
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0, flex: '1 1 240px' }}>
+                                    <div
+                                      style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '10px',
+                                        background: service.bg,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0,
+                                        color: 'var(--rf-cream)',
+                                      }}
+                                    >
+                                      {service.icon}
+                                    </div>
+
+                                    <div style={{ minWidth: 0 }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                        <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                                          {service.name}
+                                        </span>
+                                        {isConnected && (
+                                          <span
+                                            style={{
+                                              fontSize: '0.72rem',
+                                              fontWeight: 600,
+                                              padding: '0.12rem 0.5rem',
+                                              borderRadius: '9999px',
+                                              background: 'rgba(16, 185, 129, 0.14)',
+                                              color: '#10B981',
+                                            }}
+                                          >
+                                            Connected
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginTop: '0.15rem', lineHeight: 1.4 }}>
+                                        {isConnected ? `Linked as ${state.accountLabel}` : service.description}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {isConnected ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setConnectedServices(prev => {
+                                          const next = { ...prev };
+                                          delete next[service.id];
+                                          return next;
+                                        });
+                                        showToast('Disconnected', `${service.name} has been unlinked from your account.`, 'INFO');
+                                      }}
+                                      style={{
+                                        padding: '0.48rem 0.95rem',
+                                        borderRadius: '9999px',
+                                        border: '1px solid var(--rf-navy-border)',
+                                        background: 'var(--rf-bg-deep)',
+                                        color: 'var(--rf-cream)',
+                                        fontSize: '0.82rem',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        flexShrink: 0,
+                                      }}
+                                    >
+                                      Disconnect
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isEditing) {
+                                          setConnectingServiceId(null);
+                                        } else {
+                                          setConnectingServiceId(service.id);
+                                          setServiceHandleInput(service.defaultValue);
+                                        }
+                                      }}
+                                      style={{
+                                        padding: '0.48rem 1rem',
+                                        borderRadius: '9999px',
+                                        border: 'none',
+                                        background: 'var(--rf-cream)',
+                                        color: 'var(--rf-bg-deep)',
+                                        fontSize: '0.82rem',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        flexShrink: 0,
+                                      }}
+                                    >
+                                      {isEditing ? 'Cancel' : 'Connect'}
+                                    </button>
+                                  )}
+                                </div>
+
+                                {isEditing && !isConnected && (
+                                  <form
+                                    onSubmit={e => {
+                                      e.preventDefault();
+                                      const trimmed = serviceHandleInput.trim() || service.defaultValue;
+                                      setConnectedServices(prev => ({
+                                        ...prev,
+                                        [service.id]: {
+                                          connected: true,
+                                          accountLabel: trimmed,
+                                          connectedAt: new Date().toISOString(),
+                                        },
+                                      }));
+                                      setConnectingServiceId(null);
+                                      showToast('Connected', `${service.name} (${trimmed}) linked to your Refeir account.`, 'SUCCESS');
+                                    }}
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '0.6rem',
+                                      flexWrap: 'wrap',
+                                      paddingTop: '0.25rem',
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        flex: '1 1 220px',
+                                        minWidth: 0,
+                                        borderRadius: '10px',
+                                        border: '1px solid var(--rf-navy-border)',
+                                        background: 'var(--rf-bg-deep)',
+                                        padding: '0.48rem 0.75rem',
+                                      }}
+                                    >
+                                      <input
+                                        type="text"
+                                        className="rf-bare-input"
+                                        value={serviceHandleInput}
+                                        onChange={e => setServiceHandleInput(e.target.value)}
+                                        placeholder={service.placeholder}
+                                        aria-label={`${service.name} account or handle`}
+                                        style={{
+                                          width: '100%',
+                                          fontSize: '16px',
+                                          color: 'var(--rf-cream)',
+                                        }}
+                                      />
+                                    </div>
+                                    <button
+                                      type="submit"
+                                      style={{
+                                        padding: '0.52rem 1.05rem',
+                                        borderRadius: '9999px',
+                                        border: 'none',
+                                        background: '#10B981',
+                                        color: '#FFFFFF',
+                                        fontSize: '0.84rem',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        flexShrink: 0,
+                                      }}
+                                    >
+                                      Authorize &amp; Link
+                                    </button>
+                                  </form>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              </div>
+                );
+              })()
             ) : activeSection === 'TAX_INFO' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.75rem', position: 'relative' }}>
                 <div>
