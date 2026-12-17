@@ -17,6 +17,7 @@ import {
   Check,
   Star
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import '../styles/business-enterprise.css';
 
 interface BusinessPageProps {
@@ -47,9 +48,18 @@ const FAQS = [
 ];
 
 export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
+  const { currentUser } = useAuth();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+
+  const handleBrowseTalent = () => {
+    if (!currentUser) {
+      onNavigate('/signup?redirect=/marketplace');
+      return;
+    }
+    onNavigate('/marketplace');
+  };
 
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const [resultsVisible, setResultsVisible] = useState(false);
@@ -146,7 +156,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
                   <ArrowRight size={14} strokeWidth={2.5} />
                 </span>
               </button>
-              <button type="button" className="rf-bz-btn-ghost" onClick={() => onNavigate('/marketplace')}>
+              <button type="button" className="rf-bz-btn-ghost" onClick={handleBrowseTalent}>
                 <span>Browse talent</span>
                 <span className="rf-bz-btn-circle-soft" aria-hidden="true">
                   <ArrowRight size={14} strokeWidth={2.5} />
@@ -332,7 +342,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
               tone: 'is-purple',
               title: 'Real reviews',
               text: 'Every hire is vouched for by people they worked with.',
-              onClick: () => onNavigate('/marketplace')
+              onClick: handleBrowseTalent
             },
             {
               key: 'billing',
@@ -373,7 +383,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
             <button
               type="button"
               className="rf-bz-results-btn"
-              onClick={() => onNavigate('/marketplace')}
+              onClick={handleBrowseTalent}
             >
               <span>Browse talent</span>
               <ArrowRight size={15} strokeWidth={2.4} />

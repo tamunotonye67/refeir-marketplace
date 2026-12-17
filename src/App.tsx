@@ -330,6 +330,9 @@ export const App: React.FC = () => {
     // 7. Core Route Switcher
     switch (basePath) {
       case '/marketplace':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Talent Marketplace" onNavigate={navigate} />;
+        }
         return (
           <MarketplacePage
             onNavigate={navigate}
