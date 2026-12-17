@@ -15740,6 +15740,238 @@ textarea.rf-ai-pricing-input:hover,
   }
 }
 
+/* ==========================================================================
+   STANDARD SERVICE AGREEMENT PDF VIEWER (/contracts/standard-service-agreement)
+   ========================================================================== */
+.rf-agr-viewer {
+  min-height: 100vh;
+  background-color: #334155;
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-agr-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 54px;
+  padding: 0 1.25rem;
+  background-color: #1E293B;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #F8FAFC;
+}
+
+.rf-agr-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.rf-agr-filename {
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rf-agr-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.16rem 0.5rem;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #CBD5E1;
+  white-space: nowrap;
+}
+
+.rf-agr-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.rf-agr-btn-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: #0F172A;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rf-agr-btn-print:hover {
+  background-color: #020617;
+}
+
+.rf-agr-btn-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #CBD5E1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rf-agr-btn-close:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+.rf-agr-canvas {
+  flex: 1;
+  padding: 2rem 1rem 3rem;
+  display: flex;
+  justify-content: center;
+}
+
+.rf-agr-paper {
+  width: min(100%, 820px);
+  background-color: #FFFFFF;
+  color: #0F172A;
+  border-radius: 4px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  padding: 3rem 3.25rem;
+  box-sizing: border-box;
+}
+
+.rf-agr-paper-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 1.75rem;
+}
+
+.rf-agr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  background-color: rgba(46, 125, 50, 0.1);
+  color: #166534;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.rf-agr-title {
+  margin: 0;
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+
+.rf-agr-subtitle {
+  margin: 0.35rem 0 1.25rem;
+  font-size: 0.84rem;
+  color: #64748B;
+}
+
+.rf-agr-lead {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #334155;
+  margin: 0 0 1.5rem;
+}
+
+.rf-agr-section {
+  margin-bottom: 1.25rem;
+}
+
+.rf-agr-section h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.rf-agr-section p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.rf-agr-signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #E2E8F0;
+}
+
+.rf-agr-sig-line {
+  height: 36px;
+  border-bottom: 1px solid #94A3B8;
+}
+
+.rf-agr-sig-label {
+  margin-top: 0.4rem;
+  font-size: 0.76rem;
+  color: #64748B;
+}
+
+.rf-agr-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #F1F5F9;
+  font-size: 0.75rem;
+  color: #94A3B8;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .rf-agr-paper {
+    padding: 1.5rem 1.15rem;
+  }
+  .rf-agr-signatures {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .rf-agr-pill {
+    display: none;
+  }
+}
+
+@media print {
+  .rf-agr-viewer {
+    background-color: #FFFFFF;
+  }
+  .rf-agr-toolbar {
+    display: none !important;
+  }
+  .rf-agr-canvas {
+    padding: 0;
+  }
+  .rf-agr-paper {
+    box-shadow: none;
+    padding: 0;
+    width: 100%;
+  }
+}
+
+
 
 
 

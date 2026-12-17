@@ -59,6 +59,7 @@ import { RefricaPage } from './pages/RefricaPage';
 import { Top100Page } from './pages/Top100Page';
 import { CreateInvoicePage } from './pages/CreateInvoicePage';
 import { CreateProjectPage } from './pages/CreateProjectPage';
+import { StandardAgreementPage } from './pages/StandardAgreementPage';
 import { RefeirColabPage } from './pages/RefeirColabPage';
 import { RefeirEventsPage } from './pages/RefeirEventsPage';
 import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
@@ -316,6 +317,9 @@ export const App: React.FC = () => {
     }
 
     // 6. Create Project (/projects/new) & Project Workspace (/projects/:id)
+    if (basePath === '/contracts/standard-service-agreement') {
+      return <StandardAgreementPage />;
+    }
     if (basePath === '/projects/new' || basePath === '/create-project') {
       return <CreateProjectPage onNavigate={navigate} />;
     }
@@ -846,7 +850,8 @@ export const App: React.FC = () => {
     basePath === '/invoices/new' ||
     basePath === '/create-invoice' ||
     basePath === '/projects/new' ||
-    basePath === '/create-project';
+    basePath === '/create-project' ||
+    basePath === '/contracts/standard-service-agreement';
 
   // Internal workspace, chat, dashboard, verification, and settings pages where a marketing footer is completely unnecessary
   const isFooterExcluded =

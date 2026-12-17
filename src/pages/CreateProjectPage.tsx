@@ -1077,7 +1077,12 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
                       className="rf-proj-text-btn"
                       onClick={e => {
                         e.stopPropagation();
-                        setStandardPreviewOpen(true);
+                        const qs = new URLSearchParams();
+                        if (projectName.trim()) qs.set('project', projectName.trim());
+                        if (parsedRate > 0) qs.set('rate', `${formatUSD(parsedRate)}${rateSuffix}`);
+                        qs.set('model', paymentModel);
+                        const url = `/contracts/standard-service-agreement?${qs.toString()}`;
+                        window.open(url, '_blank', 'noopener,noreferrer');
                       }}
                     >
                       Preview
