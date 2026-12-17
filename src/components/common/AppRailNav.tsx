@@ -2642,7 +2642,27 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     </span>
 
                     <div className="rf-rail-notif-content">
-                      <span className="rf-rail-notif-body">{n.message}</span>
+                      <span
+                        className="rf-rail-notif-body"
+                        style={{ display: 'flex', alignItems: 'center', gap: '0.38rem', fontWeight: n.read ? 500 : 600 }}
+                      >
+                        {!n.read && (
+                          <span
+                            aria-label="Unread"
+                            style={{
+                              width: '6px',
+                              height: '6px',
+                              borderRadius: '9999px',
+                              background: '#EF4444',
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        <span>{n.title}</span>
+                      </span>
+                      <span className="rf-rail-notif-body" style={{ fontSize: '0.78rem', opacity: 0.78 }}>
+                        {n.message}
+                      </span>
                       <span className="rf-rail-notif-time">{n.timestamp}</span>
                     </div>
 
@@ -2667,8 +2687,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                 type="button"
                 className="rf-rail-notif-all-btn"
                 onClick={() => {
-                  markAllAsRead();
-                  go('/settings');
+                  go('/notifications');
                 }}
               >
                 See All Notifications

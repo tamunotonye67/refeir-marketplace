@@ -33,6 +33,7 @@ import { DisputesPage } from './pages/DisputesPage';
 import { VerificationPage } from './pages/VerificationPage';
 import { MyProfilePage } from './pages/MyProfilePage';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminPortalPage } from './pages/AdminPortalPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { CrossBorderDemoTour } from './pages/CrossBorderDemoTour';
@@ -573,6 +574,11 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Account Settings" onNavigate={navigate} />;
         }
         return <AccountSettingsPage onNavigate={navigate} currentPath={currentPath} />;
+      case '/notifications':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Notifications" onNavigate={navigate} />;
+        }
+        return <NotificationsPage onNavigate={navigate} />;
       case '/register':
       case '/signup': {
         const roleParam = getQueryParam(currentPath, 'role').toUpperCase();
@@ -869,6 +875,7 @@ export const App: React.FC = () => {
     basePath === '/disputes' ||
     basePath === '/settings' ||
     basePath === '/account-settings' ||
+    basePath === '/notifications' ||
     basePath === '/client-referrals' ||
     basePath === '/referrals' ||
     basePath === '/profile' ||
