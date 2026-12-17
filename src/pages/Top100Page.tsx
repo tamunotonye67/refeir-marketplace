@@ -954,7 +954,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({
                   className="rf-t100-get-paid-opt"
                   onClick={() => {
                     setGetPaidOpen(false);
-                    onNavigate('/wallet?tab=billing');
+                    onNavigate('/invoices/new');
                   }}
                 >
                   <span className="rf-t100-get-paid-opt-icon" aria-hidden="true">

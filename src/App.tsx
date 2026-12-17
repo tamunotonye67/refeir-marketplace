@@ -57,6 +57,7 @@ import { ScoutSourcingPage } from './pages/ScoutSourcingPage';
 import { AiWizardsPage } from './pages/AiWizardsPage';
 import { RefricaPage } from './pages/RefricaPage';
 import { Top100Page } from './pages/Top100Page';
+import { CreateInvoicePage } from './pages/CreateInvoicePage';
 import { RefeirColabPage } from './pages/RefeirColabPage';
 import { RefeirEventsPage } from './pages/RefeirEventsPage';
 import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
@@ -510,6 +511,9 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Wallet" onNavigate={navigate} />;
         }
         return <WalletPage onNavigate={navigate} currentPath={currentPath} />;
+      case '/invoices/new':
+      case '/create-invoice':
+        return <CreateInvoicePage onNavigate={navigate} />;
       case '/proposals':
         if (!currentUser) {
           return <AuthGateWall pageName="Proposals and offers" onNavigate={navigate} />;
@@ -834,7 +838,9 @@ export const App: React.FC = () => {
     basePath === '/business/start' ||
     basePath === '/enterprise/start' ||
     basePath === '/events' ||
-    basePath === '/challenges';
+    basePath === '/challenges' ||
+    basePath === '/invoices/new' ||
+    basePath === '/create-invoice';
 
   // Internal workspace, chat, dashboard, verification, and settings pages where a marketing footer is completely unnecessary
   const isFooterExcluded =
