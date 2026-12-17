@@ -715,6 +715,17 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
             <div className="rf-bd-right">
               {!currentUser ? (
                 <div className="rf-bd-auth-card">
+                  <div className="rf-bd-auth-visual">
+                    <div className="rf-bd-avatar-stack" aria-hidden="true">
+                      <img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=120&q=80" alt="" />
+                      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="" />
+                      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="" />
+                    </div>
+                    <div className="rf-bd-auth-visual-text">
+                      <strong>Your shortlist is ready to match</strong>
+                      <span><ShieldCheck size={13} /> Vetted engineers · 48h SLA</span>
+                    </div>
+                  </div>
                   <h3>Create a free account to send your request</h3>
                   <p>
                     Your answers are saved. Sign up in seconds so we can send your vetted shortlist straight to your dashboard and email.
@@ -725,14 +736,14 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
                       className="rf-bd-btn-next"
                       onClick={() => onNavigate('/signup?redirect=/business/start')}
                     >
-                      Sign up &amp; send request <ArrowRight size={15} />
+                      Sign up <ArrowRight size={15} />
                     </button>
                     <button
                       type="button"
                       className="rf-bd-btn-back"
                       onClick={() => onNavigate('/login?redirect=/business/start')}
                     >
-                      Already have an account? Log in
+                      Log in
                     </button>
                   </div>
                 </div>
