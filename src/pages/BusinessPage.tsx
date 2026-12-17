@@ -233,36 +233,73 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
           </div>
           <div className="rf-bz-brands-divider" aria-hidden="true" />
           <div className="rf-bz-brands-logos">
-            {/* Amazon */}
-            <svg className="rf-bz-brand-svg" viewBox="0 0 100 32" aria-label="Amazon">
-              <text x="50" y="19" textAnchor="middle" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="800" fontSize="17" fill="#111827" letterSpacing="-0.5">amazon</text>
-              <path d="M26 23 C40 29, 60 29, 73 22" stroke="#F59E0B" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-              <path d="M69 20 L74 22 L71 26" stroke="#F59E0B" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {/* Dribbble */}
-            <svg className="rf-bz-brand-svg" viewBox="0 0 100 32" aria-label="Dribbble">
-              <text x="50" y="21" textAnchor="middle" fontFamily="Georgia, serif" fontStyle="italic" fontWeight="700" fontSize="18" fill="#111827">dribbble</text>
-            </svg>
-            {/* HubSpot */}
-            <svg className="rf-bz-brand-svg" viewBox="0 0 104 32" aria-label="HubSpot">
-              <text x="52" y="21" textAnchor="middle" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="800" fontSize="16" fill="#1F2937" letterSpacing="-0.3">
-                HubSp<tspan fill="#FF7A59">o</tspan>t
-              </text>
-            </svg>
-            {/* Notion */}
-            <svg className="rf-bz-brand-svg" viewBox="0 0 104 32" aria-label="Notion">
-              <rect x="12" y="6" width="18" height="19" rx="3" fill="none" stroke="#111827" strokeWidth="2" />
-              <path d="M17 20 V11 L25 20 V11" stroke="#111827" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              <text x="62" y="21" textAnchor="middle" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="700" fontSize="15" fill="#111827">Notion</text>
-            </svg>
-            {/* Netflix */}
-            <svg className="rf-bz-brand-svg" viewBox="0 0 100 32" aria-label="Netflix">
-              <text x="50" y="21" textAnchor="middle" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="16" fill="#E50914" letterSpacing="0.6">NETFLIX</text>
-            </svg>
-            {/* Zoom */}
-            <svg className="rf-bz-brand-svg" viewBox="0 0 92 32" aria-label="Zoom">
-              <text x="46" y="21" textAnchor="middle" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="800" fontSize="18" fill="#2D8CFF" letterSpacing="-0.6">zoom</text>
-            </svg>
+            {/* Flutterwave */}
+            <div className="rf-bz-brand-item" aria-label="Flutterwave">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6C4 6 8 4 12 8C16 12 20 10 20 10" stroke="#F59E0B" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M4 12C4 12 8 10 12 14C16 18 20 16 20 16" stroke="#FB7185" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M4 18C4 18 8 16 12 20C16 24 20 22 20 22" stroke="#10B981" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
+              <span>flutterwave</span>
+            </div>
+
+            {/* PostGlee */}
+            <div className="rf-bz-brand-item" aria-label="PostGlee">
+              <img
+                src="/postglee-favicon.png"
+                alt=""
+                aria-hidden="true"
+                className="rf-bz-brand-img"
+              />
+              <span>PostGlee</span>
+            </div>
+
+            {/* Chipper Cash */}
+            <div className="rf-bz-brand-item" aria-label="Chipper Cash">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#7C3AED" />
+                <path d="M2 17L12 22L22 17" stroke="#A78BFA" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M2 12L12 17L22 12" stroke="#6D28D9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>Chipper</span>
+            </div>
+
+            {/* Interswitch */}
+            <div className="rf-bz-brand-item" aria-label="Interswitch">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="8.5" cy="12" r="5" fill="#E11D48" />
+                <circle cx="15.5" cy="12" r="5" stroke="#00425F" strokeWidth="2.6" />
+              </svg>
+              <span>Interswitch</span>
+            </div>
+
+            {/* BarterBay */}
+            <div className="rf-bz-brand-item" aria-label="BarterBay">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5.5 4H13C16.8 4 19.5 6.5 19.5 10C19.5 11 19.2 11.8 18.5 12.5H12L9.5 8L5.5 4Z" fill="#16A34A" />
+                <path d="M5.5 20H13.5C17.2 20 20 17.5 20 14C20 13 19.6 12.2 18.8 11.5H12.5L9.5 16L5.5 20Z" fill="#0D9488" />
+                <path d="M3 10.5H15M15 10.5L12 8" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15 13.5H3M3 13.5L6 16" stroke="#0F766E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>BarterBay</span>
+            </div>
+
+            {/* Betamind */}
+            <div className="rf-bz-brand-item" aria-label="Betamind">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <defs>
+                  <mask id="rf-bz-betamind-mask">
+                    <rect width="24" height="24" fill="white" />
+                    <path d="M4 14.5C8 12.5 16 11.5 20 9.5" stroke="black" strokeWidth="2.5" strokeLinecap="round" />
+                  </mask>
+                </defs>
+                <g transform="rotate(-30 12 12)" mask="url(#rf-bz-betamind-mask)">
+                  <circle cx="8.5" cy="12" r="5.5" fill="#2563EB" />
+                  <circle cx="15.5" cy="12" r="5.5" fill="#06B6D4" />
+                </g>
+              </svg>
+              <span>Betamind</span>
+            </div>
           </div>
         </div>
       </section>

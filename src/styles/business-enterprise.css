@@ -425,6 +425,31 @@
   gap: 16px 24px;
 }
 
+.rf-bz-brand-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--bz-text);
+  white-space: nowrap;
+  user-select: none;
+  transition: transform 0.18s ease;
+}
+
+.rf-bz-brand-item:hover {
+  transform: translateY(-1px);
+}
+
+.rf-bz-brand-img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+}
+
 .rf-bz-brand-svg {
   height: 42px;
   width: auto;
