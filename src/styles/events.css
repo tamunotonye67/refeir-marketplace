@@ -93,7 +93,7 @@
 
 .rf-ev-nav-link:hover,
 .rf-ev-nav-link.is-open {
-  color: #E2F932;
+  color: #A3F55B;
 }
 
 .rf-ev-nav.is-scrolled .rf-ev-nav-link:hover,
@@ -181,8 +181,8 @@
 
 .rf-ev-btn-dark {
   appearance: none;
-  background: #E2F932;
-  color: #091512;
+  background: #66BB2A;
+  color: #071A0E;
   border: none;
   border-radius: 999px;
   padding: 0.55rem 1.2rem;
@@ -193,8 +193,8 @@
 }
 
 .rf-ev-btn-dark:hover {
-  background: #FFFFFF;
-  color: #091512;
+  background: #A3F55B;
+  color: #071A0E;
   transform: translateY(-1px);
 }
 
@@ -223,7 +223,7 @@
 }
 
 .rf-ev-btn-ghost:hover {
-  color: #E2F932;
+  color: #A3F55B;
 }
 
 .rf-ev-nav.is-scrolled .rf-ev-btn-ghost:hover {
@@ -344,8 +344,8 @@
 
 .rf-ev-hero-cta {
   appearance: none;
-  background: #E2F932;
-  color: #091512;
+  background: #66BB2A;
+  color: #071A0E;
   border: none;
   border-radius: 999px;
   min-height: 58px;
@@ -358,15 +358,15 @@
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  box-shadow: 0 14px 32px -10px rgba(226, 249, 50, 0.45);
+  box-shadow: 0 14px 32px -10px rgba(102, 187, 42, 0.42);
   transition: background 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .rf-ev-hero-cta:hover {
-  background: #FFFFFF;
-  color: #091512;
+  background: #A3F55B;
+  color: #071A0E;
   transform: translateY(-2px);
-  box-shadow: 0 18px 36px -10px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 18px 36px -10px rgba(163, 245, 91, 0.35);
 }
 
 /* ── Right-Side Events Calendar Overlay (sits directly on landing bg) ───── */
@@ -486,8 +486,8 @@
 }
 
 .rf-ev-cal-tile.is-lime {
-  background: #E2F932;
-  color: #091512;
+  background: #66BB2A;
+  color: #071A0E;
 }
 
 .rf-ev-cal-day {
@@ -529,13 +529,13 @@
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #E2F932;
+  color: #A3F55B;
 }
 
 .rf-ev-cal-badge {
   position: relative;
-  background: #E2F932;
-  color: #091512;
+  background: #66BB2A;
+  color: #071A0E;
   padding: 2px 6px;
   border-radius: 3px;
   font-weight: 800;
@@ -550,7 +550,7 @@
   bottom: -4px;
   border-width: 5px 5px 0 0;
   border-style: solid;
-  border-color: #E2F932 transparent transparent transparent;
+  border-color: #66BB2A transparent transparent transparent;
 }
 
 /* ── Sticky Right-to-Left Marquee Ticker ────────────────────────────────── */
