@@ -167,9 +167,77 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   ]);
 
   const [activeToast, setActiveToast] = useState<{ title: string; message: string; type: NotificationType } | null>(null);
+  const toastTimerRef = React.useRef<number | null>(null);
+
+  const triggerToastOnly = (title: string, message: string, type: NotificationType = 'WARNING') => {
+    setActiveToast({ title, message, type });
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setActiveToast(null);
+    }, 4200);
+  };
+
+  useEffect(() => {
+    let lastHandledTick = 0;
+
+    const handleInvalid = (e: Event) => {
+      const target = e.target;
+      if (
+        !(target instanceof HTMLInputElement) &&
+        !(target instanceof HTMLTextAreaElement) &&
+        !(target instanceof HTMLSelectElement)
+      ) {
+        return;
+      }
+
+      // Suppress native browser validation speech bubble across the entire site
+      e.preventDefault();
+
+      const now = Date.now();
+      if (now - lastHandledTick < 80) {
+        return;
+      }
+      lastHandledTick = now;
+
+      target.focus({ preventScroll: false });
+
+      const v = target.validity;
+      const labelText =
+        target.getAttribute('aria-label') ||
+        target.getAttribute('placeholder') ||
+        'this field';
+
+      let message = target.validationMessage || 'Please check this field and try again.';
+      if (v.valueMissing) {
+        if (target instanceof HTMLInputElement && target.type === 'email') {
+          message = 'Please enter your email address.';
+        } else if (target instanceof HTMLInputElement && target.type === 'password') {
+          message = 'Please enter your password.';
+        } else {
+          message = `Please fill out ${labelText.toLowerCase().includes('enter') ? 'this field' : labelText}.`;
+        }
+      } else if (v.typeMismatch && target instanceof HTMLInputElement && target.type === 'email') {
+        message = 'That does not look like a valid email address.';
+      } else if (v.tooShort) {
+        message = `Please enter at least ${target.minLength} characters.`;
+      }
+
+      triggerToastOnly('Action needed', message, 'WARNING');
+    };
+
+    document.addEventListener('invalid', handleInvalid, true);
+    return () => {
+      document.removeEventListener('invalid', handleInvalid, true);
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = (title: string, message: string, type: NotificationType = 'SUCCESS') => {
-    setActiveToast({ title, message, type });
+    triggerToastOnly(title, message, type);
     const newNotif: AppNotification = {
       id: `notif-${Date.now()}`,
       title,
@@ -182,10 +250,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       email_recipient: 'user@refeir.africa'
     };
     setNotifications(prev => [newNotif, ...prev]);
-
-    setTimeout(() => {
-      setActiveToast(null);
-    }, 4500);
   };
 
   const addAppNotification = (notif: Omit<AppNotification, 'id' | 'timestamp' | 'read'>) => {

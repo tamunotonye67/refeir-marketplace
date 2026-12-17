@@ -224,7 +224,7 @@ export const BusinessDiscoveryPage: React.FC<BusinessDiscoveryPageProps> = ({
       // Ignore
     }
     setSubmitted(true);
-    showToast('Shortlist request sent! Expect vetted profiles within 48 hours.', 'success');
+    showToast('Shortlist request sent!', 'Expect vetted profiles within 48 hours.', 'SUCCESS');
   };
 
   const totalSteps = 6;

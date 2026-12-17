@@ -7,18 +7,27 @@ export const Toast: React.FC = () => {
 
   if (!activeToast) return null;
 
+  const accentColor =
+    activeToast.type === 'SUCCESS' || activeToast.type === 'REWARD'
+      ? '#16a34a'
+      : activeToast.type === 'ERROR'
+      ? '#ef4444'
+      : activeToast.type === 'WARNING'
+      ? '#f59e0b'
+      : '#3b82f6';
+
   const getIcon = () => {
     switch (activeToast.type) {
       case 'SUCCESS':
-        return <CheckCircle2 size={20} color="var(--rf-mint)" />;
+        return <CheckCircle2 size={18} color="#16a34a" strokeWidth={2.3} />;
       case 'ERROR':
-        return <AlertCircle size={20} color="var(--rf-error)" />;
+        return <AlertCircle size={18} color="#ef4444" strokeWidth={2.3} />;
       case 'REWARD':
-        return <Award size={20} color="var(--rf-mint)" />;
+        return <Award size={18} color="#16a34a" strokeWidth={2.3} />;
       case 'WARNING':
-        return <AlertCircle size={20} color="var(--rf-warning)" />;
+        return <AlertCircle size={18} color="#f59e0b" strokeWidth={2.3} />;
       default:
-        return <Info size={20} color="var(--rf-blue)" />;
+        return <Info size={18} color="#3b82f6" strokeWidth={2.3} />;
     }
   };
 
@@ -26,37 +35,81 @@ export const Toast: React.FC = () => {
     <div
       style={{
         position: 'fixed',
-        bottom: '24px',
-        right: '24px',
+        bottom: '20px',
+        right: '20px',
         zIndex: 9999,
-        background: 'var(--rf-navy-surface)',
-        border: '1px solid var(--rf-navy-border)',
-        borderRadius: 'var(--rf-radius-lg)',
-        padding: '1rem 1.25rem',
-        boxShadow: 'var(--rf-shadow-xl)',
+        background: 'rgba(15, 23, 42, 0.94)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
+        borderLeft: `4px solid ${accentColor}`,
+        borderRadius: '14px',
+        padding: '0.875rem 1rem',
+        boxShadow: '0 20px 44px -12px rgba(0, 0, 0, 0.42)',
         display: 'flex',
-        alignItems: 'flex-start',
-        gap: '0.875rem',
-        maxWidth: '380px',
-        animation: 'rfFadeIn 0.25s ease-out'
+        alignItems: 'center',
+        gap: '0.75rem',
+        width: 'min(calc(100vw - 24px), 380px)',
+        boxSizing: 'border-box',
+        animation: 'rfFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
       }}
       role="alert"
     >
-      <div style={{ marginTop: '2px', flexShrink: 0 }}>{getIcon()}</div>
-      <div style={{ flex: 1 }}>
-        <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--rf-white)', marginBottom: '0.25rem' }}>
+      <div
+        style={{
+          width: '34px',
+          height: '34px',
+          borderRadius: '10px',
+          background: `${accentColor}1f`,
+          display: 'grid',
+          placeItems: 'center',
+          flexShrink: 0
+        }}
+      >
+        {getIcon()}
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h4
+          style={{
+            margin: '0 0 2px',
+            fontSize: '0.875rem',
+            fontWeight: 700,
+            color: '#f8fafc',
+            lineHeight: 1.25
+          }}
+        >
           {activeToast.title}
         </h4>
-        <p style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)', lineHeight: 1.4 }}>
+        <p
+          style={{
+            margin: 0,
+            fontSize: '0.8125rem',
+            color: '#cbd5e1',
+            lineHeight: 1.4
+          }}
+        >
           {activeToast.message}
         </p>
       </div>
       <button
+        type="button"
         onClick={clearToast}
-        style={{ color: 'var(--rf-slate-400)', padding: '2px' }}
+        style={{
+          appearance: 'none',
+          background: 'rgba(255, 255, 255, 0.08)',
+          border: 'none',
+          borderRadius: '8px',
+          width: '26px',
+          height: '26px',
+          display: 'grid',
+          placeItems: 'center',
+          color: '#94a3b8',
+          cursor: 'pointer',
+          flexShrink: 0
+        }}
         aria-label="Close notification"
       >
-        <X size={16} />
+        <X size={14} />
       </button>
     </div>
   );
