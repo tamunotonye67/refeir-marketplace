@@ -713,6 +713,65 @@ export const Top100Page: React.FC<Top100PageProps> = ({
         </div>
       </header>
 
+      {/* Monthly Prizes Showcase */}
+      <section className="rf-t100-prizes-showcase" aria-label={`${month.monthWord} prizes`}>
+        <div className="rf-t100-prizes-grid">
+          <div className="rf-t100-prizes-item">
+            <div className="rf-t100-prizes-visual">
+              <span className="rf-t100-prizes-amount">$500</span>
+            </div>
+            <div className="rf-t100-prizes-name">Cash</div>
+            <div className="rf-t100-prizes-count">2 prizes</div>
+          </div>
+
+          <div className="rf-t100-prizes-item">
+            <div className="rf-t100-prizes-visual" aria-hidden="true">
+              <svg width="48" height="44" viewBox="0 0 48 44" fill="none">
+                <rect x="6" y="13" width="36" height="26" rx="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
+                <path d="M6 21H42" stroke="#E2E8F0" strokeWidth="1.2" />
+                <rect x="20" y="19" width="8" height="2.4" rx="1.2" fill="#CBD5E1" />
+                <circle cx="24" cy="27" r="1.4" fill="#22C55E" />
+                <ellipse cx="16.5" cy="9.5" rx="4.2" ry="3.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+                <rect x="14.6" y="11" width="3.2" height="8" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" />
+                <ellipse cx="31.5" cy="9.5" rx="4.2" ry="3.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+                <rect x="30.2" y="11" width="3.2" height="8" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" />
+              </svg>
+            </div>
+            <div className="rf-t100-prizes-name">Apple AirPods Pro 3</div>
+            <div className="rf-t100-prizes-count">2 prizes</div>
+          </div>
+
+          <div className="rf-t100-prizes-item">
+            <div className="rf-t100-prizes-visual" aria-hidden="true">
+              <svg width="64" height="44" viewBox="0 0 64 44" fill="none">
+                {/* Kraft Merch Box */}
+                <rect x="5" y="7" width="16" height="14" rx="2" fill="#E6C9A8" stroke="#C49A6C" strokeWidth="1.2" />
+                <path d="M5 11H21" stroke="#C49A6C" strokeWidth="1.1" />
+                <rect x="9" y="13" width="8" height="5" rx="1" fill="#1E293B" />
+                {/* Cap & Mug */}
+                <circle cx="30" cy="14" r="5" fill="#1E293B" />
+                <path d="M25 14C25 11.5 27.5 10 30 10C32.5 10 35 11.5 35 14H25Z" fill="#334155" />
+                <rect x="40" y="7" width="14" height="16" rx="2.5" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.2" />
+                <path d="M54 11H56.5C57.9 11 59 12.1 59 13.5V16.5C59 17.9 57.9 19 56.5 19H54" stroke="#CBD5E1" strokeWidth="1.3" />
+                <path d="M40 20H54V22.5C54 23.3 53.3 24 52.5 24H41.5C40.7 24 40 23.3 40 22.5V20Z" fill="#D9B38C" />
+                <circle cx="47" cy="14" r="2" fill="#2E7D32" />
+                {/* Totes & Notebook */}
+                <rect x="9" y="28" width="9" height="11" rx="1.5" fill="#0F172A" />
+                <path d="M11.5 28V25.8C11.5 24.8 12.4 24 13.5 24C14.6 24 15.5 24.8 15.5 25.8V28" stroke="#0F172A" strokeWidth="1.2" />
+                <rect x="21" y="28" width="9" height="11" rx="1.5" fill="#1E293B" />
+                <path d="M23.5 28V25.8C23.5 24.8 24.4 24 25.5 24C26.6 24 27.5 24.8 27.5 25.8V28" stroke="#1E293B" strokeWidth="1.2" />
+                <rect x="34" y="28" width="16" height="11" rx="1.8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              </svg>
+            </div>
+            <div className="rf-t100-prizes-name">Refeir Merch Box</div>
+            <div className="rf-t100-prizes-count">2 prizes</div>
+          </div>
+        </div>
+        <p className="rf-t100-prizes-note">
+          {month.monthWord} prizes. Winners are drawn with an equal chance at random from the top 100.
+        </p>
+      </section>
+
       {/* Prize Announcement Banner */}
       <section className="rf-t100-prize-card" aria-label="Monthly prize draw">
         <span className="rf-t100-prize-icon" aria-hidden="true">
