@@ -379,9 +379,13 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
   const [entryTitle, setEntryTitle] = useState('');
   const [entryUrl, setEntryUrl] = useState('');
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setShowTopBtn(window.scrollY > 420);
+    const onScroll = () => {
+      setShowTopBtn(window.scrollY > 420);
+      setIsScrolled(window.scrollY > 40);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -437,7 +441,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
   return (
     <div className="rf-ev-page">
       {/* Top Navigation */}
-      <header className="rf-ev-nav">
+      <header className={`rf-ev-nav ${isScrolled ? 'is-scrolled' : ''}`}>
         <div className="rf-ev-nav-inner">
           <div className="rf-ev-nav-left">
             <button
@@ -446,7 +450,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
               onClick={() => onNavigate('/')}
               aria-label="Refeir Home"
             >
-              <RefeirLogo variant="full" size="sm" showTagline={false} />
+              <RefeirLogo variant="full" size="sm" isLight={!isScrolled} showTagline={false} />
             </button>
 
             <nav className="rf-ev-nav-links" aria-label="Events navigation">
@@ -640,9 +644,9 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
         )}
       </header>
 
-      <main className="rf-ev-main">
-        {/* Editorial Split Hero */}
-        <section className="rf-ev-hero-split">
+      {/* Full-Bleed Auditorium Landing Hero */}
+      <section className="rf-ev-landing-hero">
+        <div className="rf-ev-hero-split">
           <div className="rf-ev-hero">
             <h1 className="rf-ev-hero-title">Refeir Events</h1>
             <p className="rf-ev-hero-sub">
@@ -710,7 +714,10 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
               <span className="rf-ev-cal-badge">26</span>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
+
+      <main className="rf-ev-main">
 
         {/* Featured Active Challenge */}
         {showFeatured && (

@@ -14,13 +14,24 @@
 
 /* ── Top Navigation ─────────────────────────────────────────────────────── */
 .rf-ev-nav {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 60;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(3, 14, 13, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.rf-ev-nav.is-scrolled {
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
 }
 
 .rf-ev-nav-inner {
@@ -68,7 +79,7 @@
   font-family: var(--rf-font-sans);
   font-size: 0.9rem;
   font-weight: 500;
-  color: #1E293B;
+  color: rgba(255, 255, 255, 0.9);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -76,8 +87,17 @@
   transition: color 150ms ease;
 }
 
+.rf-ev-nav.is-scrolled .rf-ev-nav-link {
+  color: #1E293B;
+}
+
 .rf-ev-nav-link:hover,
 .rf-ev-nav-link.is-open {
+  color: #E2F932;
+}
+
+.rf-ev-nav.is-scrolled .rf-ev-nav-link:hover,
+.rf-ev-nav.is-scrolled .rf-ev-nav-link.is-open {
   color: #2E7D32;
 }
 
@@ -148,20 +168,30 @@
 
 .rf-ev-btn-dark {
   appearance: none;
-  background: #122B1A;
-  color: #FFFFFF;
+  background: #E2F932;
+  color: #091512;
   border: none;
   border-radius: 999px;
   padding: 0.55rem 1.2rem;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 150ms ease, transform 150ms ease;
+  transition: background 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
 .rf-ev-btn-dark:hover {
-  background: #2E7D32;
+  background: #FFFFFF;
+  color: #091512;
   transform: translateY(-1px);
+}
+
+.rf-ev-nav.is-scrolled .rf-ev-btn-dark {
+  background: #122B1A;
+  color: #FFFFFF;
+}
+
+.rf-ev-nav.is-scrolled .rf-ev-btn-dark:hover {
+  background: #2E7D32;
 }
 
 .rf-ev-btn-ghost {
@@ -171,41 +201,95 @@
   padding: 0.45rem 0.65rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1E293B;
+  color: rgba(255, 255, 255, 0.92);
   cursor: pointer;
 }
 
+.rf-ev-nav.is-scrolled .rf-ev-btn-ghost {
+  color: #1E293B;
+}
+
 .rf-ev-btn-ghost:hover {
+  color: #E2F932;
+}
+
+.rf-ev-nav.is-scrolled .rf-ev-btn-ghost:hover {
   color: #2E7D32;
 }
 
 .rf-ev-mobile-toggle {
   display: none;
   appearance: none;
-  background: #F8FAF9;
-  border: 1px solid rgba(18, 43, 26, 0.12);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 10px;
   width: 38px;
   height: 38px;
   align-items: center;
   justify-content: center;
-  color: #122B1A;
+  color: #FFFFFF;
   cursor: pointer;
 }
 
-/* ── Split Hero Section ─────────────────────────────────────────────────── */
+.rf-ev-nav.is-scrolled .rf-ev-mobile-toggle {
+  background: #F8FAF9;
+  border-color: rgba(18, 43, 26, 0.12);
+  color: #122B1A;
+}
+
+/* ── Full-Bleed Auditorium Landing Hero ─────────────────────────────────── */
+.rf-ev-landing-hero {
+  position: relative;
+  width: 100%;
+  background: #061A17 url('/images/events-auditorium-bg.jpg') center/cover no-repeat;
+  color: #FFFFFF;
+  padding: 7.25rem 1.5rem 4.75rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.rf-ev-landing-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 14, 13, 0.82) 0%,
+    rgba(3, 14, 13, 0.56) 48%,
+    rgba(3, 14, 13, 0.34) 100%
+  );
+  pointer-events: none;
+}
+
+.rf-ev-landing-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 14, 13, 0.58) 0%,
+    transparent 26%,
+    transparent 78%,
+    rgba(3, 14, 13, 0.65) 100%
+  );
+  pointer-events: none;
+}
+
 .rf-ev-main {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 3rem 1.5rem 4.5rem;
+  padding: 3.75rem 1.5rem 4.5rem;
 }
 
 .rf-ev-hero-split {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
   gap: 3rem;
   align-items: center;
-  margin-bottom: 4.5rem;
 }
 
 .rf-ev-hero {
@@ -217,73 +301,57 @@
 .rf-ev-hero-title {
   margin: 0 0 0.85rem;
   font-family: var(--rf-font-display);
-  font-size: clamp(2.5rem, 5.2vw, 4.1rem);
-  font-weight: 500;
+  font-size: clamp(2.6rem, 5.4vw, 4.35rem);
+  font-weight: 600;
   letter-spacing: -0.035em;
-  line-height: 1.06;
-  color: #1E293B;
+  line-height: 1.04;
+  color: #FFFFFF;
 }
 
 .rf-ev-hero-sub {
-  margin: 0 0 1.75rem;
-  font-size: clamp(0.98rem, 1.5vw, 1.08rem);
-  color: #475569;
+  margin: 0 0 1.85rem;
+  font-size: clamp(1rem, 1.55vw, 1.12rem);
+  color: rgba(255, 255, 255, 0.84);
   line-height: 1.55;
 }
 
 .rf-ev-hero-cta {
   appearance: none;
-  background: #FFFFFF;
-  color: #0F172A;
-  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 999px;
-  padding: 0.78rem 1.65rem;
-  font-size: 0.92rem;
+  padding: 0.82rem 1.7rem;
+  font-size: 0.94rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
 .rf-ev-hero-cta:hover {
-  border-color: #2E7D32;
-  background: #F4FAF5;
-  color: #122B1A;
+  border-color: #E2F932;
+  background: #E2F932;
+  color: #091512;
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px -10px rgba(46, 125, 50, 0.25);
 }
 
-/* ── Right-Side Events Calendar Poster Card ─────────────────────────────── */
+/* ── Right-Side Events Calendar Overlay (sits directly on landing bg) ───── */
 .rf-ev-cal-poster {
   position: relative;
   width: 100%;
   max-width: 440px;
   margin-left: auto;
-  border-radius: 22px;
-  overflow: hidden;
-  padding: 1.85rem 1.35rem 1.4rem;
+  padding: 0.5rem 0;
   box-sizing: border-box;
-  background: #061A17 url('/images/events-auditorium-bg.jpg') center/cover no-repeat;
-  box-shadow: 0 28px 60px -16px rgba(6, 26, 23, 0.45);
   color: #FFFFFF;
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.rf-ev-cal-poster::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(3, 14, 13, 0.72) 0%,
-    rgba(3, 14, 13, 0.14) 40%,
-    rgba(3, 14, 13, 0.52) 100%
-  );
-  pointer-events: none;
 }
 
 .rf-ev-cal-header {
