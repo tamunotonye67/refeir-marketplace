@@ -61,7 +61,9 @@ import {
   Layers,
   Zap,
   ChevronRight,
-  Filter
+  Filter,
+  Menu,
+  Trophy
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -180,6 +182,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
   };
 
   const [activeTab, setActiveTabState] = useState<AdminWebsiteTab>(getSavedActiveTab);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [top100Prizes, setTop100Prizes] = useState<Record<Top100MonthId, Top100MonthPrizeConfig>>(
     () => loadTop100Prizes()
   );
@@ -187,6 +190,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
 
   const setActiveTab = (newTab: AdminWebsiteTab) => {
     setActiveTabState(newTab);
+    setMobileNavOpen(false);
     try {
       localStorage.setItem('refeir_admin_active_tab', newTab);
       sessionStorage.setItem('refeir_admin_active_tab', newTab);
@@ -672,190 +676,325 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
   const pendingKycCount = kycQueue.filter(k => k.status === 'PENDING').length;
   const openDisputesCount = disputesList.length;
 
+  const tabMeta: Record<AdminWebsiteTab, { title: string; subtitle: string; group: string }> = {
+    OVERVIEW: {
+      title: 'Executive Overview',
+      subtitle: 'Real-time marketplace pulse, pending approvals, and Pan-African operational health.',
+      group: 'Core',
+    },
+    ANALYTICS: {
+      title: 'Marketplace Analytics',
+      subtitle: 'GMV trends, category velocity, escrow liquidity, and sovereign market performance.',
+      group: 'Core',
+    },
+    PIONEERS: {
+      title: 'Founding Pioneers',
+      subtitle: 'Review pioneer cohort applications, assign IDs, and manage Founding 100 admissions.',
+      group: 'Trust & Ops',
+    },
+    VERIFICATIONS: {
+      title: 'Identity Verifications',
+      subtitle: 'Audit KYC submissions, credential checks, and verified badge approvals.',
+      group: 'Trust & Ops',
+    },
+    DISPUTES: {
+      title: 'Disputes & Airfee',
+      subtitle: 'Arbitrate escrow disputes and approve client introduction Airfee Token awards.',
+      group: 'Trust & Ops',
+    },
+    COUNTRIES: {
+      title: 'Sovereign Markets',
+      subtitle: 'Configure currency rails, payout availability, and compliance rules across 54 markets.',
+      group: 'Marketplace',
+    },
+    TOP100_PRIZES: {
+      title: 'Top 100 Prizes',
+      subtitle: 'Toggle prize announcement visibility and manage monthly reward slots on /top-100.',
+      group: 'Marketplace',
+    },
+    TEAM: {
+      title: 'Staff & Team',
+      subtitle: 'Manage internal operators, role presets, and regional permissions.',
+      group: 'System',
+    },
+    SETTINGS: {
+      title: 'Platform Settings',
+      subtitle: 'Global marketplace fee parameters, security enforcement, and immutable audit logs.',
+      group: 'System',
+    },
+  };
+
+  const activeMeta = tabMeta[activeTab];
+
   return (
     <div className="rf-admin-root">
-      {/* 1. DEDICATED MODERN THEME-AWARE TOPBAR */}
-      <header className="rf-admin-topbar">
-        {/* Left: Brand + Console Pill + Live Status */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
+      {/* Mobile Sidebar Backdrop */}
+      <div
+        className={`rf-admin-mobile-backdrop ${mobileNavOpen ? 'is-open' : ''}`}
+        onClick={() => setMobileNavOpen(false)}
+        aria-hidden="true"
+      />
+
+      {/* 1. LEFT SIDEBAR NAVIGATION */}
+      <aside className={`rf-admin-sidebar ${mobileNavOpen ? 'is-open' : ''}`} aria-label="Admin navigation">
+        <div className="rf-admin-sidebar-head">
           <div
             onClick={() => onNavigate('/')}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', minWidth: 0 }}
             title="Return to Marketplace"
           >
             <div
               style={{
-                width: '32px',
-                height: '32px',
+                width: '30px',
+                height: '30px',
                 borderRadius: '8px',
-                backgroundColor: 'rgba(46, 125, 50, 0.15)',
+                backgroundColor: 'rgba(46, 125, 50, 0.14)',
                 border: '1px solid var(--rf-leaf-green)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--rf-leaf-green)'
+                color: 'var(--rf-leaf-green)',
+                flexShrink: 0,
               }}
             >
-              <Shield size={18} />
+              <Shield size={16} />
             </div>
-            <span style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em' }}>
+            <span style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em' }}>
               Refeir
             </span>
-          </div>
-
-          <span
-            style={{
-              fontSize: '0.6875rem',
-              fontWeight: 800,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              padding: '0.2rem 0.55rem',
-              borderRadius: '4px',
-              backgroundColor: 'rgba(46, 125, 50, 0.12)',
-              border: '1px solid var(--rf-leaf-green)',
-              color: 'var(--rf-leaf-green)'
-            }}
-          >
-            ADMIN CONSOLE
-          </span>
-
-          <div
-            className="rf-admin-topbar-desktop-only"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              fontSize: '0.75rem',
-              color: 'var(--rf-slate-400)',
-              marginLeft: '0.5rem',
-              padding: '0.2rem 0.6rem',
-              borderRadius: '9999px',
-              backgroundColor: 'var(--rf-bg-deep)',
-              border: '1px solid var(--rf-bg-card-border)'
-            }}
-          >
             <span
               style={{
-                width: '7px',
-                height: '7px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--rf-leaf-green)',
-                boxShadow: '0 0 6px var(--rf-leaf-green)'
+                fontSize: '0.625rem',
+                fontWeight: 800,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                padding: '0.15rem 0.45rem',
+                borderRadius: '4px',
+                backgroundColor: 'rgba(46, 125, 50, 0.12)',
+                border: '1px solid rgba(46, 125, 50, 0.35)',
+                color: 'var(--rf-leaf-green)',
               }}
-            />
-            <span style={{ fontWeight: 600 }}>54 Sovereign Markets Live</span>
+            >
+              Admin
+            </span>
           </div>
+
+          <button
+            type="button"
+            className="rf-admin-mobile-close-btn"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation"
+          >
+            <X size={16} />
+          </button>
         </div>
 
-        {/* Right: Theme Toggle + Role Previews + Exit + Admin Profile */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {/* Theme Toggle Button */}
-          <button
-            onClick={toggleTheme}
-            className="rf-btn rf-btn-icon"
-            style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '8px',
-              border: '1px solid var(--rf-bg-card-border)',
-              backgroundColor: 'var(--rf-bg-surface)',
-              color: 'var(--rf-cream)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
+        <nav className="rf-admin-sidebar-nav">
+          {/* Group: Core */}
+          <div className="rf-admin-nav-group">
+            <div className="rf-admin-nav-label">Core</div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('OVERVIEW')}
+              className={`rf-admin-tab-btn ${activeTab === 'OVERVIEW' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <Activity size={15} />
+                <span>Overview</span>
+              </span>
+            </button>
 
-          {/* Quick View Links (Desktop only) */}
-          <button
-            onClick={() => {
-              switchRole('CLIENT');
-              onNavigate('/dashboards');
-            }}
-            className="rf-btn rf-admin-topbar-desktop-only"
-            style={{
-              padding: '0.35rem 0.65rem',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              backgroundColor: 'var(--rf-bg-surface)',
-              border: '1px solid var(--rf-bg-card-border)',
-              color: 'var(--rf-slate-300)',
-              borderRadius: '6px'
-            }}
-            title="Preview Client Dashboard"
-          >
-            Client View
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ANALYTICS')}
+              className={`rf-admin-tab-btn ${activeTab === 'ANALYTICS' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <BarChart3 size={15} />
+                <span>Analytics</span>
+              </span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => {
-              switchRole('SCOUT');
-              onNavigate('/dashboard/scout');
-            }}
-            className="rf-btn rf-admin-topbar-desktop-only"
-            style={{
-              padding: '0.35rem 0.65rem',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              backgroundColor: 'var(--rf-bg-surface)',
-              border: '1px solid var(--rf-bg-card-border)',
-              color: 'var(--rf-slate-300)',
-              borderRadius: '6px'
-            }}
-            title="Preview Scout Dashboard"
-          >
-            Scout View
-          </button>
+          {/* Group: Trust & Ops */}
+          <div className="rf-admin-nav-group">
+            <div className="rf-admin-nav-label">Trust &amp; Operations</div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('PIONEERS')}
+              className={`rf-admin-tab-btn ${activeTab === 'PIONEERS' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <Award size={15} />
+                <span>Pioneers</span>
+              </span>
+              {pendingPioneersCount > 0 && (
+                <span className="rf-admin-badge-count">{pendingPioneersCount}</span>
+              )}
+            </button>
 
-          {/* Exit to Website */}
-          <button
-            onClick={() => onNavigate('/')}
-            className="rf-btn"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              padding: '0.35rem 0.75rem',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              backgroundColor: 'rgba(46, 125, 50, 0.1)',
-              border: '1px solid var(--rf-leaf-green)',
-              color: 'var(--rf-leaf-green)',
-              borderRadius: '6px'
-            }}
-            title="Exit Admin Console and Return to Marketplace"
-          >
-            <ArrowLeft size={13} />
-            <span>Exit</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('VERIFICATIONS')}
+              className={`rf-admin-tab-btn ${activeTab === 'VERIFICATIONS' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <BadgeCheck size={15} />
+                <span>Verifications</span>
+              </span>
+              {pendingKycCount > 0 && (
+                <span className="rf-admin-badge-count">{pendingKycCount}</span>
+              )}
+            </button>
 
-          <div style={{ width: '1px', height: '18px', backgroundColor: 'var(--rf-bg-card-border)', margin: '0 0.2rem' }} />
+            <button
+              type="button"
+              onClick={() => setActiveTab('DISPUTES')}
+              className={`rf-admin-tab-btn ${activeTab === 'DISPUTES' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <Scale size={15} />
+                <span>Disputes &amp; Airfee</span>
+              </span>
+              {openDisputesCount > 0 && (
+                <span className="rf-admin-badge-count">{openDisputesCount}</span>
+              )}
+            </button>
+          </div>
 
-          {/* Admin User Capsule */}
+          {/* Group: Marketplace */}
+          <div className="rf-admin-nav-group">
+            <div className="rf-admin-nav-label">Marketplace</div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('COUNTRIES')}
+              className={`rf-admin-tab-btn ${activeTab === 'COUNTRIES' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <Globe2 size={15} />
+                <span>Countries</span>
+              </span>
+              <span className="rf-admin-badge-count">{AFRICAN_COUNTRIES.length}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('TOP100_PRIZES')}
+              className={`rf-admin-tab-btn ${activeTab === 'TOP100_PRIZES' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <Trophy size={15} />
+                <span>Top 100 Prizes</span>
+              </span>
+            </button>
+          </div>
+
+          {/* Group: System */}
+          <div className="rf-admin-nav-group">
+            <div className="rf-admin-nav-label">System</div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('TEAM')}
+              className={`rf-admin-tab-btn ${activeTab === 'TEAM' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <Users size={15} />
+                <span>Staff &amp; Team</span>
+              </span>
+              <span className="rf-admin-badge-count">{teamMembers.length}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('SETTINGS')}
+              className={`rf-admin-tab-btn ${activeTab === 'SETTINGS' ? 'is-active' : ''}`}
+            >
+              <span className="rf-admin-tab-btn-inner">
+                <Settings size={15} />
+                <span>Platform Settings</span>
+              </span>
+            </button>
+          </div>
+        </nav>
+
+        {/* Sidebar Footer: Role Previews + Admin Profile */}
+        <div className="rf-admin-sidebar-foot">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem' }}>
+            <button
+              type="button"
+              onClick={() => {
+                switchRole('CLIENT');
+                onNavigate('/dashboards');
+              }}
+              className="rf-btn"
+              style={{
+                padding: '0.4rem 0.5rem',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                backgroundColor: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-bg-card-border)',
+                color: 'var(--rf-slate-300)',
+                borderRadius: '8px',
+                justifyContent: 'center',
+              }}
+              title="Preview Client Dashboard"
+            >
+              Client View
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                switchRole('SCOUT');
+                onNavigate('/dashboard/scout');
+              }}
+              className="rf-btn"
+              style={{
+                padding: '0.4rem 0.5rem',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                backgroundColor: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-bg-card-border)',
+                color: 'var(--rf-slate-300)',
+                borderRadius: '8px',
+                justifyContent: 'center',
+              }}
+              title="Preview Scout Dashboard"
+            >
+              Scout View
+            </button>
+          </div>
+
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'space-between',
               gap: '0.5rem',
-              padding: '0.25rem 0.6rem',
-              borderRadius: '9999px',
+              padding: '0.45rem 0.6rem',
+              borderRadius: '10px',
               backgroundColor: 'var(--rf-bg-deep)',
-              border: '1px solid var(--rf-bg-card-border)'
+              border: '1px solid var(--rf-bg-card-border)',
             }}
           >
-            <img
-              src={currentUser?.avatar_url || 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=100&q=80'}
-              alt="Admin"
-              style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover' }}
-            />
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
-              Admin
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+              <img
+                src={currentUser?.avatar_url || 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=100&q=80'}
+                alt="Admin"
+                style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--rf-cream)', lineHeight: 1.1 }}>
+                  Administrator
+                </div>
+                <div style={{ fontSize: '0.65rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>
+                  2FA Enforced
+                </div>
+              </div>
+            </div>
+
             <button
+              type="button"
               onClick={async () => {
                 await logout();
                 onNavigate('/admin-login');
@@ -866,140 +1005,143 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                 border: 'none',
                 color: 'var(--rf-slate-400)',
                 cursor: 'pointer',
-                padding: '2px',
+                padding: '4px',
                 display: 'flex',
-                alignItems: 'center'
+                alignItems: 'center',
+                flexShrink: 0,
               }}
             >
-              <LogOut size={13} />
+              <LogOut size={14} />
             </button>
           </div>
         </div>
-      </header>
+      </aside>
 
-      {/* 2. MAIN ADMIN CANVAS */}
-      <div className="rf-admin-canvas">
-        {/* Executive Header Banner */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '1.5rem' }}>
-          <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--rf-leaf-green)', fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.2rem' }}>
-              <Shield size={12} />
-              <span>Pan-African Operations & Governance</span>
-            </div>
-            <h1 style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em', margin: 0 }}>
-              Administrator Console
-            </h1>
-            <p style={{ color: 'var(--rf-slate-400)', fontSize: '0.875rem', marginTop: '0.25rem', maxWidth: '600px' }}>
-              Central executive hub for analytics, admissions, identity verifications, country parameters, and team management.
-            </p>
-          </div>
+      {/* 2. MAIN WORKSPACE COLUMN */}
+      <div className="rf-admin-workspace">
+        {/* Compact Sticky Top Utility Bar */}
+        <header className="rf-admin-topbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+            <button
+              type="button"
+              className="rf-admin-mobile-menu-btn"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open admin menu"
+            >
+              <Menu size={17} />
+            </button>
 
-          {/* Quick Metrics Badges */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <div className="rf-admin-stat-pill">
-              <span style={{ color: 'var(--rf-slate-400)' }}>Africa GMV:</span>
-              <span style={{ fontWeight: 800, color: 'var(--rf-cream)', fontFamily: 'var(--rf-font-mono)' }}>₦48.6M</span>
-            </div>
-
-            <div className="rf-admin-stat-pill">
-              <span style={{ color: 'var(--rf-slate-400)' }}>Pending Actions:</span>
-              <span style={{ fontWeight: 800, color: pendingPioneersCount + pendingKycCount > 0 ? '#F4B942' : 'var(--rf-leaf-green)' }}>
-                {pendingPioneersCount + pendingKycCount} Items
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', minWidth: 0, overflow: 'hidden' }}>
+              <span className="rf-admin-topbar-desktop-only" style={{ color: 'var(--rf-slate-400)', fontWeight: 600 }}>
+                {activeMeta.group}
+              </span>
+              <ChevronRight size={13} className="rf-admin-topbar-desktop-only" style={{ color: 'var(--rf-slate-400)' }} />
+              <span style={{ fontWeight: 700, color: 'var(--rf-cream)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {activeMeta.title}
               </span>
             </div>
 
-            <div className="rf-admin-stat-pill" style={{ color: 'var(--rf-leaf-green)', borderColor: 'var(--rf-leaf-green)' }}>
-              <UserCheck size={13} />
-              <span style={{ fontWeight: 700 }}>2FA Enforced</span>
+            <div
+              className="rf-admin-topbar-desktop-only"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                fontSize: '0.72rem',
+                color: 'var(--rf-slate-400)',
+                marginLeft: '0.5rem',
+                padding: '0.2rem 0.6rem',
+                borderRadius: '9999px',
+                backgroundColor: 'var(--rf-bg-deep)',
+                border: '1px solid var(--rf-bg-card-border)',
+              }}
+            >
+              <span
+                style={{
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--rf-leaf-green)',
+                  boxShadow: '0 0 6px var(--rf-leaf-green)',
+                }}
+              />
+              <span style={{ fontWeight: 600 }}>54 Markets Live</span>
             </div>
           </div>
-        </div>
 
-        {/* Modern Minimalist Tab Bar (8 Distinct Tabs) */}
-        <nav className="rf-admin-tabs-nav">
-          <button
-            onClick={() => setActiveTab('OVERVIEW')}
-            className={`rf-admin-tab-btn ${activeTab === 'OVERVIEW' ? 'is-active' : ''}`}
-          >
-            <Activity size={14} />
-            <span>Overview</span>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="rf-btn rf-btn-icon"
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '8px',
+                border: '1px solid var(--rf-bg-card-border)',
+                backgroundColor: 'var(--rf-bg-deep)',
+                color: 'var(--rf-cream)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+            >
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
 
-          <button
-            onClick={() => setActiveTab('ANALYTICS')}
-            className={`rf-admin-tab-btn ${activeTab === 'ANALYTICS' ? 'is-active' : ''}`}
-          >
-            <BarChart3 size={14} />
-            <span>Analytics</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              className="rf-btn"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                padding: '0.38rem 0.78rem',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                border: '1px solid var(--rf-leaf-green)',
+                color: 'var(--rf-leaf-green)',
+                borderRadius: '8px',
+              }}
+              title="Exit Admin Console and Return to Marketplace"
+            >
+              <ArrowLeft size={13} />
+              <span>Marketplace</span>
+            </button>
+          </div>
+        </header>
 
-          <button
-            onClick={() => setActiveTab('PIONEERS')}
-            className={`rf-admin-tab-btn ${activeTab === 'PIONEERS' ? 'is-active' : ''}`}
-          >
-            <Award size={14} />
-            <span>Pioneers</span>
-            {pendingPioneersCount > 0 && (
-              <span className="rf-admin-badge-count">{pendingPioneersCount}</span>
-            )}
-          </button>
+        {/* Main Content Canvas */}
+        <div className="rf-admin-canvas">
+          {/* Clean Section Header */}
+          <div className="rf-admin-page-head">
+            <div style={{ minWidth: 0 }}>
+              <h1 style={{ fontSize: '1.55rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em', margin: 0 }}>
+                {activeMeta.title}
+              </h1>
+              <p style={{ color: 'var(--rf-slate-400)', fontSize: '0.84rem', margin: '0.25rem 0 0', maxWidth: '640px' }}>
+                {activeMeta.subtitle}
+              </p>
+            </div>
 
-          <button
-            onClick={() => setActiveTab('VERIFICATIONS')}
-            className={`rf-admin-tab-btn ${activeTab === 'VERIFICATIONS' ? 'is-active' : ''}`}
-          >
-            <BadgeCheck size={14} />
-            <span>Verifications</span>
-            {pendingKycCount > 0 && (
-              <span className="rf-admin-badge-count">{pendingKycCount}</span>
-            )}
-          </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div className="rf-admin-stat-pill">
+                <span style={{ color: 'var(--rf-slate-400)' }}>Africa GMV:</span>
+                <span style={{ fontWeight: 800, color: 'var(--rf-cream)', fontFamily: 'var(--rf-font-mono)' }}>₦48.6M</span>
+              </div>
 
-          <button
-            onClick={() => setActiveTab('DISPUTES')}
-            className={`rf-admin-tab-btn ${activeTab === 'DISPUTES' ? 'is-active' : ''}`}
-          >
-            <Scale size={14} />
-            <span>Disputes</span>
-            {openDisputesCount > 0 && (
-              <span className="rf-admin-badge-count">{openDisputesCount}</span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab('COUNTRIES')}
-            className={`rf-admin-tab-btn ${activeTab === 'COUNTRIES' ? 'is-active' : ''}`}
-          >
-            <Globe2 size={14} />
-            <span>Countries</span>
-            <span className="rf-admin-badge-count">{AFRICAN_COUNTRIES.length}</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('TEAM')}
-            className={`rf-admin-tab-btn ${activeTab === 'TEAM' ? 'is-active' : ''}`}
-          >
-            <Users size={14} />
-            <span>Staff & Team</span>
-            <span className="rf-admin-badge-count">{teamMembers.length}</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('TOP100_PRIZES')}
-            className={`rf-admin-tab-btn ${activeTab === 'TOP100_PRIZES' ? 'is-active' : ''}`}
-          >
-            <Award size={14} />
-            <span>Top 100 Prizes</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('SETTINGS')}
-            className={`rf-admin-tab-btn ${activeTab === 'SETTINGS' ? 'is-active' : ''}`}
-          >
-            <Settings size={14} />
-            <span>Platform Settings</span>
-          </button>
-        </nav>
+              <div className="rf-admin-stat-pill">
+                <span style={{ color: 'var(--rf-slate-400)' }}>Pending:</span>
+                <span style={{ fontWeight: 800, color: pendingPioneersCount + pendingKycCount > 0 ? '#F4B942' : 'var(--rf-leaf-green)' }}>
+                  {pendingPioneersCount + pendingKycCount} Items
+                </span>
+              </div>
+            </div>
+          </div>
 
         {/* ========================================================
             TAB 1: OVERVIEW
@@ -3263,6 +3405,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
             </div>
           );
         })()}
+      </div>
       </div>
 
       {/* ========================================================
