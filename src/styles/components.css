@@ -7960,6 +7960,98 @@
   border-color: var(--rf-leaf-green);
 }
 
+/* Upwork / Contra-style underline tabs & toggle switches */
+.rf-admin-underline-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.rf-admin-underline-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.rf-admin-underline-tab {
+  position: relative;
+  padding: 0.7rem 0.15rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--rf-slate-400);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.rf-admin-underline-tab:hover {
+  color: var(--rf-cream);
+}
+
+.rf-admin-underline-tab.is-active {
+  color: var(--rf-cream);
+  font-weight: 600;
+}
+
+.rf-admin-underline-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--rf-leaf-green);
+}
+
+.rf-admin-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.rf-admin-setting-row + .rf-admin-setting-row {
+  border-top: 1px solid var(--rf-bg-card-border);
+}
+
+.rf-admin-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px solid var(--rf-bg-card-border);
+  background-color: var(--rf-bg-deep);
+  padding: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.rf-admin-switch.is-on {
+  background-color: var(--rf-leaf-green);
+  border-color: var(--rf-leaf-green);
+}
+
+.rf-admin-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-admin-switch.is-on .rf-admin-switch-thumb {
+  transform: translateX(18px);
+}
+
 /* =========================================================================
    MODERN ANALYTICS DASHBOARD STYLING
    ========================================================================= */
