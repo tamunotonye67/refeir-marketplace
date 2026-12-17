@@ -808,37 +808,25 @@ export const Top100Page: React.FC<Top100PageProps> = ({
                       <rect x="30.2" y="11" width="3.2" height="8" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" />
                     </svg>
                   ) : (
-                    <svg width="56" height="46" viewBox="0 0 56 46" fill="none">
-                      {/* Open hinged lid tilted back */}
+                    <svg width="48" height="44" viewBox="0 0 48 44" fill="none">
+                      {/* Open lid */}
                       <path
-                        d="M10 15C10 8.92487 14.9249 4 21 4H35C41.0751 4 46 8.92487 46 15V19H10V15Z"
-                        fill="#78350F"
-                        stroke="#451A03"
+                        d="M9 17C9 11.4772 13.4772 7 19 7H29C34.5228 7 39 11.4772 39 17V20H9V17Z"
+                        fill="#FFFFFF"
+                        stroke="#CBD5E1"
                         strokeWidth="1.4"
                       />
-                      <path d="M18 4.2V19M38 4.2V19" stroke="#F59E0B" strokeWidth="2.4" />
-                      {/* Dark open chest interior */}
-                      <path d="M8 22L10 16H46L48 22H8Z" fill="#291407" />
-                      {/* Overflowing 2D treasure: gold coins & gems */}
-                      <circle cx="17" cy="19" r="3.4" fill="#EAB308" stroke="#CA8A04" strokeWidth="1" />
-                      <circle cx="39" cy="19" r="3.4" fill="#EAB308" stroke="#CA8A04" strokeWidth="1" />
-                      <circle cx="23" cy="17.5" r="3.8" fill="#FACC15" stroke="#CA8A04" strokeWidth="1" />
-                      <circle cx="33" cy="17.5" r="3.8" fill="#FACC15" stroke="#CA8A04" strokeWidth="1" />
-                      <circle cx="28" cy="16" r="4.1" fill="#FDE047" stroke="#CA8A04" strokeWidth="1" />
-                      {/* Center emerald gem & ruby accent */}
-                      <polygon points="28,11 32,15.5 28,20 24,15.5" fill="#22C55E" stroke="#15803D" strokeWidth="1" />
-                      <polygon points="19.5,14 22,16.8 19.5,19.5 17,16.8" fill="#38BDF8" stroke="#0284C7" strokeWidth="0.9" />
-                      <polygon points="36.5,14 39,16.8 36.5,19.5 34,16.8" fill="#FBBF24" stroke="#B45309" strokeWidth="0.9" />
-                      {/* Front chest body */}
-                      <rect x="8" y="21" width="40" height="20" rx="3" fill="#B45309" stroke="#78350F" strokeWidth="1.4" />
-                      <path d="M8 28.5H48M8 34.5H48" stroke="#92400E" strokeWidth="1.1" />
-                      {/* Gold rim & vertical straps */}
-                      <rect x="7" y="20" width="42" height="3.5" rx="1.2" fill="#FBBF24" stroke="#B45309" strokeWidth="1" />
-                      <path d="M16.5 23.5V41M39.5 23.5V41" stroke="#F59E0B" strokeWidth="2.6" />
-                      {/* Center gold clasp */}
-                      <rect x="23.5" y="19.5" width="9" height="9.5" rx="2" fill="#FDE047" stroke="#B45309" strokeWidth="1.2" />
-                      <circle cx="28" cy="23.5" r="1.4" fill="#78350F" />
-                      <path d="M28 24.6V26.6" stroke="#78350F" strokeWidth="1.3" strokeLinecap="round" />
+                      <path d="M17 7.2V19M31 7.2V19" stroke="#E2E8F0" strokeWidth="1.2" />
+                      {/* Minimal open treasure (coins + emerald gem) */}
+                      <circle cx="18" cy="18.5" r="3" fill="#FEF08A" stroke="#EAB308" strokeWidth="1.1" />
+                      <circle cx="30" cy="18.5" r="3" fill="#FEF08A" stroke="#EAB308" strokeWidth="1.1" />
+                      <polygon points="24,12 27.5,16 24,20 20.5,16" fill="#22C55E" />
+                      {/* Chest body */}
+                      <rect x="7" y="20" width="34" height="19" rx="5" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
+                      <path d="M7 24.5H41" stroke="#E2E8F0" strokeWidth="1.2" />
+                      {/* Minimal clasp */}
+                      <rect x="21" y="21.5" width="6" height="6.5" rx="2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.3" />
+                      <circle cx="24" cy="24.8" r="1" fill="#94A3B8" />
                     </svg>
                   )}
                 </div>
