@@ -6,6 +6,7 @@ import { useNotification } from '../context/NotificationContext';
 import { StatementOfAccountModal } from '../components/wallet/StatementOfAccountModal';
 import { AddPayoutMethodModal } from '../components/wallet/AddPayoutMethodModal';
 import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
+import { RefeirLogo } from '../components/common/RefeirLogo';
 import { TAX_JURISDICTIONS, getTaxJurisdiction } from '../data/taxJurisdictions';
 import { TaxIdType, TaxBusinessType } from '../types';
 import {
@@ -71,7 +72,7 @@ interface TeamMemberRecord {
   roleSummary?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'REFEIR_MCP' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'REFEIR_MCP' | 'REFEIR_BADGE' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile, logout } = useAuth();
@@ -85,6 +86,8 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=security') || query.includes('tab=password')) return 'PASSWORD_SECURITY';
     if (query.includes('tab=teams')) return 'TEAMS';
     if (query.includes('tab=membership')) return 'MEMBERSHIP';
+    if (query.includes('tab=mcp')) return 'REFEIR_MCP';
+    if (query.includes('tab=badge')) return 'REFEIR_BADGE';
     if (query.includes('tab=identity') || query.includes('tab=verification')) return 'IDENTITY_VERIFICATION';
     if (query.includes('tab=notifications')) return 'NOTIFICATION_SETTINGS';
     if (query.includes('tab=tax')) return 'TAX_INFO';
@@ -95,7 +98,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     const query = (currentPath || '').toLowerCase();
     if (query.includes('tab=teams')) setActiveSection('TEAMS');
     else if (query.includes('tab=membership')) setActiveSection('MEMBERSHIP');
+    else if (query.includes('tab=badge')) setActiveSection('REFEIR_BADGE');
   }, [currentPath]);
+  const [badgeButtonTheme, setBadgeButtonTheme] = useState<'dark' | 'light'>('dark');
   const [taxInfoUnlocked, setTaxInfoUnlocked] = useState(false);
   const [taxPasswordInput, setTaxPasswordInput] = useState('');
   const [taxResidenceForm, setTaxResidenceForm] = useState({
@@ -1758,6 +1763,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
           : []),
         ...(isTalent ? [{ label: 'Profile Settings', icon: SlidersHorizontal, path: '/profile-settings' }] : []),
         { label: 'My Referrals', icon: Star, path: isClient ? '/client-referrals' : '/scout-links' },
+        { label: 'Refeir Badge', icon: ShieldCheck, section: 'REFEIR_BADGE' },
         { label: 'Identity Verification', icon: BadgeCheck, section: 'IDENTITY_VERIFICATION' },
         { label: 'Tax Information', icon: FileText, section: 'TAX_INFO' },
       ],
@@ -2132,6 +2138,209 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   </div>
                 </div>
               </div>
+            ) : activeSection === 'REFEIR_BADGE' ? (
+              (() => {
+                const badgeUsername =
+                  `${currentUser?.first_name || ''}_${currentUser?.last_name || ''}`
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_+|_+$/g, '') || 'refeir_member';
+                const badgeUserId = currentUser?.id || 'rf_user_001';
+                const isDarkBtn = badgeButtonTheme === 'dark';
+                const badgeDataTheme = isDarkBtn ? 'light' : 'dark';
+                const badgeHtmlSnippet = `<div class="refeir-hire-me-button" data-analyticsUserId="${badgeUserId}" data-theme="${badgeDataTheme}" data-username="${badgeUsername}"></div><script async src="https://refeir.com/static/embed/sdk.js" charset="utf-8"></script>`;
+
+                return (
+                  <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                    <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Hire Me on Refeir Badge
+                    </h2>
+
+                    <div
+                      style={{
+                        borderRadius: '14px',
+                        border: '1px solid var(--rf-navy-border)',
+                        background: 'var(--rf-bg-surface)',
+                        padding: 'clamp(1.15rem, 3vw, 1.75rem)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1.25rem',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          justifyContent: 'space-between',
+                          gap: '1rem',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', minWidth: 0 }}>
+                          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            Link to your Refeir profile
+                          </h3>
+                          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                            Choose the badge that best suits your website and paste the HTML code onto your site
+                          </p>
+                        </div>
+
+                        <div
+                          role="tablist"
+                          aria-label="Badge button theme"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            padding: '0.25rem',
+                            borderRadius: '9999px',
+                            background: 'var(--rf-bg-deep)',
+                            border: '1px solid var(--rf-navy-border)',
+                            gap: '0.25rem',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={isDarkBtn}
+                            onClick={() => setBadgeButtonTheme('dark')}
+                            style={{
+                              padding: '0.4rem 0.9rem',
+                              borderRadius: '9999px',
+                              border: 'none',
+                              fontSize: '0.8rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease',
+                              background: isDarkBtn ? 'var(--rf-cream)' : 'transparent',
+                              color: isDarkBtn ? 'var(--rf-bg-deep)' : 'var(--rf-slate-400)',
+                            }}
+                          >
+                            Dark Button
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={!isDarkBtn}
+                            onClick={() => setBadgeButtonTheme('light')}
+                            style={{
+                              padding: '0.4rem 0.9rem',
+                              borderRadius: '9999px',
+                              border: 'none',
+                              fontSize: '0.8rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease',
+                              background: !isDarkBtn ? 'var(--rf-cream)' : 'transparent',
+                              color: !isDarkBtn ? 'var(--rf-bg-deep)' : 'var(--rf-slate-400)',
+                            }}
+                          >
+                            Light Button
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Preview & Embed Card */}
+                      <div
+                        style={{
+                          borderRadius: '14px',
+                          border: isDarkBtn ? '1px solid #E5E7EB' : '1px solid #1F2937',
+                          background: isDarkBtn ? '#FFFFFF' : '#111827',
+                          overflow: 'hidden',
+                          transition: 'background 0.2s ease, border-color 0.2s ease',
+                        }}
+                      >
+                        {/* Live Badge Preview */}
+                        <div
+                          style={{
+                            padding: '2rem 1.25rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderBottom: isDarkBtn ? '1px solid #E5E7EB' : '1px solid #1F2937',
+                          }}
+                        >
+                          <a
+                            href={`https://refeir.com/${badgeUsername}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '0.6rem',
+                              padding: '0.7rem 1.35rem',
+                              borderRadius: '9999px',
+                              textDecoration: 'none',
+                              fontWeight: 600,
+                              fontSize: '0.92rem',
+                              background: isDarkBtn ? '#111827' : '#F3F4F6',
+                              color: isDarkBtn ? '#FFFFFF' : '#111827',
+                              boxShadow: isDarkBtn
+                                ? '0 4px 12px rgba(17, 24, 39, 0.15)'
+                                : '0 4px 12px rgba(0, 0, 0, 0.35)',
+                            }}
+                          >
+                            <RefeirLogo variant="symbol" size="sm" isLight={isDarkBtn} />
+                            <span>Hire Me on Refeir</span>
+                          </a>
+                        </div>
+
+                        {/* HTML Code Snippet + Copy CTA */}
+                        <div
+                          style={{
+                            padding: 'clamp(1rem, 2.5vw, 1.35rem)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '1rem',
+                          }}
+                        >
+                          <code
+                            style={{
+                              display: 'block',
+                              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                              fontSize: '0.82rem',
+                              lineHeight: 1.55,
+                              color: isDarkBtn ? '#374151' : '#E5E7EB',
+                              overflowWrap: 'anywhere',
+                              wordBreak: 'break-word',
+                            }}
+                          >
+                            {badgeHtmlSnippet}
+                          </code>
+
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(badgeHtmlSnippet);
+                                showToast('Copied', 'Badge HTML code copied to clipboard.', 'SUCCESS');
+                              }}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '0.45rem',
+                                padding: '0.58rem 1.25rem',
+                                borderRadius: '9999px',
+                                fontSize: '0.86rem',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                background: isDarkBtn ? '#FFFFFF' : '#1F2937',
+                                color: isDarkBtn ? '#111827' : '#FFFFFF',
+                                border: isDarkBtn ? '1px solid #111827' : '1px solid #374151',
+                              }}
+                            >
+                              <Copy size={14} />
+                              <span>Copy HTML Code</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()
             ) : activeSection === 'CONNECTED_SERVICES' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
