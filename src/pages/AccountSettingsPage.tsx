@@ -2080,6 +2080,33 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                             </svg>
                           ),
                         },
+                        {
+                          name: 'ChatGPT',
+                          url: 'https://chatgpt.com',
+                          bg: 'rgba(16, 163, 127, 0.12)',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <path
+                                d="M12 3.5a4.2 4.2 0 0 1 3.9 2.65 4.2 4.2 0 0 1 2.85 5.6 4.2 4.2 0 0 1-2.1 5.9 4.2 4.2 0 0 1-6.15 1.9 4.2 4.2 0 0 1-4.8-4.7 4.2 4.2 0 0 1 2.3-5.85A4.2 4.2 0 0 1 12 3.5Z"
+                                stroke="#10A37F"
+                                strokeWidth="1.75"
+                                strokeLinejoin="round"
+                              />
+                              <circle cx="12" cy="12" r="2.4" stroke="#10A37F" strokeWidth="1.65" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          name: 'Gemini',
+                          url: 'https://gemini.google.com',
+                          bg: 'rgba(26, 115, 232, 0.12)',
+                          icon: (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                              <circle cx="9.5" cy="12" r="4.5" stroke="#1A73E8" strokeWidth="2" />
+                              <circle cx="14.5" cy="12" r="4.5" stroke="#34A853" strokeWidth="2" />
+                            </svg>
+                          ),
+                        },
                       ].map(tool => (
                         <button
                           key={tool.name}
