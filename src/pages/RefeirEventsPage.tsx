@@ -5,16 +5,14 @@ import {
   ArrowUpRight,
   Award,
   Bell,
-  BookOpen,
   Calendar,
   CheckCircle2,
-  ChevronDown,
   Clock,
   Compass,
   MapPin,
   Menu,
   Search,
-  Ticket,
+  ShieldCheck,
   Trophy,
   Users,
   Video,
@@ -742,43 +740,43 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
               aria-hidden={loopIdx === 1}
             >
               <span className="rf-ev-marquee-item">
-                <Users size={15} strokeWidth={2} />
-                <span>Group mentorship</span>
+                <Trophy size={15} strokeWidth={2} />
+                <span>Global Talent Challenges</span>
               </span>
               <span className="rf-ev-marquee-sep">•</span>
               <span className="rf-ev-marquee-item">
-                <BookOpen size={15} strokeWidth={2} />
-                <span>Digital products</span>
-              </span>
-              <span className="rf-ev-marquee-sep">•</span>
-              <span className="rf-ev-marquee-item">
-                <Ticket size={15} strokeWidth={2} />
-                <span>Event ticketing</span>
-              </span>
-              <span className="rf-ev-marquee-sep">•</span>
-              <span className="rf-ev-marquee-item">
-                <Bell size={15} strokeWidth={2} />
-                <span>Event reminders</span>
+                <ShieldCheck size={15} strokeWidth={2} />
+                <span>Refeir Vetted Talent</span>
               </span>
               <span className="rf-ev-marquee-sep">•</span>
               <span className="rf-ev-marquee-item">
                 <Video size={15} strokeWidth={2} />
-                <span>Live conferencing</span>
+                <span>Live Demo Days</span>
               </span>
               <span className="rf-ev-marquee-sep">•</span>
               <span className="rf-ev-marquee-item">
                 <Award size={15} strokeWidth={2} />
-                <span>One-on-one mentorship</span>
+                <span>$10K+ Prize Pools</span>
               </span>
               <span className="rf-ev-marquee-sep">•</span>
               <span className="rf-ev-marquee-item">
-                <Trophy size={15} strokeWidth={2} />
-                <span>Creator challenges</span>
+                <Users size={15} strokeWidth={2} />
+                <span>Scout Network Showcases</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <Bell size={15} strokeWidth={2} />
+                <span>Winner Livestream Alerts</span>
               </span>
               <span className="rf-ev-marquee-sep">•</span>
               <span className="rf-ev-marquee-item">
                 <Compass size={15} strokeWidth={2} />
-                <span>Community showcases</span>
+                <span>Refeir Colab Sprints</span>
+              </span>
+              <span className="rf-ev-marquee-sep">•</span>
+              <span className="rf-ev-marquee-item">
+                <CheckCircle2 size={15} strokeWidth={2} />
+                <span>Escrow-Protected Payouts</span>
               </span>
               <span className="rf-ev-marquee-sep">•</span>
             </div>
