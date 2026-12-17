@@ -535,23 +535,16 @@
 
 .rf-ev-cal-badge {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: #A3F55B;
   color: #071A0E;
-  padding: 2px 6px;
-  border-radius: 3px;
+  padding: 0.22rem 0.68rem 0.48rem 0.62rem;
   font-weight: 800;
-  font-size: 0.78rem;
-  line-height: 1.1;
-}
-
-.rf-ev-cal-badge::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  bottom: -4px;
-  border-width: 5px 5px 0 0;
-  border-style: solid;
-  border-color: #A3F55B transparent transparent transparent;
+  font-size: clamp(0.74rem, 1.2vw, 0.84rem);
+  line-height: 1;
+  clip-path: polygon(16% 0%, 100% 0%, 84% 35%, 96% 70%, 14% 70%, 0% 100%);
 }
 
 /* ── Sticky Right-to-Left Marquee Ticker ────────────────────────────────── */
