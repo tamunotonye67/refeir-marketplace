@@ -1382,7 +1382,7 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
           </div>
 
           <div className="rf-ev-footer-bottom">
-            <span>© 2026 Refeir Marketplace Inc.</span>
+            <span>© {currentDate.getFullYear()} Refeir Technologies Ltd.</span>
             <span>Powered by Refeir Events</span>
           </div>
         </div>
