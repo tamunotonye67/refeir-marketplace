@@ -343,6 +343,8 @@
 }
 
 .rf-ev-hero-cta {
+  position: relative;
+  overflow: hidden;
   appearance: none;
   background: #A3F55B;
   color: #071A0E;
@@ -363,11 +365,52 @@
   transition: background 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
+.rf-ev-hero-cta::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 44%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 35%,
+    rgba(255, 255, 255, 0.62) 50%,
+    rgba(255, 255, 255, 0.14) 65%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: rfEvCtaGlint 4.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+@keyframes rfEvCtaGlint {
+  0%, 58% {
+    left: -60%;
+    opacity: 0;
+  }
+  64% {
+    opacity: 1;
+  }
+  84%, 100% {
+    left: 135%;
+    opacity: 0;
+  }
+}
+
 .rf-ev-hero-cta:hover {
   background: #BDF983;
   color: #071A0E;
   transform: translateY(-2px);
   box-shadow: 0 18px 36px -10px rgba(189, 249, 131, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-ev-hero-cta::after {
+    animation: none;
+    display: none;
+  }
 }
 
 /* ── Right-Side Events Calendar Overlay (sits directly on landing bg) ───── */
