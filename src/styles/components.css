@@ -15424,5 +15424,322 @@ textarea.rf-ai-pricing-input:hover,
   }
 }
 
+/* ==========================================================================
+   CREATE PROJECT WORKSPACE (/projects/new)
+   ========================================================================== */
+.rf-proj-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.rf-proj-choice-card {
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--rf-bg-card-border);
+  background-color: var(--rf-bg-surface);
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.rf-proj-choice-card:hover {
+  background-color: var(--rf-bg-deep);
+}
+
+.rf-proj-choice-card.is-selected {
+  border-color: var(--rf-cream);
+  box-shadow: 0 0 0 1px var(--rf-cream) inset;
+}
+
+.rf-proj-choice-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+.rf-proj-choice-sub {
+  font-size: 0.74rem;
+  color: var(--rf-slate-400);
+  line-height: 1.35;
+}
+
+.rf-proj-char-count {
+  text-align: right;
+  font-size: 0.72rem;
+  color: var(--rf-slate-400);
+  margin-top: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-proj-editor-wrap {
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 10px;
+  background-color: var(--rf-bg-surface);
+  overflow: hidden;
+}
+
+.rf-proj-editor-wrap:focus-within {
+  border-color: var(--rf-cream);
+}
+
+.rf-proj-editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+  flex-wrap: wrap;
+}
+
+.rf-proj-editor-toolbar button {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--rf-slate-300);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rf-proj-editor-toolbar button:hover {
+  background-color: var(--rf-bg-deep);
+  color: var(--rf-cream);
+}
+
+.rf-proj-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  background-color: var(--rf-bg-card-border);
+  margin: 0 0.25rem;
+}
+
+.rf-proj-editor-textarea {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  resize: vertical;
+  font-size: 0.875rem;
+  color: var(--rf-cream);
+  background: transparent;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.rf-proj-seg-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 10px;
+  background-color: var(--rf-bg-deep);
+  border: 1px solid var(--rf-bg-card-border);
+  gap: 3px;
+}
+
+.rf-proj-contract-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rf-proj-contract-card {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--rf-bg-card-border);
+  background-color: var(--rf-bg-surface);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.rf-proj-contract-card.is-selected {
+  border-color: var(--rf-cream);
+  box-shadow: 0 0 0 1px var(--rf-cream) inset;
+}
+
+.rf-proj-radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--rf-bg-card-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #FFFFFF;
+}
+
+.rf-proj-radio.is-checked {
+  background-color: #111827;
+  border-color: #111827;
+}
+
+[data-theme="dark"] .rf-proj-radio.is-checked {
+  background-color: var(--rf-leaf-green);
+  border-color: var(--rf-leaf-green);
+  color: var(--rf-dark-green);
+}
+
+.rf-proj-rec-pill {
+  display: inline-block;
+  margin-top: 0.55rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 4px;
+  background-color: rgba(59, 130, 246, 0.12);
+  color: #1D4ED8;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="dark"] .rf-proj-rec-pill {
+  color: #93C5FD;
+}
+
+.rf-proj-learn-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.78rem;
+  color: var(--rf-slate-400);
+  cursor: pointer;
+}
+
+.rf-proj-text-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--rf-slate-400);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rf-proj-text-btn:hover {
+  color: var(--rf-cream);
+}
+
+/* Right Summary Pane */
+.rf-proj-right {
+  background-color: var(--rf-bg-surface);
+}
+
+.rf-proj-summary-heading {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-proj-summary-rate {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.35rem;
+}
+
+.rf-proj-rate-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--rf-slate-400);
+  opacity: 0.55;
+}
+
+.rf-proj-rate-pill {
+  display: inline-block;
+  width: 84px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: var(--rf-bg-deep);
+}
+
+.rf-proj-summary-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  margin-bottom: 0.45rem;
+  word-break: break-word;
+}
+
+.rf-proj-summary-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--rf-slate-400);
+  margin-bottom: 1rem;
+}
+
+.rf-proj-summary-recipient {
+  font-size: 0.8rem;
+  color: var(--rf-slate-300);
+  margin-bottom: 1rem;
+}
+
+.rf-proj-summary-card {
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  background-color: var(--rf-bg-surface);
+}
+
+.rf-proj-summary-card-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-proj-summary-card-sub {
+  font-size: 0.76rem;
+  color: var(--rf-slate-400);
+  margin-top: 0.15rem;
+  margin-bottom: 0.9rem;
+}
+
+.rf-proj-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.rf-proj-kv-row {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--rf-slate-300);
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-proj-kv-row span:first-child {
+  color: var(--rf-slate-400);
+}
+
+@media (max-width: 640px) {
+  .rf-proj-role-grid {
+    grid-template-columns: 1fr;
+  }
+  .rf-proj-editor-textarea {
+    font-size: 16px;
+  }
+  .rf-proj-kv-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+
 
 

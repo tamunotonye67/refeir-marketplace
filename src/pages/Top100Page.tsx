@@ -990,7 +990,7 @@ export const Top100Page: React.FC<Top100PageProps> = ({
                   className="rf-t100-get-paid-opt"
                   onClick={() => {
                     setGetPaidOpen(false);
-                    onNavigate('/orders?tab=direct');
+                    onNavigate('/projects/new');
                   }}
                 >
                   <span className="rf-t100-get-paid-opt-icon" aria-hidden="true">
