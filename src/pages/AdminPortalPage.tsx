@@ -678,48 +678,48 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
 
   const tabMeta: Record<AdminWebsiteTab, { title: string; subtitle: string; group: string }> = {
     OVERVIEW: {
-      title: 'Executive Overview',
-      subtitle: 'Real-time marketplace pulse, pending approvals, and Pan-African operational health.',
+      title: 'Overview',
+      subtitle: 'Quick snapshot of payments, pending reviews, and how Refeir is doing today.',
       group: 'Core',
     },
     ANALYTICS: {
-      title: 'Marketplace Analytics',
-      subtitle: 'GMV trends, category velocity, escrow liquidity, and sovereign market performance.',
+      title: 'Analytics',
+      subtitle: 'Money flowing through Refeir, top job categories, and how each country is doing.',
       group: 'Core',
     },
     PIONEERS: {
       title: 'Founding Pioneers',
-      subtitle: 'Review pioneer cohort applications, assign IDs, and manage Founding 100 admissions.',
+      subtitle: 'Review pioneer applications, assign IDs, and manage Founding 100 spots.',
       group: 'Trust & Ops',
     },
     VERIFICATIONS: {
-      title: 'Identity Verifications',
-      subtitle: 'Audit KYC submissions, credential checks, and verified badge approvals.',
+      title: 'ID Verifications',
+      subtitle: 'Check ID uploads and approve verified talent and scout badges.',
       group: 'Trust & Ops',
     },
     DISPUTES: {
       title: 'Disputes & Airfee',
-      subtitle: 'Arbitrate escrow disputes and approve client introduction Airfee Token awards.',
+      subtitle: 'Resolve payment disputes and approve Airfee Token rewards.',
       group: 'Trust & Ops',
     },
     COUNTRIES: {
-      title: 'Sovereign Markets',
-      subtitle: 'Configure currency rails, payout availability, and compliance rules across 54 markets.',
+      title: 'Countries',
+      subtitle: 'Manage currencies, payout methods, and rules across 54 countries.',
       group: 'Marketplace',
     },
     TOP100_PRIZES: {
       title: 'Top 100 Prizes',
-      subtitle: 'Toggle prize announcement visibility and manage monthly reward slots on /top-100.',
+      subtitle: 'Choose when prizes are shown or hidden and edit rewards on /top-100.',
       group: 'Marketplace',
     },
     TEAM: {
       title: 'Staff & Team',
-      subtitle: 'Manage internal operators, role presets, and regional permissions.',
+      subtitle: 'Add team members, set roles, and manage access.',
       group: 'System',
     },
     SETTINGS: {
-      title: 'Platform Settings',
-      subtitle: 'Global marketplace fee parameters, security enforcement, and immutable audit logs.',
+      title: 'Settings',
+      subtitle: 'Update platform fees, security settings, and activity history.',
       group: 'System',
     },
   };
@@ -1065,7 +1065,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                   boxShadow: '0 0 6px var(--rf-leaf-green)',
                 }}
               />
-              <span style={{ fontWeight: 600 }}>54 Markets Live</span>
+              <span style={{ fontWeight: 600 }}>54 Countries Live</span>
             </div>
           </div>
 
@@ -1731,15 +1731,15 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                     <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--rf-cream)', margin: 0 }}>
-                      Pan-African Marketplace Analytics
+                      Marketplace Numbers
                     </h3>
                     <span className="rf-analytics-badge is-positive" style={{ padding: '0.15rem 0.5rem', fontSize: '0.6875rem' }}>
                       <span className="rf-analytics-pulse-dot" style={{ width: '6px', height: '6px' }} />
-                      Telemetry Live
+                      Live
                     </span>
                   </div>
                   <p style={{ color: 'var(--rf-slate-400)', fontSize: '0.8125rem', marginTop: '0.35rem' }}>
-                    Real-time macro escrow volume, platform take rates, sovereign corridors, and talent conversion pipelines.
+                    Live look at total payments, Refeir fees, scout payouts, and active talent.
                   </p>
                 </div>
 
@@ -1763,11 +1763,11 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
 
               {/* Top 4 Elevated KPI Cards */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
-                {/* KPI 1: Escrow Volume */}
+                {/* KPI 1: Total Payments */}
                 <div className="rf-analytics-kpi-card">
                   <div className="rf-analytics-kpi-top">
                     <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--rf-slate-400)' }}>
-                      Total Escrow Volume
+                      Total Payments
                     </span>
                     <div className="rf-analytics-kpi-icon-wrap" style={{ backgroundColor: 'rgba(102, 187, 42, 0.14)', color: 'var(--rf-leaf-green)' }}>
                       <Wallet size={19} />
@@ -1787,11 +1787,11 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                   </div>
                 </div>
 
-                {/* KPI 2: Net Platform Take */}
+                {/* KPI 2: Refeir Revenue */}
                 <div className="rf-analytics-kpi-card">
                   <div className="rf-analytics-kpi-top">
                     <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--rf-slate-400)' }}>
-                      Net Platform Take
+                      Refeir Revenue
                     </span>
                     <div className="rf-analytics-kpi-icon-wrap" style={{ backgroundColor: 'rgba(102, 187, 42, 0.14)', color: 'var(--rf-leaf-green)' }}>
                       <TrendingUp size={19} />
@@ -1806,42 +1806,42 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                       5.0% Fixed Fee
                     </span>
                     <span style={{ fontSize: '0.7rem', color: 'var(--rf-slate-400)' }}>
-                      Escrow Service Monetization
+                      Platform fee
                     </span>
                   </div>
                 </div>
 
-                {/* KPI 3: Scout Commissions Paid */}
+                {/* KPI 3: Scout Payouts */}
                 <div className="rf-analytics-kpi-card">
                   <div className="rf-analytics-kpi-top">
                     <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--rf-slate-400)' }}>
-                      Scout Commissions Paid
+                      Scout Payouts
                     </span>
-                    <div className="rf-analytics-kpi-icon-wrap" style={{ backgroundColor: 'rgba(56, 189, 248, 0.14)', color: '#38BDF8' }}>
+                    <div className="rf-analytics-kpi-icon-wrap" style={{ backgroundColor: 'rgba(46, 125, 50, 0.14)', color: 'var(--rf-green)' }}>
                       <Award size={19} />
                     </div>
                   </div>
-                  <div className="rf-analytics-kpi-val" style={{ color: '#38BDF8' }}>
+                  <div className="rf-analytics-kpi-val" style={{ color: 'var(--rf-green)' }}>
                     {activeDataset.scoutPaid}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-                    <span className="rf-analytics-badge is-cyan">
+                    <span className="rf-analytics-badge is-positive">
                       <ArrowUpRight size={13} />
-                      10.0% Guaranteed Bounty
+                      10.0% Scout Share
                     </span>
                     <span style={{ fontSize: '0.7rem', color: 'var(--rf-slate-400)' }}>
-                      Talent Referrers
+                      Paid to scouts
                     </span>
                   </div>
                 </div>
 
-                {/* KPI 4: Active Verified Talents */}
+                {/* KPI 4: Verified Talents */}
                 <div className="rf-analytics-kpi-card">
                   <div className="rf-analytics-kpi-top">
                     <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--rf-slate-400)' }}>
-                      Active Verified Talents
+                      Verified Talents
                     </span>
-                    <div className="rf-analytics-kpi-icon-wrap" style={{ backgroundColor: 'rgba(244, 185, 66, 0.14)', color: '#F4B942' }}>
+                    <div className="rf-analytics-kpi-icon-wrap" style={{ backgroundColor: 'rgba(102, 187, 42, 0.14)', color: 'var(--rf-leaf-green)' }}>
                       <Users size={19} />
                     </div>
                   </div>
@@ -1849,18 +1849,18 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                     {activeDataset.activeTalents}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-                    <span className="rf-analytics-badge is-amber">
+                    <span className="rf-analytics-badge is-positive">
                       <ArrowUpRight size={13} />
                       {activeDataset.talentsGrowth}
                     </span>
                     <span style={{ fontSize: '0.7rem', color: 'var(--rf-slate-400)' }}>
-                      5 Sovereign Hubs
+                      Across 5 countries
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Modern Fintech Volume & Trajectory Chart (Stripe / Mercury Standard - Never Stretches) */}
+              {/* Modern Volume Chart */}
               <div className="rf-fintech-chart-card">
                 {/* Dynamic Hero Header with Live Counter */}
                 <div className="rf-fintech-chart-header">
@@ -1868,11 +1868,11 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <span className="rf-analytics-badge is-positive" style={{ fontSize: '0.6875rem' }}>
                         <span className="rf-analytics-pulse-dot" style={{ width: '6px', height: '6px' }} />
-                        Escrow GMV Trajectory
+                        Payments Over Time
                       </span>
                       <span style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>
                         {hoveredPointIndex !== null
-                          ? `${activeDataset.points[hoveredPointIndex].label} 2026 Milestone Snapshot`
+                          ? `${activeDataset.points[hoveredPointIndex].label} 2026`
                           : activeDataset.timeframeLabel}
                       </span>
                     </div>
@@ -1887,7 +1887,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                         <ArrowUpRight size={15} />
                         <span>
                           {hoveredPointIndex !== null
-                            ? `${activeDataset.points[hoveredPointIndex].deals} Contracts Verified`
+                            ? `${activeDataset.points[hoveredPointIndex].deals} Completed Jobs`
                             : activeDataset.escrowGrowth}
                         </span>
                       </div>
@@ -1895,8 +1895,8 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
 
                     <p style={{ fontSize: '0.78125rem', color: 'var(--rf-slate-400)', margin: '2px 0 0 0' }}>
                       {hoveredPointIndex !== null
-                        ? `Scout attribution payout: ${activeDataset.points[hoveredPointIndex].scoutText} (10%) across verified talent milestones.`
-                        : `Macro volume released to African engineers, designers, and creatives across 5 corridors.`}
+                        ? `Paid to scouts: ${activeDataset.points[hoveredPointIndex].scoutText} (10%) on completed jobs.`
+                        : `Total money paid out to talent across 5 countries.`}
                     </p>
                   </div>
 
@@ -1909,7 +1909,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                           onClick={() => setAnalyticsMetric(m)}
                           className={`rf-analytics-chart-toggle-btn ${analyticsMetric === m ? 'is-active' : ''}`}
                         >
-                          {m === 'ALL' ? 'All Series' : m === 'ESCROW' ? 'Gross GMV' : 'Scout Bounties'}
+                          {m === 'ALL' ? 'All' : m === 'ESCROW' ? 'Total Paid' : 'Scout Payouts'}
                         </button>
                       ))}
                     </div>
@@ -1918,13 +1918,13 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                       {(analyticsMetric === 'ALL' || analyticsMetric === 'ESCROW') && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                           <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: 'var(--rf-leaf-green)', boxShadow: '0 0 6px rgba(102, 187, 42, 0.5)' }} />
-                          <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>Gross Escrow (₦)</span>
+                          <span style={{ color: 'var(--rf-cream)', fontWeight: 600 }}>Total Paid (₦)</span>
                         </div>
                       )}
                       {(analyticsMetric === 'ALL' || analyticsMetric === 'SCOUT') && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#38BDF8', boxShadow: '0 0 6px rgba(56, 189, 248, 0.5)' }} />
-                          <span style={{ color: 'var(--rf-slate-400)' }}>Scout Attributions</span>
+                          <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#2E7D32', boxShadow: '0 0 6px rgba(46, 125, 50, 0.45)' }} />
+                          <span style={{ color: 'var(--rf-slate-400)' }}>Scout Payouts (₦)</span>
                         </div>
                       )}
                     </div>
@@ -1978,18 +1978,18 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({ onNavigate = (
                       >
                         <defs>
                           <linearGradient id="fintechGmvLineGrad" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#10B981" />
-                            <stop offset="50%" stopColor="#A3E635" />
-                            <stop offset="100%" stopColor="#D4F933" />
+                            <stop offset="0%" stopColor="#2E7D32" />
+                            <stop offset="50%" stopColor="#66BB2A" />
+                            <stop offset="100%" stopColor="#A3F55B" />
                           </linearGradient>
                         </defs>
 
-                        {/* Scout Blue Trend Line */}
+                        {/* Scout Green Trend Line */}
                         {(analyticsMetric === 'ALL' || analyticsMetric === 'SCOUT') && (
                           <path
                             d={scoutPath}
                             fill="none"
-                            stroke="#38BDF8"
+                            stroke="#2E7D32"
                             strokeWidth="2.5"
                             strokeLinecap="round"
                             opacity="0.85"
