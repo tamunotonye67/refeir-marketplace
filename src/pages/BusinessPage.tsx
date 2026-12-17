@@ -71,7 +71,7 @@ export const BusinessPage: React.FC<BusinessPageProps> = ({ onNavigate }) => {
             </div>
             <div className="rf-bz-hero-actions">
               <button type="button" className="rf-bz-btn-primary" onClick={scrollToIntake}>
-                <span>Talk to us</span>
+                <span>Start hiring</span>
                 <span className="rf-bz-btn-circle" aria-hidden="true">
                   <ArrowRight size={14} strokeWidth={2.5} />
                 </span>
