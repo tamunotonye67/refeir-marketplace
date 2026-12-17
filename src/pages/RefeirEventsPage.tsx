@@ -1272,7 +1272,14 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                     >
                       {ev.headline}
                     </span>
-                    <span className="rf-ev-poster-sub">Powered by Refeir</span>
+                    <span className="rf-ev-poster-sub">
+                      <span>Powered by</span>
+                      <RefeirLogo
+                        isLight={!['#111827', '#0F172A', '#6D1433'].includes(ev.posterColor.toUpperCase())}
+                        size="sm"
+                        className="rf-ev-poster-logo"
+                      />
+                    </span>
                   </div>
                   <div className="rf-ev-card-title">{ev.title}</div>
                 </button>
@@ -1520,7 +1527,14 @@ export const RefeirEventsPage: React.FC<RefeirEventsPageProps> = ({
                 {activeEvent.brand}
               </span>
               <span className="rf-ev-poster-word">{activeEvent.headline}</span>
-              <span className="rf-ev-poster-sub">Powered by Refeir</span>
+              <span className="rf-ev-poster-sub">
+                <span>Powered by</span>
+                <RefeirLogo
+                  isLight={!['#111827', '#0F172A', '#6D1433'].includes(activeEvent.posterColor.toUpperCase())}
+                  size="sm"
+                  className="rf-ev-poster-logo"
+                />
+              </span>
             </div>
 
             <h2 style={{ margin: '0 0 0.4rem', fontSize: '1.35rem', fontWeight: 700, color: '#0F172A' }}>

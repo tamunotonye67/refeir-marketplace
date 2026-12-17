@@ -1124,8 +1124,18 @@
 .rf-ev-poster-sub {
   margin-top: 0.45rem;
   font-size: 0.66rem;
-  opacity: 0.82;
+  opacity: 0.85;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.rf-ev-poster-logo img {
+  height: 13px !important;
+  width: auto !important;
+  display: block;
 }
 
 .rf-ev-card-title {
