@@ -1234,6 +1234,26 @@
   flex-wrap: wrap;
 }
 
+.rf-ev-footer-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+}
+
+.rf-ev-social-link {
+  color: #0F172A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.rf-ev-social-link:hover {
+  color: #2E7D32;
+  transform: translateY(-1px);
+}
+
 /* ── Event Detail Modal ─────────────────────────────────────────────────── */
 .rf-ev-modal-backdrop {
   position: fixed;
