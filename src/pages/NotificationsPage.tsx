@@ -495,24 +495,16 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2.25rem' }}>
             {recentNotifications.length > 0 && (
-              <section
-                aria-label="Recent notifications"
-                style={{
-                  border: '1px solid var(--rf-navy-border)',
-                  borderRadius: '12px',
-                  overflow: 'hidden',
-                  background: 'var(--rf-bg-card)',
-                }}
-              >
+              <section aria-label="Recent notifications">
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '0.75rem',
-                    padding: '0.7rem 1.35rem',
+                    padding: '0.6rem 1.25rem',
                     background: 'var(--rf-bg-surface)',
                     borderBottom: '1px solid var(--rf-navy-border)',
                     fontSize: '0.8rem',
@@ -528,22 +520,14 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
             )}
 
             {earlierNotifications.length > 0 && (
-              <section
-                aria-label="Earlier notifications"
-                style={{
-                  border: '1px solid var(--rf-navy-border)',
-                  borderRadius: '12px',
-                  overflow: 'hidden',
-                  background: 'var(--rf-bg-card)',
-                }}
-              >
+              <section aria-label="Earlier notifications">
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '0.75rem',
-                    padding: '0.7rem 1.35rem',
+                    padding: '0.6rem 1.25rem',
                     background: 'var(--rf-bg-surface)',
                     borderBottom: '1px solid var(--rf-navy-border)',
                     fontSize: '0.8rem',
