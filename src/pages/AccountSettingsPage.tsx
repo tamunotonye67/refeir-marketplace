@@ -10,6 +10,7 @@ import { RefeirLogo } from '../components/common/RefeirLogo';
 import { AgencyProfileSettingsSection } from '../components/settings/AgencyProfileSettingsSection';
 import { ModernSelect } from '../components/common/ModernSelect';
 import { TAX_JURISDICTIONS, getTaxJurisdiction } from '../data/taxJurisdictions';
+import { GLOBAL_COUNTRIES } from '../data/countries';
 import { TaxIdType, TaxBusinessType } from '../types';
 import {
   User,
@@ -297,6 +298,48 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [showAddPayoutModal, setShowAddPayoutModal] = useState(false);
   const [isAddingBillingMethod, setIsAddingBillingMethod] = useState(false);
   const [selectedBillingMethodType, setSelectedBillingMethodType] = useState<'card' | null>(null);
+  const [agencyBillingMethods, setAgencyBillingMethods] = useState<Array<{
+    id: string;
+    brand: string;
+    last4: string;
+    expMonth: string;
+    expYear: string;
+    holderName: string;
+    country: string;
+    address1: string;
+    city: string;
+  }>>(() => {
+    try {
+      const raw = localStorage.getItem('refeir_agency_billing_methods_v1');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return [];
+  });
+  const [agencyCardNumber, setAgencyCardNumber] = useState('');
+  const [agencyCardFirstName, setAgencyCardFirstName] = useState(() => currentUser?.first_name || 'Tamunotonye');
+  const [agencyCardLastName, setAgencyCardLastName] = useState(() => currentUser?.last_name || 'Taylor');
+  const [agencyCardExpMonth, setAgencyCardExpMonth] = useState('');
+  const [agencyCardExpYear, setAgencyCardExpYear] = useState('');
+  const [agencyCardCvv, setAgencyCardCvv] = useState('');
+  const [agencyBillingCountry, setAgencyBillingCountry] = useState(() => currentUser?.country || 'Nigeria');
+  const [agencyBillingAddress1, setAgencyBillingAddress1] = useState('');
+  const [agencyBillingAddress2, setAgencyBillingAddress2] = useState('');
+  const [agencyBillingCity, setAgencyBillingCity] = useState('');
+  const [agencyBillingPostalCode, setAgencyBillingPostalCode] = useState('');
+  const [agencyCountryDropdownOpen, setAgencyCountryDropdownOpen] = useState(false);
+  const [agencyCountrySearch, setAgencyCountrySearch] = useState('');
+  const agencyCountryDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!agencyCountryDropdownOpen) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (agencyCountryDropdownRef.current && !agencyCountryDropdownRef.current.contains(e.target as Node)) {
+        setAgencyCountryDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [agencyCountryDropdownOpen]);
   const [companyName, setCompanyName] = useState(() => `${currentUser?.first_name || 'Taylor'} ${currentUser?.last_name || 'Tamunotonye'}`.trim());
   const [aiTrainingOptIn, setAiTrainingOptIn] = useState(true);
   const [editingInfoBlock, setEditingInfoBlock] = useState<'ACCOUNT' | 'COMPANY' | 'CONTACTS' | null>(null);
@@ -7284,6 +7327,599 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       You haven&apos;t set up any withdrawal methods yet. Add a bank account or mobile money wallet to withdraw your earnings on Refeir.
                     </p>
                   </div>
+                )}
+              </div>
+            </div>
+            ) : isAgency ? (
+            <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <h2 style={{ margin: 0, fontSize: 'clamp(1.35rem, 2.5vw, 1.7rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                Billing &amp; payments
+              </h2>
+
+              <div
+                style={{
+                  background: 'var(--rf-bg-card)',
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: '16px',
+                  padding: 'clamp(1.35rem, 3vw, 2rem)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1.5rem',
+                }}
+              >
+                {isAddingBillingMethod ? (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.4rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Add a billing method
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAddingBillingMethod(false);
+                          setSelectedBillingMethodType(null);
+                          setAgencyCountryDropdownOpen(false);
+                        }}
+                        style={{
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: '999px',
+                          background: 'transparent',
+                          color: '#108a00',
+                          padding: '0.45rem 1.2rem',
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '0.65rem',
+                        cursor: 'pointer',
+                        fontSize: '0.94rem',
+                        fontWeight: 500,
+                        color: 'var(--rf-cream)',
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="agencyBillingMethodType"
+                        checked={selectedBillingMethodType === 'card'}
+                        onChange={() => setSelectedBillingMethodType('card')}
+                        style={{ width: '18px', height: '18px', accentColor: '#108a00', cursor: 'pointer' }}
+                      />
+                      <span>Debit or credit card</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', padding: '0 6px', borderRadius: '4px', border: '1px solid var(--rf-navy-border)', background: '#ffffff', color: '#1a1f71', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.03em' }}>
+                          VISA
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '22px', borderRadius: '4px', border: '1px solid var(--rf-navy-border)', background: '#ffffff' }}>
+                          <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">
+                            <circle cx="7" cy="6" r="5" fill="#eb001b" />
+                            <circle cx="13" cy="6" r="5" fill="#f79e1b" fillOpacity="0.88" />
+                          </svg>
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', padding: '0 5px', borderRadius: '4px', background: '#006fcf', color: '#ffffff', fontSize: '0.62rem', fontWeight: 800, lineHeight: 1 }}>
+                          AMEX
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '22px', padding: '0 5px', borderRadius: '4px', border: '1px solid var(--rf-navy-border)', background: '#ffffff', color: '#f97316', fontSize: '0.58rem', fontWeight: 800 }}>
+                          DISCOVER
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '28px', height: '22px', borderRadius: '4px', background: '#004b93', color: '#ffffff', fontSize: '0.66rem', fontWeight: 800 }}>
+                          DC
+                        </span>
+                      </span>
+                    </label>
+
+                    {selectedBillingMethodType === 'card' && (
+                      <form
+                        onSubmit={e => {
+                          e.preventDefault();
+                          const digits = agencyCardNumber.replace(/\D/g, '');
+                          const last4 = digits.slice(-4) || '4242';
+                          const brand = digits.startsWith('4')
+                            ? 'VISA'
+                            : digits.startsWith('5')
+                              ? 'Mastercard'
+                              : digits.startsWith('3')
+                                ? 'AMEX'
+                                : 'Card';
+                          const newMethod = {
+                            id: `bm_${Date.now()}`,
+                            brand,
+                            last4,
+                            expMonth: agencyCardExpMonth.padStart(2, '0'),
+                            expYear: agencyCardExpYear,
+                            holderName: `${agencyCardFirstName} ${agencyCardLastName}`.trim(),
+                            country: agencyBillingCountry,
+                            address1: agencyBillingAddress1.trim(),
+                            city: agencyBillingCity.trim(),
+                          };
+                          const updated = [...agencyBillingMethods, newMethod];
+                          setAgencyBillingMethods(updated);
+                          try {
+                            localStorage.setItem('refeir_agency_billing_methods_v1', JSON.stringify(updated));
+                          } catch {}
+                          showToast('Billing Method Added', `${brand} ending in ${last4} has been saved.`, 'SUCCESS');
+                          setAgencyCardNumber('');
+                          setAgencyCardExpMonth('');
+                          setAgencyCardExpYear('');
+                          setAgencyCardCvv('');
+                          setAgencyBillingAddress1('');
+                          setAgencyBillingAddress2('');
+                          setAgencyBillingCity('');
+                          setAgencyBillingPostalCode('');
+                          setIsAddingBillingMethod(false);
+                          setSelectedBillingMethodType(null);
+                          setAgencyCountryDropdownOpen(false);
+                        }}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '1.15rem',
+                          paddingTop: '0.5rem',
+                        }}
+                      >
+                        {/* Card number */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          <label htmlFor="agency-card-number" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            Card number
+                          </label>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.65rem',
+                              padding: '0.58rem 0.9rem',
+                              borderRadius: '10px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-deep)',
+                            }}
+                          >
+                            <CreditCard size={18} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                            <input
+                              className="rf-bare-input"
+                              id="agency-card-number"
+                              type="text"
+                              inputMode="numeric"
+                              required
+                              value={agencyCardNumber}
+                              onChange={e => setAgencyCardNumber(e.target.value)}
+                              placeholder="1234 5678 9012 3456"
+                              style={{
+                                flex: '1 1 auto',
+                                minWidth: 0,
+                                fontSize: '16px',
+                                color: 'var(--rf-cream)',
+                              }}
+                            />
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.35rem',
+                                fontSize: '0.84rem',
+                                color: 'var(--rf-slate-400)',
+                                whiteSpace: 'nowrap',
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Lock size={14} />
+                              <span>Securely stored</span>
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* First name / Last name */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                            <label htmlFor="agency-card-first-name" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              First name
+                            </label>
+                            <input
+                              className="rf-input"
+                              id="agency-card-first-name"
+                              type="text"
+                              required
+                              value={agencyCardFirstName}
+                              onChange={e => setAgencyCardFirstName(e.target.value)}
+                              style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                            <label htmlFor="agency-card-last-name" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Last name
+                            </label>
+                            <input
+                              className="rf-input"
+                              id="agency-card-last-name"
+                              type="text"
+                              required
+                              value={agencyCardLastName}
+                              onChange={e => setAgencyCardLastName(e.target.value)}
+                              style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Expiration month / Expiration year */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                            <label htmlFor="agency-card-exp-month" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Expiration month
+                            </label>
+                            <input
+                              className="rf-input"
+                              id="agency-card-exp-month"
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={2}
+                              required
+                              placeholder="MM"
+                              value={agencyCardExpMonth}
+                              onChange={e => setAgencyCardExpMonth(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                              style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                            <label htmlFor="agency-card-exp-year" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Expiration year
+                            </label>
+                            <input
+                              className="rf-input"
+                              id="agency-card-exp-year"
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={2}
+                              required
+                              placeholder="YY"
+                              value={agencyCardExpYear}
+                              onChange={e => setAgencyCardExpYear(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                              style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Security code */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                            <label
+                              htmlFor="agency-card-cvv"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.38rem', fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}
+                            >
+                              <span>Security code</span>
+                              <span
+                                title="3-digit security code on the back of your card (or 4 digits on the front for American Express)."
+                                style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--rf-slate-400)', cursor: 'help' }}
+                              >
+                                <HelpCircle size={15} />
+                              </span>
+                            </label>
+                            <input
+                              className="rf-input"
+                              id="agency-card-cvv"
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={4}
+                              required
+                              placeholder="3 digits"
+                              value={agencyCardCvv}
+                              onChange={e => setAgencyCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                              style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                            />
+                          </div>
+                          <div aria-hidden="true" />
+                        </div>
+
+                        {/* Billing address */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingTop: '0.4rem' }}>
+                          <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            Billing address
+                          </h4>
+
+                          {/* Country searchable dropdown */}
+                          <div ref={agencyCountryDropdownRef} style={{ position: 'relative', maxWidth: '340px', width: '100%' }}>
+                            <label style={{ display: 'block', marginBottom: '0.45rem', fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Country
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setAgencyCountryDropdownOpen(prev => !prev)}
+                              aria-expanded={agencyCountryDropdownOpen}
+                              style={{
+                                width: '100%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '0.75rem',
+                                padding: '0.62rem 0.9rem',
+                                borderRadius: '10px',
+                                border: agencyCountryDropdownOpen ? '1.5px solid var(--rf-cream)' : '1px solid var(--rf-navy-border)',
+                                background: 'var(--rf-bg-deep)',
+                                color: 'var(--rf-cream)',
+                                fontFamily: 'inherit',
+                                fontSize: '0.94rem',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {agencyBillingCountry}
+                              </span>
+                              {agencyCountryDropdownOpen ? (
+                                <ChevronUp size={16} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                              ) : (
+                                <ChevronDown size={16} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                              )}
+                            </button>
+
+                            {agencyCountryDropdownOpen && (
+                              <div
+                                style={{
+                                  position: 'absolute',
+                                  top: 'calc(100% + 6px)',
+                                  left: 0,
+                                  width: '100%',
+                                  background: 'var(--rf-bg-card)',
+                                  border: '1px solid var(--rf-navy-border)',
+                                  borderRadius: '14px',
+                                  boxShadow: '0 14px 32px rgba(15, 23, 42, 0.16)',
+                                  padding: '0.75rem 0',
+                                  zIndex: 40,
+                                }}
+                              >
+                                <div style={{ padding: '0 0.85rem 0.65rem' }}>
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '0.5rem',
+                                      padding: '0.45rem 0.75rem',
+                                      borderRadius: '10px',
+                                      border: '1px solid var(--rf-navy-border)',
+                                      background: 'var(--rf-bg-deep)',
+                                    }}
+                                  >
+                                    <Search size={15} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                                    <input
+                                      className="rf-bare-input"
+                                      type="text"
+                                      value={agencyCountrySearch}
+                                      onChange={e => setAgencyCountrySearch(e.target.value)}
+                                      placeholder="Search"
+                                      style={{ width: '100%', fontSize: '16px', color: 'var(--rf-cream)' }}
+                                    />
+                                  </div>
+                                </div>
+                                <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
+                                  {[...GLOBAL_COUNTRIES]
+                                    .sort((a, b) => a.name.localeCompare(b.name))
+                                    .filter(c => c.name.toLowerCase().includes(agencyCountrySearch.trim().toLowerCase()))
+                                    .map(c => {
+                                      const isSelected = c.name === agencyBillingCountry;
+                                      return (
+                                        <button
+                                          key={c.name}
+                                          type="button"
+                                          onClick={() => {
+                                            setAgencyBillingCountry(c.name);
+                                            setAgencyCountryDropdownOpen(false);
+                                            setAgencyCountrySearch('');
+                                          }}
+                                          style={{
+                                            width: '100%',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '0.55rem',
+                                            padding: '0.55rem 0.95rem',
+                                            border: 'none',
+                                            background: isSelected ? 'rgba(16, 138, 0, 0.08)' : 'transparent',
+                                            color: 'var(--rf-cream)',
+                                            fontFamily: 'inherit',
+                                            fontSize: '0.92rem',
+                                            fontWeight: isSelected ? 600 : 400,
+                                            textAlign: 'left',
+                                            cursor: 'pointer',
+                                          }}
+                                        >
+                                          <span style={{ width: '16px', display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}>
+                                            {isSelected && <Check size={14} strokeWidth={2.5} />}
+                                          </span>
+                                          <span>{c.name}</span>
+                                        </button>
+                                      );
+                                    })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Address line 1 */}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                            <label htmlFor="agency-billing-address1" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Address line 1
+                            </label>
+                            <input
+                              className="rf-input"
+                              id="agency-billing-address1"
+                              type="text"
+                              required
+                              value={agencyBillingAddress1}
+                              onChange={e => setAgencyBillingAddress1(e.target.value)}
+                              style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                            />
+                          </div>
+
+                          {/* Address line 2 (optional) */}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                            <label htmlFor="agency-billing-address2" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Address line 2<span style={{ fontWeight: 400, color: 'var(--rf-slate-400)' }}> (optional)</span>
+                            </label>
+                            <input
+                              className="rf-input"
+                              id="agency-billing-address2"
+                              type="text"
+                              value={agencyBillingAddress2}
+                              onChange={e => setAgencyBillingAddress2(e.target.value)}
+                              style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                            />
+                          </div>
+
+                          {/* City / Postal code (optional) */}
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                              <label htmlFor="agency-billing-city" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                                City
+                              </label>
+                              <input
+                                className="rf-input"
+                                id="agency-billing-city"
+                                type="text"
+                                required
+                                value={agencyBillingCity}
+                                onChange={e => setAgencyBillingCity(e.target.value)}
+                                style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                              />
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0 }}>
+                              <label htmlFor="agency-billing-postal" style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                                Postal code<span style={{ fontWeight: 400, color: 'var(--rf-slate-400)' }}> (optional)</span>
+                              </label>
+                              <input
+                                className="rf-input"
+                                id="agency-billing-postal"
+                                type="text"
+                                value={agencyBillingPostalCode}
+                                onChange={e => setAgencyBillingPostalCode(e.target.value)}
+                                style={{ padding: '0.62rem 0.9rem', borderRadius: '10px', fontSize: '16px' }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div style={{ paddingTop: '0.35rem' }}>
+                          <button
+                            type="submit"
+                            style={{
+                              border: 0,
+                              borderRadius: '999px',
+                              background: '#108a00',
+                              color: '#ffffff',
+                              padding: '0.58rem 1.45rem',
+                              fontFamily: 'inherit',
+                              fontSize: '0.92rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.4rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Billing methods
+                      </h3>
+                      {agencyBillingMethods.length === 0 ? (
+                        <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
+                          You haven&apos;t set up any billing methods yet. Your billing method will be charged only when you make a purchase.
+                        </p>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.25rem' }}>
+                          {agencyBillingMethods.map(method => (
+                            <div
+                              key={method.id}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                flexWrap: 'wrap',
+                                gap: '0.75rem',
+                                padding: '0.9rem 1.1rem',
+                                borderRadius: '12px',
+                                border: '1px solid var(--rf-navy-border)',
+                                background: 'var(--rf-bg-deep)',
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                                <CreditCard size={18} style={{ color: '#108a00', flexShrink: 0 }} />
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                                    {method.brand} •••• {method.last4}
+                                    {method.expMonth && method.expYear ? ` · Exp ${method.expMonth}/${method.expYear}` : ''}
+                                  </div>
+                                  <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)' }}>
+                                    {method.holderName} · {[method.address1, method.city, method.country].filter(Boolean).join(', ')}
+                                  </div>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = agencyBillingMethods.filter(m => m.id !== method.id);
+                                  setAgencyBillingMethods(updated);
+                                  try {
+                                    localStorage.setItem('refeir_agency_billing_methods_v1', JSON.stringify(updated));
+                                  } catch {}
+                                  showToast('Billing Method Removed', `${method.brand} ending in ${method.last4} was removed.`, 'INFO');
+                                }}
+                                style={{
+                                  border: '1px solid var(--rf-navy-border)',
+                                  borderRadius: '999px',
+                                  background: 'transparent',
+                                  color: 'var(--rf-slate-400)',
+                                  padding: '0.35rem 0.9rem',
+                                  fontFamily: 'inherit',
+                                  fontSize: '0.82rem',
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div style={{ paddingTop: '0.25rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAddingBillingMethod(true);
+                          setSelectedBillingMethodType(null);
+                        }}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: '#108a00',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.94rem',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.45rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Plus size={18} />
+                        <span>Add a billing method</span>
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
             </div>
