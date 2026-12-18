@@ -97,6 +97,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
   });
   const [showPublicMenu, setShowPublicMenu] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [showContractToHirePopover, setShowContractToHirePopover] = useState(false);
   const [consultPage, setConsultPage] = useState(1);
   const [portfolioPage, setPortfolioPage] = useState(1);
   const [workSortNewest, setWorkSortNewest] = useState(true);
@@ -844,11 +845,106 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                 {talent ? `Responds ${talent.response_time}` : ext.hoursPerWeek}
               </p>
               {(talent || ext.contractToHire) && (
-                <p className="rf-prof-side-muted" style={{ margin: 0 }}>
-                  {talent
-                    ? `${talent.experience_years} years experience • Available for milestones`
-                    : 'Open to contract to hire'}
-                </p>
+                talent ? (
+                  <p className="rf-prof-side-muted" style={{ margin: 0 }}>
+                    {`${talent.experience_years} years experience • Available for milestones`}
+                  </p>
+                ) : (
+                  <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <span className="rf-prof-side-muted" style={{ margin: 0 }}>
+                      Open to contract to hire
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowContractToHirePopover(v => !v)}
+                      aria-expanded={showContractToHirePopover}
+                      aria-label="Learn about Contract-to-hire"
+                      style={{
+                        background: '#111827',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: 5,
+                        padding: '0.15rem 0.48rem',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        lineHeight: 1.25,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      New
+                    </button>
+
+                    {showContractToHirePopover && (
+                      <div
+                        role="dialog"
+                        aria-label="Contract-to-hire details"
+                        style={{
+                          position: 'absolute',
+                          bottom: 'calc(100% + 12px)',
+                          left: 0,
+                          width: 'min(290px, calc(100vw - 2rem))',
+                          background: 'var(--rf-bg-card)',
+                          border: '1px solid var(--rf-navy-border)',
+                          borderRadius: 12,
+                          padding: '1rem 1.1rem',
+                          boxShadow: '0 12px 32px rgba(0,0,0,0.16)',
+                          zIndex: 40,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                          <span
+                            style={{
+                              background: '#111827',
+                              color: '#ffffff',
+                              borderRadius: 5,
+                              padding: '0.18rem 0.52rem',
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              lineHeight: 1.25,
+                            }}
+                          >
+                            New
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowContractToHirePopover(false)}
+                            aria-label="Close Contract-to-hire details"
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              color: 'var(--rf-cream)',
+                              cursor: 'pointer',
+                              padding: 2,
+                              display: 'flex',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <X size={18} />
+                          </button>
+                        </div>
+                        <div style={{ fontWeight: 600, fontSize: '1.05rem', color: 'var(--rf-cream)', marginTop: '0.45rem' }}>
+                          Contract-to-hire
+                        </div>
+                        <p style={{ margin: '0.4rem 0 0', fontSize: '0.86rem', lineHeight: 1.45, color: 'var(--rf-muted)' }}>
+                          Find talent open to starting with a contract, and later explore a full-time option.
+                        </p>
+                        <div
+                          style={{
+                            position: 'absolute',
+                            bottom: -6,
+                            left: '58%',
+                            width: 11,
+                            height: 11,
+                            background: 'var(--rf-bg-card)',
+                            borderRight: '1px solid var(--rf-navy-border)',
+                            borderBottom: '1px solid var(--rf-navy-border)',
+                            transform: 'rotate(45deg)',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )
               )}
             </div>
 
