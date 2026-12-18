@@ -170,6 +170,12 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     } catch {}
     return false;
   });
+  const [walletHireBannerDismissed, setWalletHireBannerDismissed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_wallet_hire_banner_dismissed_v1') === 'true';
+    } catch {}
+    return false;
+  });
   const brandLogoInputRef = useRef<HTMLInputElement | null>(null);
   const [workspaceBrandLogo, setWorkspaceBrandLogo] = useState<string>(() => {
     try {
@@ -6134,6 +6140,197 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                 Billing &amp; payments
               </h2>
+
+              {!walletHireBannerDismissed && (
+                <div
+                  style={{
+                    position: 'relative',
+                    background: 'var(--rf-bg-surface)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: 'clamp(1.25rem, 2.8vw, 1.65rem) clamp(1.25rem, 3vw, 1.85rem)',
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    justifyContent: 'space-between',
+                    gap: 'clamp(1.25rem, 3vw, 2rem)',
+                    flexWrap: 'wrap',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label="Dismiss wallet hire banner"
+                    onClick={() => {
+                      setWalletHireBannerDismissed(true);
+                      try {
+                        localStorage.setItem('refeir_wallet_hire_banner_dismissed_v1', 'true');
+                      } catch {}
+                    }}
+                    style={{
+                      position: 'absolute',
+                      top: '0.85rem',
+                      right: '0.85rem',
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '9999px',
+                      border: 'none',
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      zIndex: 2,
+                    }}
+                  >
+                    <X size={16} />
+                  </button>
+
+                  {/* Left Copy & CTA */}
+                  <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.45rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                      Hire with your Refeir wallet balance
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                      Pay other contractors with your available balance.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/wallet')}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        padding: 0,
+                        fontFamily: 'inherit',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                        color: 'var(--rf-cream)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Learn more
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/post-job')}
+                      style={{
+                        marginTop: '0.55rem',
+                        padding: '0.62rem 1.35rem',
+                        borderRadius: '9999px',
+                        border: 'none',
+                        background: '#1E293B',
+                        color: '#FFFFFF',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Start hiring
+                    </button>
+                  </div>
+
+                  {/* Right Mini Payment Methods Preview Card */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      width: 'min(100%, 310px)',
+                      borderRadius: '14px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-card)',
+                      padding: '0.95rem 1.1rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.75rem',
+                      boxShadow: '0 8px 20px rgba(15, 23, 42, 0.06)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--rf-slate-400)' }}>
+                      Payment methods
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
+                        <CreditCard size={16} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                        <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--rf-cream)', whiteSpace: 'nowrap' }}>
+                          Refeir Wallet
+                        </span>
+                        <span style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>
+                          ${((wallet?.balances?.USD?.available_minor ?? 204918) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '0.66rem',
+                            fontWeight: 700,
+                            padding: '0.12rem 0.38rem',
+                            borderRadius: '5px',
+                            background: 'var(--rf-bg-surface)',
+                            border: '1px solid var(--rf-navy-border)',
+                            color: 'var(--rf-slate-400)',
+                          }}
+                        >
+                          USD
+                        </span>
+                      </div>
+
+                      <span
+                        style={{
+                          width: '18px',
+                          height: '18px',
+                          borderRadius: '9999px',
+                          background: 'rgba(16, 185, 129, 0.16)',
+                          color: '#10B981',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Check size={11} strokeWidth={2.6} />
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', opacity: 0.38 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
+                        <CreditCard size={16} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--rf-slate-400)', whiteSpace: 'nowrap' }}>
+                          VISA •••• 6789
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '0.66rem',
+                            fontWeight: 700,
+                            padding: '0.12rem 0.38rem',
+                            borderRadius: '5px',
+                            background: 'var(--rf-bg-surface)',
+                            border: '1px solid var(--rf-navy-border)',
+                            color: 'var(--rf-slate-400)',
+                          }}
+                        >
+                          USD
+                        </span>
+                      </div>
+
+                      <span
+                        style={{
+                          width: '18px',
+                          height: '18px',
+                          borderRadius: '9999px',
+                          background: 'rgba(16, 185, 129, 0.16)',
+                          color: '#10B981',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Check size={11} strokeWidth={2.6} />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div
                 style={{
