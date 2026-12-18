@@ -6049,8 +6049,10 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 <div
                   style={{
                     position: 'relative',
-                    background: 'var(--rf-bg-surface)',
-                    border: '1px solid var(--rf-navy-border)',
+                    background:
+                      'radial-gradient(circle at 88% 18%, rgba(16, 138, 0, 0.34) 0%, rgba(16, 138, 0, 0) 48%), linear-gradient(135deg, #0B1410 0%, #11241B 52%, #0F2E1E 100%)',
+                    border: '1px solid rgba(16, 185, 129, 0.28)',
+                    boxShadow: '0 14px 32px rgba(6, 24, 15, 0.18)',
                     borderRadius: '16px',
                     padding: 'clamp(1.1rem, 2.5vw, 1.5rem) clamp(1.1rem, 3vw, 1.75rem)',
                     display: 'flex',
@@ -6076,8 +6078,8 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       height: '28px',
                       borderRadius: '9999px',
                       border: 'none',
-                      background: 'transparent',
-                      color: 'var(--rf-slate-400)',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      color: 'rgba(226, 232, 240, 0.85)',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -6169,10 +6171,10 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
 
                   {/* Right Copy & Waitlist CTA */}
                   <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.55rem', paddingRight: '1.5rem' }}>
-                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: '#FFFFFF' }}>
                       Get the Refeir spend card.
                     </h3>
-                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5, maxWidth: '420px' }}>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'rgba(226, 232, 240, 0.85)', lineHeight: 1.5, maxWidth: '420px' }}>
                       Spend directly from your Refeir wallet, instantly, online or in person.
                     </p>
 
@@ -6185,11 +6187,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                             gap: '0.4rem',
                             fontSize: '0.92rem',
                             fontWeight: 500,
-                            color: 'var(--rf-slate-400)',
+                            color: '#E2E8F0',
                           }}
                         >
                           <span>You&apos;re on the waitlist</span>
-                          <Check size={16} strokeWidth={2.2} style={{ color: '#10B981' }} />
+                          <Check size={16} strokeWidth={2.2} style={{ color: '#34D399' }} />
                         </div>
                       ) : (
                         <button
@@ -6209,8 +6211,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                             padding: '0.62rem 1.35rem',
                             borderRadius: '9999px',
                             border: 'none',
-                            background: '#1E293B',
-                            color: '#FFFFFF',
+                            background: '#FFFFFF',
+                            color: '#0F172A',
+                            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.22)',
                             fontSize: '0.88rem',
                             fontWeight: 600,
                             cursor: 'pointer',
