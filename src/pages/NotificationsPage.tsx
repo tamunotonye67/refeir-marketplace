@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCheck, BellOff, SlidersHorizontal, X } from 'lucide-react';
+import { CheckCheck, BellOff, X } from 'lucide-react';
 import { AppNotification, useNotification } from '../context/NotificationContext';
 import { RefeirLogo } from '../components/common/RefeirLogo';
+import { FilterIcon } from '../components/common/FilterIcon';
 
 interface NotificationsPageProps {
   onNavigate?: (path: string) => void;
@@ -318,7 +319,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
                 cursor: 'pointer',
               }}
             >
-              <SlidersHorizontal size={15} />
+              <FilterIcon size={16} />
               <span>Preferences</span>
             </button>
 

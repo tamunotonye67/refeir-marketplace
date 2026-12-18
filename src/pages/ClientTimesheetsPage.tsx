@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Calendar, Eye, SlidersHorizontal } from 'lucide-react';
+import { Calendar, Eye } from 'lucide-react';
+import { FilterIcon } from '../components/common/FilterIcon';
 
 interface ClientTimesheetsPageProps {
   onNavigate?: (path: string) => void;
@@ -171,7 +172,7 @@ export const ClientTimesheetsPage: React.FC<ClientTimesheetsPageProps> = () => {
                 cursor: 'pointer',
               }}
             >
-              <SlidersHorizontal size={15} />
+              <FilterIcon size={16} />
               <span>Filters</span>
             </button>
 

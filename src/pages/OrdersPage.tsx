@@ -5,6 +5,7 @@ import { useNotification } from '../context/NotificationContext';
 import { createMoney, formatLocalizedMoney } from '../data/currencies';
 import { CountryFlag } from '../components/common/CountryFlag';
 import { ModernSelect } from '../components/common/ModernSelect';
+import { FilterIcon } from '../components/common/FilterIcon';
 import '../styles/workspace-pages.css';
 import {
   Briefcase,
@@ -21,7 +22,6 @@ import {
   Plus,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
   X
 } from 'lucide-react';
 
@@ -485,7 +485,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
               }}
               aria-expanded={showFiltersPanel}
             >
-              <SlidersHorizontal size={15} />
+              <FilterIcon size={16} />
               <span>Filters</span>
             </button>
           </div>

@@ -16,13 +16,13 @@ import {
   Plus,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
   Tag,
   ThumbsDown,
   ThumbsUp,
   X,
   Zap
 } from 'lucide-react';
+import { FilterIcon } from '../common/FilterIcon';
 import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { useNotification } from '../../context/NotificationContext';
@@ -1376,7 +1376,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1rem', fontSize: '0.86rem' }}
               onClick={() => setMode('FIND_TALENT')}
             >
-              <SlidersHorizontal size={15} />
+              <FilterIcon size={16} />
               <span>Filters</span>
             </button>
           </div>
@@ -1782,7 +1782,7 @@ export const ClientJobPostFlow: React.FC<ClientJobPostFlowProps> = ({
                 setFilterCatActive(true);
               }}
             >
-              <SlidersHorizontal size={15} />
+              <FilterIcon size={16} />
               <span>Filters</span>
             </button>
           </div>

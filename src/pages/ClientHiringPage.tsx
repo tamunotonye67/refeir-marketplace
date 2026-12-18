@@ -8,9 +8,9 @@ import {
   ChevronUp,
   MoreHorizontal,
   Search,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { FilterIcon } from '../components/common/FilterIcon';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 
@@ -369,7 +369,7 @@ export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }
                   padding: '0.4rem 0.5rem',
                 }}
               >
-                <SlidersHorizontal size={16} />
+                <FilterIcon size={16} />
                 <span>Filters</span>
               </button>
             </div>
@@ -799,7 +799,7 @@ export const ClientHiringPage: React.FC<ClientHiringPageProps> = ({ onNavigate }
                     padding: '0.4rem 0.5rem',
                   }}
                 >
-                  <SlidersHorizontal size={16} />
+                  <FilterIcon size={16} />
                   <span>Filters</span>
                 </button>
               </div>

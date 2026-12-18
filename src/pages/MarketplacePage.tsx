@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { ServiceCard } from '../components/marketplace/ServiceCard';
 import { ReferModal } from '../components/referral/ReferModal';
 import { CountryFlag } from '../components/common/CountryFlag';
+import { FilterIcon } from '../components/common/FilterIcon';
 import { TalentProfile, Service } from '../types';
 import { REGIONS, AFRICAN_COUNTRIES } from '../data/countries';
 import { formatLocalizedMoney } from '../data/currencies';
@@ -20,7 +21,6 @@ import {
   Heart,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
   Star,
   X,
   Zap,
@@ -417,7 +417,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({
                 cursor: 'pointer',
               }}
             >
-              <SlidersHorizontal size={15} />
+              <FilterIcon size={16} />
               <span>{showMobileFilters ? 'Hide filters' : 'Filters'}</span>
             </button>
           )}

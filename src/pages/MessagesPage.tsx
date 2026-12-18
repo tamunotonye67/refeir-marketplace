@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
 import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
+import { FilterIcon } from '../components/common/FilterIcon';
 import '../styles/messages.css';
 import {
   ArrowLeft,
@@ -22,7 +23,6 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
-  SlidersHorizontal,
   Smile,
   Type,
   User,
@@ -420,7 +420,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
 
           <div className="rf-msg-list-filters">
             <span className="rf-msg-icon-btn" style={{ width: 28, height: 28 }} aria-hidden="true">
-              <SlidersHorizontal size={14} />
+              <FilterIcon size={15} />
             </span>
             <button
               type="button"
