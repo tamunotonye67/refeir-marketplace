@@ -171,13 +171,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
       return true;
     }
   });
-  const [newMainMenu, setNewMainMenu] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('refeir_new_main_menu') !== '0';
-    } catch {
-      return true;
-    }
-  });
   const [showMoreAccountLinks, setShowMoreAccountLinks] = useState(false);
   const [openForWork, setOpenForWork] = useState<boolean>(() => {
     try {
@@ -1219,28 +1212,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
 
                 <div className="rf-rail-drawer-divider" />
 
-                <div className="rf-rail-switch-row" style={{ padding: '0.55rem 0.75rem' }}>
-                  <span>New main menu</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={newMainMenu}
-                    className={`rf-rail-toggle ${newMainMenu ? 'is-on' : ''}`}
-                    onClick={() => {
-                      setNewMainMenu(prev => {
-                        const next = !prev;
-                        try {
-                          localStorage.setItem('refeir_new_main_menu', next ? '1' : '0');
-                          window.dispatchEvent(new Event('refeir-menu-sync'));
-                        } catch {}
-                        return next;
-                      });
-                    }}
-                    aria-label="Toggle new main menu"
-                  >
-                    <span className="rf-rail-toggle-knob" />
-                  </button>
-                </div>
                 <button
                   type="button"
                   className="rf-rail-drawer-item is-danger"
@@ -2381,29 +2352,6 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           )}
 
           <div className="rf-rail-divider" />
-
-          <div className="rf-rail-switch-row">
-            <span>New main menu</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={newMainMenu}
-              className={`rf-rail-toggle ${newMainMenu ? 'is-on' : ''}`}
-              onClick={() => {
-                setNewMainMenu(prev => {
-                  const next = !prev;
-                  try {
-                    localStorage.setItem('refeir_new_main_menu', next ? '1' : '0');
-                    window.dispatchEvent(new Event('refeir-menu-sync'));
-                  } catch {}
-                  return next;
-                });
-              }}
-              aria-label="Toggle new main menu"
-            >
-              <span className="rf-rail-toggle-knob" />
-            </button>
-          </div>
 
           <button
             type="button"

@@ -2865,62 +2865,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       </button>
                     </div>
 
-                    {/* New main menu toggle (switches to AppRailNav) */}
-                    <div
-                      style={{
-                        borderTop: `1px solid ${borderDivider}`,
-                        paddingTop: '0.5rem',
-                        marginTop: '0.25rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.5rem',
-                        paddingLeft: '0.5rem',
-                        paddingRight: '0.5rem',
-                        paddingBottom: '0.35rem',
-                      }}
-                    >
-                      <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: textCream }}>
-                        New main menu
-                      </span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={false}
-                        aria-label="Switch to new main menu"
-                        onClick={() => {
-                          try {
-                            localStorage.setItem('refeir_new_main_menu', '1');
-                            window.dispatchEvent(new Event('refeir-menu-sync'));
-                          } catch {}
-                          setShowUserMenu(false);
-                        }}
-                        style={{
-                          width: '38px',
-                          height: '22px',
-                          borderRadius: '999px',
-                          border: 0,
-                          padding: '2px',
-                          background: isDark ? 'rgba(255,255,255,0.2)' : '#cbd5e1',
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'flex-start',
-                          transition: 'background-color 150ms ease',
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: '18px',
-                            height: '18px',
-                            borderRadius: '50%',
-                            background: '#ffffff',
-                            boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-                          }}
-                        />
-                      </button>
-                    </div>
-
                     {/* Logout Button */}
                     <div style={{ borderTop: `1px solid ${borderDivider}`, paddingTop: '0.5rem', marginTop: '0.15rem' }}>
                       <button

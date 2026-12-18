@@ -103,13 +103,6 @@ export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<string>(
     () => toInternalPath(`${window.location.pathname || '/'}${window.location.search || ''}`)
   );
-  const [newMainMenu, setNewMainMenu] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('refeir_new_main_menu') !== '0';
-    } catch {
-      return true;
-    }
-  });
   const [railExpanded, setRailExpanded] = useState<boolean>(() => {
     try {
       return localStorage.getItem('refeir_rail_expanded') === '1';
@@ -133,23 +126,14 @@ export const App: React.FC = () => {
   const [selectedScout, setSelectedScout] = useState<ScoutProfile | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
-  // Sync with browser history and New main menu preference
+  // Sync with browser history
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(toInternalPath(`${window.location.pathname || '/'}${window.location.search || ''}`));
     };
-    const handleMenuSync = () => {
-      try {
-        setNewMainMenu(localStorage.getItem('refeir_new_main_menu') !== '0');
-      } catch {}
-    };
     window.addEventListener('popstate', handlePopState);
-    window.addEventListener('refeir-menu-sync', handleMenuSync);
-    window.addEventListener('storage', handleMenuSync);
     return () => {
       window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('refeir-menu-sync', handleMenuSync);
-      window.removeEventListener('storage', handleMenuSync);
     };
   }, []);
 
@@ -942,9 +926,8 @@ export const App: React.FC = () => {
   // Help Center pages render their own HelpCenterHeader
   const isHelpCenterPage = basePath === '/help' || basePath === '/help/two-step-reset';
 
-  // Signed-in workspace & marketplace pages use the vertical icon-rail navigation when New main menu is enabled
+  // Signed-in workspace & marketplace pages always use the vertical icon-rail navigation
   const useRailNav =
-    newMainMenu &&
     Boolean(currentUser) &&
     !isChromelessPage &&
     !isFullFooterPage &&
