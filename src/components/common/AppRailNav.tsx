@@ -139,14 +139,9 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
       setInternalExpanded(v => !v);
     }
   };
-  const [expandedGroups, setExpandedGroups] = useState<Record<'prospects' | 'deals' | 'clients' | 'payments', boolean>>({
-    prospects: true,
-    deals: false,
-    clients: false,
-    payments: false
-  });
+  const [expandedGroup, setExpandedGroup] = useState<'prospects' | 'deals' | 'clients' | 'payments' | null>(null);
   const toggleGroup = (key: 'prospects' | 'deals' | 'clients' | 'payments') => {
-    setExpandedGroups(prev => ({ ...prev, [key]: !prev[key] }));
+    setExpandedGroup(prev => (prev === key ? null : key));
   };
   const [searchOpen, setSearchOpen] = useState(false);
   const [cardModalOpen, setCardModalOpen] = useState(false);
@@ -1875,7 +1870,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   if (!item) return null;
                   const Icon = item.icon;
                   const active = isItemActive(item.match);
-                  const open = expandedGroups[group.key];
+                  const open = expandedGroup === group.key;
                   return (
                     <div key={group.key}>
                       <button
