@@ -7,6 +7,7 @@ import { StatementOfAccountModal } from '../components/wallet/StatementOfAccount
 import { AddPayoutMethodModal } from '../components/wallet/AddPayoutMethodModal';
 import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
 import { RefeirLogo } from '../components/common/RefeirLogo';
+import { AgencyProfileSettingsSection } from '../components/settings/AgencyProfileSettingsSection';
 import { TAX_JURISDICTIONS, getTaxJurisdiction } from '../data/taxJurisdictions';
 import { TaxIdType, TaxBusinessType } from '../types';
 import {
@@ -516,7 +517,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     showToast('Notification Preferences Saved', 'Your real-time alert preferences have been applied.', 'SUCCESS');
   };
 
-  if (activeSection === 'TEAMS' && (isClient || isAgency)) {
+  if (activeSection === 'TEAMS' && isClient) {
     const teamTabs: { id: 'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'; label: string }[] = [
       { id: 'TEAMS', label: 'Teams' },
       { id: 'MEMBERS', label: 'Members' },
@@ -1867,7 +1868,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
         },
         ...(isClient || isAgency
           ? [
-              { label: 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection },
+              { label: isAgency ? 'My Teams' : 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection },
               { label: 'Branding', icon: Palette, section: 'BRANDING' as SettingsSection },
               { label: 'Embedded components', icon: AppWindow, section: 'EMBEDDED_COMPONENTS' as SettingsSection },
             ]
@@ -2017,7 +2018,14 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               ))}
             </nav>
 
-            {activeSection === 'REFEIR_MCP' ? (
+            {activeSection === 'TEAMS' && isAgency ? (
+            <AgencyProfileSettingsSection
+              onNavigate={onNavigate}
+              showToast={showToast}
+              aiTrainingOptIn={aiTrainingOptIn}
+              setAiTrainingOptIn={setAiTrainingOptIn}
+            />
+          ) : activeSection === 'REFEIR_MCP' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                   Refeir MCP
