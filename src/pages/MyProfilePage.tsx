@@ -10,10 +10,14 @@ import '../styles/my-profile.css';
 import '../styles/workspace-pages.css';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Award,
   BadgeCheck,
   Briefcase,
+  Building2,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Compass,
   FileText,
@@ -21,6 +25,7 @@ import {
   Link2,
   MapPin,
   MessageSquare,
+  MoreHorizontal,
   Pencil,
   Plus,
   Share2,
@@ -82,7 +87,17 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
   const userKey = currentUser?.id || 'guest';
   const profileExtKey = `refeir_profile_ext_${userKey}`;
 
-  const [publicView, setPublicView] = useState(false);
+  const [publicView, setPublicView] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('view') === 'public';
+    } catch {
+      return false;
+    }
+  });
+  const [showPublicMenu, setShowPublicMenu] = useState(false);
+  const [consultPage, setConsultPage] = useState(1);
+  const [portfolioPage, setPortfolioPage] = useState(1);
+  const [workSortNewest, setWorkSortNewest] = useState(true);
   const [bioExpanded, setBioExpanded] = useState(false);
   const [portfolioTab, setPortfolioTab] = useState<'PUBLISHED' | 'DRAFTS'>('PUBLISHED');
   const [workTab, setWorkTab] = useState<'IN_PROGRESS' | 'COMPLETED'>('IN_PROGRESS');
@@ -356,6 +371,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
 
   if (
     !isExternalTalent &&
+    !publicView &&
     currentUser?.active_role === 'TALENT' &&
     !hasSavedExtProfile &&
     !hasStartedSetup
@@ -492,14 +508,92 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                   </>
                 )}
               </div>
+            ) : publicView ? (
+              <div className="rf-prof-header-btns" style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  className="rf-prof-icon-circle"
+                  onClick={() => setShowPublicMenu(v => !v)}
+                  aria-label="Profile view options"
+                  style={{
+                    width: 36,
+                    height: 36,
+                    border: '1px solid #108a00',
+                    color: '#108a00',
+                    background: 'transparent',
+                  }}
+                >
+                  <MoreHorizontal size={18} />
+                </button>
+                {showPublicMenu && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      right: 0,
+                      minWidth: 185,
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: 10,
+                      boxShadow: '0 10px 28px rgba(0,0,0,0.14)',
+                      padding: '0.35rem',
+                      zIndex: 30,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.15rem',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPublicMenu(false);
+                        setPublicView(false);
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '0.5rem 0.75rem',
+                        borderRadius: 6,
+                        border: 'none',
+                        background: 'transparent',
+                        color: 'var(--rf-cream)',
+                        fontSize: '0.86rem',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Exit public view
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPublicMenu(false);
+                        onNavigate('/settings');
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '0.5rem 0.75rem',
+                        borderRadius: 6,
+                        border: 'none',
+                        background: 'transparent',
+                        color: 'var(--rf-cream)',
+                        fontSize: '0.86rem',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Profile settings
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="rf-prof-header-btns">
                 <button
                   type="button"
                   className="rf-prof-btn-outline"
-                  onClick={() => setPublicView(v => !v)}
+                  onClick={() => setPublicView(true)}
                 >
-                  {publicView ? 'Exit public view' : 'See public view'}
+                  See public view
                 </button>
                 <button
                   type="button"
@@ -754,7 +848,13 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                 <span>{talent ? 'ID & Portfolio: Verified' : 'ID: Verified'}</span>
                 <BadgeCheck size={15} className="rf-prof-verified-icon" />
               </p>
-              <p className="rf-prof-side-muted" style={{ margin: 0 }}>
+              {!talent && (
+                <p className="rf-prof-side-sub" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.3rem' }}>
+                  <span>Phone number: Verified</span>
+                  <BadgeCheck size={15} className="rf-prof-verified-icon" />
+                </p>
+              )}
+              <p className="rf-prof-side-muted" style={{ margin: '0.25rem 0 0' }}>
                 Refeir Trust Vault Protected
               </p>
             </div>
@@ -813,6 +913,40 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                 ))
               )}
             </div>
+
+            {!talent && (activeRole === 'AGENCY' || publicView) && (
+              <div className="rf-prof-side-sec">
+                <div className="rf-prof-side-sec-head">
+                  <h3 className="rf-prof-side-sec-title">Associated with</h3>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginTop: '0.35rem' }}>
+                  <div
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 6,
+                      background: 'var(--rf-bg-elevated)',
+                      border: '1px solid var(--rf-navy-border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'var(--rf-muted)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Building2 size={17} />
+                  </div>
+                  <button
+                    type="button"
+                    className="rf-prof-link-green"
+                    style={{ fontSize: '0.88rem', fontWeight: 500, textDecoration: 'underline', textAlign: 'left' }}
+                    onClick={() => onNavigate('/settings')}
+                  >
+                    {currentUser?.company_name || 'Refeir Studio Collective'}
+                  </button>
+                </div>
+              </div>
+            )}
           </aside>
 
           {/* Right Main Column */}
@@ -909,43 +1043,168 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
               </div>
             </section>
 
-            {/* Consultations */}
+            {/* Consultations / Book a consultation */}
             {!talent && (
-              <section className="rf-prof-sec">
-                <div className="rf-prof-sec-head">
-                  <h2 className="rf-prof-sec-title">Consultations</h2>
-                </div>
-                <div className="rf-prof-consult-box">
-                  <div className="rf-prof-consult-left">
-                    <div className="rf-prof-consult-icon">
-                      <Video size={24} />
+              publicView ? (
+                <section className="rf-prof-sec">
+                  <div className="rf-prof-sec-head">
+                    <h2 className="rf-prof-sec-title">Book a consultation</h2>
+                  </div>
+                  <div
+                    style={{
+                      border: '1px solid var(--rf-navy-border)',
+                      borderRadius: 12,
+                      padding: '1.15rem 1.25rem',
+                      display: 'flex',
+                      gap: '1.15rem',
+                      alignItems: 'flex-start',
+                      flexWrap: 'wrap',
+                      background: 'var(--rf-bg-card)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 112,
+                        height: 88,
+                        borderRadius: 10,
+                        background: 'var(--rf-bg-elevated)',
+                        border: '1px solid var(--rf-navy-border)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.35rem',
+                        color: '#108a00',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Video size={28} />
+                      <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--rf-muted)' }}>
+                        30 min live call
+                      </span>
                     </div>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '1rem' }}>
-                        Video &amp; Audio
-                        <span className="rf-prof-active-badge">
-                          {ext.consultationsActive ? 'Active' : 'Paused'}
-                        </span>
+
+                    <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '0.75rem',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          {consultPage === 1 ? 'Video & Audio Consultation' : 'Product & Brand Strategy Audit'}
+                        </h3>
+                        <button
+                          type="button"
+                          className="rf-prof-btn-outline"
+                          style={{ padding: '0.38rem 0.95rem', fontSize: '0.82rem' }}
+                          onClick={() => {
+                            showToast('Consultation Request', 'Opening Refeir consultation scheduler.', 'INFO');
+                            onNavigate('/messages');
+                          }}
+                        >
+                          Book a consultation
+                        </button>
                       </div>
-                      <p className="rf-prof-side-muted" style={{ margin: '0.25rem 0 0' }}>
-                        Clients can only see and book active consultations
+                      <p className="rf-prof-side-sub" style={{ margin: '0.4rem 0 0.65rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <Video size={14} />
+                        <span>
+                          {formatLocalizedMoney(createMoney(consultPage === 1 ? 10 : 25, 'USD'), currentUser?.country)} per {consultPage === 1 ? '30' : '45'} min video meeting
+                        </span>
                       </p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                        {(consultPage === 1
+                          ? ['Product & UI/UX Design', 'Brand Identity Systems', 'Design Systems & Figma', 'Video & Motion Direction']
+                          : ['AI Strategy & Integration', 'Go-To-Market Creative', 'Pitch Deck Architecture']
+                        ).map(tag => (
+                          <span key={tag} className="rf-prof-skill-chip" style={{ fontSize: '0.76rem', padding: '0.24rem 0.6rem' }}>
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                  {canEdit && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.4rem', marginTop: '0.75rem' }}>
                     <button
                       type="button"
-                      className="rf-prof-icon-circle"
-                      onClick={() =>
-                        saveExt({ ...ext, consultationsActive: !ext.consultationsActive })
-                      }
-                      aria-label="Toggle consultation status"
+                      onClick={() => setConsultPage(1)}
+                      disabled={consultPage === 1}
+                      aria-label="Previous consultation"
+                      style={{ background: 'none', border: 'none', color: consultPage === 1 ? 'var(--rf-muted)' : 'var(--rf-cream)', cursor: consultPage === 1 ? 'default' : 'pointer', padding: 4 }}
                     >
-                      <Pencil size={14} />
+                      <ChevronLeft size={16} />
                     </button>
-                  )}
-                </div>
-              </section>
+                    {[1, 2].map(p => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setConsultPage(p)}
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: '9999px',
+                          border: 'none',
+                          background: consultPage === p ? 'var(--rf-bg-elevated)' : 'transparent',
+                          color: 'var(--rf-cream)',
+                          fontWeight: consultPage === p ? 600 : 400,
+                          fontSize: '0.84rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setConsultPage(2)}
+                      disabled={consultPage === 2}
+                      aria-label="Next consultation"
+                      style={{ background: 'none', border: 'none', color: consultPage === 2 ? 'var(--rf-muted)' : 'var(--rf-cream)', cursor: consultPage === 2 ? 'default' : 'pointer', padding: 4 }}
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </section>
+              ) : (
+                <section className="rf-prof-sec">
+                  <div className="rf-prof-sec-head">
+                    <h2 className="rf-prof-sec-title">Consultations</h2>
+                  </div>
+                  <div className="rf-prof-consult-box">
+                    <div className="rf-prof-consult-left">
+                      <div className="rf-prof-consult-icon">
+                        <Video size={24} />
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '1rem' }}>
+                          Video &amp; Audio
+                          <span className="rf-prof-active-badge">
+                            {ext.consultationsActive ? 'Active' : 'Paused'}
+                          </span>
+                        </div>
+                        <p className="rf-prof-side-muted" style={{ margin: '0.25rem 0 0' }}>
+                          Clients can only see and book active consultations
+                        </p>
+                      </div>
+                    </div>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        className="rf-prof-icon-circle"
+                        onClick={() =>
+                          saveExt({ ...ext, consultationsActive: !ext.consultationsActive })
+                        }
+                        aria-label="Toggle consultation status"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                    )}
+                  </div>
+                </section>
+              )
             )}
 
             {/* Portfolio */}
@@ -954,7 +1213,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                 <div className="rf-prof-sec-head">
                   <h2 className="rf-prof-sec-title">Portfolio</h2>
                 </div>
-                {!talent && (
+                {!talent && !publicView && (
                   <div className="rf-prof-tabs">
                     <button
                       type="button"
@@ -988,7 +1247,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                           </button>
                         </div>
                       ))
-                    : (portfolioTab === 'PUBLISHED'
+                    : (portfolioTab === 'PUBLISHED' || publicView
                         ? [
                             {
                               title: 'Cross-Border Cargo & Escrow Platform',
@@ -1024,6 +1283,48 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                         </div>
                       ))}
                 </div>
+                {publicView && !talent && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.35rem', marginTop: '0.85rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => setPortfolioPage(p => Math.max(1, p - 1))}
+                      disabled={portfolioPage === 1}
+                      aria-label="Previous portfolio page"
+                      style={{ background: 'none', border: 'none', color: portfolioPage === 1 ? 'var(--rf-muted)' : 'var(--rf-cream)', cursor: portfolioPage === 1 ? 'default' : 'pointer', padding: 4 }}
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    {[1, 2, 3].map(p => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setPortfolioPage(p)}
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: '9999px',
+                          border: 'none',
+                          background: portfolioPage === p ? 'var(--rf-bg-elevated)' : 'transparent',
+                          color: 'var(--rf-cream)',
+                          fontWeight: portfolioPage === p ? 600 : 400,
+                          fontSize: '0.84rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setPortfolioPage(p => Math.min(3, p + 1))}
+                      disabled={portfolioPage === 3}
+                      aria-label="Next portfolio page"
+                      style={{ background: 'none', border: 'none', color: portfolioPage === 3 ? 'var(--rf-muted)' : 'var(--rf-cream)', cursor: portfolioPage === 3 ? 'default' : 'pointer', padding: 4 }}
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                )}
               </section>
             )}
 
@@ -1032,6 +1333,16 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
               <section className="rf-prof-sec">
                 <div className="rf-prof-sec-head">
                   <h2 className="rf-prof-sec-title">Work history</h2>
+                  <button
+                    type="button"
+                    className="rf-prof-icon-circle"
+                    onClick={() => setWorkSortNewest(v => !v)}
+                    title={workSortNewest ? 'Sorted: Newest first' : 'Sorted: Oldest first'}
+                    aria-label="Toggle work history sort order"
+                    style={{ border: '1px solid #108a00', color: '#108a00' }}
+                  >
+                    <ArrowUpDown size={14} />
+                  </button>
                 </div>
                 <div className="rf-prof-tabs">
                   <button
@@ -1049,11 +1360,14 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                     Completed ({completedWork.length})
                   </button>
                 </div>
-                {(workTab === 'IN_PROGRESS' ? activeWork : completedWork).slice(0, 3).map(proj => (
+                {(workSortNewest
+                  ? (workTab === 'IN_PROGRESS' ? activeWork : completedWork)
+                  : [...(workTab === 'IN_PROGRESS' ? activeWork : completedWork)].reverse()
+                ).slice(0, 3).map(proj => (
                   <div
                     key={proj.id}
                     style={{
-                      padding: '0.75rem 0',
+                      padding: '0.85rem 0',
                       borderBottom: '1px solid var(--rf-navy-border)'
                     }}
                   >
@@ -1066,8 +1380,20 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                       {proj.title}
                     </button>
                     <div className="rf-prof-side-muted" style={{ marginTop: '0.25rem' }}>
-                      {proj.client_name} • {proj.status.replace(/_/g, ' ')} •{' '}
-                      {formatLocalizedMoney(proj.project_amount, currentUser?.country)}
+                      {proj.client_name} • {proj.status.replace(/_/g, ' ')}
+                    </div>
+                    {publicView && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.5rem' }}>
+                        {(displaySkills.slice(0, 3)).map(sk => (
+                          <span key={sk} className="rf-prof-skill-chip" style={{ fontSize: '0.74rem', padding: '0.2rem 0.55rem' }}>
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="rf-prof-side-muted" style={{ marginTop: '0.45rem', display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
+                      <span>{formatLocalizedMoney(proj.project_amount, currentUser?.country)}</span>
+                      <span>Fixed price</span>
                     </div>
                   </div>
                 ))}
@@ -1101,20 +1427,26 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
               </div>
             </section>
 
-            {/* Service Catalog */}
+            {/* Service / Project Catalog */}
             {(!talent || myCatalogServices.length > 0) && (
               <section className="rf-prof-sec">
                 <div className="rf-prof-sec-head">
                   <h2 className="rf-prof-sec-title">
-                    {talent ? `Services offered (${myCatalogServices.length})` : 'Your service catalog'}
+                    {talent
+                      ? `Services offered (${myCatalogServices.length})`
+                      : publicView
+                        ? 'Project catalog'
+                        : 'Your service catalog'}
                   </h2>
                 </div>
                 <p className="rf-prof-side-sub">
                   {talent
                     ? `Direct fixed-scope deliverables protected by Refeir escrow (${talent.referral_percentage}% Scout reward).`
-                    : 'Packaged services help you highlight your strengths and attract direct bookings on Refeir.'}
+                    : publicView
+                      ? `Get started working with ${displayFirstName} quickly with these predefined projects.`
+                      : 'Packaged services help you highlight your strengths and attract direct bookings on Refeir.'}
                 </p>
-                {!talent && (
+                {!talent && !publicView && (
                   <div style={{ marginTop: '0.75rem' }}>
                     <button
                       type="button"
@@ -1183,7 +1515,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                               style={{ padding: '0.35rem 0.9rem', fontSize: '0.8rem' }}
                               onClick={() => onNavigate('/my-services')}
                             >
-                              View service
+                              {publicView ? 'View project' : 'View service'}
                             </button>
                           )}
                         </div>

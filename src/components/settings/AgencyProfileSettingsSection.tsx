@@ -193,7 +193,7 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
 
         <button
           type="button"
-          onClick={() => onNavigate('/profile')}
+          onClick={() => onNavigate('/profile?view=public')}
           style={{
             border: '1.5px solid #108a00',
             borderRadius: '9999px',
