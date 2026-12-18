@@ -4,6 +4,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { formatLocalizedMoney } from '../data/currencies';
 import { OrdersPage } from './OrdersPage';
+import '../styles/workspace-pages.css';
 import {
   ArrowUpRight,
   Building2,
@@ -50,6 +51,7 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
 
+  const [showCreateContractModal, setShowCreateContractModal] = useState(false);
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
@@ -139,6 +141,217 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
         defaultSortDir="asc"
         defaultFilters={activeTab === 'previous' ? ['ENDED'] : ['PENDING', 'ACTIVE']}
       />
+    );
+  }
+
+  if (activeTab === 'bring') {
+    return (
+      <div className="rf-dc-wrap">
+        <div className="rf-dc-card">
+          {/* Paper planes hero illustration */}
+          <svg width="116" height="86" viewBox="0 0 116 86" fill="none" aria-hidden="true">
+            <path d="M18 18 C18 14, 23 12, 27 14 C30 11, 37 12, 39 16 C43 16, 45 21, 41 23 L20 23 C16 23, 15 19, 18 18 Z" fill="#eef2f6" />
+            {/* Purple plane */}
+            <polygon points="34,28 106,12 58,48" fill="#a78bfa" />
+            <polygon points="58,48 106,12 66,54" fill="#7c3aed" />
+            <polygon points="58,48 66,54 57,62" fill="#5b21b6" />
+            {/* Blue plane */}
+            <polygon points="8,42 36,36 18,52" fill="#3b82f6" />
+            <polygon points="18,52 36,36 22,56" fill="#1d4ed8" />
+            {/* Green plane */}
+            <polygon points="48,58 92,48 60,74" fill="#84cc16" />
+            <polygon points="60,74 92,48 68,80" fill="#108a00" />
+          </svg>
+
+          <h1 className="rf-dc-hero-title">Direct Contracts</h1>
+          <p className="rf-dc-hero-sub">
+            Securely create contracts and quickly collect payment for non-Refeir projects.
+          </p>
+
+          <button
+            type="button"
+            className="rf-dc-cta"
+            onClick={() => setShowCreateContractModal(true)}
+          >
+            Create a contract
+          </button>
+
+          <h2 className="rf-dc-section-title">How it works</h2>
+
+          <div className="rf-dc-steps">
+            <div className="rf-dc-step">
+              <span className="rf-dc-step-num">
+                1<span className="rf-dc-step-dot" style={{ background: '#ef4444' }} />
+              </span>
+              <p className="rf-dc-step-text">
+                Create and send a contract to your non-Refeir client.
+              </p>
+            </div>
+            <div className="rf-dc-step">
+              <span className="rf-dc-step-num">
+                2<span className="rf-dc-step-dot" style={{ background: '#eab308' }} />
+              </span>
+              <p className="rf-dc-step-text">
+                Your client creates an account to accept the contract and then{' '}
+                <button
+                  type="button"
+                  className="rf-dc-step-link"
+                  onClick={() => setShowCreateContractModal(true)}
+                >
+                  funds the project.
+                </button>
+              </p>
+            </div>
+            <div className="rf-dc-step">
+              <span className="rf-dc-step-num">
+                3<span className="rf-dc-step-dot" style={{ background: '#22c55e' }} />
+              </span>
+              <p className="rf-dc-step-text">
+                You&apos;ll get paid when you complete the work.
+              </p>
+            </div>
+          </div>
+
+          <h2 className="rf-dc-section-title" style={{ marginTop: '3.25rem' }}>
+            Why use Direct Contracts?
+          </h2>
+
+          <div className="rf-dc-why-grid">
+            <div className="rf-dc-why-item">
+              <svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+                <rect x="34" y="10" width="44" height="26" rx="4" transform="rotate(38 34 10)" fill="#16a34a" />
+                <rect x="38" y="15" width="34" height="16" rx="2" transform="rotate(38 38 15)" stroke="#86efac" strokeWidth="1.5" fill="none" />
+                <circle cx="52" cy="30" r="5" fill="#15803d" />
+                <path d="M22 52 C20 44, 28 36, 36 38 L44 42 C48 44, 48 50, 44 54 L34 60 C28 63, 23 58, 22 52 Z" fill="#5c3a21" />
+              </svg>
+              <p className="rf-dc-why-label">One small freelancer fee</p>
+            </div>
+
+            <div className="rf-dc-why-item">
+              <svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+                <rect x="18" y="34" width="36" height="28" rx="4" fill="#92400e" />
+                <rect x="20" y="32" width="32" height="6" rx="2" fill="#b45309" />
+                <rect x="44" y="45" width="12" height="7" rx="2" fill="#f59e0b" />
+                <rect x="38" y="8" width="22" height="36" rx="4" fill="#e2e8f0" />
+                <rect x="41" y="12" width="16" height="26" rx="2" fill="#065f46" />
+                <text x="45" y="29" fill="#4ade80" fontSize="11" fontWeight="700">$</text>
+                <path d="M56 20 C64 20, 68 26, 66 34 C64 40, 56 40, 52 36 L52 24 Z" fill="#d97706" />
+              </svg>
+              <p className="rf-dc-why-label">Get paid securely</p>
+            </div>
+
+            <div className="rf-dc-why-item">
+              <svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+                <rect x="14" y="10" width="34" height="46" rx="3" transform="rotate(-8 14 10)" fill="#f1f5f9" />
+                <line x1="21" y1="22" x2="40" y2="19" stroke="#ec4899" strokeWidth="1.5" strokeLinecap="round" />
+                <line x1="22" y1="28" x2="41" y2="25" stroke="#ec4899" strokeWidth="1.5" strokeLinecap="round" />
+                <line x1="23" y1="34" x2="42" y2="31" stroke="#ec4899" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M24 44 C27 40, 30 46, 35 43" stroke="#ec4899" strokeWidth="1.5" fill="none" />
+                <circle cx="58" cy="24" r="6" fill="#a16207" />
+                <path d="M46 48 C46 36, 70 36, 70 48 L70 54 L46 54 Z" fill="#16a34a" />
+                <rect x="34" y="44" width="22" height="14" rx="2" fill="#cbd5e1" />
+              </svg>
+              <p className="rf-dc-why-label">Client feedback counts toward your Job Success Score</p>
+            </div>
+
+            <div className="rf-dc-why-item">
+              <svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+                <path d="M22 36 C22 20, 66 20, 66 36" stroke="#16a34a" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+                <circle cx="44" cy="36" r="16" fill="#ffe4e6" />
+                <path d="M35 36 C35 42, 53 42, 53 36" fill="#f43f5e" />
+                <rect x="17" y="30" width="7" height="16" rx="3.5" fill="#1e293b" />
+                <rect x="64" y="30" width="7" height="16" rx="3.5" fill="#1e293b" />
+                <path d="M64 42 C64 54, 52 56, 44 56" stroke="#4ade80" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                <rect x="38" y="54" width="8" height="4" rx="2" fill="#16a34a" />
+              </svg>
+              <p className="rf-dc-why-label">Dispute assistance</p>
+            </div>
+          </div>
+
+          <div className="rf-dc-footer-cta">
+            <h2 className="rf-dc-footer-title">Try Direct Contracts</h2>
+            <button
+              type="button"
+              className="rf-dc-cta"
+              onClick={() => setShowCreateContractModal(true)}
+            >
+              Create a contract
+            </button>
+          </div>
+        </div>
+
+        {showCreateContractModal && (
+          <div className="rf-ws-modal-backdrop" onClick={() => setShowCreateContractModal(false)}>
+            <form
+              className="rf-ws-modal"
+              onClick={e => e.stopPropagation()}
+              onSubmit={e => {
+                handleSendClientInvite(e);
+                setShowCreateContractModal(false);
+              }}
+            >
+              <div className="rf-ws-card-top">
+                <h2 className="rf-ws-card-title">Create a Direct Contract</h2>
+                <button
+                  type="button"
+                  className="rf-ws-btn"
+                  onClick={() => setShowCreateContractModal(false)}
+                >
+                  Close
+                </button>
+              </div>
+              <div className="rf-ws-field">
+                <label htmlFor="dc-client-name">Client name</label>
+                <input
+                  id="dc-client-name"
+                  type="text"
+                  className="rf-input"
+                  value={clientName}
+                  onChange={e => setClientName(e.target.value)}
+                  placeholder="e.g. Sarah Jenkins (Acme Studio)"
+                  required
+                />
+              </div>
+              <div className="rf-ws-field">
+                <label htmlFor="dc-client-email">Client email</label>
+                <input
+                  id="dc-client-email"
+                  type="email"
+                  className="rf-input"
+                  value={clientEmail}
+                  onChange={e => setClientEmail(e.target.value)}
+                  placeholder="client@company.com"
+                  required
+                />
+              </div>
+              <div className="rf-ws-field">
+                <label htmlFor="dc-project-title">Contract title</label>
+                <input
+                  id="dc-project-title"
+                  type="text"
+                  className="rf-input"
+                  value={projectTitle}
+                  onChange={e => setProjectTitle(e.target.value)}
+                  placeholder="e.g. Q1 Product Design Retainer"
+                  required
+                />
+              </div>
+              <div className="rf-ws-card-actions" style={{ justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="rf-ws-btn"
+                  onClick={() => setShowCreateContractModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="rf-ws-btn is-primary">
+                  Send contract
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
     );
   }
 

@@ -914,4 +914,183 @@
   }
 }
 
+/* ==============================================================================
+   DIRECT CONTRACTS VIEW (Bring clients to Refeir)
+   ============================================================================== */
+.rf-dc-wrap {
+  max-width: 960px;
+  margin: 1.5rem auto 3.5rem;
+  padding: 0 0.75rem;
+}
+
+.rf-dc-card {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-navy-border);
+  border-radius: 16px;
+  padding: 3.25rem 2.75rem 3.75rem;
+  text-align: center;
+}
+
+.rf-dc-hero-title {
+  margin: 1rem 0 0.65rem;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.7rem, 1.35rem + 1.3vw, 2.25rem);
+  font-weight: 500;
+  color: #13544e;
+  letter-spacing: -0.015em;
+}
+
+[data-theme='dark'] .rf-dc-hero-title {
+  color: #6ee7b7;
+}
+
+.rf-dc-hero-sub {
+  margin: 0 auto 1.65rem;
+  font-size: 0.96rem;
+  color: var(--rf-cream);
+  max-width: 52ch;
+  line-height: 1.5;
+}
+
+.rf-dc-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: #108a00;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.7rem 1.85rem;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.rf-dc-cta:hover {
+  background: #0d7200;
+}
+
+.rf-dc-section-title {
+  margin: 2.75rem 0 2rem;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.9rem);
+  font-weight: 500;
+  color: var(--rf-cream);
+  letter-spacing: -0.01em;
+}
+
+.rf-dc-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 2.25rem;
+  text-align: left;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.rf-dc-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.rf-dc-step-num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: #13544e;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .rf-dc-step-num {
+  color: #6ee7b7;
+}
+
+.rf-dc-step-dot {
+  width: 5px;
+  height: 5px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.rf-dc-step-text {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--rf-cream);
+}
+
+.rf-dc-step-link {
+  color: #108a00;
+  text-decoration: underline;
+  font-weight: 500;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rf-dc-why-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.75rem 2.5rem;
+  max-width: 740px;
+  margin: 2.25rem auto 0;
+}
+
+.rf-dc-why-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.rf-dc-why-label {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+  line-height: 1.35;
+  max-width: 24ch;
+}
+
+.rf-dc-footer-cta {
+  margin-top: 3.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--rf-navy-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.rf-dc-footer-title {
+  margin: 0;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.9rem);
+  font-weight: 500;
+  color: var(--rf-cream);
+}
+
+@media (max-width: 640px) {
+  .rf-dc-card {
+    padding: 2rem 1.15rem 2.5rem;
+  }
+
+  .rf-dc-steps,
+  .rf-dc-why-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+
 
