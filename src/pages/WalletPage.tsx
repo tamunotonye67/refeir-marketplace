@@ -7,6 +7,7 @@ import { AddPayoutMethodModal } from '../components/wallet/AddPayoutMethodModal'
 import { StatementOfAccountModal } from '../components/wallet/StatementOfAccountModal';
 import { TaxComplianceModal } from '../components/wallet/TaxComplianceModal';
 import { BachsConnectCard } from '../components/wallet/BachsConnectCard';
+import { AgencyTransactionsView } from '../components/wallet/AgencyTransactionsView';
 import { evaluateWithdrawalCompliance } from '../services/complianceEngine';
 import { formatMoney } from '../data/currencies';
 import { Transaction, TransactionType } from '../types';
@@ -120,6 +121,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
     payoutsActive: false
   });
   const isClient = currentUser?.active_role === 'CLIENT';
+  const isAgency = currentUser?.active_role === 'AGENCY';
   const [clientView, setClientView] = useState<'weekly-summary' | 'transactions' | 'budgets' | 'activities' | 'custom-export' | 'overview'>(() => {
     const query = currentPath?.includes('?')
       ? currentPath.slice(currentPath.indexOf('?'))
@@ -133,6 +135,9 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       if (tab === 'activities') return 'activities';
       if (tab === 'custom-export') return 'custom-export';
       if (!tab || tab === 'weekly-summary' || tab === 'reports') return 'weekly-summary';
+    }
+    if (currentUser?.active_role === 'AGENCY' && tab === 'transactions') {
+      return 'transactions';
     }
     return 'overview';
   });
@@ -238,7 +243,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       setClientView('custom-export');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (tab === 'transactions') {
-      if (isClient) {
+      if (isClient || isAgency) {
         setClientView('transactions');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -265,7 +270,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       setClientView('overview');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [currentPath, isClient]);
+  }, [currentPath, isClient, isAgency]);
 
   const countryCode =
     userCountry === 'Ghana'
@@ -915,6 +920,17 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
             );
           })()}
         </div>
+      ) : isAgency && clientView === 'transactions' ? (
+        <AgencyTransactionsView
+          transactions={transactions}
+          pendingBalanceMinor={activeBalance.pending_minor}
+          availableBalanceMinor={activeBalance.available_minor}
+          currencyCode={activeBalance.currency}
+          onAddWithdrawalMethod={() => setShowAddPayoutModal(true)}
+          onOpenWithdraw={() => handleOpenWithdraw(activeBalance.currency, activeBalance.available_minor)}
+          onOpenStatement={() => setShowStatementModal(true)}
+          onNavigate={onNavigate}
+        />
       ) : isClient && clientView === 'transactions' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>

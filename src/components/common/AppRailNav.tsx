@@ -297,14 +297,22 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
             { label: 'Commission reports', path: '/wallet?tab=reports' },
             { label: 'Taxes', path: '/wallet?tab=taxes' }
           ]
-        : [
-            { label: 'Overview', path: '/wallet?tab=overview' },
-            { label: 'Transactions', path: '/wallet?tab=transactions' },
-            { label: 'Withdraw earnings', path: '/wallet?tab=withdraw' },
-            { label: 'Billings and earnings', path: '/wallet?tab=billing' },
-            { label: 'My reports', path: '/wallet?tab=reports' },
-            { label: 'Taxes', path: '/wallet?tab=taxes' }
-          ];
+        : activeRole === 'AGENCY'
+          ? [
+              { label: 'Transactions', path: '/wallet?tab=transactions' },
+              { label: 'Withdraw earnings', path: '/wallet?tab=withdraw' },
+              { label: 'Billings and earnings', path: '/wallet?tab=billing' },
+              { label: 'My reports', path: '/wallet?tab=reports' },
+              { label: 'Taxes', path: '/wallet?tab=taxes' }
+            ]
+          : [
+              { label: 'Overview', path: '/wallet?tab=overview' },
+              { label: 'Transactions', path: '/wallet?tab=transactions' },
+              { label: 'Withdraw earnings', path: '/wallet?tab=withdraw' },
+              { label: 'Billings and earnings', path: '/wallet?tab=billing' },
+              { label: 'My reports', path: '/wallet?tab=reports' },
+              { label: 'Taxes', path: '/wallet?tab=taxes' }
+            ];
 
   const prospectsMatch = [
     '/post-job',
