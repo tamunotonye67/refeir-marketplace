@@ -4073,36 +4073,84 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 >
                   <div
                     style={{
-                      padding: '1.5rem 1.75rem',
+                      padding: '1.5rem 1.75rem 1.35rem',
+                      borderBottom: '1px solid var(--rf-navy-border)',
                       display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '1rem',
+                      flexDirection: 'column',
+                      gap: '0.75rem',
                     }}
                   >
-                    <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                      Two-step verification
-                    </h3>
-                    <button
-                      type="button"
-                      aria-label="Two-step verification settings"
-                      onClick={() => showToast('Two-step Verification', 'Manage your preferred 2FA methods below.', 'INFO')}
+                    <div
                       style={{
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '50%',
-                        border: '1.5px solid #108a00',
-                        background: 'transparent',
-                        color: '#108a00',
-                        display: 'inline-flex',
+                        display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        flexShrink: 0,
+                        justifyContent: 'space-between',
+                        gap: '1rem',
                       }}
                     >
-                      <Settings size={16} />
-                    </button>
+                      <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Two-step verification
+                      </h3>
+                      <button
+                        type="button"
+                        aria-label="Two-step verification settings"
+                        onClick={() => showToast('Two-step Verification', 'Manage your preferred 2FA methods below.', 'INFO')}
+                        style={{
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '50%',
+                          border: '1.5px solid #108a00',
+                          background: 'transparent',
+                          color: '#108a00',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Settings size={16} />
+                      </button>
+                    </div>
+
+                    {(() => {
+                      const isTwoStepEnabled =
+                        twoStepPrefs.mobileApp ||
+                        twoStepPrefs.sms ||
+                        twoStepPrefs.authenticator ||
+                        twoStepPrefs.emailPasscode;
+                      return (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.65rem' }}>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              padding: '0.24rem 0.65rem',
+                              borderRadius: '6px',
+                              fontSize: '0.78rem',
+                              fontWeight: 600,
+                              background: isTwoStepEnabled ? 'rgba(16, 185, 129, 0.14)' : 'var(--rf-bg-surface)',
+                              color: isTwoStepEnabled ? '#10B981' : 'var(--rf-slate-400)',
+                              border: isTwoStepEnabled
+                                ? '1px solid rgba(16, 185, 129, 0.3)'
+                                : '1px solid var(--rf-navy-border)',
+                            }}
+                          >
+                            {isTwoStepEnabled ? 'Enabled' : 'Not enabled'}
+                          </span>
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: '0.88rem',
+                              color: 'var(--rf-slate-400)',
+                              lineHeight: 1.55,
+                            }}
+                          >
+                            Two-factor authentication adds an extra layer of security to your account by requiring a code from an authenticator app when performing a sensitive action (e.g. withdrawing funds).
+                          </p>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Mobile app notifications */}
