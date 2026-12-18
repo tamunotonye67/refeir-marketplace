@@ -8,7 +8,10 @@ import '../styles/workspace-pages.css';
 import {
   Briefcase,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   CircleX,
   Clock,
   ExternalLink,
@@ -69,12 +72,29 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
 
   const [tab, setTab] = useState<OrdersTab>(() => resolveTab(currentPath));
   const [search, setSearch] = useState('');
-  const [contractFilters, setContractFilters] = useState<Array<'ACTIVE' | 'PENDING' | 'COMPLETED' | 'ENDED'>>([
+  const [contractFilters, setContractFilters] = useState<Array<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED'>>([
     'ACTIVE',
     'PENDING'
   ]);
-  const [showFiltersPopover, setShowFiltersPopover] = useState(false);
-  const [sortBy, setSortBy] = useState<'start_date' | 'title' | 'amount'>('start_date');
+  const [draftContractType, setDraftContractType] = useState<'ALL' | 'HOURLY' | 'FIXED'>('ALL');
+  const [appliedContractType, setAppliedContractType] = useState<'ALL' | 'HOURLY' | 'FIXED'>('ALL');
+  const [draftContractStatuses, setDraftContractStatuses] = useState<Array<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED'>>([
+    'PENDING',
+    'ACTIVE'
+  ]);
+  const [draftMilestoneStatuses, setDraftMilestoneStatuses] = useState<Array<'ALL' | 'ACTIVE' | 'AWAITING_FUNDING' | 'PAYMENT_REQUESTED'>>(['ALL']);
+  const [draftRefundStatuses, setDraftRefundStatuses] = useState<Array<'ANY' | 'REQUESTED' | 'APPROVED' | 'NOT_APPROVED'>>(['ANY']);
+  const [draftStartDateRange, setDraftStartDateRange] = useState<string>('ALL');
+  const [appliedStartDateRange, setAppliedStartDateRange] = useState<string>('ALL');
+  const [draftEndDateRange, setDraftEndDateRange] = useState<string>('ALL');
+  const [appliedEndDateRange, setAppliedEndDateRange] = useState<string>('ALL');
+  const [customStartFrom, setCustomStartFrom] = useState('');
+  const [customStartTo, setCustomStartTo] = useState('');
+  const [customEndFrom, setCustomEndFrom] = useState('');
+  const [customEndTo, setCustomEndTo] = useState('');
+  const [showFiltersPanel, setShowFiltersPanel] = useState(false);
+  const [openAcMenu, setOpenAcMenu] = useState<'sortBy' | 'sortDir' | 'startDate' | 'endDate' | null>(null);
+  const [sortBy, setSortBy] = useState<'start_date' | 'end_date' | 'client_name' | 'title' | 'talent_name'>('start_date');
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
 
   useEffect(() => {
@@ -225,28 +245,95 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
     showToast('Direct order created', 'Protected by Refeir USD Escrow with a 5% platform fee.', 'SUCCESS');
   };
 
-  const CONTRACT_FILTER_LABELS: Record<'ACTIVE' | 'PENDING' | 'COMPLETED' | 'ENDED', string> = {
+  const CONTRACT_FILTER_LABELS: Record<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED', string> = {
     ACTIVE: 'Active contracts',
     PENDING: 'Pending',
-    COMPLETED: 'Completed',
-    ENDED: 'Ended'
+    ENDED: 'Ended',
+    PAUSED: 'Paused'
   };
+
+  const SORT_BY_OPTIONS: Array<{ value: 'start_date' | 'end_date' | 'client_name' | 'title' | 'talent_name'; label: string }> = [
+    { value: 'start_date', label: 'Start date' },
+    { value: 'end_date', label: 'End date' },
+    { value: 'client_name', label: 'Client name' },
+    { value: 'title', label: 'Contract name' },
+    { value: 'talent_name', label: 'Agency talent name' }
+  ];
+
+  const DATE_RANGE_PRESETS = useMemo(() => {
+    const now = new Date();
+    const fmt = (d: Date) =>
+      d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay());
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+    const lastWeekStart = new Date(startOfWeek);
+    lastWeekStart.setDate(startOfWeek.getDate() - 7);
+    const lastWeekEnd = new Date(startOfWeek);
+    lastWeekEnd.setDate(startOfWeek.getDate() - 1);
+
+    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const thisMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+    const last30Start = new Date(now);
+    last30Start.setDate(now.getDate() - 30);
+
+    return [
+      { id: 'CURRENT_WEEK', label: 'Current week', sub: `${fmt(startOfWeek)} - ${fmt(endOfWeek)}`, from: startOfWeek, to: endOfWeek },
+      { id: 'LAST_WEEK', label: 'Last week', sub: `${fmt(lastWeekStart)} - ${fmt(lastWeekEnd)}`, from: lastWeekStart, to: lastWeekEnd },
+      { id: 'THIS_MONTH', label: 'This month', sub: `${fmt(thisMonthStart)} - ${fmt(thisMonthEnd)}`, from: thisMonthStart, to: thisMonthEnd },
+      { id: 'LAST_MONTH', label: 'Last month', sub: `${fmt(lastMonthStart)} - ${fmt(lastMonthEnd)}`, from: lastMonthStart, to: lastMonthEnd },
+      { id: 'LAST_30', label: 'Last 30 days', sub: `${fmt(last30Start)} - ${fmt(now)}`, from: last30Start, to: now },
+      { id: 'CUSTOM', label: 'Custom date range', sub: '', from: null, to: null }
+    ];
+  }, []);
 
   const agencyFilteredContracts = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = projectsList.filter(p => {
       if (contractFilters.length > 0) {
         const s = (p.status || '').toUpperCase();
-        const isCompleted = s === 'COMPLETED' || s === 'SETTLED';
-        const isEnded = s === 'CANCELLED' || s === 'DISPUTED';
+        const isEnded = s === 'COMPLETED' || s === 'SETTLED' || s === 'CANCELLED' || s === 'DISPUTED';
+        const isPaused = s === 'PAUSED' || s === 'ON_HOLD';
         const isPending = s === 'PENDING' || s === 'PENDING_ACCEPTANCE' || s === 'DRAFT';
-        const isActive = !isCompleted && !isEnded && !isPending;
+        const isActive = !isEnded && !isPaused && !isPending;
         const matchesFilter =
           (contractFilters.includes('ACTIVE') && isActive) ||
           (contractFilters.includes('PENDING') && isPending) ||
-          (contractFilters.includes('COMPLETED') && isCompleted) ||
-          (contractFilters.includes('ENDED') && isEnded);
+          (contractFilters.includes('ENDED') && isEnded) ||
+          (contractFilters.includes('PAUSED') && isPaused);
         if (!matchesFilter) return false;
+      }
+      if (appliedContractType === 'HOURLY' && p.origin !== 'DIRECT_HIRE') {
+        // Keep hourly filter functional when hourly contracts exist
+        if (!p.title.toLowerCase().includes('hourly')) return false;
+      }
+      if (appliedStartDateRange !== 'ALL' && p.created_at) {
+        const created = new Date(p.created_at).getTime();
+        if (appliedStartDateRange === 'CUSTOM') {
+          if (customStartFrom && created < new Date(customStartFrom).getTime()) return false;
+          if (customStartTo && created > new Date(customStartTo).getTime() + 86400000) return false;
+        } else {
+          const preset = DATE_RANGE_PRESETS.find(d => d.id === appliedStartDateRange);
+          if (preset?.from && created < preset.from.getTime()) return false;
+          if (preset?.to && created > preset.to.getTime() + 86400000) return false;
+        }
+      }
+      if (appliedEndDateRange !== 'ALL' && p.completed_at) {
+        const ended = new Date(p.completed_at).getTime();
+        if (appliedEndDateRange === 'CUSTOM') {
+          if (customEndFrom && ended < new Date(customEndFrom).getTime()) return false;
+          if (customEndTo && ended > new Date(customEndTo).getTime() + 86400000) return false;
+        } else {
+          const preset = DATE_RANGE_PRESETS.find(d => d.id === appliedEndDateRange);
+          if (preset?.from && ended < preset.from.getTime()) return false;
+          if (preset?.to && ended > preset.to.getTime() + 86400000) return false;
+        }
       }
       if (!q) return true;
       return (
@@ -259,20 +346,99 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
       let cmp = 0;
       if (sortBy === 'title') {
         cmp = a.title.localeCompare(b.title);
-      } else if (sortBy === 'amount') {
-        cmp = (a.project_amount?.amount_minor || 0) - (b.project_amount?.amount_minor || 0);
+      } else if (sortBy === 'client_name') {
+        cmp = a.client_name.localeCompare(b.client_name);
+      } else if (sortBy === 'talent_name') {
+        cmp = a.talent_name.localeCompare(b.talent_name);
+      } else if (sortBy === 'end_date') {
+        cmp = new Date(a.completed_at || a.created_at || 0).getTime() - new Date(b.completed_at || b.created_at || 0).getTime();
       } else {
         cmp = new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
       }
       return sortDir === 'asc' ? cmp : -cmp;
     });
-  }, [projectsList, contractFilters, search, sortBy, sortDir]);
+  }, [
+    projectsList,
+    contractFilters,
+    appliedContractType,
+    appliedStartDateRange,
+    appliedEndDateRange,
+    customStartFrom,
+    customStartTo,
+    customEndFrom,
+    customEndTo,
+    DATE_RANGE_PRESETS,
+    search,
+    sortBy,
+    sortDir
+  ]);
 
-  const toggleContractFilter = (key: 'ACTIVE' | 'PENDING' | 'COMPLETED' | 'ENDED') => {
+  const toggleContractFilter = (key: 'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED') => {
     setContractFilters(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
+    setDraftContractStatuses(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
+  };
+
+  const toggleDraftStatus = (key: 'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED') => {
+    setDraftContractStatuses(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
+  };
+
+  const toggleDraftMilestone = (key: 'ALL' | 'ACTIVE' | 'AWAITING_FUNDING' | 'PAYMENT_REQUESTED') => {
+    if (key === 'ALL') {
+      setDraftMilestoneStatuses(['ALL']);
+      return;
+    }
+    setDraftMilestoneStatuses(prev => {
+      const withoutAll = prev.filter(k => k !== 'ALL');
+      const next = withoutAll.includes(key) ? withoutAll.filter(k => k !== key) : [...withoutAll, key];
+      return next.length === 0 ? ['ALL'] : next;
+    });
+  };
+
+  const toggleDraftRefund = (key: 'ANY' | 'REQUESTED' | 'APPROVED' | 'NOT_APPROVED') => {
+    if (key === 'ANY') {
+      setDraftRefundStatuses(['ANY']);
+      return;
+    }
+    setDraftRefundStatuses(prev => {
+      const withoutAny = prev.filter(k => k !== 'ANY');
+      const next = withoutAny.includes(key) ? withoutAny.filter(k => k !== key) : [...withoutAny, key];
+      return next.length === 0 ? ['ANY'] : next;
+    });
+  };
+
+  const clearAllContractFilters = () => {
+    setContractFilters([]);
+    setDraftContractStatuses([]);
+    setDraftContractType('ALL');
+    setAppliedContractType('ALL');
+    setDraftMilestoneStatuses(['ALL']);
+    setDraftRefundStatuses(['ANY']);
+    setDraftStartDateRange('ALL');
+    setAppliedStartDateRange('ALL');
+    setDraftEndDateRange('ALL');
+    setAppliedEndDateRange('ALL');
+    setCustomStartFrom('');
+    setCustomStartTo('');
+    setCustomEndFrom('');
+    setCustomEndTo('');
+    setSearch('');
+  };
+
+  const applyDraftContractFilters = () => {
+    setContractFilters(draftContractStatuses);
+    setAppliedContractType(draftContractType);
+    setAppliedStartDateRange(draftStartDateRange);
+    setAppliedEndDateRange(draftEndDateRange);
+    setOpenAcMenu(null);
+  };
+
+  const getDateRangeDisplay = (val: string, allLabel: string) => {
+    if (val === 'ALL') return allLabel;
+    return DATE_RANGE_PRESETS.find(d => d.id === val)?.label || allLabel;
   };
 
   if (isAgency && tab === 'all') {
+    const sortByLabel = SORT_BY_OPTIONS.find(o => o.value === sortBy)?.label || 'Start date';
     return (
       <div className="rf-ws">
         <h1 className="rf-ac-title">All contracts</h1>
@@ -291,60 +457,300 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
               />
             </div>
 
-            <div className="rf-ac-filters-wrap">
-              <button
-                type="button"
-                className="rf-ac-filters-btn"
-                onClick={() => setShowFiltersPopover(v => !v)}
-                aria-expanded={showFiltersPopover}
-              >
-                <SlidersHorizontal size={15} />
-                <span>Filters</span>
-              </button>
-
-              {showFiltersPopover && (
-                <div className="rf-ac-filters-popover" role="menu">
-                  {(['ACTIVE', 'PENDING', 'COMPLETED', 'ENDED'] as const).map(key => (
-                    <label key={key} className="rf-ac-filter-option">
-                      <input
-                        type="checkbox"
-                        checked={contractFilters.includes(key)}
-                        onChange={() => toggleContractFilter(key)}
-                      />
-                      <span>{CONTRACT_FILTER_LABELS[key]}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
+            <button
+              type="button"
+              className="rf-ac-filters-btn"
+              onClick={() => {
+                setShowFiltersPanel(v => !v);
+                setOpenAcMenu(null);
+              }}
+              aria-expanded={showFiltersPanel}
+            >
+              <SlidersHorizontal size={15} />
+              <span>Filters</span>
+            </button>
           </div>
 
           <div className="rf-ac-right">
             <span className="rf-ac-sort-lbl">Sort by</span>
-            <select
-              className="rf-ac-select"
-              value={sortBy}
-              onChange={e => setSortBy(e.target.value as 'start_date' | 'title' | 'amount')}
-              aria-label="Sort contracts by"
-            >
-              <option value="start_date">Start date</option>
-              <option value="title">Contract name</option>
-              <option value="amount">Amount</option>
-            </select>
-            <select
-              className="rf-ac-select"
-              value={sortDir}
-              onChange={e => setSortDir(e.target.value as 'desc' | 'asc')}
-              aria-label="Sort direction"
-            >
-              <option value="desc">Descending</option>
-              <option value="asc">Ascending</option>
-            </select>
+            <div className="rf-ac-dd-wrap">
+              <button
+                type="button"
+                className={`rf-ac-dd-btn ${openAcMenu === 'sortBy' ? 'is-open' : ''}`}
+                onClick={() => setOpenAcMenu(m => (m === 'sortBy' ? null : 'sortBy'))}
+                aria-expanded={openAcMenu === 'sortBy'}
+              >
+                <span>{sortByLabel}</span>
+                {openAcMenu === 'sortBy' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openAcMenu === 'sortBy' && (
+                <div className="rf-ac-dd-menu" role="menu">
+                  {SORT_BY_OPTIONS.map(opt => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className="rf-ac-dd-item"
+                      onClick={() => {
+                        setSortBy(opt.value);
+                        setOpenAcMenu(null);
+                      }}
+                    >
+                      <span className="rf-ac-dd-check">
+                        {sortBy === opt.value && <Check size={14} />}
+                      </span>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rf-ac-dd-wrap">
+              <button
+                type="button"
+                className={`rf-ac-dd-btn ${openAcMenu === 'sortDir' ? 'is-open' : ''}`}
+                onClick={() => setOpenAcMenu(m => (m === 'sortDir' ? null : 'sortDir'))}
+                aria-expanded={openAcMenu === 'sortDir'}
+              >
+                <span>{sortDir === 'desc' ? 'Descending' : 'Ascending'}</span>
+                {openAcMenu === 'sortDir' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+              {openAcMenu === 'sortDir' && (
+                <div className="rf-ac-dd-menu is-right" role="menu">
+                  <button
+                    type="button"
+                    className="rf-ac-dd-item"
+                    onClick={() => {
+                      setSortDir('asc');
+                      setOpenAcMenu(null);
+                    }}
+                  >
+                    <span className="rf-ac-dd-check">{sortDir === 'asc' && <Check size={14} />}</span>
+                    <span>Ascending</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="rf-ac-dd-item"
+                    onClick={() => {
+                      setSortDir('desc');
+                      setOpenAcMenu(null);
+                    }}
+                  >
+                    <span className="rf-ac-dd-check">{sortDir === 'desc' && <Check size={14} />}</span>
+                    <span>Descending</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
             <span className="rf-ac-total">{agencyFilteredContracts.length} total</span>
           </div>
         </div>
 
-        {(contractFilters.length > 0 || search.trim() !== '') && (
+        {showFiltersPanel && (
+          <div className="rf-ac-filter-panel">
+            <div className="rf-ac-filter-grid">
+              <div className="rf-ac-filter-col">
+                <h3 className="rf-ac-filter-heading">Contract type</h3>
+                {([
+                  { value: 'ALL', label: 'All' },
+                  { value: 'HOURLY', label: 'Hourly' },
+                  { value: 'FIXED', label: 'Fixed-Price' }
+                ] as const).map(opt => (
+                  <label key={opt.value} className="rf-ac-choice">
+                    <input
+                      type="radio"
+                      name="rf-ac-contract-type"
+                      checked={draftContractType === opt.value}
+                      onChange={() => setDraftContractType(opt.value)}
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="rf-ac-filter-col">
+                <h3 className="rf-ac-filter-heading">Contract status</h3>
+                <label className="rf-ac-choice">
+                  <input
+                    type="checkbox"
+                    checked={draftContractStatuses.length === 4}
+                    onChange={e =>
+                      setDraftContractStatuses(
+                        e.target.checked ? ['PENDING', 'ACTIVE', 'ENDED', 'PAUSED'] : []
+                      )
+                    }
+                  />
+                  <span>All</span>
+                </label>
+                {([
+                  { key: 'PENDING', label: 'Pending' },
+                  { key: 'ACTIVE', label: 'Active' },
+                  { key: 'ENDED', label: 'Ended' },
+                  { key: 'PAUSED', label: 'Paused' }
+                ] as const).map(opt => (
+                  <label key={opt.key} className="rf-ac-choice">
+                    <input
+                      type="checkbox"
+                      checked={draftContractStatuses.includes(opt.key)}
+                      onChange={() => toggleDraftStatus(opt.key)}
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="rf-ac-filter-col">
+                <h3 className="rf-ac-filter-heading">Milestone status</h3>
+                {([
+                  { key: 'ALL', label: 'All' },
+                  { key: 'ACTIVE', label: 'Active' },
+                  { key: 'AWAITING_FUNDING', label: 'Awaiting funding' },
+                  { key: 'PAYMENT_REQUESTED', label: 'Payment requested' }
+                ] as const).map(opt => (
+                  <label key={opt.key} className="rf-ac-choice">
+                    <input
+                      type="checkbox"
+                      checked={draftMilestoneStatuses.includes(opt.key)}
+                      onChange={() => toggleDraftMilestone(opt.key)}
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="rf-ac-filter-col">
+                <h3 className="rf-ac-filter-heading">Refund status</h3>
+                <p className="rf-ac-filter-sub">From project funds</p>
+                {([
+                  { key: 'ANY', label: 'Any' },
+                  { key: 'REQUESTED', label: 'Requested' },
+                  { key: 'APPROVED', label: 'Approved' },
+                  { key: 'NOT_APPROVED', label: 'Not approved' }
+                ] as const).map(opt => (
+                  <label key={opt.key} className="rf-ac-choice">
+                    <input
+                      type="checkbox"
+                      checked={draftRefundStatuses.includes(opt.key)}
+                      onChange={() => toggleDraftRefund(opt.key)}
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="rf-ac-filter-col">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  <h3 className="rf-ac-filter-heading">Contract start dates</h3>
+                  <div className="rf-ac-dd-wrap">
+                    <button
+                      type="button"
+                      className={`rf-ac-date-btn ${draftStartDateRange === 'ALL' ? 'is-placeholder' : ''} ${openAcMenu === 'startDate' ? 'is-open' : ''}`}
+                      onClick={() => setOpenAcMenu(m => (m === 'startDate' ? null : 'startDate'))}
+                    >
+                      <span>{getDateRangeDisplay(draftStartDateRange, 'All start dates')}</span>
+                      <Calendar size={16} color="#475569" />
+                    </button>
+                    {openAcMenu === 'startDate' && (
+                      <div className="rf-ac-date-menu">
+                        <button
+                          type="button"
+                          className="rf-ac-date-item"
+                          onClick={() => {
+                            setDraftStartDateRange('ALL');
+                            setOpenAcMenu(null);
+                          }}
+                        >
+                          <span className="rf-ac-date-item-title">All start dates</span>
+                        </button>
+                        {DATE_RANGE_PRESETS.map(p => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            className="rf-ac-date-item"
+                            onClick={() => {
+                              setDraftStartDateRange(p.id);
+                              setOpenAcMenu(null);
+                            }}
+                          >
+                            <span className="rf-ac-date-item-title">{p.label}</span>
+                            {p.sub && <span className="rf-ac-date-item-sub">{p.sub}</span>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {draftStartDateRange === 'CUSTOM' && (
+                    <div className="rf-ac-custom-dates">
+                      <input type="date" className="rf-input" value={customStartFrom} onChange={e => setCustomStartFrom(e.target.value)} aria-label="Start date from" />
+                      <input type="date" className="rf-input" value={customStartTo} onChange={e => setCustomStartTo(e.target.value)} aria-label="Start date to" />
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', marginTop: '0.65rem' }}>
+                  <h3 className="rf-ac-filter-heading">Contract end dates</h3>
+                  <div className="rf-ac-dd-wrap">
+                    <button
+                      type="button"
+                      className={`rf-ac-date-btn ${draftEndDateRange === 'ALL' ? 'is-placeholder' : ''} ${openAcMenu === 'endDate' ? 'is-open' : ''}`}
+                      onClick={() => setOpenAcMenu(m => (m === 'endDate' ? null : 'endDate'))}
+                    >
+                      <span>{getDateRangeDisplay(draftEndDateRange, 'All end dates')}</span>
+                      <Calendar size={16} color="#475569" />
+                    </button>
+                    {openAcMenu === 'endDate' && (
+                      <div className="rf-ac-date-menu">
+                        <button
+                          type="button"
+                          className="rf-ac-date-item"
+                          onClick={() => {
+                            setDraftEndDateRange('ALL');
+                            setOpenAcMenu(null);
+                          }}
+                        >
+                          <span className="rf-ac-date-item-title">All end dates</span>
+                        </button>
+                        {DATE_RANGE_PRESETS.map(p => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            className="rf-ac-date-item"
+                            onClick={() => {
+                              setDraftEndDateRange(p.id);
+                              setOpenAcMenu(null);
+                            }}
+                          >
+                            <span className="rf-ac-date-item-title">{p.label}</span>
+                            {p.sub && <span className="rf-ac-date-item-sub">{p.sub}</span>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {draftEndDateRange === 'CUSTOM' && (
+                    <div className="rf-ac-custom-dates">
+                      <input type="date" className="rf-input" value={customEndFrom} onChange={e => setCustomEndFrom(e.target.value)} aria-label="End date from" />
+                      <input type="date" className="rf-input" value={customEndTo} onChange={e => setCustomEndTo(e.target.value)} aria-label="End date to" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="rf-ac-filter-actions">
+              <button type="button" className="rf-ac-apply-btn" onClick={applyDraftContractFilters}>
+                Apply filters
+              </button>
+              <button type="button" className="rf-ac-clear" onClick={clearAllContractFilters}>
+                <CircleX size={15} />
+                <span>Clear all filters</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {(contractFilters.length > 0 || search.trim() !== '' || appliedContractType !== 'ALL' || appliedStartDateRange !== 'ALL' || appliedEndDateRange !== 'ALL') && (
           <div className="rf-ac-chips">
             {contractFilters.map(key => (
               <button
@@ -357,14 +763,20 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
                 <X size={13} />
               </button>
             ))}
-            <button
-              type="button"
-              className="rf-ac-clear"
-              onClick={() => {
-                setContractFilters([]);
-                setSearch('');
-              }}
-            >
+            {appliedContractType !== 'ALL' && (
+              <button
+                type="button"
+                className="rf-ac-chip"
+                onClick={() => {
+                  setAppliedContractType('ALL');
+                  setDraftContractType('ALL');
+                }}
+              >
+                <span>{appliedContractType === 'HOURLY' ? 'Hourly' : 'Fixed-Price'}</span>
+                <X size={13} />
+              </button>
+            )}
+            <button type="button" className="rf-ac-clear" onClick={clearAllContractFilters}>
               <CircleX size={15} />
               <span>Clear all filters</span>
             </button>
