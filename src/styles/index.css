@@ -936,3 +936,77 @@ code::-webkit-scrollbar-thumb:hover,
   background: rgba(102, 187, 42, 0.22);
   color: #FFFFFF;
 }
+
+/* ============================================================================
+   GLOBAL MODERN OUTLINED ROUNDED-SQUARE CHECKBOXES
+   ============================================================================ */
+:where(input[type="checkbox"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  border-radius: 6px;
+  border: 1.5px solid #cbd5e1;
+  background-color: transparent;
+  display: inline-grid;
+  place-content: center;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+:where(input[type="checkbox"]):hover:not(:disabled) {
+  border-color: #64748b;
+}
+
+:where(input[type="checkbox"]):checked {
+  border-color: #1e293b;
+  background-color: transparent;
+}
+
+:where(input[type="checkbox"]):checked::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border-right: 1.75px solid #1e293b;
+  border-bottom: 1.75px solid #1e293b;
+  transform: rotate(45deg) translate(-0.5px, -1px);
+  display: block;
+}
+
+:where(input[type="checkbox"]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.14);
+}
+
+:where(input[type="checkbox"]):disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+:where([data-theme="dark"] input[type="checkbox"]) {
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+:where([data-theme="dark"] input[type="checkbox"]):hover:not(:disabled) {
+  border-color: rgba(226, 232, 240, 0.72);
+}
+
+:where([data-theme="dark"] input[type="checkbox"]):checked {
+  border-color: #e2e8f0;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+:where([data-theme="dark"] input[type="checkbox"]):checked::after {
+  border-right-color: #f8fafc;
+  border-bottom-color: #f8fafc;
+}
+
+:where([data-theme="dark"] input[type="checkbox"]):focus-visible {
+  box-shadow: 0 0 0 3px rgba(226, 232, 240, 0.18);
+}
