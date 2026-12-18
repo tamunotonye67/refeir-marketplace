@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, HelpCircle, Pencil, X } from 'lucide-react';
 import { TALENT_SUB_CATEGORIES } from '../../data/subCategories';
+import { ModernSelect } from '../common/ModernSelect';
 
 interface AgencyProfileSettingsSectionProps {
   onNavigate: (path: string) => void;
@@ -235,30 +236,21 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
           >
             Profile visibility
           </label>
-          <select
-            id="rf-agency-visibility"
-            value={profileVisibility}
-            onChange={e => {
-              setProfileVisibility(e.target.value);
-              showToast('Visibility Updated', `Agency profile visibility set to ${e.target.value}.`, 'SUCCESS');
-            }}
-            style={{
-              width: '100%',
-              maxWidth: '340px',
-              padding: '0.58rem 0.9rem',
-              borderRadius: '10px',
-              border: '1px solid var(--rf-navy-border)',
-              background: 'var(--rf-bg-deep)',
-              color: 'var(--rf-cream)',
-              fontFamily: 'inherit',
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-            }}
-          >
-            <option value="Public">Public</option>
-            <option value="Only Refeir users">Only Refeir users</option>
-            <option value="Private">Private</option>
-          </select>
+          <div style={{ width: '100%', maxWidth: '340px' }}>
+            <ModernSelect
+              value={profileVisibility}
+              ariaLabel="Profile visibility"
+              onChange={val => {
+                setProfileVisibility(val);
+                showToast('Visibility Updated', `Agency profile visibility set to ${val}.`, 'SUCCESS');
+              }}
+              options={[
+                { value: 'Public', label: 'Public' },
+                { value: 'Only Refeir users', label: 'Only Refeir users' },
+                { value: 'Private', label: 'Private' },
+              ]}
+            />
+          </div>
         </div>
 
         {/* Project preference */}
@@ -307,30 +299,21 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
             </div>
           )}
 
-          <select
-            id="rf-agency-project-pref"
-            value={projectPreference}
-            onChange={e => {
-              setProjectPreference(e.target.value);
-              showToast('Project Preference Updated', `Updated to "${e.target.value}".`, 'SUCCESS');
-            }}
-            style={{
-              width: '100%',
-              maxWidth: '340px',
-              padding: '0.58rem 0.9rem',
-              borderRadius: '10px',
-              border: '1px solid var(--rf-navy-border)',
-              background: 'var(--rf-bg-deep)',
-              color: 'var(--rf-cream)',
-              fontFamily: 'inherit',
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-            }}
-          >
-            <option value="Both short-term and long-term projects">Both short-term and long-term projects</option>
-            <option value="Long-term projects (3+ months)">Long-term projects (3+ months)</option>
-            <option value="Short-term projects (less than 3 months)">Short-term projects (less than 3 months)</option>
-          </select>
+          <div style={{ width: '100%', maxWidth: '340px' }}>
+            <ModernSelect
+              value={projectPreference}
+              ariaLabel="Project preference"
+              onChange={val => {
+                setProjectPreference(val);
+                showToast('Project Preference Updated', `Updated to "${val}".`, 'SUCCESS');
+              }}
+              options={[
+                { value: 'Both short-term and long-term projects', label: 'Both short-term and long-term projects' },
+                { value: 'Long-term projects (3+ months)', label: 'Long-term projects (3+ months)' },
+                { value: 'Short-term projects (less than 3 months)', label: 'Short-term projects (less than 3 months)' },
+              ]}
+            />
+          </div>
         </div>
 
         {/* Earnings privacy */}
