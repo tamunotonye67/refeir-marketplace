@@ -1223,4 +1223,29 @@ code::-webkit-scrollbar-thumb:hover,
   color: #86efac;
 }
 
+@keyframes rfSpendCardGlint {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  15% { opacity: 0.75; }
+  45% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+}
+
+.rf-spend-card-glint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.52) 50%, transparent 100%);
+  pointer-events: none;
+  animation: rfSpendCardGlint 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-spend-card-glint::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+
 

@@ -2390,6 +2390,150 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   Withdrawals
                 </h2>
 
+                {!spendCardBannerDismissed && (
+                  <div
+                    style={{
+                      position: 'relative',
+                      background:
+                        'radial-gradient(circle at 88% 18%, rgba(16, 138, 0, 0.34) 0%, rgba(16, 138, 0, 0) 48%), linear-gradient(135deg, #0B1410 0%, #11241B 52%, #0F2E1E 100%)',
+                      border: '1px solid rgba(16, 185, 129, 0.28)',
+                      boxShadow: '0 14px 32px rgba(6, 24, 15, 0.18)',
+                      borderRadius: '16px',
+                      padding: 'clamp(1.1rem, 2.5vw, 1.5rem) clamp(1.1rem, 3vw, 1.75rem)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 'clamp(1.15rem, 3vw, 2.25rem)',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Dismiss spend card banner"
+                      onClick={() => {
+                        setSpendCardBannerDismissed(true);
+                        try {
+                          localStorage.setItem('refeir_spend_card_banner_dismissed_v1', 'true');
+                        } catch {}
+                      }}
+                      style={{
+                        position: 'absolute',
+                        top: '0.85rem',
+                        right: '0.85rem',
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '9999px',
+                        border: 'none',
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        color: 'rgba(226, 232, 240, 0.85)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
+
+                    <div
+                      aria-hidden="true"
+                      className="rf-spend-card-glint"
+                      style={{
+                        width: 'min(100%, 272px)',
+                        aspectRatio: '1.586 / 1',
+                        borderRadius: '12px',
+                        padding: '1rem 1.15rem',
+                        background:
+                          'linear-gradient(135deg, #D1D5DB 0%, #F3F4F6 26%, #9CA3AF 52%, #E5E7EB 78%, #B8BEC7 100%)',
+                        boxShadow:
+                          '0 10px 24px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(15, 23, 42, 0.15)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        flexShrink: 0,
+                        color: '#374151',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', opacity: 0.78 }}>
+                        <RefeirLogo variant="full" size="sm" isLight={false} />
+                      </div>
+                      <div>
+                        <svg width="34" height="26" viewBox="0 0 36 28" fill="none">
+                          <rect x="1" y="1" width="34" height="26" rx="4" fill="#D4D4D8" stroke="#6B7280" strokeWidth="1" />
+                          <path d="M12 1V27M24 1V27M1 10H12M1 18H12M24 10H35M24 18H35M12 14H24" stroke="#6B7280" strokeWidth="0.9" />
+                        </svg>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '0.5rem' }}>
+                        <span
+                          style={{
+                            fontSize: '0.7rem',
+                            fontWeight: 600,
+                            letterSpacing: '0.07em',
+                            color: '#374151',
+                            textShadow: '0 1px 0 rgba(255,255,255,0.65)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {`${currentUser?.first_name || ''} ${currentUser?.last_name || ''}`.trim().toUpperCase() || 'REFEIR MEMBER'}
+                        </span>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <span style={{ width: '20px', height: '20px', borderRadius: '9999px', background: 'rgba(107, 114, 128, 0.35)', border: '1px solid rgba(255, 255, 255, 0.45)' }} />
+                            <span style={{ width: '20px', height: '20px', borderRadius: '9999px', marginLeft: '-8px', background: 'rgba(75, 85, 99, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)' }} />
+                          </div>
+                          <span style={{ fontSize: '0.48rem', fontWeight: 600, color: '#4B5563', marginTop: '1px' }}>
+                            mastercard
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.6rem', paddingRight: '1.5rem' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.38rem, 2.5vw, 1.65rem)', fontWeight: 700, color: '#FFFFFF', letterSpacing: '-0.015em' }}>
+                        Get the Refeir spend card.
+                      </h3>
+                      <p style={{ margin: 0, fontSize: '0.96rem', color: 'rgba(226, 232, 240, 0.88)', lineHeight: 1.55, maxWidth: '440px' }}>
+                        Spend directly from your Refeir wallet, instantly, online or in person.
+                      </p>
+                      <div style={{ marginTop: '0.35rem' }}>
+                        {spendCardWaitlistJoined ? (
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.92rem', fontWeight: 500, color: '#E2E8F0' }}>
+                            <span>You&apos;re on the waitlist</span>
+                            <Check size={16} strokeWidth={2.2} style={{ color: '#34D399' }} />
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSpendCardWaitlistJoined(true);
+                              try {
+                                localStorage.setItem('refeir_spend_card_waitlist_v1', 'true');
+                              } catch {}
+                              showToast('Joined the waitlist', 'You’re on the waitlist for the Refeir spend card.', 'SUCCESS');
+                            }}
+                            style={{
+                              padding: '0.62rem 1.35rem',
+                              borderRadius: '9999px',
+                              border: 'none',
+                              background: '#FFFFFF',
+                              color: '#0F172A',
+                              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.22)',
+                              fontSize: '0.88rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Join the waitlist
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div
                   style={{
                     borderRadius: '14px',
@@ -2450,84 +2594,218 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   </svg>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.15rem' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                    gap: '1.25rem',
+                  }}
+                >
                   <div
                     style={{
-                      borderRadius: '14px',
+                      background: 'var(--rf-bg-card)',
                       border: '1px solid var(--rf-navy-border)',
-                      background: 'var(--rf-bg-surface)',
-                      padding: '1.35rem 1.5rem',
+                      borderRadius: '16px',
+                      padding: '1.75rem',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '0.65rem',
+                      justifyContent: 'space-between',
+                      gap: '1.35rem',
+                      minHeight: '190px',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Available balance</span>
-                      <DollarSign size={18} color="#475569" />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Available balance
+                      </h3>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                        ${((wallet?.balances?.USD?.available_minor ?? 0) / 100).toFixed(2)}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#108a00' }}>
-                      $0.00
-                    </div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)' }}>
-                      +$0.00 pending
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                      <button
-                        type="button"
-                        disabled={!taxInfoUnlocked}
-                        onClick={() => onNavigate('/wallet')}
-                        style={{
-                          border: 0,
-                          borderRadius: '9999px',
-                          background: taxInfoUnlocked ? '#108a00' : '#e2e8f0',
-                          color: taxInfoUnlocked ? '#ffffff' : '#94a3b8',
-                          fontSize: '0.84rem',
-                          fontWeight: 600,
-                          padding: '0.5rem 1.1rem',
-                          cursor: taxInfoUnlocked ? 'pointer' : 'not-allowed',
-                        }}
-                      >
-                        Withdraw now
-                      </button>
+                    <div>
                       <button
                         type="button"
                         onClick={() => onNavigate('/wallet')}
                         style={{
                           border: 0,
-                          background: 'transparent',
-                          color: '#108a00',
-                          textDecoration: 'underline',
-                          fontSize: '0.86rem',
+                          borderRadius: '999px',
+                          padding: '0.55rem 1.35rem',
+                          background: '#108a00',
+                          color: '#ffffff',
+                          fontFamily: 'inherit',
+                          fontSize: '0.88rem',
                           fontWeight: 600,
                           cursor: 'pointer',
-                          padding: 0,
                         }}
                       >
-                        View my earnings
+                        Get paid now
                       </button>
                     </div>
                   </div>
 
                   <div
                     style={{
-                      borderRadius: '14px',
+                      background: 'var(--rf-bg-card)',
                       border: '1px solid var(--rf-navy-border)',
-                      background: 'var(--rf-bg-surface)',
-                      padding: '1.35rem 1.5rem',
+                      borderRadius: '16px',
+                      padding: '1.75rem',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '0.65rem',
+                      justifyContent: 'space-between',
+                      gap: '1.35rem',
+                      minHeight: '190px',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Withdrawal schedule</span>
-                      <History size={18} color="#475569" />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Payout schedule
+                      </h3>
+                      <div style={{ fontSize: '0.92rem', color: 'var(--rf-slate-400)' }}>
+                        Weekly
+                      </div>
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.5, color: 'var(--rf-slate-400)' }}>
-                      You haven&apos;t set up a schedule yet. You&apos;ll be able to set it up once you&apos;ve added a withdrawal method.
-                    </p>
+                    <div style={{ fontSize: '0.92rem', color: 'var(--rf-cream)' }}>
+                      Terms: <strong>Standard escrow</strong>
+                    </div>
                   </div>
+                </div>
+
+                <div
+                  style={{
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: '1.75rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.5rem',
+                    minHeight: '240px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1rem',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Withdrawal methods
+                    </h3>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAddPayoutModal(true)}
+                      style={{
+                        border: 'none',
+                        borderRadius: '9999px',
+                        background: '#1E293B',
+                        color: '#FFFFFF',
+                        padding: '0.55rem 1.2rem',
+                        fontFamily: 'inherit',
+                        fontSize: '0.86rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      Add a payout method
+                    </button>
+                  </div>
+
+                  {wallet?.payout_methods && wallet.payout_methods.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                      {wallet.payout_methods.map(method => (
+                        <div
+                          key={method.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            flexWrap: 'wrap',
+                            gap: '0.75rem',
+                            padding: '0.85rem 1rem',
+                            borderRadius: '12px',
+                            border: '1px solid var(--rf-navy-border)',
+                            background: 'var(--rf-bg-deep)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', minWidth: 0 }}>
+                            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              {method.institution_name} ({method.currency}) {method.is_default ? '• Default' : ''}
+                            </div>
+                            <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                              {method.masked_identifier} • {method.account_holder_name}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                            {!method.is_default && (
+                              <button
+                                type="button"
+                                onClick={() => setDefaultPayoutMethod(userId, method.id)}
+                                style={{ border: 0, background: 'transparent', color: '#108a00', padding: 0, fontFamily: 'inherit', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer' }}
+                              >
+                                Set default
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => deletePayoutMethod(userId, method.id)}
+                              style={{ border: 0, background: 'transparent', color: 'var(--rf-slate-400)', padding: 0, fontFamily: 'inherit', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer' }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        flex: 1,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        textAlign: 'center',
+                        padding: '1.5rem 1rem 1rem',
+                        gap: '0.75rem',
+                      }}
+                    >
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          width: '56px',
+                          height: '56px',
+                          borderRadius: '14px',
+                          background: 'var(--rf-bg-surface)',
+                          border: '1px solid var(--rf-navy-border)',
+                          boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'var(--rf-slate-400)',
+                          marginBottom: '0.25rem',
+                        }}
+                      >
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 10L12 4L21 10" />
+                          <path d="M5 10V19H19V10" />
+                          <path d="M3 19H21" />
+                          <path d="M12 11.5V17.5" />
+                          <path d="M14 13C14 12.2 13.1 11.7 12 11.7C10.9 11.7 10 12.2 10 13C10 13.8 10.9 14.2 12 14.4C13.1 14.6 14 15 14 15.8C14 16.6 13.1 17.1 12 17.1C10.9 17.1 10 16.6 10 15.8" />
+                        </svg>
+                      </div>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Add a payout method
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.55, maxWidth: '460px' }}>
+                        You haven&apos;t set up any withdrawal methods yet. Add a bank account or mobile money wallet to withdraw your earnings on Refeir.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div
@@ -2544,45 +2822,6 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
                     You haven&apos;t made any withdrawals yet.
                   </div>
-                </div>
-
-                <div
-                  style={{
-                    borderRadius: '14px',
-                    border: '1px solid var(--rf-navy-border)',
-                    background: 'var(--rf-bg-surface)',
-                    padding: '1.35rem 1.5rem',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '1rem',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '1.12rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.45rem' }}>
-                      Withdrawal methods
-                    </div>
-                    <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
-                      You haven&apos;t set up any withdrawal methods yet.
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSection('TAX_INFO')}
-                    style={{
-                      border: 0,
-                      borderRadius: '9999px',
-                      background: taxInfoUnlocked ? '#108a00' : '#e2e8f0',
-                      color: taxInfoUnlocked ? '#ffffff' : '#94a3b8',
-                      fontSize: '0.86rem',
-                      fontWeight: 600,
-                      padding: '0.55rem 1.2rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Add a method
-                  </button>
                 </div>
               </div>
             ) : activeSection === 'REFEIR_MCP' ? (
@@ -6599,7 +6838,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   </div>
                 </div>
               </div>
-            ) : !isClient ? (
+            ) : (!isClient && !isAgency) ? (
             <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                 {isTalent ? 'Get paid & payouts' : isScout ? 'Payouts & commissions' : 'Billing & payouts'}
