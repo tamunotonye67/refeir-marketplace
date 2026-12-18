@@ -56,6 +56,8 @@ import {
   BadgeCheck,
   Copy,
   ArrowUpRight,
+  Palette,
+  AppWindow,
 } from 'lucide-react';
 
 interface AccountSettingsPageProps {
@@ -73,7 +75,7 @@ interface TeamMemberRecord {
   roleSummary?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'REFEIR_MCP' | 'REFEIR_BADGE' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'REFEIR_MCP' | 'REFEIR_BADGE' | 'BRANDING' | 'EMBEDDED_COMPONENTS' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile, logout } = useAuth();
@@ -89,6 +91,8 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=membership')) return 'MEMBERSHIP';
     if (query.includes('tab=mcp')) return 'REFEIR_MCP';
     if (query.includes('tab=badge')) return 'REFEIR_BADGE';
+    if (query.includes('tab=branding')) return 'BRANDING';
+    if (query.includes('tab=embedded')) return 'EMBEDDED_COMPONENTS';
     if (query.includes('tab=identity') || query.includes('tab=verification')) return 'IDENTITY_VERIFICATION';
     if (query.includes('tab=notifications')) return 'NOTIFICATION_SETTINGS';
     if (query.includes('tab=tax')) return 'TAX_INFO';
@@ -100,6 +104,8 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=teams')) setActiveSection('TEAMS');
     else if (query.includes('tab=membership')) setActiveSection('MEMBERSHIP');
     else if (query.includes('tab=badge')) setActiveSection('REFEIR_BADGE');
+    else if (query.includes('tab=branding')) setActiveSection('BRANDING');
+    else if (query.includes('tab=embedded')) setActiveSection('EMBEDDED_COMPONENTS');
   }, [currentPath]);
   const [badgeButtonTheme, setBadgeButtonTheme] = useState<'dark' | 'light'>('dark');
   const [taxInfoUnlocked, setTaxInfoUnlocked] = useState(false);
@@ -164,6 +170,42 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     } catch {}
     return false;
   });
+  const brandLogoInputRef = useRef<HTMLInputElement | null>(null);
+  const [workspaceBrandLogo, setWorkspaceBrandLogo] = useState<string>(() => {
+    try {
+      return localStorage.getItem('refeir_workspace_brand_logo_v1') || '';
+    } catch {}
+    return '';
+  });
+  const DEFAULT_EMBED_COLORS = {
+    primaryText: '#14171F',
+    secondaryText: '#677084',
+    placeholderText: '#9BA2B0',
+    buttonBg: '#222834',
+    buttonLabel: '#FFFFFF',
+  };
+  const [embedAllowedSites, setEmbedAllowedSites] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('refeir_embed_allowed_sites_v1');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return [];
+  });
+  const [embedSiteInput, setEmbedSiteInput] = useState('');
+  const [embedSavedColors, setEmbedSavedColors] = useState<typeof DEFAULT_EMBED_COLORS>(() => {
+    try {
+      const raw = localStorage.getItem('refeir_embed_colors_v1');
+      if (raw) return { ...DEFAULT_EMBED_COLORS, ...JSON.parse(raw) };
+    } catch {}
+    return DEFAULT_EMBED_COLORS;
+  });
+  const [embedColors, setEmbedColors] = useState<typeof DEFAULT_EMBED_COLORS>(() => embedSavedColors);
+  const [embedPreviewDevice, setEmbedPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
+  useEffect(() => {
+    try {
+      localStorage.setItem('refeir_embed_allowed_sites_v1', JSON.stringify(embedAllowedSites));
+    } catch {}
+  }, [embedAllowedSites]);
   const [memberSearch, setMemberSearch] = useState('');
   const [memberTeamFilter, setMemberTeamFilter] = useState('All teams');
   const [memberTeamSearch, setMemberTeamSearch] = useState('');
@@ -1788,7 +1830,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
           section: 'BILLING',
         },
         ...(isClient || isAgency
-          ? [{ label: 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection }]
+          ? [
+              { label: 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection },
+              { label: 'Branding', icon: Palette, section: 'BRANDING' as SettingsSection },
+              { label: 'Embedded components', icon: AppWindow, section: 'EMBEDDED_COMPONENTS' as SettingsSection },
+            ]
           : []),
         ...(isTalent ? [{ label: 'Profile Settings', icon: SlidersHorizontal, path: '/profile-settings' }] : []),
         { label: 'My Referrals', icon: Star, path: isClient ? '/client-referrals' : '/scout-links' },
@@ -2402,6 +2448,841 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     </div>
                   </div>
                 );
+              })()
+            ) : activeSection === 'BRANDING' ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <div
+                  style={{
+                    borderRadius: '16px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-card)',
+                    padding: 'clamp(1.25rem, 3vw, 1.75rem)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.15rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                      <h2 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2.2vw, 1.45rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                        Custom brand
+                      </h2>
+                      <span
+                        style={{
+                          padding: '0.16rem 0.5rem',
+                          borderRadius: '6px',
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.04em',
+                          background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(99, 102, 241, 0.16))',
+                          color: 'var(--rf-cream)',
+                          border: '1px solid var(--rf-navy-border)',
+                        }}
+                      >
+                        PRO
+                      </span>
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)' }}>
+                      Customize the logo for this workspace.
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <input
+                      ref={brandLogoInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                      style={{ display: 'none' }}
+                      onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+                          if (dataUrl) {
+                            setWorkspaceBrandLogo(dataUrl);
+                            try {
+                              localStorage.setItem('refeir_workspace_brand_logo_v1', dataUrl);
+                            } catch {}
+                            showToast('Logo updated', 'Workspace custom brand logo saved.', 'SUCCESS');
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => brandLogoInputRef.current?.click()}
+                      style={{
+                        padding: '0.58rem 1.2rem',
+                        borderRadius: '9999px',
+                        border: 'none',
+                        background: '#1E293B',
+                        color: '#FFFFFF',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {workspaceBrandLogo ? 'Change logo' : 'Add logo'}
+                    </button>
+
+                    {workspaceBrandLogo && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWorkspaceBrandLogo('');
+                          try {
+                            localStorage.removeItem('refeir_workspace_brand_logo_v1');
+                          } catch {}
+                          showToast('Logo removed', 'Reverted to default Refeir workspace branding.', 'INFO');
+                        }}
+                        style={{
+                          padding: '0.56rem 1.05rem',
+                          borderRadius: '9999px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'transparent',
+                          color: 'var(--rf-slate-400)',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Preview Canvas */}
+                  <div
+                    style={{
+                      position: 'relative',
+                      borderRadius: '14px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-deep)',
+                      minHeight: '240px',
+                      padding: '2.5rem 1.5rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '0.85rem',
+                        left: '0.95rem',
+                        padding: '0.18rem 0.5rem',
+                        borderRadius: '6px',
+                        border: '1px solid var(--rf-navy-border)',
+                        background: 'var(--rf-bg-surface)',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.06em',
+                        color: 'var(--rf-slate-400)',
+                      }}
+                    >
+                      PREVIEW
+                    </span>
+
+                    <div
+                      style={{
+                        position: 'relative',
+                        width: '108px',
+                        height: '108px',
+                        borderRadius: '14px',
+                        background: 'var(--rf-bg-surface)',
+                        border: '1px solid var(--rf-navy-border)',
+                        boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.5rem',
+                        padding: '0.75rem',
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '0.4rem',
+                          right: '0.4rem',
+                          padding: '0.1rem 0.35rem',
+                          borderRadius: '5px',
+                          fontSize: '0.6rem',
+                          fontWeight: 700,
+                          background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(99, 102, 241, 0.18))',
+                          color: 'var(--rf-cream)',
+                          border: '1px solid var(--rf-navy-border)',
+                        }}
+                      >
+                        PRO
+                      </span>
+
+                      {workspaceBrandLogo ? (
+                        <img
+                          src={workspaceBrandLogo}
+                          alt="Custom workspace logo"
+                          style={{ width: '58px', height: '58px', objectFit: 'contain', borderRadius: '8px' }}
+                        />
+                      ) : (
+                        <>
+                          <div
+                            style={{
+                              width: '36px',
+                              height: '36px',
+                              borderRadius: '9999px',
+                              background: 'var(--rf-navy-border)',
+                            }}
+                          />
+                          <span
+                            style={{
+                              fontSize: '0.66rem',
+                              fontWeight: 700,
+                              letterSpacing: '0.05em',
+                              color: 'var(--rf-slate-400)',
+                            }}
+                          >
+                            YOUR LOGO
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : activeSection === 'EMBEDDED_COMPONENTS' ? (
+              (() => {
+                const isEmbedActive = embedAllowedSites.length > 0;
+                const isDirty =
+                  embedColors.primaryText !== embedSavedColors.primaryText ||
+                  embedColors.secondaryText !== embedSavedColors.secondaryText ||
+                  embedColors.placeholderText !== embedSavedColors.placeholderText ||
+                  embedColors.buttonBg !== embedSavedColors.buttonBg ||
+                  embedColors.buttonLabel !== embedSavedColors.buttonLabel;
+
+                const hexToLum = (hex: string): number => {
+                  const clean = hex.replace('#', '');
+                  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return 0.5;
+                  const [r, g, b] = [0, 2, 4].map(i => {
+                    const c = parseInt(clean.slice(i, i + 2), 16) / 255;
+                    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                  });
+                  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                };
+                const l1 = hexToLum(embedColors.buttonBg);
+                const l2 = hexToLum(embedColors.buttonLabel);
+                const contrastRatio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+                const lowButtonContrast = contrastRatio < 3.0;
+
+                const embedCodeSnippet = `<div class="refeir-embed-component" data-allowed-sites="${embedAllowedSites.join(',')}" data-primary="${embedColors.primaryText}" data-secondary="${embedColors.secondaryText}" data-placeholder="${embedColors.placeholderText}" data-button-bg="${embedColors.buttonBg}" data-button-label="${embedColors.buttonLabel}"></div>\n<script async src="https://refeir.com/static/embed/components.js" charset="utf-8"></script>`;
+
+                const colorFields: {
+                  key: keyof typeof DEFAULT_EMBED_COLORS;
+                  label: string;
+                  hint: string;
+                }[] = [
+                  { key: 'primaryText', label: 'Primary text', hint: 'Headings, labels and amounts' },
+                  { key: 'secondaryText', label: 'Secondary text', hint: 'Hints and fine print' },
+                  { key: 'placeholderText', label: 'Placeholder text', hint: 'Sample text in empty fields' },
+                  { key: 'buttonBg', label: 'Button', hint: 'Pay and other actions' },
+                  { key: 'buttonLabel', label: 'Button label', hint: 'Text on buttons' },
+                ];
+
+                const studioOverlay = (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Embed on your site"
+                    style={{
+                      position: 'fixed',
+                      inset: 0,
+                      zIndex: 9999,
+                      background: 'var(--rf-bg-deep)',
+                      color: 'var(--rf-cream)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {/* Top Studio Header */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '1rem',
+                        padding: '0.85rem clamp(1rem, 3vw, 1.75rem)',
+                        borderBottom: '1px solid var(--rf-navy-border)',
+                        background: 'var(--rf-bg-card)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+                        <button
+                          type="button"
+                          aria-label="Close embed settings"
+                          onClick={() => setActiveSection('BRANDING')}
+                          style={{
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            background: 'transparent',
+                            color: 'var(--rf-cream)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <X size={18} />
+                        </button>
+                        <span style={{ fontSize: '0.96rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                          Embed on your site
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={!isEmbedActive}
+                        onClick={() => {
+                          if (!isEmbedActive) return;
+                          navigator.clipboard?.writeText(embedCodeSnippet);
+                          showToast('Copied', 'Refeir embed code copied to clipboard.', 'SUCCESS');
+                        }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.45rem',
+                          padding: '0.52rem 1.05rem',
+                          borderRadius: '9999px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: isEmbedActive ? '#1E293B' : 'var(--rf-bg-surface)',
+                          color: isEmbedActive ? '#FFFFFF' : 'var(--rf-slate-400)',
+                          opacity: isEmbedActive ? 1 : 0.6,
+                          fontSize: '0.84rem',
+                          fontWeight: 600,
+                          cursor: isEmbedActive ? 'pointer' : 'not-allowed',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Copy size={14} />
+                        <span>Copy embed code</span>
+                      </button>
+                    </div>
+
+                    {/* Two-Pane Body */}
+                    <div
+                      style={{
+                        flex: 1,
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
+                        overflowY: 'auto',
+                      }}
+                    >
+                      {/* Left Column: Embed settings */}
+                      <div
+                        style={{
+                          padding: 'clamp(1.25rem, 3vw, 2.25rem)',
+                          borderRight: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-card)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '1.5rem',
+                        }}
+                      >
+                        <div>
+                          <h2 style={{ margin: '0 0 0.35rem', fontSize: '1.35rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                            Embed settings
+                          </h2>
+                          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                            Configure where your embeds appear and how they look.
+                          </p>
+                        </div>
+
+                        {/* Allowed sites */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                          <div>
+                            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Allowed sites
+                            </div>
+                            <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginTop: '0.15rem' }}>
+                              Embeds only load on these sites. They&apos;re blocked everywhere else.
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              borderRadius: '12px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-surface)',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            {embedAllowedSites.map(site => (
+                              <div
+                                key={site}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: '0.75rem',
+                                  padding: '0.75rem 1rem',
+                                  borderBottom: '1px solid var(--rf-navy-border)',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                                  <span
+                                    style={{
+                                      width: '8px',
+                                      height: '8px',
+                                      borderRadius: '9999px',
+                                      background: '#10B981',
+                                      flexShrink: 0,
+                                    }}
+                                  />
+                                  <span
+                                    style={{
+                                      fontSize: '0.88rem',
+                                      fontWeight: 500,
+                                      color: 'var(--rf-cream)',
+                                      overflowWrap: 'anywhere',
+                                    }}
+                                  >
+                                    {site}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEmbedAllowedSites(prev => prev.filter(s => s !== site));
+                                    showToast('Site removed', `${site} removed from allowed embed domains.`, 'INFO');
+                                  }}
+                                  style={{
+                                    border: 'none',
+                                    background: 'transparent',
+                                    color: 'var(--rf-slate-400)',
+                                    fontSize: '0.82rem',
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            ))}
+
+                            <form
+                              onSubmit={e => {
+                                e.preventDefault();
+                                const cleaned = embedSiteInput
+                                  .trim()
+                                  .replace(/^https?:\/\//i, '')
+                                  .replace(/\/.*$/, '')
+                                  .toLowerCase();
+                                if (!cleaned) return;
+                                if (!embedAllowedSites.includes(cleaned)) {
+                                  setEmbedAllowedSites(prev => [...prev, cleaned]);
+                                  showToast('Site added', `${cleaned} is now active for Refeir embeds.`, 'SUCCESS');
+                                }
+                                setEmbedSiteInput('');
+                              }}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.6rem',
+                                padding: '0.55rem 0.75rem 0.55rem 0.95rem',
+                              }}
+                            >
+                              <Plus size={15} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                              <input
+                                type="text"
+                                className="rf-bare-input"
+                                value={embedSiteInput}
+                                onChange={e => setEmbedSiteInput(e.target.value)}
+                                placeholder="Add a site, like portal.example.com"
+                                aria-label="Add an allowed site"
+                                style={{
+                                  flex: 1,
+                                  minWidth: 0,
+                                  fontSize: '16px',
+                                  color: 'var(--rf-cream)',
+                                }}
+                              />
+                              <button
+                                type="submit"
+                                disabled={!embedSiteInput.trim()}
+                                style={{
+                                  padding: '0.4rem 0.9rem',
+                                  borderRadius: '9999px',
+                                  border: 'none',
+                                  background: embedSiteInput.trim() ? '#1E293B' : 'var(--rf-bg-deep)',
+                                  color: embedSiteInput.trim() ? '#FFFFFF' : 'var(--rf-slate-400)',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
+                                  cursor: embedSiteInput.trim() ? 'pointer' : 'default',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                Add
+                              </button>
+                            </form>
+                          </div>
+                        </div>
+
+                        {/* Appearance */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                          <div>
+                            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                              Appearance
+                            </div>
+                            <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)', marginTop: '0.15rem' }}>
+                              Adjust the appearance of your embed. This is a global change and will apply to others.
+                            </div>
+                          </div>
+
+                          {!isEmbedActive && (
+                            <div
+                              style={{
+                                padding: '0.65rem 0.9rem',
+                                borderRadius: '10px',
+                                border: '1px solid var(--rf-navy-border)',
+                                background: 'var(--rf-bg-deep)',
+                                fontSize: '0.82rem',
+                                color: 'var(--rf-slate-400)',
+                              }}
+                            >
+                              Add at least one allowed site above to activate embed appearance and embed code.
+                            </div>
+                          )}
+
+                          <div
+                            style={{
+                              borderRadius: '12px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-surface)',
+                              opacity: isEmbedActive ? 1 : 0.52,
+                              pointerEvents: isEmbedActive ? 'auto' : 'none',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            {colorFields.map(field => (
+                              <div
+                                key={field.key}
+                                style={{
+                                  padding: '0.9rem 1.1rem',
+                                  borderBottom: '1px solid var(--rf-navy-border)',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '0.45rem',
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '0.75rem',
+                                    flexWrap: 'wrap',
+                                  }}
+                                >
+                                  <div style={{ minWidth: 0 }}>
+                                    <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                                      {field.label}
+                                    </div>
+                                    <div style={{ fontSize: '0.78rem', color: 'var(--rf-slate-400)' }}>
+                                      {field.hint}
+                                    </div>
+                                  </div>
+
+                                  <div
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '0.5rem',
+                                      padding: '0.32rem 0.6rem',
+                                      borderRadius: '9px',
+                                      border: '1px solid var(--rf-navy-border)',
+                                      background: 'var(--rf-bg-card)',
+                                    }}
+                                  >
+                                    <label
+                                      style={{
+                                        width: '20px',
+                                        height: '20px',
+                                        borderRadius: '5px',
+                                        background: embedColors[field.key],
+                                        border: '1px solid var(--rf-navy-border)',
+                                        cursor: 'pointer',
+                                        overflow: 'hidden',
+                                        flexShrink: 0,
+                                        position: 'relative',
+                                      }}
+                                    >
+                                      <input
+                                        type="color"
+                                        className="rf-bare-input"
+                                        value={embedColors[field.key]}
+                                        onChange={e =>
+                                          setEmbedColors(prev => ({ ...prev, [field.key]: e.target.value.toUpperCase() }))
+                                        }
+                                        aria-label={`${field.label} color picker`}
+                                        style={{
+                                          position: 'absolute',
+                                          inset: 0,
+                                          opacity: 0,
+                                          width: '100%',
+                                          height: '100%',
+                                          cursor: 'pointer',
+                                        }}
+                                      />
+                                    </label>
+                                    <input
+                                      type="text"
+                                      className="rf-bare-input"
+                                      value={embedColors[field.key]}
+                                      onChange={e =>
+                                        setEmbedColors(prev => ({ ...prev, [field.key]: e.target.value }))
+                                      }
+                                      aria-label={`${field.label} hex value`}
+                                      style={{
+                                        width: '78px',
+                                        fontSize: '0.82rem',
+                                        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                                        color: 'var(--rf-cream)',
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+
+                                {field.key === 'buttonLabel' && lowButtonContrast && (
+                                  <div style={{ fontSize: '0.78rem', fontWeight: 500, color: '#D97706' }}>
+                                    Hard to read on the button color. Pick a darker or lighter label.
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+
+                            <div
+                              style={{
+                                padding: '0.9rem 1.1rem',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '0.75rem',
+                                flexWrap: 'wrap',
+                              }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setEmbedColors(DEFAULT_EMBED_COLORS)}
+                                style={{
+                                  border: 'none',
+                                  background: 'transparent',
+                                  color: 'var(--rf-slate-400)',
+                                  fontSize: '0.84rem',
+                                  fontWeight: 500,
+                                  cursor: 'pointer',
+                                  padding: 0,
+                                }}
+                              >
+                                Reset to Refeir defaults
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={!isDirty}
+                                onClick={() => {
+                                  setEmbedSavedColors(embedColors);
+                                  try {
+                                    localStorage.setItem('refeir_embed_colors_v1', JSON.stringify(embedColors));
+                                  } catch {}
+                                  showToast('Embed saved', 'Your Refeir embed appearance settings are saved.', 'SUCCESS');
+                                }}
+                                style={{
+                                  padding: '0.52rem 1.15rem',
+                                  borderRadius: '9999px',
+                                  border: 'none',
+                                  background: isDirty ? '#1E293B' : 'var(--rf-bg-deep)',
+                                  color: isDirty ? '#FFFFFF' : 'var(--rf-slate-400)',
+                                  fontSize: '0.84rem',
+                                  fontWeight: 600,
+                                  cursor: isDirty ? 'pointer' : 'default',
+                                }}
+                              >
+                                Save changes
+                              </button>
+                            </div>
+                          </div>
+
+                          <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                            To get the code for a payment link, a digital product, a standalone invoice or a contract, choose Embed in its row menu.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right Column: Live preview */}
+                      <div
+                        style={{
+                          padding: 'clamp(1.25rem, 3vw, 2.25rem)',
+                          background: 'var(--rf-bg-deep)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '1rem',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '0.75rem',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
+                            <strong style={{ color: 'var(--rf-cream)' }}>Live preview</strong>
+                            {isDirty ? ' · Showing unsaved colors' : ''}
+                            {' · Payments are disabled here'}
+                          </div>
+
+                          <div
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              padding: '0.2rem',
+                              borderRadius: '8px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-surface)',
+                            }}
+                          >
+                            {(['desktop', 'mobile'] as const).map(mode => (
+                              <button
+                                key={mode}
+                                type="button"
+                                onClick={() => setEmbedPreviewDevice(mode)}
+                                style={{
+                                  padding: '0.32rem 0.7rem',
+                                  borderRadius: '6px',
+                                  border: 'none',
+                                  background: embedPreviewDevice === mode ? 'var(--rf-bg-card)' : 'transparent',
+                                  color: embedPreviewDevice === mode ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                  textTransform: 'capitalize',
+                                }}
+                              >
+                                {mode}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {!isEmbedActive ? (
+                          <div
+                            style={{
+                              borderRadius: '14px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: 'var(--rf-bg-card)',
+                              padding: '3.25rem 1.5rem',
+                              textAlign: 'center',
+                              fontSize: '0.9rem',
+                              color: 'var(--rf-slate-400)',
+                            }}
+                          >
+                            Add an allowed site to activate and preview your Refeir embed.
+                          </div>
+                        ) : (
+                          <div
+                            style={{
+                              width: embedPreviewDevice === 'mobile' ? 'min(100%, 360px)' : '100%',
+                              margin: embedPreviewDevice === 'mobile' ? '0 auto' : 0,
+                              borderRadius: '14px',
+                              border: '1px solid var(--rf-navy-border)',
+                              background: '#FFFFFF',
+                              padding: '1.5rem',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '1rem',
+                              boxShadow: '0 10px 28px rgba(15, 23, 42, 0.08)',
+                              transition: 'width 0.2s ease',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                {workspaceBrandLogo ? (
+                                  <img
+                                    src={workspaceBrandLogo}
+                                    alt="Workspace logo"
+                                    style={{ width: '24px', height: '24px', objectFit: 'contain', borderRadius: '4px' }}
+                                  />
+                                ) : (
+                                  <RefeirLogo variant="symbol" size="sm" isLight={false} />
+                                )}
+                                <span style={{ fontSize: '0.95rem', fontWeight: 700, color: embedColors.primaryText }}>
+                                  Refeir Escrow Checkout
+                                </span>
+                              </div>
+                              <span style={{ fontSize: '0.78rem', color: embedColors.secondaryText }}>
+                                {embedAllowedSites[0]}
+                              </span>
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                              <span style={{ fontSize: '0.86rem', color: embedColors.secondaryText }}>
+                                Retainer Milestone #1
+                              </span>
+                              <span style={{ fontSize: '1.25rem', fontWeight: 700, color: embedColors.primaryText }}>
+                                $1,500.00
+                              </span>
+                            </div>
+
+                            <div
+                              style={{
+                                borderRadius: '8px',
+                                border: '1px solid #E5E7EB',
+                                padding: '0.6rem 0.75rem',
+                                fontSize: '0.86rem',
+                                color: embedColors.placeholderText,
+                              }}
+                            >
+                              billing@client-company.com
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled
+                              style={{
+                                width: '100%',
+                                padding: '0.7rem 1rem',
+                                borderRadius: '9999px',
+                                border: 'none',
+                                background: embedColors.buttonBg,
+                                color: embedColors.buttonLabel,
+                                fontSize: '0.9rem',
+                                fontWeight: 600,
+                                cursor: 'not-allowed',
+                              }}
+                            >
+                              Pay $1,500.00 via Refeir
+                            </button>
+
+                            <div style={{ textAlign: 'center', fontSize: '0.76rem', color: embedColors.secondaryText }}>
+                              Open Embed from a payment link, an invoice or a contract to preview it live.
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+
+                return typeof document !== 'undefined' ? createPortal(studioOverlay, document.body) : studioOverlay;
               })()
             ) : activeSection === 'CONNECTED_SERVICES' ? (
               (() => {
