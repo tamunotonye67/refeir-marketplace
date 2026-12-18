@@ -853,6 +853,188 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
     );
   }
 
+  if (isAgency && tab === 'diary') {
+    const selectedDiaryContracts = activeProjects;
+    const activeDiaryEntries = diaryEntries.filter(
+      e => !diaryProject || e.projectTitle === diaryProject || selectedDiaryContracts.length === 1
+    );
+    const activeDiaryHours = activeDiaryEntries.reduce((sum, e) => sum + (Number(e.hours) || 0), 0);
+
+    return (
+      <div className="rf-ws">
+        <div className="rf-ws-head" style={{ marginBottom: '1.35rem' }}>
+          <h1 className="rf-ac-title" style={{ margin: 0 }}>Work diary</h1>
+          {selectedDiaryContracts.length > 0 && (
+            <button
+              type="button"
+              className="rf-ac-apply-btn"
+              onClick={() => setShowDiaryModal(true)}
+            >
+              + Log hours
+            </button>
+          )}
+        </div>
+
+        {selectedDiaryContracts.length === 0 ? (
+          <div className="rf-ac-empty">
+            <svg width="118" height="108" viewBox="0 0 118 108" fill="none" aria-hidden="true">
+              <g transform="rotate(-7 54 58)">
+                <rect x="20" y="14" width="66" height="82" rx="4" fill="#dfeadc" />
+                <line x1="30" y1="26" x2="40" y2="26" stroke="#c026d3" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="30" y1="32" x2="36" y2="32" stroke="#c026d3" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="30" y1="42" x2="72" y2="42" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <line x1="30" y1="49" x2="74" y2="49" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <line x1="30" y1="56" x2="72" y2="56" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <line x1="30" y1="63" x2="66" y2="63" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <path d="M30 78 C34 73, 37 82, 41 77 C44 74, 47 80, 54 78" stroke="#ec4899" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+              </g>
+              <g transform="translate(56 20) rotate(42)">
+                <rect x="0" y="6" width="8" height="44" rx="2" fill="#1d4ed8" />
+                <rect x="0" y="13" width="8" height="5" fill="#f59e0b" />
+                <rect x="0" y="45" width="8" height="4" fill="#f59e0b" />
+                <polygon points="0,50 8,50 4,60" fill="#fef3c7" />
+                <polygon points="2.7,57 5.3,57 4,60" fill="#1e293b" />
+              </g>
+            </svg>
+            <h2 className="rf-ac-empty-title">You haven't started any contracts yet</h2>
+            <button
+              type="button"
+              className="rf-ac-apply-btn"
+              style={{ marginTop: '1.15rem', borderRadius: '10px', padding: '0.62rem 1.45rem' }}
+              onClick={() => onNavigate('/jobs')}
+            >
+              Find work
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="rf-ac-controls" style={{ marginBottom: '1.25rem' }}>
+              <div className="rf-ac-left">
+                <select
+                  className="rf-ac-select"
+                  value={diaryProject}
+                  onChange={e => setDiaryProject(e.target.value)}
+                  aria-label="Select contract for work diary"
+                >
+                  {selectedDiaryContracts.map(p => (
+                    <option key={p.id} value={p.title}>
+                      {p.title} — {p.client_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="rf-ac-right">
+                <span className="rf-ac-total">
+                  {activeDiaryHours.toFixed(1)} hrs logged · {activeDiaryEntries.length} sessions
+                </span>
+              </div>
+            </div>
+
+            <div className="rf-ws-summary-grid">
+              <div className="rf-ws-stat">
+                <div className="rf-ws-stat-label">Hours this week</div>
+                <div className="rf-ws-stat-val">{activeDiaryHours.toFixed(1)} hrs</div>
+              </div>
+              <div className="rf-ws-stat">
+                <div className="rf-ws-stat-label">Active contracts</div>
+                <div className="rf-ws-stat-val">{selectedDiaryContracts.length}</div>
+              </div>
+              <div className="rf-ws-stat">
+                <div className="rf-ws-stat-label">Logged memos</div>
+                <div className="rf-ws-stat-val">{activeDiaryEntries.length}</div>
+              </div>
+            </div>
+
+            <div className="rf-ws-list">
+              {activeDiaryEntries.map(entry => (
+                <article key={entry.id} className="rf-ws-card">
+                  <div className="rf-ws-card-top">
+                    <div>
+                      <h2 className="rf-ws-card-title">{entry.projectTitle}</h2>
+                      <div className="rf-ws-card-meta" style={{ marginTop: '0.35rem' }}>
+                        <span>
+                          <Calendar size={13} style={{ verticalAlign: 'text-bottom', marginRight: '0.25rem' }} />
+                          {entry.date}
+                        </span>
+                        <span>
+                          <Clock size={13} style={{ verticalAlign: 'text-bottom', marginRight: '0.25rem' }} />
+                          {entry.hours.toFixed(2)} hrs
+                        </span>
+                      </div>
+                    </div>
+                    <span className="rf-ws-pill is-green">Verified memo</span>
+                  </div>
+                  <p className="rf-ws-card-desc">{entry.memo}</p>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        {showDiaryModal && (
+          <div className="rf-ws-modal-backdrop" onClick={() => setShowDiaryModal(false)}>
+            <form className="rf-ws-modal" onClick={e => e.stopPropagation()} onSubmit={handleAddDiary}>
+              <div className="rf-ws-card-top">
+                <h2 className="rf-ws-card-title">Log work diary hours</h2>
+                <button type="button" className="rf-ws-btn" onClick={() => setShowDiaryModal(false)}>
+                  Close
+                </button>
+              </div>
+              <div className="rf-ws-field">
+                <label htmlFor="ag-diary-project">Contract</label>
+                <select
+                  id="ag-diary-project"
+                  value={diaryProject}
+                  onChange={e => setDiaryProject(e.target.value)}
+                >
+                  {selectedDiaryContracts.map(p => (
+                    <option key={p.id} value={p.title}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="rf-ws-field">
+                <label htmlFor="ag-diary-hrs">Hours worked</label>
+                <input
+                  id="ag-diary-hrs"
+                  type="number"
+                  className="rf-input"
+                  step="0.25"
+                  min="0.25"
+                  max="24"
+                  value={diaryHours}
+                  onChange={e => setDiaryHours(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="rf-ws-field">
+                <label htmlFor="ag-diary-memo">Work memo</label>
+                <textarea
+                  id="ag-diary-memo"
+                  className="rf-textarea"
+                  rows={3}
+                  value={diaryMemo}
+                  onChange={e => setDiaryMemo(e.target.value)}
+                  placeholder="Summarize deliverables completed during this session..."
+                  required
+                />
+              </div>
+              <div className="rf-ws-card-actions" style={{ justifyContent: 'flex-end' }}>
+                <button type="button" className="rf-ws-btn" onClick={() => setShowDiaryModal(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="rf-ws-btn is-primary">
+                  Save entry
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="rf-ws">
       <div className="rf-ws-head">
