@@ -1844,7 +1844,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
           : []),
         ...(isTalent ? [{ label: 'Profile Settings', icon: SlidersHorizontal, path: '/profile-settings' }] : []),
         { label: 'My Referrals', icon: Star, path: isClient ? '/client-referrals' : '/scout-links' },
-        { label: 'Refeir Badge', icon: ShieldCheck, section: 'REFEIR_BADGE' },
+        ...(!isClient ? [{ label: 'Refeir Badge', icon: ShieldCheck, section: 'REFEIR_BADGE' as SettingsSection }] : []),
         { label: 'Identity Verification', icon: BadgeCheck, section: 'IDENTITY_VERIFICATION' },
         { label: 'Tax Information', icon: FileText, section: 'TAX_INFO' },
       ],
