@@ -27,6 +27,9 @@ import {
 interface OrdersPageProps {
   onNavigate: (path: string) => void;
   currentPath?: string;
+  defaultSortBy?: 'start_date' | 'end_date' | 'client_name' | 'title' | 'talent_name';
+  defaultSortDir?: 'desc' | 'asc';
+  defaultFilters?: Array<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED'>;
 }
 
 type OrdersTab = 'active' | 'all' | 'diary' | 'direct';
@@ -58,7 +61,13 @@ function resolveTab(path?: string): OrdersTab {
   return 'active';
 }
 
-export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath }) => {
+export const OrdersPage: React.FC<OrdersPageProps> = ({
+  onNavigate,
+  currentPath,
+  defaultSortBy = 'start_date',
+  defaultSortDir = 'desc',
+  defaultFilters = ['ACTIVE', 'PENDING']
+}) => {
   const { currentUser } = useAuth();
   const { projectsList, talentList, createProject } = useMarketplace();
   const { showToast } = useNotification();
@@ -72,16 +81,10 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
 
   const [tab, setTab] = useState<OrdersTab>(() => resolveTab(currentPath));
   const [search, setSearch] = useState('');
-  const [contractFilters, setContractFilters] = useState<Array<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED'>>([
-    'ACTIVE',
-    'PENDING'
-  ]);
+  const [contractFilters, setContractFilters] = useState<Array<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED'>>(defaultFilters);
   const [draftContractType, setDraftContractType] = useState<'ALL' | 'HOURLY' | 'FIXED'>('ALL');
   const [appliedContractType, setAppliedContractType] = useState<'ALL' | 'HOURLY' | 'FIXED'>('ALL');
-  const [draftContractStatuses, setDraftContractStatuses] = useState<Array<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED'>>([
-    'PENDING',
-    'ACTIVE'
-  ]);
+  const [draftContractStatuses, setDraftContractStatuses] = useState<Array<'PENDING' | 'ACTIVE' | 'ENDED' | 'PAUSED'>>(defaultFilters);
   const [draftMilestoneStatuses, setDraftMilestoneStatuses] = useState<Array<'ALL' | 'ACTIVE' | 'AWAITING_FUNDING' | 'PAYMENT_REQUESTED'>>(['ALL']);
   const [draftRefundStatuses, setDraftRefundStatuses] = useState<Array<'ANY' | 'REQUESTED' | 'APPROVED' | 'NOT_APPROVED'>>(['ANY']);
   const [draftStartDateRange, setDraftStartDateRange] = useState<string>('ALL');
@@ -94,12 +97,19 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
   const [customEndTo, setCustomEndTo] = useState('');
   const [showFiltersPanel, setShowFiltersPanel] = useState(false);
   const [openAcMenu, setOpenAcMenu] = useState<'sortBy' | 'sortDir' | 'startDate' | 'endDate' | null>(null);
-  const [sortBy, setSortBy] = useState<'start_date' | 'end_date' | 'client_name' | 'title' | 'talent_name'>('start_date');
-  const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
+  const [sortBy, setSortBy] = useState<'start_date' | 'end_date' | 'client_name' | 'title' | 'talent_name'>(defaultSortBy);
+  const [sortDir, setSortDir] = useState<'desc' | 'asc'>(defaultSortDir);
 
   useEffect(() => {
     setTab(resolveTab(currentPath));
   }, [currentPath]);
+
+  useEffect(() => {
+    setSortBy(defaultSortBy);
+    setSortDir(defaultSortDir);
+    setContractFilters(defaultFilters);
+    setDraftContractStatuses(defaultFilters);
+  }, [defaultSortBy, defaultSortDir]);
 
   const [diaryEntries, setDiaryEntries] = useState<DiaryEntry[]>(() => {
     try {

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { formatLocalizedMoney } from '../data/currencies';
+import { OrdersPage } from './OrdersPage';
 import {
   ArrowUpRight,
   Building2,
@@ -128,6 +129,18 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
     setClientEmail('');
     setProjectTitle('');
   };
+
+  if (activeTab === 'active') {
+    return (
+      <OrdersPage
+        onNavigate={onNavigate}
+        currentPath="/orders?tab=all"
+        defaultSortBy="client_name"
+        defaultSortDir="asc"
+        defaultFilters={['PENDING', 'ACTIVE']}
+      />
+    );
+  }
 
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto', padding: '1.75rem 1.25rem 4rem' }}>
@@ -450,12 +463,10 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
             >
               <Users size={34} color="#108a00" />
               <div style={{ fontSize: '1.08rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                {activeTab === 'active' ? 'No active clients yet' : 'No previous clients yet'}
+                No previous clients yet
               </div>
               <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--rf-muted)', maxWidth: 420 }}>
-                {activeTab === 'active'
-                  ? 'Submit proposals on Refeir or invite your existing clients to start a protected agency contract.'
-                  : 'Completed client engagements and retainers will appear here.'}
+                Completed client engagements and retainers will appear here.
               </p>
             </div>
           ) : (
