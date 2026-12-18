@@ -1109,7 +1109,7 @@
     border-top-right-radius: 20px;
     border: 1px solid rgba(15, 23, 42, 0.05);
     border-bottom: 0;
-    overflow: hidden;
+    overflow-x: clip;
   }
 
   [data-theme="dark"] .rf-shell.rf-has-rail .rf-shell-main {
