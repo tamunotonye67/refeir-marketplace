@@ -293,9 +293,17 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
     ];
   }, []);
 
+  const agencyContracts = useMemo(() => {
+    const uid = currentUser?.id;
+    if (!uid) return [];
+    return projectsList.filter(
+      p => p.talent_id === uid || p.client_id === uid || p.scout_id === uid
+    );
+  }, [projectsList, currentUser?.id]);
+
   const agencyFilteredContracts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = projectsList.filter(p => {
+    const list = agencyContracts.filter(p => {
       if (contractFilters.length > 0) {
         const s = (p.status || '').toUpperCase();
         const isEnded = s === 'COMPLETED' || s === 'SETTLED' || s === 'CANCELLED' || s === 'DISPUTED';
@@ -358,7 +366,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [
-    projectsList,
+    agencyContracts,
     contractFilters,
     appliedContractType,
     appliedStartDateRange,
@@ -854,7 +862,9 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
   }
 
   if (isAgency && tab === 'diary') {
-    const selectedDiaryContracts = activeProjects;
+    const selectedDiaryContracts = agencyContracts.filter(
+      p => p.status !== 'COMPLETED' && p.status !== 'SETTLED' && p.status !== 'CANCELLED'
+    );
     const activeDiaryEntries = diaryEntries.filter(
       e => !diaryProject || e.projectTitle === diaryProject || selectedDiaryContracts.length === 1
     );
