@@ -403,7 +403,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
       path: activeRole === 'CLIENT' ? '/wallet?tab=weekly-summary' : activeRole === 'AGENCY' ? '/wallet?tab=transactions' : '/wallet',
       match: ['/wallet']
     },
-    ...(activeRole === 'CLIENT'
+    ...(activeRole === 'CLIENT' || activeRole === 'SCOUT'
       ? []
       : [
           {
@@ -1560,7 +1560,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     </div>
                   )}
 
-                  {activeRole !== 'CLIENT' && (
+                  {activeRole !== 'CLIENT' && activeRole !== 'SCOUT' && (
                     <button
                       type="button"
                       className={`rf-rail-drawer-item ${isItemActive(['/refrica', '/ai-wizards', '/ai-studios', '/ai-agents']) ? 'is-active' : ''}`}
