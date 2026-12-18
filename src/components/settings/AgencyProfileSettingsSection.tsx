@@ -36,6 +36,20 @@ const AGENCY_CATEGORY_GROUPS: AgencyCategoryGroup[] = [
       'Customer Service & Tech Support',
     ],
   },
+  {
+    category: 'Engineering & Architecture',
+    items: [
+      'Building & Landscape Architecture',
+      'Chemical Engineering',
+      'Civil & Structural Engineering',
+      'Contract Manufacturing',
+      'Electrical & Electronic Engineering',
+      'Interior & Trade Show Design',
+      'Energy & Mechanical Engineering',
+      'Physical Sciences',
+      '3D Modeling & CAD',
+    ],
+  },
 ];
 
 const DEFAULT_AGENCY_CATEGORIES = [
@@ -93,7 +107,7 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
   const [expandedCategoryGroups, setExpandedCategoryGroups] = useState<Record<string, boolean>>({
     'Software & Mobile': true,
     'AI & Data Science': true,
-    'Design & Product': true,
+    'Product & UI/UX Design': true,
   });
 
   const [linkedGithub, setLinkedGithub] = useState<boolean>(() => {
