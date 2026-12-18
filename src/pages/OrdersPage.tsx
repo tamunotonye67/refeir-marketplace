@@ -9,13 +9,16 @@ import {
   Briefcase,
   Calendar,
   CheckCircle2,
+  CircleX,
   Clock,
   ExternalLink,
   FilePlus2,
   MessageSquare,
   Plus,
   Search,
-  ShieldCheck
+  ShieldCheck,
+  SlidersHorizontal,
+  X
 } from 'lucide-react';
 
 interface OrdersPageProps {
@@ -57,12 +60,22 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
   const { projectsList, talentList, createProject } = useMarketplace();
   const { showToast } = useNotification();
 
+  const activeRole = (currentUser?.active_role || 'CLIENT').toUpperCase();
+  const isAgency = activeRole === 'AGENCY';
+
   const userKey = currentUser?.id || 'guest';
   const diaryKey = `refeir_work_diary_${userKey}`;
   const directKey = `refeir_direct_orders_${userKey}`;
 
   const [tab, setTab] = useState<OrdersTab>(() => resolveTab(currentPath));
   const [search, setSearch] = useState('');
+  const [contractFilters, setContractFilters] = useState<Array<'ACTIVE' | 'PENDING' | 'COMPLETED' | 'ENDED'>>([
+    'ACTIVE',
+    'PENDING'
+  ]);
+  const [showFiltersPopover, setShowFiltersPopover] = useState(false);
+  const [sortBy, setSortBy] = useState<'start_date' | 'title' | 'amount'>('start_date');
+  const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
 
   useEffect(() => {
     setTab(resolveTab(currentPath));
@@ -211,6 +224,222 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({ onNavigate, currentPath 
     setDirectNotes('');
     showToast('Direct order created', 'Protected by Refeir USD Escrow with a 5% platform fee.', 'SUCCESS');
   };
+
+  const CONTRACT_FILTER_LABELS: Record<'ACTIVE' | 'PENDING' | 'COMPLETED' | 'ENDED', string> = {
+    ACTIVE: 'Active contracts',
+    PENDING: 'Pending',
+    COMPLETED: 'Completed',
+    ENDED: 'Ended'
+  };
+
+  const agencyFilteredContracts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = projectsList.filter(p => {
+      if (contractFilters.length > 0) {
+        const s = (p.status || '').toUpperCase();
+        const isCompleted = s === 'COMPLETED' || s === 'SETTLED';
+        const isEnded = s === 'CANCELLED' || s === 'DISPUTED';
+        const isPending = s === 'PENDING' || s === 'PENDING_ACCEPTANCE' || s === 'DRAFT';
+        const isActive = !isCompleted && !isEnded && !isPending;
+        const matchesFilter =
+          (contractFilters.includes('ACTIVE') && isActive) ||
+          (contractFilters.includes('PENDING') && isPending) ||
+          (contractFilters.includes('COMPLETED') && isCompleted) ||
+          (contractFilters.includes('ENDED') && isEnded);
+        if (!matchesFilter) return false;
+      }
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.client_name.toLowerCase().includes(q) ||
+        p.talent_name.toLowerCase().includes(q)
+      );
+    });
+    return [...list].sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'title') {
+        cmp = a.title.localeCompare(b.title);
+      } else if (sortBy === 'amount') {
+        cmp = (a.project_amount?.amount_minor || 0) - (b.project_amount?.amount_minor || 0);
+      } else {
+        cmp = new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+      }
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+  }, [projectsList, contractFilters, search, sortBy, sortDir]);
+
+  const toggleContractFilter = (key: 'ACTIVE' | 'PENDING' | 'COMPLETED' | 'ENDED') => {
+    setContractFilters(prev => (prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]));
+  };
+
+  if (isAgency && tab === 'all') {
+    return (
+      <div className="rf-ws">
+        <h1 className="rf-ac-title">All contracts</h1>
+
+        <div className="rf-ac-controls">
+          <div className="rf-ac-left">
+            <div className="rf-ac-search-wrap">
+              <Search size={16} color="#64748b" style={{ flexShrink: 0 }} />
+              <input
+                type="search"
+                className="rf-bare-input rf-ac-search-input"
+                placeholder="Search by contract, client, or company name"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                aria-label="Search by contract, client, or company name"
+              />
+            </div>
+
+            <div className="rf-ac-filters-wrap">
+              <button
+                type="button"
+                className="rf-ac-filters-btn"
+                onClick={() => setShowFiltersPopover(v => !v)}
+                aria-expanded={showFiltersPopover}
+              >
+                <SlidersHorizontal size={15} />
+                <span>Filters</span>
+              </button>
+
+              {showFiltersPopover && (
+                <div className="rf-ac-filters-popover" role="menu">
+                  {(['ACTIVE', 'PENDING', 'COMPLETED', 'ENDED'] as const).map(key => (
+                    <label key={key} className="rf-ac-filter-option">
+                      <input
+                        type="checkbox"
+                        checked={contractFilters.includes(key)}
+                        onChange={() => toggleContractFilter(key)}
+                      />
+                      <span>{CONTRACT_FILTER_LABELS[key]}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="rf-ac-right">
+            <span className="rf-ac-sort-lbl">Sort by</span>
+            <select
+              className="rf-ac-select"
+              value={sortBy}
+              onChange={e => setSortBy(e.target.value as 'start_date' | 'title' | 'amount')}
+              aria-label="Sort contracts by"
+            >
+              <option value="start_date">Start date</option>
+              <option value="title">Contract name</option>
+              <option value="amount">Amount</option>
+            </select>
+            <select
+              className="rf-ac-select"
+              value={sortDir}
+              onChange={e => setSortDir(e.target.value as 'desc' | 'asc')}
+              aria-label="Sort direction"
+            >
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+            <span className="rf-ac-total">{agencyFilteredContracts.length} total</span>
+          </div>
+        </div>
+
+        {(contractFilters.length > 0 || search.trim() !== '') && (
+          <div className="rf-ac-chips">
+            {contractFilters.map(key => (
+              <button
+                key={key}
+                type="button"
+                className="rf-ac-chip"
+                onClick={() => toggleContractFilter(key)}
+              >
+                <span>{CONTRACT_FILTER_LABELS[key]}</span>
+                <X size={13} />
+              </button>
+            ))}
+            <button
+              type="button"
+              className="rf-ac-clear"
+              onClick={() => {
+                setContractFilters([]);
+                setSearch('');
+              }}
+            >
+              <CircleX size={15} />
+              <span>Clear all filters</span>
+            </button>
+          </div>
+        )}
+
+        {agencyFilteredContracts.length === 0 ? (
+          <div className="rf-ac-empty">
+            <svg width="118" height="108" viewBox="0 0 118 108" fill="none" aria-hidden="true">
+              <g transform="rotate(-7 54 58)">
+                <rect x="20" y="14" width="66" height="82" rx="4" fill="#dfeadc" />
+                <line x1="30" y1="26" x2="40" y2="26" stroke="#c026d3" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="30" y1="32" x2="36" y2="32" stroke="#c026d3" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="30" y1="42" x2="72" y2="42" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <line x1="30" y1="49" x2="74" y2="49" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <line x1="30" y1="56" x2="72" y2="56" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <line x1="30" y1="63" x2="66" y2="63" stroke="#d946ef" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+                <path d="M30 78 C34 73, 37 82, 41 77 C44 74, 47 80, 54 78" stroke="#ec4899" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+              </g>
+              <g transform="translate(56 20) rotate(42)">
+                <rect x="0" y="6" width="8" height="44" rx="2" fill="#1d4ed8" />
+                <rect x="0" y="13" width="8" height="5" fill="#f59e0b" />
+                <rect x="0" y="45" width="8" height="4" fill="#f59e0b" />
+                <polygon points="0,50 8,50 4,60" fill="#fef3c7" />
+                <polygon points="2.7,57 5.3,57 4,60" fill="#1e293b" />
+              </g>
+            </svg>
+            <h2 className="rf-ac-empty-title">You don’t have any contracts yet.</h2>
+            <p className="rf-ac-empty-sub">
+              Your pending and active contracts will be available here when you start working with clients.
+            </p>
+          </div>
+        ) : (
+          <div className="rf-ws-list">
+            {agencyFilteredContracts.map(project => {
+              const localizedAmt = formatLocalizedMoney(project.project_amount, currentUser?.country);
+              const approvedCount = project.milestones.filter(m => m.status === 'APPROVED').length;
+              return (
+                <article key={project.id} className="rf-ws-card">
+                  <div className="rf-ws-card-top">
+                    <div>
+                      <h2 className="rf-ws-card-title">{project.title}</h2>
+                      <div className="rf-ws-card-meta" style={{ marginTop: '0.35rem' }}>
+                        <span>Client: {project.client_name}</span>
+                        <CountryFlag countryIsoOrName={project.client_country} />
+                        <span>Escrow: {localizedAmt}</span>
+                        <span>
+                          Milestones: {approvedCount}/{project.milestones.length} approved
+                        </span>
+                      </div>
+                    </div>
+                    <span className="rf-ws-pill">{project.status.replace(/_/g, ' ')}</span>
+                  </div>
+                  <div className="rf-ws-card-actions">
+                    <button
+                      type="button"
+                      className="rf-ws-btn is-primary"
+                      onClick={() => onNavigate(`/projects/${project.id}`)}
+                    >
+                      <ExternalLink size={14} />
+                      <span>Open project</span>
+                    </button>
+                    <button type="button" className="rf-ws-btn" onClick={() => onNavigate('/messages')}>
+                      <MessageSquare size={14} />
+                      <span>Message client</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="rf-ws">
