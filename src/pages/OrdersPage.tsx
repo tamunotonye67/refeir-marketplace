@@ -4,6 +4,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { createMoney, formatLocalizedMoney } from '../data/currencies';
 import { CountryFlag } from '../components/common/CountryFlag';
+import { ModernSelect } from '../components/common/ModernSelect';
 import '../styles/workspace-pages.css';
 import {
   Briefcase,
@@ -929,19 +930,16 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         ) : (
           <>
             <div className="rf-ac-controls" style={{ marginBottom: '1.25rem' }}>
-              <div className="rf-ac-left">
-                <select
-                  className="rf-ac-select"
+              <div className="rf-ac-left" style={{ maxWidth: 420 }}>
+                <ModernSelect
                   value={diaryProject}
-                  onChange={e => setDiaryProject(e.target.value)}
-                  aria-label="Select contract for work diary"
-                >
-                  {selectedDiaryContracts.map(p => (
-                    <option key={p.id} value={p.title}>
-                      {p.title} — {p.client_name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setDiaryProject}
+                  ariaLabel="Select contract for work diary"
+                  options={selectedDiaryContracts.map(p => ({
+                    value: p.title,
+                    label: `${p.title} — ${p.client_name}`
+                  }))}
+                />
               </div>
               <div className="rf-ac-right">
                 <span className="rf-ac-total">

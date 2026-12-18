@@ -1083,3 +1083,144 @@ code::-webkit-scrollbar-thumb:hover,
   box-shadow: 0 0 0 3px rgba(226, 232, 240, 0.18);
 }
 
+/* ============================================================================
+   GLOBAL MODERN CUSTOM DROPDOWN (ModernSelect)
+   ============================================================================ */
+.rf-modern-dd-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.rf-modern-dd-btn {
+  width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 10px;
+  background: #f4f5f7;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.66rem 0.95rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.rf-modern-dd-btn:hover {
+  border-color: rgba(15, 23, 42, 0.28);
+}
+
+.rf-modern-dd-btn.is-open,
+.rf-modern-dd-btn:focus-visible {
+  outline: none;
+  border-color: #108a00;
+  box-shadow: 0 0 0 3px rgba(16, 138, 0, 0.12);
+}
+
+.rf-modern-dd-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.rf-modern-dd-menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 60;
+  width: 100%;
+  min-width: 200px;
+  max-width: calc(100vw - 1.5rem);
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.rf-modern-dd-menu.is-right {
+  left: auto;
+  right: 0;
+}
+
+.rf-modern-dd-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  padding: 0.56rem 0.75rem;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.rf-modern-dd-item:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.rf-modern-dd-item.is-selected {
+  background: rgba(16, 138, 0, 0.08);
+  color: #108a00;
+  font-weight: 600;
+}
+
+.rf-modern-dd-check {
+  width: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #108a00;
+}
+
+[data-theme="dark"] .rf-modern-dd-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .rf-modern-dd-btn:hover {
+  border-color: rgba(226, 232, 240, 0.42);
+}
+
+[data-theme="dark"] .rf-modern-dd-menu {
+  background: #13251a;
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .rf-modern-dd-item {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .rf-modern-dd-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="dark"] .rf-modern-dd-item.is-selected {
+  background: rgba(16, 138, 0, 0.18);
+  color: #86efac;
+}
+
+[data-theme="dark"] .rf-modern-dd-check {
+  color: #86efac;
+}
+
+

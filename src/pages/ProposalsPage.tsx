@@ -4,6 +4,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useNotification } from '../context/NotificationContext';
 import { createMoney, formatLocalizedMoney } from '../data/currencies';
 import { CountryFlag } from '../components/common/CountryFlag';
+import { ModernSelect } from '../components/common/ModernSelect';
 import '../styles/workspace-pages.css';
 import {
   CheckCircle2,
@@ -318,29 +319,29 @@ export const ProposalsPage: React.FC<ProposalsPageProps> = ({ onNavigate }) => {
       <h1 className="rf-ac-title">Proposals and offers</h1>
 
       <div className="rf-po-filters">
-        <select
-          className="rf-po-filter-select"
+        <ModernSelect
           value={scopeFilter}
-          onChange={e => setScopeFilter(e.target.value)}
-          aria-label="Filter by workspace"
-        >
-          <option value="WORKSPACE">{agencyLabel}</option>
-          <option value="ALL_TEAM">All team members</option>
-          <option value="DIRECT">Direct pipeline</option>
-        </select>
+          onChange={setScopeFilter}
+          ariaLabel="Filter by workspace"
+          options={[
+            { value: 'WORKSPACE', label: agencyLabel },
+            { value: 'ALL_TEAM', label: 'All team members' },
+            { value: 'DIRECT', label: 'Direct pipeline' }
+          ]}
+        />
 
-        <select
-          className="rf-po-filter-select"
+        <ModernSelect
           value={stageFilter}
-          onChange={e => setStageFilter(e.target.value)}
-          aria-label="Filter by proposal stage"
-        >
-          <option value="ALL">All</option>
-          <option value="OFFERS">Offers</option>
-          <option value="INVITES">Invites from clients</option>
-          <option value="ACTIVE">Active proposals</option>
-          <option value="SUBMITTED">Submitted proposals</option>
-        </select>
+          onChange={setStageFilter}
+          ariaLabel="Filter by proposal stage"
+          options={[
+            { value: 'ALL', label: 'All' },
+            { value: 'OFFERS', label: 'Offers' },
+            { value: 'INVITES', label: 'Invites from clients' },
+            { value: 'ACTIVE', label: 'Active proposals' },
+            { value: 'SUBMITTED', label: 'Submitted proposals' }
+          ]}
+        />
       </div>
 
       <div className="rf-po-tabs" role="tablist" aria-label="Proposals and offers sections">
