@@ -4413,17 +4413,21 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                                 { id: 'rec_no_interviews', label: 'No interviews have been initiated' },
                               ],
                             },
-                      {
-                        title: 'Talent and agency proposals',
-                        items: [
-                          { id: 'prop_interview', label: 'An interview is initiated' },
-                          { id: 'prop_invite', label: 'An offer or interview invitation is received' },
-                          { id: 'prop_withdrawn', label: 'An offer or interview invitation is withdrawn' },
-                          { id: 'prop_rejected', label: 'A proposal is rejected' },
-                          { id: 'prop_cancelled', label: 'A job I applied to has been cancelled or closed' },
-                          { id: 'prop_self_withdrawn', label: 'A proposal is withdrawn' },
-                        ],
-                      },
+                      ...(isTalent || isAgency
+                        ? [
+                            {
+                              title: 'Talent and agency proposals',
+                              items: [
+                                { id: 'prop_interview', label: 'An interview is initiated' },
+                                { id: 'prop_invite', label: 'An offer or interview invitation is received' },
+                                { id: 'prop_withdrawn', label: 'An offer or interview invitation is withdrawn' },
+                                { id: 'prop_rejected', label: 'A proposal is rejected' },
+                                { id: 'prop_cancelled', label: 'A job I applied to has been cancelled or closed' },
+                                { id: 'prop_self_withdrawn', label: 'A proposal is withdrawn' },
+                              ],
+                            },
+                          ]
+                        : []),
                       {
                         title: isScout ? 'Commissions & contracts' : 'Contracts',
                         selectLabel: 'Receive contract emails for:',
@@ -4435,27 +4439,35 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                             ? ['Only deals I refer', 'All scout deals', 'None']
                             : ['Only talents I hire', 'All company contracts', 'None'],
                         items: [
-                          { id: 'con_hire', label: 'A hire is made or a contract begins' },
-                          { id: 'con_time_start', label: 'Time logging begins' },
+                          { id: 'con_hire', label: isScout ? 'A referred hire is made or contract begins' : 'A hire is made or a contract begins' },
+                          ...(!isScout ? [{ id: 'con_time_start', label: 'Time logging begins' }] : []),
                           { id: 'con_terms', label: 'Contract terms are modified' },
                           { id: 'con_ends', label: 'A contract ends' },
-                          { id: 'con_timelog', label: 'A timelog is ready for review' },
+                          ...(!isScout ? [{ id: 'con_timelog', label: 'A timelog is ready for review' }] : []),
                           { id: 'con_feedback', label: 'Feedback changes are made' },
-                          { id: 'con_snapshot', label: 'Daily snapshot of time recorded by your talents' },
-                          { id: 'con_digest', label: 'Weekly billing digest' },
+                          ...(isClient || isAgency
+                            ? [
+                                { id: 'con_snapshot', label: 'Daily snapshot of time recorded by your talents' },
+                                { id: 'con_digest', label: 'Weekly billing digest' },
+                              ]
+                            : []),
                           { id: 'con_other', label: 'Other contract related messages' },
                           { id: 'con_receipts', label: 'Payment receipts and other financial related emails', disabled: true },
                         ],
                       },
-                      {
-                        title: 'Groups and invitations',
-                        items: [
-                          { id: 'grp_events', label: 'Group membership events occur' },
-                          { id: 'grp_forward', label: "Someone forwards me a talent's profile" },
-                          { id: 'grp_invite', label: 'Someone sends me an invitation' },
-                          { id: 'grp_revoked', label: 'Team access is revoked' },
-                        ],
-                      },
+                      ...(isClient || isAgency
+                        ? [
+                            {
+                              title: 'Groups and invitations',
+                              items: [
+                                { id: 'grp_events', label: 'Group membership events occur' },
+                                { id: 'grp_forward', label: "Someone forwards me a talent's profile" },
+                                { id: 'grp_invite', label: 'Someone sends me an invitation' },
+                                { id: 'grp_revoked', label: 'Team access is revoked' },
+                              ],
+                            },
+                          ]
+                        : []),
                       {
                         title: 'Membership',
                         items: [
