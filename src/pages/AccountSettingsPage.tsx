@@ -6093,6 +6093,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   {/* Metallic Refeir Spend Card Mockup */}
                   <div
                     aria-hidden="true"
+                    className="rf-spend-card-glint"
                     style={{
                       width: 'min(100%, 272px)',
                       aspectRatio: '1.586 / 1',
@@ -6171,11 +6172,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   </div>
 
                   {/* Right Copy & Waitlist CTA */}
-                  <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.55rem', paddingRight: '1.5rem' }}>
-                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: '#FFFFFF' }}>
+                  <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.6rem', paddingRight: '1.5rem' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.38rem, 2.5vw, 1.65rem)', fontWeight: 700, color: '#FFFFFF', letterSpacing: '-0.015em' }}>
                       Get the Refeir spend card.
                     </h3>
-                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'rgba(226, 232, 240, 0.85)', lineHeight: 1.5, maxWidth: '420px' }}>
+                    <p style={{ margin: 0, fontSize: '0.96rem', color: 'rgba(226, 232, 240, 0.88)', lineHeight: 1.55, maxWidth: '440px' }}>
                       Spend directly from your Refeir wallet, instantly, online or in person.
                     </p>
 
@@ -6225,6 +6226,29 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       )}
                     </div>
                   </div>
+                  <style>{`
+                    @keyframes rfSpendCardGlint {
+                      0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+                      15% { opacity: 0.75; }
+                      45% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+                      100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+                    }
+                    .rf-spend-card-glint::after {
+                      content: '';
+                      position: absolute;
+                      inset: 0;
+                      width: 55%;
+                      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.52) 50%, transparent 100%);
+                      pointer-events: none;
+                      animation: rfSpendCardGlint 4.2s ease-in-out infinite;
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                      .rf-spend-card-glint::after {
+                        animation: none;
+                        opacity: 0;
+                      }
+                    }
+                  `}</style>
                 </div>
               )}
 
