@@ -23,6 +23,7 @@ import {
   FileText,
   Globe,
   Link2,
+  Mail,
   MapPin,
   MessageSquare,
   MoreHorizontal,
@@ -95,6 +96,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
     }
   });
   const [showPublicMenu, setShowPublicMenu] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   const [consultPage, setConsultPage] = useState(1);
   const [portfolioPage, setPortfolioPage] = useState(1);
   const [workSortNewest, setWorkSortNewest] = useState(true);
@@ -583,6 +585,27 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                     >
                       Profile settings
                     </button>
+                    <div style={{ height: 1, background: 'var(--rf-navy-border)', margin: '0.2rem 0' }} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPublicMenu(false);
+                        showToast('Report submitted', 'Thank you. Our trust & safety team will review this profile.', 'INFO');
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '0.5rem 0.75rem',
+                        borderRadius: 6,
+                        border: 'none',
+                        background: 'transparent',
+                        color: 'var(--rf-cream)',
+                        fontSize: '0.86rem',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Flag as inappropriate
+                    </button>
                   </div>
                 )}
               </div>
@@ -604,7 +627,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                 </button>
               </div>
             )}
-            <button type="button" className="rf-prof-share-btn" onClick={copyProfileLink}>
+            <button type="button" className="rf-prof-share-btn" onClick={() => setShowShareModal(true)}>
               <span>Share</span>
               <Share2 size={15} />
             </button>
@@ -2017,6 +2040,236 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
           onClose={() => setShowReferModal(false)}
           onNavigate={onNavigate}
         />
+      )}
+
+      {/* Share Profile Modal */}
+      {showShareModal && (
+        <div
+          className="rf-ws-modal-backdrop"
+          onClick={() => setShowShareModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="share-profile-modal-title"
+        >
+          <div
+            className="rf-ws-modal"
+            onClick={e => e.stopPropagation()}
+            style={{
+              width: 'min(100%, 580px)',
+              maxWidth: 'calc(100vw - 1.5rem)',
+              borderRadius: 16,
+              padding: '1.5rem 1.75rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <h2
+                id="share-profile-modal-title"
+                style={{
+                  margin: 0,
+                  fontSize: 'clamp(1.2rem, 2.5vw, 1.48rem)',
+                  fontWeight: 600,
+                  color: 'var(--rf-cream)',
+                }}
+              >
+                Share {displayFirstName}&rsquo;s profile
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowShareModal(false)}
+                aria-label="Close share dialog"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--rf-cream)',
+                  cursor: 'pointer',
+                  padding: 4,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Profile preview row */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginTop: '1.25rem' }}>
+              <div
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: '9999px',
+                  overflow: 'hidden',
+                  background: 'var(--rf-bg-elevated)',
+                  border: '1px solid var(--rf-navy-border)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                  color: 'var(--rf-cream)',
+                  flexShrink: 0,
+                }}
+              >
+                {displayAvatar ? (
+                  <img
+                    src={displayAvatar}
+                    alt={displayName}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <span>{initials}</span>
+                )}
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: '0.98rem', color: 'var(--rf-cream)' }}>
+                  {displayName}
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.84rem',
+                    color: 'var(--rf-muted)',
+                    marginTop: '0.15rem',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {displayHeadline}
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Share Action Cards */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))',
+                gap: '0.75rem',
+                marginTop: '1.35rem',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  copyProfileLink();
+                  setShowShareModal(false);
+                }}
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: 12,
+                  background: 'var(--rf-bg-card)',
+                  color: 'var(--rf-cream)',
+                  padding: '1rem 0.65rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 500,
+                }}
+              >
+                <Link2 size={20} />
+                <span>Copy link</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const shareUrl = window.location.href;
+                  const subject = encodeURIComponent(`${displayName} on Refeir`);
+                  const body = encodeURIComponent(`Check out ${displayName}'s profile on Refeir:\n${shareUrl}`);
+                  window.open(`mailto:?subject=${subject}&body=${body}`, '_self');
+                  setShowShareModal(false);
+                }}
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: 12,
+                  background: 'var(--rf-bg-card)',
+                  color: 'var(--rf-cream)',
+                  padding: '1rem 0.65rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 500,
+                }}
+              >
+                <Mail size={20} />
+                <span>Email</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const shareUrl = window.location.href;
+                  const text = encodeURIComponent(`Check out ${displayName} on Refeir: ${shareUrl}`);
+                  window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+                  setShowShareModal(false);
+                }}
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: 12,
+                  background: 'var(--rf-bg-card)',
+                  color: 'var(--rf-cream)',
+                  padding: '1rem 0.65rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 500,
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  <path d="M9.5 9.5c.3-.6.7-.6 1-.6s.5.1.7.4l.7 1.3c.1.2.1.5 0 .7l-.4.5c.4.8 1.1 1.5 1.9 1.9l.5-.4c.2-.1.5-.1.7 0l1.3.7c.3.2.4.4.4.7s0 .7-.6 1c-.5.3-1.6.4-3-.3-1.4-.7-2.8-2.1-3.5-3.5-.7-1.4-.6-2.5-.3-3z" />
+                </svg>
+                <span>WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const shareUrl = encodeURIComponent(window.location.href);
+                  window.open(`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`, '_blank', 'noopener,noreferrer');
+                  setShowShareModal(false);
+                }}
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: 12,
+                  background: 'var(--rf-bg-card)',
+                  color: 'var(--rf-cream)',
+                  padding: '1rem 0.65rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: '0.84rem',
+                  fontWeight: 500,
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 2C6.48 2 2 6.02 2 11c0 2.83 1.44 5.35 3.7 7v4l3.43-1.88c.91.25 1.88.38 2.87.38 5.52 0 10-4.02 10-9S17.52 2 12 2z" />
+                  <path d="M7.5 13.5l3.2-3.4 2.3 2.3 3.5-3.4-3.2 3.4-2.3-2.3-3.5 3.4z" />
+                </svg>
+                <span>Messenger</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
