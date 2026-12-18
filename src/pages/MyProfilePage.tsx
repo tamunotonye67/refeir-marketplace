@@ -1632,7 +1632,7 @@ export const MyProfilePage: React.FC<MyProfilePageProps> = ({
                               type="button"
                               className="rf-prof-btn-outline"
                               style={{ padding: '0.35rem 0.9rem', fontSize: '0.8rem' }}
-                              onClick={() => onNavigate('/my-services')}
+                              onClick={() => onNavigate(publicView ? `/project-catalog/${srv.id}` : '/my-services')}
                             >
                               {publicView ? 'View project' : 'View service'}
                             </button>

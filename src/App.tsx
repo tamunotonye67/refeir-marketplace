@@ -69,6 +69,7 @@ import { ReviewsPage } from './pages/ReviewsPage';
 import { ImpactPage } from './pages/ImpactPage';
 import { AgenciesPage } from './pages/AgenciesPage';
 import { ProjectCatalogPage } from './pages/ProjectCatalogPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { CommunityHubPage } from './pages/CommunityHubPage';
 import { PioneersPage } from './pages/PioneersPage';
 import { LinkTelemetryPage } from './pages/LinkTelemetryPage';
@@ -270,6 +271,18 @@ export const App: React.FC = () => {
           subCategoryId={subId}
           onNavigate={navigate}
           onSelectTalent={handleSelectTalent}
+        />
+      );
+    }
+
+    // 3c. Project Catalog Detail Page (/project-catalog/:id)
+    if (basePath.startsWith('/project-catalog/')) {
+      const projectId = basePath.replace('/project-catalog/', '');
+      return (
+        <ProjectDetailPage
+          projectId={projectId}
+          onNavigate={navigate}
+          onHire={handleHire}
         />
       );
     }
@@ -880,6 +893,7 @@ export const App: React.FC = () => {
     basePath === '/referrals' ||
     basePath === '/profile' ||
     basePath === '/account/profile' ||
+    basePath.startsWith('/project-catalog/') ||
     basePath === '/demo-tour' ||
     basePath.startsWith('/r/');
 
