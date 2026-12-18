@@ -4669,26 +4669,51 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     background: 'var(--rf-bg-card)',
                     border: '1px solid var(--rf-navy-border)',
                     borderRadius: '16px',
-                    padding: '1.85rem',
+                    padding: 'clamp(1.5rem, 3vw, 2.25rem)',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '1.35rem',
+                    gap: '1.65rem',
                   }}
                 >
-                  <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
                     You&apos;re all set
                   </h3>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Your status:</span>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.94rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
-                      <CheckCircle2 size={18} color="#ffffff" fill="#2563eb" />
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.94rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      <BadgeCheck size={19} color="#ffffff" fill="#2563eb" style={{ flexShrink: 0 }} />
                       <span>Verified</span>
+                    </div>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      <Eye size={17} style={{ color: 'var(--rf-slate-400)', flexShrink: 0 }} />
+                      <span>Visible to clients</span>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem', fontSize: '0.86rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
-                    <Shield size={17} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.55 }}>
+                    We&apos;ll remind you when it&apos;s time to renew. Have questions?{' '}
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/help')}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: 'var(--rf-cream)',
+                        textDecoration: 'underline',
+                        padding: 0,
+                        fontFamily: 'inherit',
+                        fontSize: 'inherit',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Learn about identity verification
+                    </button>
+                    .
+                  </p>
+
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.55, paddingBottom: '0.35rem' }}>
+                    <Shield size={17} style={{ flexShrink: 0, marginTop: '0.15rem' }} />
                     <span>
                       We encrypt your data and will securely share it with our ID verification partner.{' '}
                       <button
