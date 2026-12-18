@@ -8,6 +8,7 @@ import { AddPayoutMethodModal } from '../components/wallet/AddPayoutMethodModal'
 import { RefeirAiIcon } from '../components/common/RefeirAiIcon';
 import { RefeirLogo } from '../components/common/RefeirLogo';
 import { AgencyProfileSettingsSection } from '../components/settings/AgencyProfileSettingsSection';
+import { ModernSelect } from '../components/common/ModernSelect';
 import { TAX_JURISDICTIONS, getTaxJurisdiction } from '../data/taxJurisdictions';
 import { TaxIdType, TaxBusinessType } from '../types';
 import {
@@ -34,7 +35,11 @@ import {
   FileText,
   Percent,
   Building,
+  Building2,
   Coins,
+  DollarSign,
+  ExternalLink,
+  History,
   Star,
   Plus,
   Trash2,
@@ -76,7 +81,7 @@ interface TeamMemberRecord {
   roleSummary?: string;
 }
 
-type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MEMBERSHIP' | 'REFEIR_MCP' | 'REFEIR_BADGE' | 'BRANDING' | 'EMBEDDED_COMPONENTS' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
+type SettingsSection = 'ALL' | 'BILLING' | 'MY_INFO' | 'PASSWORD_SECURITY' | 'TEAMS' | 'MY_TEAMS' | 'AGENCY_SETTINGS' | 'WITHDRAWALS' | 'PROFILE_SETTINGS' | 'MEMBERSHIP' | 'REFEIR_MCP' | 'REFEIR_BADGE' | 'BRANDING' | 'EMBEDDED_COMPONENTS' | 'IDENTITY_VERIFICATION' | 'NOTIFICATION_SETTINGS' | 'TAX_INFO' | 'CONNECTED_SERVICES' | 'PERSONAL' | 'SECURITY' | 'NOTIFICATIONS' | 'VERIFICATION' | 'TAX' | 'PAYOUT';
 
 export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavigate = () => {}, currentPath = '' }) => {
   const { currentUser, updateProfile, logout } = useAuth();
@@ -88,6 +93,10 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     BILLING: 'billing',
     PASSWORD_SECURITY: 'security',
     TEAMS: 'teams',
+    MY_TEAMS: 'my-teams',
+    AGENCY_SETTINGS: 'agency-settings',
+    WITHDRAWALS: 'withdrawals',
+    PROFILE_SETTINGS: 'profile-settings',
     MEMBERSHIP: 'membership',
     REFEIR_MCP: 'mcp',
     REFEIR_BADGE: 'badge',
@@ -104,6 +113,10 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=billing')) return 'BILLING';
     if (query.includes('tab=my-info') || query.includes('tab=personal')) return 'MY_INFO';
     if (query.includes('tab=security') || query.includes('tab=password')) return 'PASSWORD_SECURITY';
+    if (query.includes('tab=my-teams')) return 'MY_TEAMS';
+    if (query.includes('tab=agency-settings')) return 'AGENCY_SETTINGS';
+    if (query.includes('tab=withdrawals')) return 'WITHDRAWALS';
+    if (query.includes('tab=profile-settings')) return 'PROFILE_SETTINGS';
     if (query.includes('tab=teams')) return 'TEAMS';
     if (query.includes('tab=membership')) return 'MEMBERSHIP';
     if (query.includes('tab=mcp')) return 'REFEIR_MCP';
@@ -461,6 +474,13 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     timezone: currentUser?.timezone || 'Africa/Lagos'
   });
 
+  const [defaultTeam, setDefaultTeam] = useState<string>(() => currentUser?.company_name || 'Skillerville Enterprise');
+  const [showAgencyPhoneModal, setShowAgencyPhoneModal] = useState(false);
+  const [agencyPhoneCountryCode, setAgencyPhoneCountryCode] = useState('+234');
+  const [agencyPhoneInput, setAgencyPhoneInput] = useState(() =>
+    (currentUser?.phone || '09090733736').replace(/^\+\d+\s*/, '')
+  );
+
   // Tax & Statutory State
   const [taxForm, setTaxForm] = useState({
     tax_country: currentUser?.tax_country || currentUser?.country || 'Nigeria',
@@ -556,12 +576,12 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     showToast('Notification Preferences Saved', 'Your real-time alert preferences have been applied.', 'SUCCESS');
   };
 
-  if (activeSection === 'TEAMS' && isClient) {
+  if (activeSection === 'TEAMS' && (isClient || isAgency)) {
     const teamTabs: { id: 'TEAMS' | 'MEMBERS' | 'INVITATIONS' | 'COMPANY'; label: string }[] = [
       { id: 'TEAMS', label: 'Teams' },
       { id: 'MEMBERS', label: 'Members' },
       { id: 'INVITATIONS', label: 'Invitations' },
-      { id: 'COMPANY', label: isAgency ? 'Agency settings' : 'Company settings' },
+      ...(isClient ? [{ id: 'COMPANY' as const, label: 'Company settings' }] : []),
     ];
 
     return (
@@ -570,7 +590,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
           <div>
             <button
               type="button"
-              onClick={() => setActiveSection('BILLING')}
+              onClick={() => setActiveSection(isAgency ? 'AGENCY_SETTINGS' : 'BILLING')}
               style={{
                 border: 0,
                 background: 'transparent',
@@ -1899,19 +1919,27 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
             ? 'Get Paid & Payouts'
             : isScout
               ? 'Payouts & Commissions'
-              : isAgency
-                ? 'Billing & Payouts'
-                : 'Billing & Payments',
+              : 'Billing & Payments',
           icon: CreditCard,
           section: 'BILLING',
         },
-        ...(isClient || isAgency
+        ...(isAgency
           ? [
-              { label: isAgency ? 'My Teams' : 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection },
+              { label: 'Agency settings', icon: Building2, section: 'AGENCY_SETTINGS' as SettingsSection },
+              { label: 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection },
+              { label: 'Profile Settings', icon: SlidersHorizontal, section: 'PROFILE_SETTINGS' as SettingsSection },
+              { label: 'Withdrawals', icon: DollarSign, section: 'WITHDRAWALS' as SettingsSection },
+              { label: 'My Teams', icon: Users, section: 'MY_TEAMS' as SettingsSection },
               { label: 'Branding', icon: Palette, section: 'BRANDING' as SettingsSection },
               { label: 'Embedded components', icon: AppWindow, section: 'EMBEDDED_COMPONENTS' as SettingsSection },
             ]
-          : []),
+          : isClient
+            ? [
+                { label: 'Teams & Members', icon: Users, section: 'TEAMS' as SettingsSection },
+                { label: 'Branding', icon: Palette, section: 'BRANDING' as SettingsSection },
+                { label: 'Embedded components', icon: AppWindow, section: 'EMBEDDED_COMPONENTS' as SettingsSection },
+              ]
+            : []),
         ...(isTalent ? [{ label: 'Profile Settings', icon: SlidersHorizontal, path: '/profile-settings' }] : []),
         { label: 'My Referrals', icon: Star, path: isClient ? '/client-referrals' : '/scout-links' },
         ...(isTalent || isAgency ? [{ label: 'Refeir Badge', icon: ShieldCheck, section: 'REFEIR_BADGE' as SettingsSection }] : []),
@@ -2057,14 +2085,507 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               ))}
             </nav>
 
-            {activeSection === 'TEAMS' && isAgency ? (
-            <AgencyProfileSettingsSection
-              onNavigate={onNavigate}
-              showToast={showToast}
-              aiTrainingOptIn={aiTrainingOptIn}
-              setAiTrainingOptIn={setAiTrainingOptIn}
-            />
-          ) : activeSection === 'REFEIR_MCP' ? (
+            {activeSection === 'PROFILE_SETTINGS' && isAgency ? (
+              <AgencyProfileSettingsSection
+                onNavigate={onNavigate}
+                showToast={showToast}
+                aiTrainingOptIn={aiTrainingOptIn}
+                setAiTrainingOptIn={setAiTrainingOptIn}
+              />
+            ) : activeSection === 'AGENCY_SETTINGS' && isAgency ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.35rem, 2.5vw, 1.7rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Owner Settings
+                </h2>
+
+                <div
+                  style={{
+                    borderRadius: '14px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-surface)',
+                    padding: '1.35rem 1.5rem',
+                  }}
+                >
+                  <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.45rem' }}>
+                    Company owner
+                  </div>
+                  <div style={{ fontSize: '0.92rem', color: 'var(--rf-slate-400)' }}>
+                    {fullName}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    borderRadius: '14px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-surface)',
+                    padding: '1.35rem 1.5rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '1rem',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.45rem' }}>
+                      Phone number
+                    </div>
+                    <div style={{ fontSize: '0.92rem', color: 'var(--rf-slate-400)' }}>
+                      {personalForm.phone || '+234 09090733736'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Edit phone number"
+                    onClick={() => {
+                      const raw = personalForm.phone || '+234 09090733736';
+                      const match = raw.match(/^(\+\d+)\s*(.*)$/);
+                      setAgencyPhoneCountryCode(match?.[1] || '+234');
+                      setAgencyPhoneInput(match?.[2] || raw);
+                      setShowAgencyPhoneModal(true);
+                    }}
+                    style={{
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '50%',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'transparent',
+                      color: '#108a00',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Pencil size={15} />
+                  </button>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      showToast(
+                        'Agency closure request',
+                        'Active contracts and pending payouts must be settled before closing your agency.',
+                        'INFO'
+                      )
+                    }
+                    style={{
+                      border: '1.5px solid #108a00',
+                      background: 'transparent',
+                      color: '#108a00',
+                      borderRadius: '8px',
+                      padding: '0.58rem 1.25rem',
+                      fontSize: '0.88rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Close my Agency
+                  </button>
+                </div>
+
+                {showAgencyPhoneModal &&
+                  createPortal(
+                    <div
+                      onClick={() => setShowAgencyPhoneModal(false)}
+                      style={{
+                        position: 'fixed',
+                        inset: 0,
+                        zIndex: 9999,
+                        background: 'rgba(15, 23, 42, 0.52)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '1rem',
+                      }}
+                    >
+                      <div
+                        onClick={e => e.stopPropagation()}
+                        style={{
+                          width: 'min(520px, calc(100vw - 1.5rem))',
+                          background: 'var(--rf-bg-surface)',
+                          borderRadius: '16px',
+                          border: '1px solid var(--rf-navy-border)',
+                          padding: '1.75rem',
+                          boxShadow: '0 24px 48px rgba(15, 23, 42, 0.24)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.35rem' }}>
+                          <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            Edit phone number
+                          </h3>
+                          <button
+                            type="button"
+                            onClick={() => setShowAgencyPhoneModal(false)}
+                            aria-label="Close"
+                            style={{ border: 0, background: 'transparent', color: 'var(--rf-slate-400)', cursor: 'pointer', padding: '0.25rem' }}
+                          >
+                            <X size={20} />
+                          </button>
+                        </div>
+
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: '10px',
+                            background: 'var(--rf-bg-card)',
+                            overflow: 'hidden',
+                            marginBottom: '2rem',
+                          }}
+                        >
+                          <select
+                            value={agencyPhoneCountryCode}
+                            onChange={e => setAgencyPhoneCountryCode(e.target.value)}
+                            aria-label="Country dialing code"
+                            style={{
+                              border: 0,
+                              borderRight: '1px solid var(--rf-navy-border)',
+                              background: 'transparent',
+                              color: 'var(--rf-cream)',
+                              padding: '0.68rem 0.75rem',
+                              fontSize: '0.9rem',
+                              cursor: 'pointer',
+                              outline: 'none',
+                            }}
+                          >
+                            <option value="+234">NG +234</option>
+                            <option value="+254">KE +254</option>
+                            <option value="+233">GH +233</option>
+                            <option value="+27">ZA +27</option>
+                            <option value="+20">EG +20</option>
+                            <option value="+1">US +1</option>
+                            <option value="+44">UK +44</option>
+                          </select>
+                          <input
+                            type="tel"
+                            className="rf-bare-input"
+                            value={agencyPhoneInput}
+                            onChange={e => setAgencyPhoneInput(e.target.value)}
+                            placeholder="9090733736"
+                            style={{ flex: 1, minWidth: 0, padding: '0.68rem 0.85rem', fontSize: '16px', color: 'var(--rf-cream)' }}
+                          />
+                          {agencyPhoneInput && (
+                            <button
+                              type="button"
+                              onClick={() => setAgencyPhoneInput('')}
+                              aria-label="Clear phone number"
+                              style={{ border: 0, background: 'transparent', color: 'var(--rf-slate-400)', padding: '0 0.75rem', cursor: 'pointer' }}
+                            >
+                              <X size={16} />
+                            </button>
+                          )}
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+                          <button
+                            type="button"
+                            onClick={() => setShowAgencyPhoneModal(false)}
+                            style={{ border: 0, background: 'transparent', color: '#108a00', fontWeight: 600, fontSize: '0.9rem', padding: '0.6rem 1rem', cursor: 'pointer' }}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const formatted = `${agencyPhoneCountryCode} ${agencyPhoneInput.trim()}`.trim();
+                              setPersonalForm(prev => ({ ...prev, phone: formatted }));
+                              updateProfile({ phone: formatted });
+                              setShowAgencyPhoneModal(false);
+                              showToast('Phone number updated', `Saved ${formatted}`, 'SUCCESS');
+                            }}
+                            style={{ border: 0, borderRadius: '8px', background: '#108a00', color: '#ffffff', fontWeight: 600, fontSize: '0.9rem', padding: '0.6rem 1.35rem', cursor: 'pointer' }}
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    </div>,
+                    document.body
+                  )}
+              </div>
+            ) : activeSection === 'MY_TEAMS' && isAgency ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div
+                  style={{
+                    borderRadius: '14px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-surface)',
+                    padding: '1.4rem 1.5rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.65rem',
+                  }}
+                >
+                  <h2 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Default team
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                    This team will be used for offers sent by clients directly
+                  </p>
+                  <div style={{ marginTop: '0.25rem' }}>
+                    <ModernSelect
+                      value={defaultTeam}
+                      onChange={val => {
+                        setDefaultTeam(val);
+                        showToast('Default team updated', `Direct client offers will route to ${val}.`, 'SUCCESS');
+                      }}
+                      ariaLabel="Select default team"
+                      options={[
+                        { value: currentUser?.company_name || 'Skillerville Enterprise', label: currentUser?.company_name || 'Skillerville Enterprise' },
+                        { value: fullName, label: fullName },
+                      ]}
+                    />
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    borderRadius: '14px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-surface)',
+                    padding: '1.4rem 1.5rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.75rem',
+                  }}
+                >
+                  <h2 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    My teams
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                    Teams are used to group contract by department or manager
+                  </p>
+
+                  <div style={{ overflowX: 'auto', marginTop: '0.35rem' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid var(--rf-navy-border)', textAlign: 'left' }}>
+                          <th style={{ padding: '0.75rem 0.5rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Team name</th>
+                          <th style={{ padding: '0.75rem 0.5rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Role</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[
+                          { name: fullName, role: 'Owner' },
+                          { name: currentUser?.company_name || 'Skillerville Enterprise', role: 'Owner' },
+                        ].map((row, idx) => (
+                          <tr key={idx} style={{ borderBottom: '1px solid var(--rf-navy-border)' }}>
+                            <td style={{ padding: '0.85rem 0.5rem', color: 'var(--rf-cream)' }}>{row.name}</td>
+                            <td style={{ padding: '0.85rem 0.5rem', color: 'var(--rf-cream)' }}>{row.role}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            ) : activeSection === 'WITHDRAWALS' && isAgency ? (
+              <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <h2 style={{ margin: 0, fontSize: 'clamp(1.35rem, 2.5vw, 1.7rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  Withdrawals
+                </h2>
+
+                <div
+                  style={{
+                    borderRadius: '14px',
+                    background: '#14171a',
+                    color: '#ffffff',
+                    padding: '1.75rem 2rem',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '1.5rem',
+                  }}
+                >
+                  <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+                    <h3 style={{ margin: '0 0 0.65rem', fontSize: 'clamp(1.25rem, 2vw, 1.55rem)', fontWeight: 600, lineHeight: 1.25, color: '#ffffff' }}>
+                      Complete your tax profile to access funds in your account
+                    </h3>
+                    <p style={{ margin: '0 0 1.25rem', fontSize: '0.88rem', lineHeight: 1.5, color: 'rgba(255, 255, 255, 0.82)', maxWidth: '46ch' }}>
+                      You need to validate your tax information to comply with local tax authorities before adding a withdrawal method.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection('TAX_INFO')}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        border: 0,
+                        borderRadius: '9999px',
+                        background: '#108a00',
+                        color: '#ffffff',
+                        fontSize: '0.88rem',
+                        fontWeight: 600,
+                        padding: '0.62rem 1.25rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>Tax information</span>
+                      <ExternalLink size={15} />
+                    </button>
+                  </div>
+
+                  <svg width="132" height="112" viewBox="0 0 132 112" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+                    <g transform="rotate(-9 58 58)">
+                      <rect x="22" y="10" width="70" height="90" rx="4" fill="#eef2f6" />
+                      <polygon points="78,10 92,24 78,24" fill="#cbd5e1" />
+                      <text x="31" y="38" fill="#16a34a" fontSize="18" fontWeight="700">TAX</text>
+                      <line x1="31" y1="50" x2="78" y2="50" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" />
+                      <line x1="31" y1="59" x2="78" y2="59" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" />
+                      <line x1="31" y1="68" x2="78" y2="68" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" />
+                      <line x1="31" y1="77" x2="72" y2="77" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" />
+                    </g>
+                    <g transform="translate(82 14) rotate(36)">
+                      <rect x="0" y="0" width="9" height="44" rx="3" fill="#a78bfa" />
+                      <polygon points="0,44 9,44 4.5,54" fill="#e2e8f0" />
+                    </g>
+                    <circle cx="104" cy="46" r="14" fill="#9a3412" />
+                  </svg>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.15rem' }}>
+                  <div
+                    style={{
+                      borderRadius: '14px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-surface)',
+                      padding: '1.35rem 1.5rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.65rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Available balance</span>
+                      <DollarSign size={18} color="#475569" />
+                    </div>
+                    <div style={{ fontSize: '1.45rem', fontWeight: 600, color: '#108a00' }}>
+                      $0.00
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--rf-slate-400)' }}>
+                      +$0.00 pending
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                      <button
+                        type="button"
+                        disabled={!taxInfoUnlocked}
+                        onClick={() => onNavigate('/wallet')}
+                        style={{
+                          border: 0,
+                          borderRadius: '9999px',
+                          background: taxInfoUnlocked ? '#108a00' : '#e2e8f0',
+                          color: taxInfoUnlocked ? '#ffffff' : '#94a3b8',
+                          fontSize: '0.84rem',
+                          fontWeight: 600,
+                          padding: '0.5rem 1.1rem',
+                          cursor: taxInfoUnlocked ? 'pointer' : 'not-allowed',
+                        }}
+                      >
+                        Withdraw now
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/wallet')}
+                        style={{
+                          border: 0,
+                          background: 'transparent',
+                          color: '#108a00',
+                          textDecoration: 'underline',
+                          fontSize: '0.86rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          padding: 0,
+                        }}
+                      >
+                        View my earnings
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      borderRadius: '14px',
+                      border: '1px solid var(--rf-navy-border)',
+                      background: 'var(--rf-bg-surface)',
+                      padding: '1.35rem 1.5rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.65rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--rf-cream)' }}>Withdrawal schedule</span>
+                      <History size={18} color="#475569" />
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.5, color: 'var(--rf-slate-400)' }}>
+                      You haven&apos;t set up a schedule yet. You&apos;ll be able to set it up once you&apos;ve added a withdrawal method.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    borderRadius: '14px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-surface)',
+                    padding: '1.35rem 1.5rem',
+                  }}
+                >
+                  <div style={{ fontSize: '1.12rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.55rem' }}>
+                    Recent withdrawals
+                  </div>
+                  <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                    You haven&apos;t made any withdrawals yet.
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    borderRadius: '14px',
+                    border: '1px solid var(--rf-navy-border)',
+                    background: 'var(--rf-bg-surface)',
+                    padding: '1.35rem 1.5rem',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '1rem',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '1.12rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.45rem' }}>
+                      Withdrawal methods
+                    </div>
+                    <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)' }}>
+                      You haven&apos;t set up any withdrawal methods yet.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSection('TAX_INFO')}
+                    style={{
+                      border: 0,
+                      borderRadius: '9999px',
+                      background: taxInfoUnlocked ? '#108a00' : '#e2e8f0',
+                      color: taxInfoUnlocked ? '#ffffff' : '#94a3b8',
+                      fontSize: '0.86rem',
+                      fontWeight: 600,
+                      padding: '0.55rem 1.2rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Add a method
+                  </button>
+                </div>
+              </div>
+            ) : activeSection === 'REFEIR_MCP' ? (
               <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                   Refeir MCP
