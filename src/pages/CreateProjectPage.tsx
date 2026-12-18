@@ -481,7 +481,7 @@ export const CreateProjectPage: React.FC<CreateProjectPageProps> = ({
             <X size={18} />
           </button>
           <span className="rf-inv-topbar-divider" aria-hidden="true" />
-          <h1 className="rf-inv-topbar-title">Create project</h1>
+          <h1 className="rf-inv-topbar-title">Create a contract</h1>
         </div>
 
         {/* Mobile Edit / Preview switcher */}

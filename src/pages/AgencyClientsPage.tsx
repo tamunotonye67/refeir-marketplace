@@ -171,7 +171,7 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
           <button
             type="button"
             className="rf-dc-cta"
-            onClick={() => setShowCreateContractModal(true)}
+            onClick={() => onNavigate('/projects/new')}
           >
             Create a contract
           </button>
@@ -196,7 +196,7 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
                 <button
                   type="button"
                   className="rf-dc-step-link"
-                  onClick={() => setShowCreateContractModal(true)}
+                  onClick={() => onNavigate('/projects/new')}
                 >
                   funds the project.
                 </button>
@@ -273,7 +273,7 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
             <button
               type="button"
               className="rf-dc-cta"
-              onClick={() => setShowCreateContractModal(true)}
+              onClick={() => onNavigate('/projects/new')}
             >
               Create a contract
             </button>
