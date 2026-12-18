@@ -330,8 +330,10 @@
 
 .rf-rail-divider {
   height: 1px;
+  min-height: 1px;
+  flex-shrink: 0;
   background: var(--rf-navy-border);
-  margin: 0.1rem 0;
+  margin: 0.25rem 0;
 }
 
 .rf-rail-pop-list {
@@ -776,6 +778,8 @@
 
 .rf-rail-drawer-divider {
   height: 1px;
+  min-height: 1px;
+  flex-shrink: 0;
   background: var(--rf-navy-border);
   margin: 0.35rem 0.2rem 0.45rem;
 }
