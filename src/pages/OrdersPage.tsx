@@ -109,7 +109,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
     setSortDir(defaultSortDir);
     setContractFilters(defaultFilters);
     setDraftContractStatuses(defaultFilters);
-  }, [defaultSortBy, defaultSortDir]);
+  }, [defaultSortBy, defaultSortDir, defaultFilters.join(',')]);
 
   const [diaryEntries, setDiaryEntries] = useState<DiaryEntry[]>(() => {
     try {

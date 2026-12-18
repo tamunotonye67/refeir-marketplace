@@ -130,14 +130,14 @@ export const AgencyClientsPage: React.FC<AgencyClientsPageProps> = ({
     setProjectTitle('');
   };
 
-  if (activeTab === 'active') {
+  if (activeTab === 'active' || activeTab === 'previous') {
     return (
       <OrdersPage
         onNavigate={onNavigate}
         currentPath="/orders?tab=all"
         defaultSortBy="client_name"
         defaultSortDir="asc"
-        defaultFilters={['PENDING', 'ACTIVE']}
+        defaultFilters={activeTab === 'previous' ? ['ENDED'] : ['PENDING', 'ACTIVE']}
       />
     );
   }
