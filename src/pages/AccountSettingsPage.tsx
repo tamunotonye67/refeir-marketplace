@@ -1844,7 +1844,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
           : []),
         ...(isTalent ? [{ label: 'Profile Settings', icon: SlidersHorizontal, path: '/profile-settings' }] : []),
         { label: 'My Referrals', icon: Star, path: isClient ? '/client-referrals' : '/scout-links' },
-        ...(!isClient ? [{ label: 'Refeir Badge', icon: ShieldCheck, section: 'REFEIR_BADGE' as SettingsSection }] : []),
+        ...(isTalent || isAgency ? [{ label: 'Refeir Badge', icon: ShieldCheck, section: 'REFEIR_BADGE' as SettingsSection }] : []),
         { label: 'Identity Verification', icon: BadgeCheck, section: 'IDENTITY_VERIFICATION' },
         { label: 'Tax Information', icon: FileText, section: 'TAX_INFO' },
       ],
@@ -3329,7 +3329,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           </svg>
                         ),
                       },
-                      ...(!isClient
+                      ...(!isClient && !isScout
                         ? [
                             {
                               id: 'github',
@@ -3357,7 +3357,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         name: 'LinkedIn',
                         description: isClient
                           ? 'Verify your company profile and sign in with LinkedIn.'
-                          : 'Verify work history and import your professional experience.',
+                          : isScout
+                            ? 'Verify your network and source talent with LinkedIn.'
+                            : 'Verify work history and import your professional experience.',
                         placeholder: 'linkedin.com/in/your-name',
                         defaultValue: `linkedin.com/in/${defaultSlug}`,
                         bg: 'rgba(10, 102, 194, 0.12)',
@@ -3372,7 +3374,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       },
                     ],
                   },
-                  ...(!isClient
+                  ...(!isClient && !isScout
                     ? [
                         {
                           title: 'Portfolio Imports',
@@ -3438,7 +3440,9 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                         name: 'Slack',
                         description: isClient
                           ? 'Send candidate proposals and milestone alerts to your Slack workspace.'
-                          : 'Send job invites and milestone alerts to your Slack workspace.',
+                          : isScout
+                            ? 'Send referral conversions and commission alerts to your Slack workspace.'
+                            : 'Send job invites and milestone alerts to your Slack workspace.',
                         placeholder: '#refeir-alerts',
                         defaultValue: '#refeir-alerts',
                         bg: 'rgba(224, 30, 90, 0.08)',
@@ -3476,7 +3480,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           Connected services
                         </h2>
                         <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
-                          {isClient
+                          {isClient || isScout
                             ? 'Link your accounts and sync workspace alerts with Refeir.'
                             : 'Link your accounts, import portfolio work, and sync workspace alerts with Refeir.'}
                         </p>
@@ -4475,16 +4479,25 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                               { id: 'comm_newsletter', label: 'The latest Refeir stories, features and events' },
                               { id: 'comm_support', label: 'Direct replies from the Refeir support team' },
                             ]
-                          : [
-                              { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
-                              { id: 'comm_marketing', label: 'Product news, offers and Refeir updates' },
-                              { id: 'comm_profile_suggestions', label: 'Ideas to strengthen your profile and visibility' },
-                              { id: 'comm_newsletter', label: 'The latest Refeir stories, features and events' },
-                              { id: 'comm_feed', label: 'Activity on posts, followers and community' },
-                              { id: 'comm_challenges', label: 'New challenges and hackathon updates' },
-                              { id: 'comm_availability', label: 'Prompts to keep your availability current' },
-                              { id: 'comm_support', label: 'Direct replies from the Refeir support team' },
-                            ],
+                          : isScout
+                            ? [
+                                { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
+                                { id: 'comm_marketing', label: 'Product news, offers and Refeir updates' },
+                                { id: 'comm_scout_briefs', label: 'High-demand roles & talent sourcing briefs' },
+                                { id: 'comm_scout_tips', label: 'Tips to grow your referrals and lifetime commissions' },
+                                { id: 'comm_newsletter', label: 'The latest Refeir stories, features and events' },
+                                { id: 'comm_support', label: 'Direct replies from the Refeir support team' },
+                              ]
+                            : [
+                                { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
+                                { id: 'comm_marketing', label: 'Product news, offers and Refeir updates' },
+                                { id: 'comm_profile_suggestions', label: 'Ideas to strengthen your profile and visibility' },
+                                { id: 'comm_newsletter', label: 'The latest Refeir stories, features and events' },
+                                { id: 'comm_feed', label: 'Activity on posts, followers and community' },
+                                { id: 'comm_challenges', label: 'New challenges and hackathon updates' },
+                                { id: 'comm_availability', label: 'Prompts to keep your availability current' },
+                                { id: 'comm_support', label: 'Direct replies from the Refeir support team' },
+                              ],
                       },
                     ].map((section, idx, arr) => (
                       <div
