@@ -223,7 +223,7 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
           gap: '1.35rem',
         }}
       >
-        <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+        <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
           Preferences
         </h3>
 
@@ -413,7 +413,7 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
           gap: '1.15rem',
         }}
       >
-        <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+        <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
           Experience level
         </h3>
 
@@ -515,7 +515,7 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+          <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
             Categories
           </h3>
           <button
@@ -590,7 +590,7 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
           gap: '1.1rem',
         }}
       >
-        <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+        <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
           Linked accounts
         </h3>
 
@@ -693,7 +693,7 @@ export const AgencyProfileSettingsSection: React.FC<AgencyProfileSettingsSection
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+          <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
             AI preference
           </h3>
           <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>

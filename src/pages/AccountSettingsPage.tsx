@@ -4200,7 +4200,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                     {/* Desktop */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', paddingBottom: '2rem', borderBottom: '1px solid var(--rf-navy-border)' }}>
-                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                         Desktop
                       </h3>
 
@@ -4271,7 +4271,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
 
                     {/* Mobile */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', paddingBottom: '2rem', borderBottom: '1px solid var(--rf-navy-border)' }}>
-                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                         Mobile
                       </h3>
 
@@ -4331,7 +4331,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     {/* Email */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
                       <div>
-                        <h3 style={{ margin: '0 0 0.25rem', fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
+                        <h3 style={{ margin: '0 0 0.25rem', fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                           Email
                         </h3>
                         <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
@@ -5548,7 +5548,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       Account
                     </h3>
                     <button
@@ -5682,7 +5682,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       {isAgency ? 'Agency details' : 'Company details'}
                     </h3>
                     <button
@@ -5783,7 +5783,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       {isAgency ? 'Agency contacts' : isClient ? 'Company contacts' : 'Contact & location'}
                     </h3>
                     <button
@@ -5978,7 +5978,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       AI preference
                     </h3>
                     <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
@@ -6169,7 +6169,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
 
                   {/* Right Copy & Waitlist CTA */}
                   <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.55rem', paddingRight: '1.5rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       Get the Refeir spend card.
                     </h3>
                     <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5, maxWidth: '420px' }}>
@@ -6246,7 +6246,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       Available balance
                     </h3>
                     <div style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
@@ -6289,7 +6289,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       Payout schedule
                     </h3>
                     <div style={{ fontSize: '0.92rem', color: 'var(--rf-slate-400)' }}>
@@ -6324,7 +6324,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                     flexWrap: 'wrap',
                   }}
                 >
-                  <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                  <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                     Withdrawal methods
                   </h3>
 
@@ -6514,7 +6514,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
 
                   {/* Left Copy & CTA */}
                   <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.45rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       Hire with your Refeir wallet balance
                     </h3>
                     <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
@@ -6680,7 +6680,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       Outstanding balance
                     </h3>
                     <div style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
@@ -6723,7 +6723,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                       Company billing cycle
                     </h3>
                     <div style={{ fontSize: '0.92rem', color: 'var(--rf-slate-400)' }}>
@@ -6753,7 +6753,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 {isAddingBillingMethod ? (
                   <>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                         Add a billing method
                       </h3>
                       <button
@@ -6894,7 +6894,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                 ) : (
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                      <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      <h3 style={{ margin: 0, fontSize: 'clamp(1.2rem, 2vw, 1.38rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                         Billing methods
                       </h3>
                       <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
