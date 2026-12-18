@@ -265,6 +265,19 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const isScout = activeRole === 'SCOUT';
   const isAgency = activeRole === 'AGENCY';
 
+  useEffect(() => {
+    if (isTalent) {
+      setEmailUpdateRecruitingScope('Only jobs matching my skills');
+      setEmailUpdateContractsScope('Only my contracts');
+    } else if (isScout) {
+      setEmailUpdateRecruitingScope('Only deals I refer');
+      setEmailUpdateContractsScope('Only deals I refer');
+    } else {
+      setEmailUpdateRecruitingScope('Only jobs I post');
+      setEmailUpdateContractsScope('Only talents I hire');
+    }
+  }, [isTalent, isScout]);
+
   const closeMemberActionMenu = useCallback(() => {
     setOpenMemberActionId(null);
     setMemberActionMenuPos(null);
@@ -4471,7 +4484,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       {
                         title: 'Membership',
                         items: [
-                          { id: 'mem_sub', label: 'Subscription related event occur' },
+                          { id: 'mem_sub', label: 'Subscription-related events occur' },
                         ],
                       },
                       {
