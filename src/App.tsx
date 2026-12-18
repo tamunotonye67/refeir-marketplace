@@ -70,6 +70,7 @@ import { ImpactPage } from './pages/ImpactPage';
 import { AgenciesPage } from './pages/AgenciesPage';
 import { ProjectCatalogPage } from './pages/ProjectCatalogPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { AgencyClientsPage } from './pages/AgencyClientsPage';
 import { CommunityHubPage } from './pages/CommunityHubPage';
 import { PioneersPage } from './pages/PioneersPage';
 import { LinkTelemetryPage } from './pages/LinkTelemetryPage';
@@ -592,6 +593,11 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Notifications" onNavigate={navigate} />;
         }
         return <NotificationsPage onNavigate={navigate} />;
+      case '/agency-clients':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Clients" onNavigate={navigate} />;
+        }
+        return <AgencyClientsPage onNavigate={navigate} currentPath={currentPath} />;
       case '/register':
       case '/signup': {
         const roleParam = getQueryParam(currentPath, 'role').toUpperCase();
@@ -893,6 +899,7 @@ export const App: React.FC = () => {
     basePath === '/referrals' ||
     basePath === '/profile' ||
     basePath === '/account/profile' ||
+    basePath === '/agency-clients' ||
     basePath.startsWith('/project-catalog/') ||
     basePath === '/demo-tour' ||
     basePath.startsWith('/r/');

@@ -128,7 +128,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     showToast
   } = useNotification();
 
-  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | 'setup' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'clients' | 'payments' | 'setup' | null>(null);
   const [internalExpanded, setInternalExpanded] = useState(false);
   const isExpanded = railExpanded ?? internalExpanded;
   const toggleExpand = () => {
@@ -139,12 +139,13 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
       setInternalExpanded(v => !v);
     }
   };
-  const [expandedGroups, setExpandedGroups] = useState<Record<'prospects' | 'deals' | 'payments', boolean>>({
+  const [expandedGroups, setExpandedGroups] = useState<Record<'prospects' | 'deals' | 'clients' | 'payments', boolean>>({
     prospects: true,
     deals: false,
+    clients: false,
     payments: false
   });
-  const toggleGroup = (key: 'prospects' | 'deals' | 'payments') => {
+  const toggleGroup = (key: 'prospects' | 'deals' | 'clients' | 'payments') => {
     setExpandedGroups(prev => ({ ...prev, [key]: !prev[key] }));
   };
   const [searchOpen, setSearchOpen] = useState(false);
@@ -152,7 +153,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
   const [railSearchQuery, setRailSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'payments' | 'help' | 'setup' | null>(null);
+  const [mobileAccordion, setMobileAccordion] = useState<'gigs' | 'deals' | 'clients' | 'payments' | 'help' | 'setup' | null>(null);
   const [mobileAccountView, setMobileAccountView] = useState(false);
   const [mobileMoreView, setMobileMoreView] = useState(false);
   const [showThemeOptions, setShowThemeOptions] = useState(false);
@@ -273,12 +274,24 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
             { label: 'Commission tracker', path: '/orders?tab=diary' },
             { label: 'Direct introductions', path: '/orders?tab=direct' }
           ]
-        : [
-            { label: 'Active orders', path: '/orders?tab=active' },
-            { label: 'All orders', path: '/orders?tab=all' },
-            { label: 'Work diary', path: '/orders?tab=diary' },
-            { label: 'Direct orders', path: '/orders?tab=direct' }
-          ];
+        : activeRole === 'AGENCY'
+          ? [
+              { label: 'Opportunities', path: '/proposals' },
+              { label: 'Contracts', path: '/orders?tab=all' },
+              { label: 'Work diary', path: '/orders?tab=diary' }
+            ]
+          : [
+              { label: 'Active orders', path: '/orders?tab=active' },
+              { label: 'All orders', path: '/orders?tab=all' },
+              { label: 'Work diary', path: '/orders?tab=diary' },
+              { label: 'Direct orders', path: '/orders?tab=direct' }
+            ];
+
+  const clientsLinks: { label: string; path: string }[] = [
+    { label: 'Active clients', path: '/agency-clients?tab=active' },
+    { label: 'Previous clients', path: '/agency-clients?tab=previous' },
+    { label: 'Bring clients to Refeir', path: '/agency-clients?tab=bring' }
+  ];
 
   const paymentsLinks: { label: string; path: string }[] =
     activeRole === 'CLIENT'
@@ -364,7 +377,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     },
     {
       id: 'deals',
-      label: activeRole === 'CLIENT' ? 'Talents' : 'Deals',
+      label: activeRole === 'CLIENT' ? 'Talents' : activeRole === 'AGENCY' ? 'Projects' : 'Deals',
       icon: activeRole === 'CLIENT' ? Users : Briefcase,
       path: activeRole === 'CLIENT' ? '/talents' : contractsPath,
       match:
@@ -372,11 +385,22 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           ? ['/talents', '/marketplace', '/talent', '/orders']
           : ['/orders', '/introductions', '/projects']
     },
+    ...(activeRole === 'AGENCY'
+      ? [
+          {
+            id: 'clients',
+            label: 'Clients',
+            icon: Users,
+            path: '/agency-clients?tab=active',
+            match: ['/agency-clients']
+          }
+        ]
+      : []),
     {
       id: 'payments',
-      label: 'Payments',
+      label: activeRole === 'AGENCY' ? 'Finances' : 'Payments',
       icon: Wallet,
-      path: activeRole === 'CLIENT' ? '/wallet?tab=weekly-summary' : '/wallet',
+      path: activeRole === 'CLIENT' ? '/wallet?tab=weekly-summary' : activeRole === 'AGENCY' ? '/wallet?tab=transactions' : '/wallet',
       match: ['/wallet']
     },
     ...(activeRole === 'CLIENT'
@@ -470,7 +494,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     onNavigate(path);
   };
 
-  const openOnHover = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | 'setup') => {
+  const openOnHover = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'clients' | 'payments' | 'setup') => {
     if (hoverCloseTimer.current) {
       window.clearTimeout(hoverCloseTimer.current);
       hoverCloseTimer.current = null;
@@ -478,7 +502,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
     setOpenMenu(menu);
   };
 
-  const scheduleClose = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'payments' | 'setup') => {
+  const scheduleClose = (menu: 'account' | 'notifications' | 'help' | 'prospects' | 'deals' | 'clients' | 'payments' | 'setup') => {
     if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
     hoverCloseTimer.current = window.setTimeout(() => {
       setOpenMenu(prev => (prev === menu ? null : prev));
@@ -1450,7 +1474,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   >
                     <span className="rf-rail-drawer-item-left">
                       {activeRole === 'CLIENT' ? <Users size={18} /> : <Briefcase size={18} />}
-                      <span>{activeRole === 'CLIENT' ? 'Talents' : 'Deals'}</span>
+                      <span>{activeRole === 'CLIENT' ? 'Talents' : activeRole === 'AGENCY' ? 'Projects' : 'Deals'}</span>
                     </span>
                     <ChevronDown
                       size={17}
@@ -1472,6 +1496,40 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     </div>
                   )}
 
+                  {activeRole === 'AGENCY' && (
+                    <>
+                      <button
+                        type="button"
+                        className={`rf-rail-drawer-item ${isItemActive(['/agency-clients']) ? 'is-active' : ''}`}
+                        onClick={() => setMobileAccordion(v => (v === 'clients' ? null : 'clients'))}
+                        aria-expanded={mobileAccordion === 'clients'}
+                      >
+                        <span className="rf-rail-drawer-item-left">
+                          <Users size={18} />
+                          <span>Clients</span>
+                        </span>
+                        <ChevronDown
+                          size={17}
+                          className={`rf-rail-drawer-chevron ${mobileAccordion === 'clients' ? 'is-open' : ''}`}
+                        />
+                      </button>
+                      {mobileAccordion === 'clients' && (
+                        <div className="rf-rail-drawer-sub">
+                          {clientsLinks.map(link => (
+                            <button
+                              key={link.label}
+                              type="button"
+                              className="rf-rail-drawer-sub-item"
+                              onClick={() => go(link.path)}
+                            >
+                              {link.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+
                   <button
                     type="button"
                     className={`rf-rail-drawer-item ${isItemActive(['/wallet']) ? 'is-active' : ''}`}
@@ -1480,7 +1538,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   >
                     <span className="rf-rail-drawer-item-left">
                       <Wallet size={18} />
-                      <span>Payments</span>
+                      <span>{activeRole === 'AGENCY' ? 'Finances' : 'Payments'}</span>
                     </span>
                     <ChevronDown
                       size={17}
@@ -1645,9 +1703,11 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       ? 'prospects'
                       : item.id === 'deals'
                         ? 'deals'
-                        : item.id === 'payments'
-                          ? 'payments'
-                          : null;
+                        : item.id === 'clients'
+                          ? 'clients'
+                          : item.id === 'payments'
+                            ? 'payments'
+                            : null;
                   return (
                     <button
                       key={item.id}
@@ -1837,6 +1897,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                 {([
                   { key: 'prospects' as const, links: prospectsLinks },
                   { key: 'deals' as const, links: dealsLinks },
+                  ...(activeRole === 'AGENCY' ? [{ key: 'clients' as const, links: clientsLinks }] : []),
                   { key: 'payments' as const, links: paymentsLinks }
                 ]).map(group => {
                   const item = navItems.find(n => n.id === group.key);
@@ -2558,17 +2619,41 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
         </div>
       )}
 
-      {/* Deals / Freelancers Hover Popover */}
+      {/* Deals / Projects Hover Popover */}
       {openMenu === 'deals' && (
         <div
           className="rf-rail-popover is-deals"
           role="dialog"
-          aria-label={activeRole === 'CLIENT' ? 'Talents menu' : 'Deals menu'}
+          aria-label={activeRole === 'CLIENT' ? 'Talents menu' : activeRole === 'AGENCY' ? 'Projects menu' : 'Deals menu'}
           onMouseEnter={() => openOnHover('deals')}
           onMouseLeave={() => scheduleClose('deals')}
         >
           <div className="rf-rail-prospects-links">
             {dealsLinks.map(link => (
+              <button
+                key={link.label}
+                type="button"
+                className="rf-rail-pop-item"
+                onClick={() => go(link.path)}
+              >
+                <span>{link.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Clients Hover Popover (Agency) */}
+      {openMenu === 'clients' && (
+        <div
+          className="rf-rail-popover is-deals"
+          role="dialog"
+          aria-label="Clients menu"
+          onMouseEnter={() => openOnHover('clients')}
+          onMouseLeave={() => scheduleClose('clients')}
+        >
+          <div className="rf-rail-prospects-links">
+            {clientsLinks.map(link => (
               <button
                 key={link.label}
                 type="button"
