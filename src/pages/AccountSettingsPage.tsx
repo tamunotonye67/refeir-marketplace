@@ -4452,16 +4452,24 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       },
                       {
                         title: 'Communications from Refeir',
-                        items: [
-                          { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
-                          { id: 'comm_marketing', label: 'Product news, offers and Refeir updates' },
-                          { id: 'comm_profile_suggestions', label: 'Ideas to strengthen your profile and visibility' },
-                          { id: 'comm_newsletter', label: 'The latest Refeir stories, features and events' },
-                          { id: 'comm_feed', label: 'Activity on posts, followers and community' },
-                          { id: 'comm_challenges', label: 'New challenges and hackathon updates' },
-                          { id: 'comm_availability', label: 'Prompts to keep your availability current' },
-                          { id: 'comm_support', label: 'Direct replies from the Refeir support team' },
-                        ],
+                        items: isClient
+                          ? [
+                              { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
+                              { id: 'comm_marketing', label: 'Product news, offers and Refeir updates' },
+                              { id: 'comm_talent_recs', label: 'Curated vetted talent recommendations and hiring digests' },
+                              { id: 'comm_newsletter', label: 'The latest Refeir stories, features and events' },
+                              { id: 'comm_support', label: 'Direct replies from the Refeir support team' },
+                            ]
+                          : [
+                              { id: 'comm_useful', label: 'Send me genuinely useful emails every now and then to help me get the most out of Refeir' },
+                              { id: 'comm_marketing', label: 'Product news, offers and Refeir updates' },
+                              { id: 'comm_profile_suggestions', label: 'Ideas to strengthen your profile and visibility' },
+                              { id: 'comm_newsletter', label: 'The latest Refeir stories, features and events' },
+                              { id: 'comm_feed', label: 'Activity on posts, followers and community' },
+                              { id: 'comm_challenges', label: 'New challenges and hackathon updates' },
+                              { id: 'comm_availability', label: 'Prompts to keep your availability current' },
+                              { id: 'comm_support', label: 'Direct replies from the Refeir support team' },
+                            ],
                       },
                     ].map((section, idx, arr) => (
                       <div
