@@ -250,6 +250,23 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [googleLoginConnected, setGoogleLoginConnected] = useState(true);
   const [appleLoginConnected, setAppleLoginConnected] = useState(false);
   const [changingPasswordInline, setChangingPasswordInline] = useState(false);
+  const [showTwoStepPrefsModal, setShowTwoStepPrefsModal] = useState(false);
+  const [twoStepPreferredMethod, setTwoStepPreferredMethod] = useState<'authenticator' | 'mobileApp' | 'sms'>(() => {
+    try {
+      const saved = localStorage.getItem('refeir_2fa_preferred_method_v1');
+      if (saved === 'authenticator' || saved === 'mobileApp' || saved === 'sms') return saved;
+    } catch {}
+    return 'authenticator';
+  });
+  const [twoStepVerifyFrequency, setTwoStepVerifyFrequency] = useState<'risky' | 'every_login'>(() => {
+    try {
+      const saved = localStorage.getItem('refeir_2fa_verify_frequency_v1');
+      if (saved === 'risky' || saved === 'every_login') return saved;
+    } catch {}
+    return 'risky';
+  });
+  const [draftTwoStepMethod, setDraftTwoStepMethod] = useState<'authenticator' | 'mobileApp' | 'sms'>(twoStepPreferredMethod);
+  const [draftTwoStepFrequency, setDraftTwoStepFrequency] = useState<'risky' | 'every_login'>(twoStepVerifyFrequency);
   const [twoStepPrefs, setTwoStepPrefs] = useState({
     mobileApp: true,
     sms: true,
@@ -5080,7 +5097,11 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       <button
                         type="button"
                         aria-label="Two-step verification settings"
-                        onClick={() => showToast('Two-step Verification', 'Manage your preferred 2FA methods below.', 'INFO')}
+                        onClick={() => {
+                          setDraftTwoStepMethod(twoStepPreferredMethod);
+                          setDraftTwoStepFrequency(twoStepVerifyFrequency);
+                          setShowTwoStepPrefsModal(true);
+                        }}
                         style={{
                           width: '36px',
                           height: '36px',
@@ -5097,6 +5118,217 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       >
                         <Settings size={16} />
                       </button>
+
+                      {showTwoStepPrefsModal &&
+                        typeof document !== 'undefined' &&
+                        createPortal(
+                          <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Set your verification preferences"
+                            onClick={() => setShowTwoStepPrefsModal(false)}
+                            style={{
+                              position: 'fixed',
+                              inset: 0,
+                              zIndex: 10000,
+                              background: 'rgba(15, 23, 42, 0.55)',
+                              backdropFilter: 'blur(2px)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '1rem',
+                            }}
+                          >
+                            <div
+                              onClick={e => e.stopPropagation()}
+                              style={{
+                                width: 'min(100%, 540px)',
+                                maxHeight: 'calc(100vh - 2rem)',
+                                overflowY: 'auto',
+                                borderRadius: '18px',
+                                background: 'var(--rf-bg-card)',
+                                border: '1px solid var(--rf-navy-border)',
+                                boxShadow: '0 24px 60px rgba(15, 23, 42, 0.28)',
+                                padding: 'clamp(1.35rem, 3vw, 2rem)',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '1.5rem',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: '1rem',
+                                }}
+                              >
+                                <h3
+                                  style={{
+                                    margin: 0,
+                                    fontSize: 'clamp(1.2rem, 2.5vw, 1.45rem)',
+                                    fontWeight: 600,
+                                    color: 'var(--rf-cream)',
+                                  }}
+                                >
+                                  Set your verification preferences
+                                </h3>
+                                <button
+                                  type="button"
+                                  aria-label="Close verification preferences"
+                                  onClick={() => setShowTwoStepPrefsModal(false)}
+                                  style={{
+                                    width: '32px',
+                                    height: '32px',
+                                    borderRadius: '9999px',
+                                    border: 'none',
+                                    background: 'transparent',
+                                    color: 'var(--rf-slate-400)',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  <X size={18} />
+                                </button>
+                              </div>
+
+                              {/* Question 1 */}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                                <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                                  If we need to verify it&apos;s you, which should we try first?
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                  {(
+                                    [
+                                      { id: 'authenticator', label: 'Authenticator app code' },
+                                      { id: 'mobileApp', label: 'Mobile app notifications' },
+                                      { id: 'sms', label: 'SMS text messages' },
+                                    ] as const
+                                  ).map(option => (
+                                    <label
+                                      key={option.id}
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '0.65rem',
+                                        fontSize: '0.92rem',
+                                        fontWeight: 500,
+                                        color: 'var(--rf-cream)',
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      <input
+                                        type="radio"
+                                        name="twoStepPreferredMethod"
+                                        checked={draftTwoStepMethod === option.id}
+                                        onChange={() => setDraftTwoStepMethod(option.id)}
+                                        style={{ width: '18px', height: '18px', accentColor: '#1E293B', cursor: 'pointer' }}
+                                      />
+                                      <span>{option.label}</span>
+                                    </label>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Question 2 */}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                                <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                                  When should we verify?
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                  {(
+                                    [
+                                      { id: 'risky', label: 'When my login or activity seems risky' },
+                                      { id: 'every_login', label: 'At every login and when my login or activity seems risky' },
+                                    ] as const
+                                  ).map(option => (
+                                    <label
+                                      key={option.id}
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '0.65rem',
+                                        fontSize: '0.92rem',
+                                        fontWeight: 500,
+                                        color: 'var(--rf-cream)',
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      <input
+                                        type="radio"
+                                        name="twoStepVerifyFrequency"
+                                        checked={draftTwoStepFrequency === option.id}
+                                        onChange={() => setDraftTwoStepFrequency(option.id)}
+                                        style={{ width: '18px', height: '18px', accentColor: '#1E293B', cursor: 'pointer' }}
+                                      />
+                                      <span>{option.label}</span>
+                                    </label>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Footer */}
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'flex-end',
+                                  gap: '1rem',
+                                  paddingTop: '0.5rem',
+                                }}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => setShowTwoStepPrefsModal(false)}
+                                  style={{
+                                    border: 'none',
+                                    background: 'transparent',
+                                    color: 'var(--rf-cream)',
+                                    fontFamily: 'inherit',
+                                    fontSize: '0.9rem',
+                                    fontWeight: 600,
+                                    padding: '0.5rem 0.75rem',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setTwoStepPreferredMethod(draftTwoStepMethod);
+                                    setTwoStepVerifyFrequency(draftTwoStepFrequency);
+                                    try {
+                                      localStorage.setItem('refeir_2fa_preferred_method_v1', draftTwoStepMethod);
+                                      localStorage.setItem('refeir_2fa_verify_frequency_v1', draftTwoStepFrequency);
+                                    } catch {}
+                                    setShowTwoStepPrefsModal(false);
+                                    showToast('Preferences Saved', 'Your two-step verification preferences have been updated.', 'SUCCESS');
+                                  }}
+                                  style={{
+                                    border: 'none',
+                                    borderRadius: '9999px',
+                                    background: '#108a00',
+                                    color: '#FFFFFF',
+                                    fontFamily: 'inherit',
+                                    fontSize: '0.9rem',
+                                    fontWeight: 600,
+                                    padding: '0.58rem 1.45rem',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            </div>
+                          </div>,
+                          document.body
+                        )}
                     </div>
 
                     {(() => {
