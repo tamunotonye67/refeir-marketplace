@@ -3158,6 +3158,16 @@
   color: #cbd5e1;
 }
 
+.rf-cn-ch-status-sub .rf-cn-avatar-stack img {
+  width: 36px;
+  height: 36px;
+  margin-left: -9px;
+}
+
+.rf-cn-ch-status-sub .rf-cn-avatar-stack img:first-child {
+  margin-left: 0;
+}
+
 .rf-cn-ch-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
