@@ -83,8 +83,24 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const { getUserWallet, setDefaultPayoutMethod, deletePayoutMethod } = useMarketplace();
   const { showToast, addAppNotification } = useNotification();
 
-  const [activeSection, setActiveSection] = useState<SettingsSection>(() => {
-    const query = (currentPath || window.location.search || '').toLowerCase();
+  const SECTION_TO_TAB: Partial<Record<SettingsSection, string>> = {
+    MY_INFO: 'my-info',
+    BILLING: 'billing',
+    PASSWORD_SECURITY: 'security',
+    TEAMS: 'teams',
+    MEMBERSHIP: 'membership',
+    REFEIR_MCP: 'mcp',
+    REFEIR_BADGE: 'badge',
+    BRANDING: 'branding',
+    EMBEDDED_COMPONENTS: 'embedded',
+    IDENTITY_VERIFICATION: 'identity',
+    NOTIFICATION_SETTINGS: 'notifications',
+    TAX_INFO: 'tax',
+    CONNECTED_SERVICES: 'connected',
+  };
+
+  const resolveSectionFromQuery = (rawQuery: string): SettingsSection | null => {
+    const query = rawQuery.toLowerCase();
     if (query.includes('tab=billing')) return 'BILLING';
     if (query.includes('tab=my-info') || query.includes('tab=personal')) return 'MY_INFO';
     if (query.includes('tab=security') || query.includes('tab=password')) return 'PASSWORD_SECURITY';
@@ -98,16 +114,38 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
     if (query.includes('tab=notifications')) return 'NOTIFICATION_SETTINGS';
     if (query.includes('tab=tax')) return 'TAX_INFO';
     if (query.includes('tab=connected')) return 'CONNECTED_SERVICES';
+    return null;
+  };
+
+  const [activeSection, setActiveSection] = useState<SettingsSection>(() => {
+    const fromQuery = resolveSectionFromQuery(currentPath || (typeof window !== 'undefined' ? window.location.search : ''));
+    if (fromQuery) return fromQuery;
+    try {
+      const saved = sessionStorage.getItem('refeir_settings_active_section_v1') as SettingsSection | null;
+      if (saved && SECTION_TO_TAB[saved]) return saved;
+    } catch {}
     return 'MY_INFO';
   });
+
   useEffect(() => {
-    const query = (currentPath || '').toLowerCase();
-    if (query.includes('tab=teams')) setActiveSection('TEAMS');
-    else if (query.includes('tab=membership')) setActiveSection('MEMBERSHIP');
-    else if (query.includes('tab=badge')) setActiveSection('REFEIR_BADGE');
-    else if (query.includes('tab=branding')) setActiveSection('BRANDING');
-    else if (query.includes('tab=embedded')) setActiveSection('EMBEDDED_COMPONENTS');
+    const fromQuery = resolveSectionFromQuery(currentPath || '');
+    if (fromQuery) {
+      setActiveSection(fromQuery);
+    }
   }, [currentPath]);
+
+  useEffect(() => {
+    const tabSlug = SECTION_TO_TAB[activeSection];
+    if (!tabSlug) return;
+    try {
+      sessionStorage.setItem('refeir_settings_active_section_v1', activeSection);
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('tab') !== tabSlug) {
+        url.searchParams.set('tab', tabSlug);
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {}
+  }, [activeSection]);
   const [badgeButtonTheme, setBadgeButtonTheme] = useState<'dark' | 'light'>('dark');
   const [taxInfoUnlocked, setTaxInfoUnlocked] = useState(false);
   const [taxPasswordInput, setTaxPasswordInput] = useState('');
