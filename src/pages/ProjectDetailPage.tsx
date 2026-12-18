@@ -25,6 +25,7 @@ import {
   Mail,
   MapPin,
   PlayCircle,
+  Send,
   Share2,
   ShieldCheck,
   Star,
@@ -60,9 +61,9 @@ const FEATURE_TOOLTIPS: Record<string, string> = {
   'Number of Design Concepts': 'The number of design concepts the professional will include.',
   'Back & Spine Designs': 'The professional will design artwork for the back cover and spine.',
   'Source Files': 'The professional will include the source files.',
-  '3D Mockup': 'A realistic 3D presentation mockup of your completed deliverable.',
-  'Jacket Cover': 'Full dust-jacket layout including front, back, spine, and flaps.',
-  'Audiobook Cover (ACX)': 'Square-format audiobook cover formatted to ACX publishing specs.',
+  '3D Mockup': 'The professional will create a 3D mockup of your design.',
+  'Jacket Cover': 'The professional will design a jacket cover.',
+  'Audiobook Cover (ACX)': 'The professional will create an audiobook version of cover art for audiobook platforms.',
   'Additional Revision': 'Add one extra round of revisions after initial delivery.',
   'Additional Design Concept': 'Add an extra original concept direction to choose from.',
   'Source File': 'Receive fully editable native source files upon completion.',
@@ -183,6 +184,8 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
   const [portfolioPage, setPortfolioPage] = useState(1);
   const [showHowItWorksModal, setShowHowItWorksModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [shareTier, setShareTier] = useState<TierKey>('starter');
+  const [showUnhappyPopover, setShowUnhappyPopover] = useState(false);
 
   const deliveryDateLabel = useMemo(() => {
     const d = new Date();
@@ -1288,22 +1291,77 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                     <div style={{ fontWeight: 500, fontSize: '0.95rem', color: 'var(--rf-cream)' }}>
                       Review the work, release payment, and leave feedback to {firstName}.
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('/pay-protection')}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        marginTop: '0.35rem',
-                        color: '#108a00',
-                        fontSize: '0.86rem',
-                        fontWeight: 500,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      What if I&rsquo;m not happy with the work?
-                    </button>
+                    <div style={{ position: 'relative', display: 'inline-block', marginTop: '0.35rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => setShowUnhappyPopover(v => !v)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          color: '#108a00',
+                          fontSize: '0.86rem',
+                          fontWeight: 500,
+                          textDecoration: showUnhappyPopover ? 'underline' : 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        What if I&rsquo;m not happy with the work?
+                      </button>
+
+                      {showUnhappyPopover && (
+                        <div
+                          role="dialog"
+                          aria-label="Payment protection details"
+                          style={{
+                            position: 'absolute',
+                            top: 'calc(100% + 10px)',
+                            left: 0,
+                            width: 'min(330px, calc(100vw - 3rem))',
+                            background: 'var(--rf-bg-card)',
+                            border: '1px solid var(--rf-navy-border)',
+                            borderRadius: 12,
+                            padding: '1rem 1.15rem',
+                            boxShadow: '0 12px 32px rgba(0,0,0,0.16)',
+                            zIndex: 40,
+                          }}
+                        >
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: -6,
+                              left: '42%',
+                              width: 11,
+                              height: 11,
+                              background: 'var(--rf-bg-card)',
+                              borderLeft: '1px solid var(--rf-navy-border)',
+                              borderTop: '1px solid var(--rf-navy-border)',
+                              transform: 'rotate(45deg)',
+                            }}
+                          />
+                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem' }}>
+                            <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5, color: 'var(--rf-cream)' }}>
+                              {firstName} gets paid when you approve the work. If you are dissatisfied, you can request a refund.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setShowUnhappyPopover(false)}
+                              aria-label="Close"
+                              style={{
+                                background: 'none',
+                                border: 'none',
+                                color: 'var(--rf-cream)',
+                                cursor: 'pointer',
+                                padding: 2,
+                                flexShrink: 0,
+                              }}
+                            >
+                              <X size={18} />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1733,105 +1791,154 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
           onClick={() => setShowShareModal(false)}
           role="dialog"
           aria-modal="true"
+          aria-labelledby="share-project-modal-title"
         >
           <div
             className="rf-ws-modal"
             onClick={e => e.stopPropagation()}
-            style={{ width: 'min(100%, 520px)', maxWidth: 'calc(100vw - 1.5rem)', borderRadius: 16, padding: '1.5rem' }}
+            style={{
+              width: 'min(100%, 540px)',
+              maxWidth: 'calc(100vw - 1.5rem)',
+              borderRadius: 16,
+              padding: '1.75rem',
+            }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                Share this project
-              </h3>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button
                 type="button"
                 onClick={() => setShowShareModal(false)}
                 aria-label="Close"
-                style={{ background: 'none', border: 'none', color: 'var(--rf-cream)', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--rf-cream)', cursor: 'pointer', padding: 2 }}
               >
                 <X size={20} />
               </button>
             </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
-                gap: '0.75rem',
-                marginTop: '1.25rem',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  copyProjectLink();
-                  setShowShareModal(false);
-                }}
+
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+              <div
                 style={{
-                  border: '1px solid var(--rf-navy-border)',
+                  width: 68,
+                  height: 54,
                   borderRadius: 12,
-                  background: 'var(--rf-bg-card)',
-                  color: 'var(--rf-cream)',
-                  padding: '1rem 0.65rem',
+                  background: 'rgba(16, 138, 0, 0.1)',
+                  border: '1px solid rgba(16, 138, 0, 0.25)',
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
-                  gap: '0.45rem',
-                  cursor: 'pointer',
-                  fontSize: '0.84rem',
-                  fontWeight: 500,
+                  justifyContent: 'center',
+                  color: '#108a00',
+                  marginBottom: '1rem',
                 }}
               >
-                <Link2 size={20} />
-                <span>Copy link</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  window.open(`mailto:?subject=${encodeURIComponent(service?.title || 'Refeir Project')}&body=${encodeURIComponent(window.location.href)}`, '_self');
-                  setShowShareModal(false);
-                }}
+                <Send size={26} />
+              </div>
+
+              <h3
+                id="share-project-modal-title"
+                style={{ margin: 0, fontSize: 'clamp(1.25rem, 2.5vw, 1.5rem)', fontWeight: 600, color: 'var(--rf-cream)' }}
+              >
+                Share this project with others
+              </h3>
+              <p style={{ margin: '0.45rem 0 0', fontSize: '0.88rem', color: 'var(--rf-muted)', lineHeight: 1.5 }}>
+                Spread the word about this Refeir project on your social media accounts.
+              </p>
+            </div>
+
+            <div style={{ marginTop: '1.35rem' }}>
+              <label
+                htmlFor="share-project-tier-select"
+                style={{ display: 'block', fontSize: '0.86rem', fontWeight: 500, color: 'var(--rf-cream)', marginBottom: '0.4rem' }}
+              >
+                Shared Project Tier
+              </label>
+              <select
+                id="share-project-tier-select"
+                value={shareTier}
+                onChange={e => setShareTier(e.target.value as TierKey)}
                 style={{
+                  width: '100%',
+                  padding: '0.6rem 0.85rem',
+                  borderRadius: 8,
                   border: '1px solid var(--rf-navy-border)',
-                  borderRadius: 12,
                   background: 'var(--rf-bg-card)',
                   color: 'var(--rf-cream)',
-                  padding: '1rem 0.65rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '0.45rem',
+                  fontSize: '0.9rem',
+                  fontFamily: 'inherit',
                   cursor: 'pointer',
-                  fontSize: '0.84rem',
-                  fontWeight: 500,
                 }}
               >
-                <Mail size={20} />
-                <span>Email</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  window.open(`https://wa.me/?text=${encodeURIComponent(window.location.href)}`, '_blank', 'noopener,noreferrer');
-                  setShowShareModal(false);
-                }}
-                style={{
-                  border: '1px solid var(--rf-navy-border)',
-                  borderRadius: 12,
-                  background: 'var(--rf-bg-card)',
-                  color: 'var(--rf-cream)',
-                  padding: '1rem 0.65rem',
-                  display: 'flex',
-                  flexDirection: 'column',
+                <option value="starter">Starter</option>
+                <option value="standard">Standard</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+
+            {/* 4 Circular Green-Outlined Social Buttons */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+              {(() => {
+                const shareUrl = `${window.location.href.split('?')[0]}?tier=${shareTier}`;
+                const encodedUrl = encodeURIComponent(shareUrl);
+                const encodedTitle = encodeURIComponent(service?.title || 'Refeir Project');
+                const btnStyle: React.CSSProperties = {
+                  width: 38,
+                  height: 38,
+                  borderRadius: '9999px',
+                  border: '1.5px solid #108a00',
+                  background: 'transparent',
+                  color: '#108a00',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.45rem',
+                  justifyContent: 'center',
                   cursor: 'pointer',
-                  fontSize: '0.84rem',
-                  fontWeight: 500,
-                }}
-              >
-                <Share2 size={20} />
-                <span>WhatsApp</span>
-              </button>
+                };
+                return (
+                  <>
+                    <button
+                      type="button"
+                      style={btnStyle}
+                      aria-label="Share on Facebook"
+                      onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, '_blank', 'noopener,noreferrer')}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      style={btnStyle}
+                      aria-label="Share on LinkedIn"
+                      onClick={() => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, '_blank', 'noopener,noreferrer')}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      style={btnStyle}
+                      aria-label="Share on X"
+                      onClick={() => window.open(`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`, '_blank', 'noopener,noreferrer')}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      style={btnStyle}
+                      aria-label="Copy project link"
+                      onClick={() => {
+                        try {
+                          navigator.clipboard?.writeText(shareUrl);
+                        } catch {}
+                        showToast('Project link copied', `Copied ${shareTier} tier link to clipboard.`, 'SUCCESS');
+                        setShowShareModal(false);
+                      }}
+                    >
+                      <Link2 size={16} />
+                    </button>
+                  </>
+                );
+              })()}
             </div>
           </div>
         </div>
