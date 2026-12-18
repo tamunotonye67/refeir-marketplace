@@ -1010,3 +1010,76 @@ code::-webkit-scrollbar-thumb:hover,
 :where([data-theme="dark"] input[type="checkbox"]):focus-visible {
   box-shadow: 0 0 0 3px rgba(226, 232, 240, 0.18);
 }
+
+/* ============================================================================
+   GLOBAL MODERN OUTLINED RADIO BUTTONS
+   ============================================================================ */
+:where(input[type="radio"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  background-color: transparent;
+  display: inline-grid;
+  place-content: center;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+:where(input[type="radio"]):hover:not(:disabled) {
+  border-color: #64748b;
+}
+
+:where(input[type="radio"]):checked {
+  border-color: #1e293b;
+  background-color: transparent;
+}
+
+:where(input[type="radio"]):checked::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #1e293b;
+  display: block;
+}
+
+:where(input[type="radio"]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.14);
+}
+
+:where(input[type="radio"]):disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+:where([data-theme="dark"] input[type="radio"]) {
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+:where([data-theme="dark"] input[type="radio"]):hover:not(:disabled) {
+  border-color: rgba(226, 232, 240, 0.72);
+}
+
+:where([data-theme="dark"] input[type="radio"]):checked {
+  border-color: #e2e8f0;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+:where([data-theme="dark"] input[type="radio"]):checked::after {
+  background-color: #f8fafc;
+}
+
+:where([data-theme="dark"] input[type="radio"]):focus-visible {
+  box-shadow: 0 0 0 3px rgba(226, 232, 240, 0.18);
+}
+
