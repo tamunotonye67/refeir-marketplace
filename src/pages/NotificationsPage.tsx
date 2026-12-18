@@ -7,9 +7,10 @@ interface NotificationsPageProps {
   onNavigate?: (path: string) => void;
 }
 
-type NotificationFilterTab = 'ALL' | 'SOCIAL' | 'WORK';
+type NotificationFilterTab = 'ALL' | 'NETWORK' | 'WORK' | 'SOCIAL';
 
-const SOCIAL_CATEGORIES: AppNotification['category'][] = ['REFERRALS', 'SYSTEM', 'ADMIN'];
+const NETWORK_CATEGORIES: AppNotification['category'][] = ['REFERRALS', 'ADMIN'];
+const SOCIAL_CATEGORIES: AppNotification['category'][] = ['REFERRALS', 'SYSTEM'];
 const WORK_CATEGORIES: AppNotification['category'][] = ['JOBS', 'ESCROW', 'VERIFICATION'];
 
 const isRecentNotification = (timestamp: string): boolean => {
@@ -113,6 +114,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
   const filteredNotifications = useMemo(() => {
     return prefFilteredNotifications.filter(n => {
       if (unreadOnly && n.read) return false;
+      if (activeTab === 'NETWORK') return NETWORK_CATEGORIES.includes(n.category);
       if (activeTab === 'SOCIAL') return SOCIAL_CATEGORIES.includes(n.category);
       if (activeTab === 'WORK') return WORK_CATEGORIES.includes(n.category);
       return true;
@@ -362,8 +364,9 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           <div role="tablist" aria-label="Notification category" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
             {([
               { id: 'ALL', label: 'All' },
-              { id: 'SOCIAL', label: 'Network' },
-              { id: 'WORK', label: 'Projects & Pay' },
+              { id: 'NETWORK', label: 'Network' },
+              { id: 'WORK', label: 'Work' },
+              { id: 'SOCIAL', label: 'Socials' },
             ] as const).map(tab => {
               const isActive = activeTab === tab.id;
               return (
