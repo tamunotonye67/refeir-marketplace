@@ -5098,66 +5098,77 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                   padding: '1.75rem',
                   display: 'flex',
                   flexDirection: 'column',
-                  justifyContent: 'space-between',
                   gap: '1.5rem',
-                  minHeight: '190px',
+                  minHeight: '260px',
                 }}
               >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '1rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
                   <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
                     Withdrawal methods
                   </h3>
-                  {wallet?.payout_methods && wallet.payout_methods.length > 0 ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.35rem' }}>
-                      {wallet.payout_methods.map(method => (
-                        <div
-                          key={method.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            flexWrap: 'wrap',
-                            gap: '0.75rem',
-                            padding: '0.85rem 1rem',
-                            borderRadius: '12px',
-                            border: '1px solid var(--rf-navy-border)',
-                            background: 'var(--rf-bg-deep)',
-                          }}
-                        >
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', minWidth: 0 }}>
-                            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
-                              {method.institution_name} ({method.currency}) {method.is_default ? '• Default' : ''}
-                            </div>
-                            <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
-                              {method.masked_identifier} • {method.account_holder_name}
-                            </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPayoutModal(true)}
+                    style={{
+                      border: 'none',
+                      borderRadius: '9999px',
+                      background: '#1E293B',
+                      color: '#FFFFFF',
+                      padding: '0.55rem 1.2rem',
+                      fontFamily: 'inherit',
+                      fontSize: '0.86rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                    }}
+                  >
+                    Add a payout method
+                  </button>
+                </div>
+
+                {wallet?.payout_methods && wallet.payout_methods.length > 0 ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {wallet.payout_methods.map(method => (
+                      <div
+                        key={method.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '0.75rem',
+                          padding: '0.85rem 1rem',
+                          borderRadius: '12px',
+                          border: '1px solid var(--rf-navy-border)',
+                          background: 'var(--rf-bg-deep)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', minWidth: 0 }}>
+                          <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                            {method.institution_name} ({method.currency}) {method.is_default ? '• Default' : ''}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                            {!method.is_default && (
-                              <button
-                                type="button"
-                                onClick={() => setDefaultPayoutMethod(userId, method.id)}
-                                style={{
-                                  border: 0,
-                                  background: 'transparent',
-                                  color: '#108a00',
-                                  padding: 0,
-                                  fontFamily: 'inherit',
-                                  fontSize: '0.84rem',
-                                  fontWeight: 600,
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                Set default
-                              </button>
-                            )}
+                          <div style={{ fontSize: '0.84rem', color: 'var(--rf-slate-400)' }}>
+                            {method.masked_identifier} • {method.account_holder_name}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                          {!method.is_default && (
                             <button
                               type="button"
-                              onClick={() => deletePayoutMethod(userId, method.id)}
+                              onClick={() => setDefaultPayoutMethod(userId, method.id)}
                               style={{
                                 border: 0,
                                 background: 'transparent',
-                                color: 'var(--rf-slate-400)',
+                                color: '#108a00',
                                 padding: 0,
                                 fontFamily: 'inherit',
                                 fontSize: '0.84rem',
@@ -5165,41 +5176,76 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                                 cursor: 'pointer',
                               }}
                             >
-                              Remove
+                              Set default
                             </button>
-                          </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => deletePayoutMethod(userId, method.id)}
+                            style={{
+                              border: 0,
+                              background: 'transparent',
+                              color: 'var(--rf-slate-400)',
+                              padding: 0,
+                              fontFamily: 'inherit',
+                              fontSize: '0.84rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Remove
+                          </button>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
-                      You haven&apos;t set up any withdrawal methods yet. Add a bank account or mobile money wallet to withdraw your earnings on Refeir.
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddPayoutModal(true)}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div
                     style={{
-                      border: 0,
-                      background: 'transparent',
-                      color: '#108a00',
-                      padding: 0,
-                      fontFamily: 'inherit',
-                      fontSize: '0.94rem',
-                      fontWeight: 600,
-                      display: 'inline-flex',
+                      flex: 1,
+                      display: 'flex',
+                      flexDirection: 'column',
                       alignItems: 'center',
-                      gap: '0.45rem',
-                      cursor: 'pointer',
+                      justifyContent: 'center',
+                      textAlign: 'center',
+                      padding: '1.75rem 1rem 1.25rem',
+                      gap: '0.75rem',
                     }}
                   >
-                    <Plus size={18} />
-                    <span>Add a payout method</span>
-                  </button>
-                </div>
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: '14px',
+                        background: 'var(--rf-bg-surface)',
+                        border: '1px solid var(--rf-navy-border)',
+                        boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--rf-slate-400)',
+                        marginBottom: '0.25rem',
+                      }}
+                    >
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 10L12 4L21 10" />
+                        <path d="M5 10V19H19V10" />
+                        <path d="M3 19H21" />
+                        <path d="M12 11.5V17.5" />
+                        <path d="M14 13C14 12.2 13.1 11.7 12 11.7C10.9 11.7 10 12.2 10 13C10 13.8 10.9 14.2 12 14.4C13.1 14.6 14 15 14 15.8C14 16.6 13.1 17.1 12 17.1C10.9 17.1 10 16.6 10 15.8" />
+                      </svg>
+                    </div>
+
+                    <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                      Add a payout method
+                    </div>
+
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.55, maxWidth: '460px' }}>
+                      You haven&apos;t set up any withdrawal methods yet. Add a bank account or mobile money wallet to withdraw your earnings on Refeir.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
             ) : (
