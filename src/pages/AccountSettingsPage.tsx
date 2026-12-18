@@ -141,6 +141,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   useEffect(() => {
     try {
       localStorage.setItem('refeir_email_update_prefs_v1', JSON.stringify(emailUpdateChecks));
+      window.dispatchEvent(new Event('refeir-email-prefs-sync'));
     } catch {}
   }, [emailUpdateChecks]);
   const [connectedServices, setConnectedServices] = useState<

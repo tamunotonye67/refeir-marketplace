@@ -54,8 +54,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [notifications, setNotifications] = useState<AppNotification[]>([
     {
       id: 'notif-1',
-      title: 'Biometric Verification Ready',
-      message: 'Your Tier 2 Sovereign Face & Document Verification is ready for review in your account.',
+      title: 'ID verification ready',
+      message: 'Your ID and face check is ready to review in your account.',
       type: 'INFO',
       category: 'VERIFICATION',
       timestamp: '5 minutes ago',
@@ -63,13 +63,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       link: '/verification',
       action_label: 'View Verification',
       email_dispatched: true,
-      email_recipient: 'chidi@refeir.africa',
+      email_recipient: 'chidi@refeir.com',
       role_target: 'ALL'
     },
     {
       id: 'notif-2',
-      title: 'Escrow Milestone Funded ($1,200)',
-      message: 'Client in London deposited $1,200 into the Refeir Escrow Vault for Milestone #1.',
+      title: 'Milestone funded ($1,200)',
+      message: 'A client in London funded $1,200 in escrow for Milestone 1.',
       type: 'SUCCESS',
       category: 'ESCROW',
       timestamp: '1 hour ago',
@@ -77,13 +77,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       link: '/wallet',
       action_label: 'View Escrow Vault',
       email_dispatched: true,
-      email_recipient: 'chidi@refeir.africa',
+      email_recipient: 'chidi@refeir.com',
       role_target: 'TALENT'
     },
     {
       id: 'notif-3',
-      title: '10% Referral Commission Locked',
-      message: 'Scout Kwame referred an enterprise frontend engineer with guaranteed lifetime attribution.',
+      title: '10% referral bonus locked',
+      message: 'Scout Kwame referred a frontend engineer to your network.',
       type: 'REWARD',
       category: 'REFERRALS',
       timestamp: '3 hours ago',
@@ -91,13 +91,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       link: '/dashboard/scout',
       action_label: 'View Scout Earnings',
       email_dispatched: true,
-      email_recipient: 'kwame@refeir.africa',
+      email_recipient: 'kwame@refeir.com',
       role_target: 'SCOUT'
     },
     {
       id: 'notif-adm-1',
-      title: 'Double-Entry Escrow Custody Funded',
-      message: 'Client David Kamau funded ₦450,000 for project "Fintech Mobile App UI/UX Design System".',
+      title: 'Project payment funded',
+      message: 'David Kamau funded ₦450,000 for Fintech Mobile App UI/UX Design System.',
       type: 'SUCCESS',
       category: 'ADMIN',
       timestamp: '2 mins ago',
@@ -108,8 +108,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     },
     {
       id: 'notif-adm-2',
-      title: 'Dispute Claim Filed on Milestone #2',
-      message: 'Talent Sharon Chebet requested arbitration for project "Custom AI NLP Model Pipeline" (KES 220,000).',
+      title: 'Dispute opened on Milestone 2',
+      message: 'Sharon Chebet requested a review for Custom AI NLP Model Pipeline (KES 220,000).',
       type: 'WARNING',
       category: 'ADMIN',
       timestamp: '14 mins ago',
@@ -120,8 +120,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     },
     {
       id: 'notif-adm-3',
-      title: 'High-Risk AML Flag Detected',
-      message: 'Withdrawal anomaly flagged on Kenyan M-Pesa Gateway for unverified wallet address.',
+      title: 'Unusual withdrawal flagged',
+      message: 'A Kenyan M-Pesa withdrawal was paused for an unverified wallet address.',
       type: 'ERROR',
       category: 'ADMIN',
       timestamp: '32 mins ago',

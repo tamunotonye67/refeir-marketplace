@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { CheckCheck, BellOff, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { CheckCheck, BellOff, SlidersHorizontal, X } from 'lucide-react';
 import { AppNotification, useNotification } from '../context/NotificationContext';
 import { RefeirLogo } from '../components/common/RefeirLogo';
 
@@ -43,19 +43,81 @@ const formatCompactTime = (timestamp: string): string => {
   return timestamp;
 };
 
+const isNotificationAllowedByEmailPrefs = (
+  notif: AppNotification,
+  prefs: Record<string, boolean>
+): boolean => {
+  const optionalPaused = Boolean(prefs['pause_optional_emails']);
+  if (notif.category === 'SYSTEM') {
+    if (optionalPaused) return false;
+    if (
+      prefs['comm_useful'] === false &&
+      prefs['comm_marketing'] === false &&
+      prefs['comm_newsletter'] === false
+    ) {
+      return false;
+    }
+  }
+  if (notif.category === 'JOBS') {
+    if (
+      prefs['rec_proposal'] === false &&
+      prefs['rec_offer_acc'] === false &&
+      prefs['prop_invite'] === false
+    ) {
+      return false;
+    }
+  }
+  if (notif.category === 'REFERRALS') {
+    if (prefs['rec_proposal'] === false && prefs['rec_offer_acc'] === false) {
+      return false;
+    }
+  }
+  return true;
+};
+
 export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate = () => {} }) => {
   const { notifications, unreadCount, markAsRead, markAllAsRead, dismissNotification, showToast } = useNotification();
   const [activeTab, setActiveTab] = useState<NotificationFilterTab>('ALL');
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [emailPrefs, setEmailPrefs] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem('refeir_email_update_prefs_v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    const syncPrefs = () => {
+      try {
+        const raw = localStorage.getItem('refeir_email_update_prefs_v1');
+        setEmailPrefs(raw ? JSON.parse(raw) : {});
+      } catch {}
+    };
+    window.addEventListener('refeir-email-prefs-sync', syncPrefs);
+    window.addEventListener('storage', syncPrefs);
+    return () => {
+      window.removeEventListener('refeir-email-prefs-sync', syncPrefs);
+      window.removeEventListener('storage', syncPrefs);
+    };
+  }, []);
+
+  const prefFilteredNotifications = useMemo(
+    () => notifications.filter(n => isNotificationAllowedByEmailPrefs(n, emailPrefs)),
+    [notifications, emailPrefs]
+  );
+
+  const mutedByPrefsCount = notifications.length - prefFilteredNotifications.length;
 
   const filteredNotifications = useMemo(() => {
-    return notifications.filter(n => {
+    return prefFilteredNotifications.filter(n => {
       if (unreadOnly && n.read) return false;
       if (activeTab === 'SOCIAL') return SOCIAL_CATEGORIES.includes(n.category);
       if (activeTab === 'WORK') return WORK_CATEGORIES.includes(n.category);
       return true;
     });
-  }, [notifications, activeTab, unreadOnly]);
+  }, [prefFilteredNotifications, activeTab, unreadOnly]);
 
   const recentNotifications = useMemo(
     () => filteredNotifications.filter(n => isRecentNotification(n.timestamp)),
@@ -92,8 +154,8 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '0.9rem',
-        padding: '1rem 1.25rem',
+        gap: '1rem',
+        padding: '1.2rem 1.35rem',
         borderBottom: '1px solid var(--rf-navy-border)',
         cursor: 'pointer',
         transition: 'background 0.15s ease',
@@ -211,7 +273,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
         padding: 'clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3.5vw, 2.75rem)',
       }}
     >
-      <div style={{ maxWidth: '980px', margin: '0 auto', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ maxWidth: '980px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         {/* Header */}
         <div
           style={{
@@ -219,7 +281,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '1rem',
-            marginBottom: '1.25rem',
+            flexWrap: 'wrap',
           }}
         >
           <h1
@@ -234,31 +296,56 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
             Notifications
           </h1>
 
-          <button
-            type="button"
-            title="Mark all as read"
-            aria-label="Mark all as read"
-            disabled={unreadCount === 0}
-            onClick={() => {
-              markAllAsRead();
-              showToast('All caught up', 'All notifications marked as read.', 'SUCCESS');
-            }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              border: '1px solid var(--rf-navy-border)',
-              background: 'var(--rf-bg-surface)',
-              color: unreadCount > 0 ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
-              opacity: unreadCount > 0 ? 1 : 0.5,
-              cursor: unreadCount > 0 ? 'pointer' : 'default',
-            }}
-          >
-            <CheckCheck size={17} />
-          </button>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
+            <button
+              type="button"
+              onClick={() => onNavigate('/settings')}
+              title="Email & notification settings"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                height: '36px',
+                padding: '0 0.85rem',
+                borderRadius: '10px',
+                border: '1px solid var(--rf-navy-border)',
+                background: 'var(--rf-bg-surface)',
+                color: 'var(--rf-cream)',
+                fontSize: '0.84rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              <SlidersHorizontal size={15} />
+              <span>Preferences</span>
+            </button>
+
+            <button
+              type="button"
+              title="Mark all as read"
+              aria-label="Mark all as read"
+              disabled={unreadCount === 0}
+              onClick={() => {
+                markAllAsRead();
+                showToast('All caught up', 'All notifications marked as read.', 'SUCCESS');
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '36px',
+                height: '36px',
+                borderRadius: '10px',
+                border: '1px solid var(--rf-navy-border)',
+                background: 'var(--rf-bg-surface)',
+                color: unreadCount > 0 ? 'var(--rf-cream)' : 'var(--rf-slate-400)',
+                opacity: unreadCount > 0 ? 1 : 0.5,
+                cursor: unreadCount > 0 ? 'pointer' : 'default',
+              }}
+            >
+              <CheckCheck size={17} />
+            </button>
+          </div>
         </div>
 
         {/* Tabs & Unread Toggle */}
@@ -275,8 +362,8 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           <div role="tablist" aria-label="Notification category" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
             {([
               { id: 'ALL', label: 'All' },
-              { id: 'SOCIAL', label: 'Social' },
-              { id: 'WORK', label: 'Work' },
+              { id: 'SOCIAL', label: 'Network' },
+              { id: 'WORK', label: 'Projects & Pay' },
             ] as const).map(tab => {
               const isActive = activeTab === tab.id;
               return (
@@ -343,11 +430,48 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
           </div>
         </div>
 
+        {mutedByPrefsCount > 0 && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+              flexWrap: 'wrap',
+              padding: '0.75rem 1.1rem',
+              borderRadius: '10px',
+              background: 'var(--rf-bg-surface)',
+              border: '1px solid var(--rf-navy-border)',
+              fontSize: '0.84rem',
+              color: 'var(--rf-slate-400)',
+            }}
+          >
+            <span>
+              {mutedByPrefsCount} update{mutedByPrefsCount === 1 ? '' : 's'} muted based on your Email notification settings.
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('/settings')}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                color: '#108a00',
+                fontWeight: 600,
+                fontSize: '0.84rem',
+                cursor: 'pointer',
+              }}
+            >
+              Manage preferences
+            </button>
+          </div>
+        )}
+
         {/* Notifications List */}
         {filteredNotifications.length === 0 ? (
           <div
             style={{
-              marginTop: '2rem',
+              marginTop: '0.5rem',
               padding: '3.5rem 1.5rem',
               borderRadius: '14px',
               border: '1px solid var(--rf-navy-border)',
@@ -367,20 +491,28 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
             <div style={{ fontSize: '0.86rem', color: 'var(--rf-slate-400)' }}>
               {unreadOnly
                 ? 'Toggle off "Unread only" to view your notification history.'
-                : 'New job alerts, escrow updates, and messages will appear here.'}
+                : 'New job alerts, payment updates, and messages will appear here.'}
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
             {recentNotifications.length > 0 && (
-              <section aria-label="Recent notifications">
+              <section
+                aria-label="Recent notifications"
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: '12px',
+                  overflow: 'hidden',
+                  background: 'var(--rf-bg-card)',
+                }}
+              >
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '0.75rem',
-                    padding: '0.55rem 1.25rem',
+                    padding: '0.7rem 1.35rem',
                     background: 'var(--rf-bg-surface)',
                     borderBottom: '1px solid var(--rf-navy-border)',
                     fontSize: '0.8rem',
@@ -396,14 +528,22 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNavigate
             )}
 
             {earlierNotifications.length > 0 && (
-              <section aria-label="Earlier notifications">
+              <section
+                aria-label="Earlier notifications"
+                style={{
+                  border: '1px solid var(--rf-navy-border)',
+                  borderRadius: '12px',
+                  overflow: 'hidden',
+                  background: 'var(--rf-bg-card)',
+                }}
+              >
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '0.75rem',
-                    padding: '0.55rem 1.25rem',
+                    padding: '0.7rem 1.35rem',
                     background: 'var(--rf-bg-surface)',
                     borderBottom: '1px solid var(--rf-navy-border)',
                     fontSize: '0.8rem',
