@@ -39,6 +39,7 @@ import {
   Trash2,
   Download,
   Check,
+  X,
   Pencil,
   AlertCircle,
   Settings,
@@ -151,6 +152,18 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
       localStorage.setItem('refeir_connected_services_v1', JSON.stringify(connectedServices));
     } catch {}
   }, [connectedServices]);
+  const [spendCardWaitlistJoined, setSpendCardWaitlistJoined] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_spend_card_waitlist_v1') === 'true';
+    } catch {}
+    return false;
+  });
+  const [spendCardBannerDismissed, setSpendCardBannerDismissed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('refeir_spend_card_banner_dismissed_v1') === 'true';
+    } catch {}
+    return false;
+  });
   const [memberSearch, setMemberSearch] = useState('');
   const [memberTeamFilter, setMemberTeamFilter] = useState('All teams');
   const [memberTeamSearch, setMemberTeamSearch] = useState('');
@@ -4818,6 +4831,185 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
               <h2 style={{ margin: 0, fontSize: 'clamp(1.3rem, 2.5vw, 1.65rem)', fontWeight: 600, color: 'var(--rf-cream)' }}>
                 {isTalent ? 'Get paid & payouts' : isScout ? 'Payouts & commissions' : 'Billing & payouts'}
               </h2>
+
+              {!spendCardBannerDismissed && (
+                <div
+                  style={{
+                    position: 'relative',
+                    background: 'var(--rf-bg-surface)',
+                    border: '1px solid var(--rf-navy-border)',
+                    borderRadius: '16px',
+                    padding: 'clamp(1.1rem, 2.5vw, 1.5rem) clamp(1.1rem, 3vw, 1.75rem)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'clamp(1.15rem, 3vw, 2.25rem)',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label="Dismiss spend card banner"
+                    onClick={() => {
+                      setSpendCardBannerDismissed(true);
+                      try {
+                        localStorage.setItem('refeir_spend_card_banner_dismissed_v1', 'true');
+                      } catch {}
+                    }}
+                    style={{
+                      position: 'absolute',
+                      top: '0.85rem',
+                      right: '0.85rem',
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '9999px',
+                      border: 'none',
+                      background: 'transparent',
+                      color: 'var(--rf-slate-400)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <X size={16} />
+                  </button>
+
+                  {/* Metallic Refeir Spend Card Mockup */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      width: 'min(100%, 272px)',
+                      aspectRatio: '1.586 / 1',
+                      borderRadius: '12px',
+                      padding: '1rem 1.15rem',
+                      background:
+                        'linear-gradient(135deg, #D1D5DB 0%, #F3F4F6 26%, #9CA3AF 52%, #E5E7EB 78%, #B8BEC7 100%)',
+                      boxShadow:
+                        '0 10px 24px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(15, 23, 42, 0.15)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      color: '#374151',
+                    }}
+                  >
+                    {/* Top: Refeir Logo */}
+                    <div style={{ display: 'flex', alignItems: 'center', opacity: 0.78 }}>
+                      <RefeirLogo variant="full" size="sm" isLight={false} />
+                    </div>
+
+                    {/* Middle: EMV Chip */}
+                    <div>
+                      <svg width="34" height="26" viewBox="0 0 36 28" fill="none">
+                        <rect x="1" y="1" width="34" height="26" rx="4" fill="#D4D4D8" stroke="#6B7280" strokeWidth="1" />
+                        <path d="M12 1V27M24 1V27M1 10H12M1 18H12M24 10H35M24 18H35M12 14H24" stroke="#6B7280" strokeWidth="0.9" />
+                      </svg>
+                    </div>
+
+                    {/* Bottom: Cardholder Name + Mastercard Circles */}
+                    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '0.5rem' }}>
+                      <span
+                        style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                          letterSpacing: '0.07em',
+                          color: '#374151',
+                          textShadow: '0 1px 0 rgba(255,255,255,0.65)',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {`${currentUser?.first_name || ''} ${currentUser?.last_name || ''}`.trim().toUpperCase() || 'REFEIR MEMBER'}
+                      </span>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span
+                            style={{
+                              width: '20px',
+                              height: '20px',
+                              borderRadius: '9999px',
+                              background: 'rgba(107, 114, 128, 0.35)',
+                              border: '1px solid rgba(255, 255, 255, 0.45)',
+                            }}
+                          />
+                          <span
+                            style={{
+                              width: '20px',
+                              height: '20px',
+                              borderRadius: '9999px',
+                              marginLeft: '-8px',
+                              background: 'rgba(75, 85, 99, 0.3)',
+                              border: '1px solid rgba(255, 255, 255, 0.45)',
+                            }}
+                          />
+                        </div>
+                        <span style={{ fontSize: '0.48rem', fontWeight: 600, color: '#4B5563', marginTop: '1px' }}>
+                          mastercard
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Copy & Waitlist CTA */}
+                  <div style={{ flex: '1 1 240px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.55rem', paddingRight: '1.5rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                      Get the Refeir spend card.
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--rf-slate-400)', lineHeight: 1.5, maxWidth: '420px' }}>
+                      Spend directly from your Refeir wallet, instantly, online or in person.
+                    </p>
+
+                    <div style={{ marginTop: '0.35rem' }}>
+                      {spendCardWaitlistJoined ? (
+                        <div
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.4rem',
+                            fontSize: '0.92rem',
+                            fontWeight: 500,
+                            color: 'var(--rf-slate-400)',
+                          }}
+                        >
+                          <span>You&apos;re on the waitlist</span>
+                          <Check size={16} strokeWidth={2.2} style={{ color: '#10B981' }} />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSpendCardWaitlistJoined(true);
+                            try {
+                              localStorage.setItem('refeir_spend_card_waitlist_v1', 'true');
+                            } catch {}
+                            showToast(
+                              'Joined the waitlist',
+                              'You’re on the waitlist for the Refeir spend card.',
+                              'SUCCESS'
+                            );
+                          }}
+                          style={{
+                            padding: '0.62rem 1.35rem',
+                            borderRadius: '9999px',
+                            border: 'none',
+                            background: '#1E293B',
+                            color: '#FFFFFF',
+                            fontSize: '0.88rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Join the waitlist
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div
                 style={{
