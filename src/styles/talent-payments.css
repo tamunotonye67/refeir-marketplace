@@ -1,0 +1,384 @@
+/* ==========================================================================
+   TALENT PAYMENTS & FINANCES (OVERVIEW, TRANSACTIONS, BILLING, REPORTS, TAXES)
+   ========================================================================== */
+
+.rf-tp-page {
+  max-width: 1120px;
+  padding: 2rem 0 5rem;
+}
+
+.rf-tp-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.6rem, 3vw, 2.05rem);
+  font-weight: 700;
+  color: var(--rf-cream);
+  letter-spacing: -0.02em;
+}
+
+/* ── Overview ── */
+.rf-tp-ov-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+}
+
+.rf-tp-ov-label {
+  font-size: 0.84375rem;
+  font-weight: 500;
+  color: var(--rf-slate-200);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.35rem;
+}
+
+.rf-tp-ov-val {
+  font-family: var(--rf-font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  line-height: 1.2;
+}
+
+.rf-tp-ov-sub {
+  font-size: 0.8125rem;
+  color: var(--rf-slate-300);
+  margin-top: 0.35rem;
+}
+
+.rf-tp-ov-empty {
+  padding: 4.5rem 1rem;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--rf-slate-300);
+}
+
+.rf-tp-note {
+  font-size: 0.78125rem;
+  color: var(--rf-slate-400);
+  margin-top: 1rem;
+}
+
+/* ── Transactions ── */
+.rf-tp-tx-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.rf-tp-tx-card {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 14px;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.rf-tp-tx-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--rf-slate-200);
+}
+
+.rf-tp-tx-card-val {
+  font-family: var(--rf-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-tp-tx-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.85rem 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rf-bg-card-border);
+}
+
+.rf-tp-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 150px;
+}
+
+.rf-tp-filter-label {
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+}
+
+.rf-tp-select-pill {
+  appearance: none;
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.rf-tp-quick-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.rf-tp-quick-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--rf-bg-deep);
+  color: var(--rf-cream);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rf-tp-quick-pill.is-active {
+  background: var(--rf-deep-green);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .rf-tp-quick-pill.is-active {
+  background: var(--rf-leaf-green);
+  color: #09140E;
+}
+
+.rf-tp-totals-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0.95rem 1.25rem;
+  border-radius: 12px;
+  background: var(--rf-bg-deep);
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.rf-tp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.rf-tp-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+.rf-tp-table th {
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--rf-slate-200);
+  padding: 0.75rem 0.65rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+}
+
+.rf-tp-table td {
+  padding: 1rem 0.65rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+  font-size: 0.875rem;
+  color: var(--rf-cream);
+  vertical-align: middle;
+}
+
+.rf-tp-status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+  background: var(--rf-bg-deep);
+  color: var(--rf-slate-200);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ── Billings & Earnings ── */
+.rf-tp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+  margin: 1.25rem 0 1.5rem;
+}
+
+.rf-tp-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  padding: 0.65rem 0.15rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--rf-slate-300);
+  cursor: pointer;
+}
+
+.rf-tp-tab.is-active {
+  color: var(--rf-cream);
+  border-bottom-color: var(--rf-cream);
+}
+
+.rf-tp-empty-box {
+  border-radius: 16px;
+  background: var(--rf-bg-deep);
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  margin-top: 1.25rem;
+}
+
+.rf-tp-lifetime-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rf-tp-lifetime-card {
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 16px;
+  background: var(--rf-bg-card);
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+}
+
+/* ── My Reports ── */
+.rf-tp-outline-green-btn {
+  appearance: none;
+  background: transparent;
+  border: 1.5px solid #108a00;
+  color: #108a00;
+  border-radius: 9999px;
+  padding: 0.45rem 1.15rem;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.rf-tp-outline-green-btn:hover {
+  background: rgba(16, 138, 0, 0.08);
+}
+
+/* ── Taxes & Bottom-to-Top Flyout Sheet ── */
+.rf-tp-taxes-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.rf-tp-taxes-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rf-tp-taxes-nav-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 0.7rem 0.95rem;
+  text-align: left;
+  font-size: 0.90625rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+  cursor: pointer;
+}
+
+.rf-tp-taxes-nav-btn.is-active {
+  background: var(--rf-bg-deep);
+  font-weight: 600;
+}
+
+.rf-tp-flyout-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.rf-tp-flyout-sheet {
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--rf-bg-card);
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  padding: 2rem clamp(1.25rem, 5vw, 4rem) 3.5rem;
+  box-shadow: 0 -20px 50px rgba(15, 23, 42, 0.22);
+  animation: rfSlideUpFlyout 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rfSlideUpFlyout {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.rf-tp-flyout-inner {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.rf-tp-flyout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2.5rem;
+  margin-top: 1rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .rf-tp-ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rf-tp-tx-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-tp-lifetime-grid,
+  .rf-tp-taxes-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-tp-ov-grid,
+  .rf-tp-flyout-grid {
+    grid-template-columns: 1fr;
+  }
+}

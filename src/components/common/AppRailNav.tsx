@@ -310,7 +310,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           : [
               { label: 'Overview', path: '/wallet?tab=overview' },
               { label: 'Transactions', path: '/wallet?tab=transactions' },
-              { label: 'Withdraw earnings', path: '/wallet?tab=withdraw' },
+              { label: 'Withdraw earnings', path: '/account/settings?tab=withdrawals' },
               { label: 'Billings and earnings', path: '/wallet?tab=billing' },
               { label: 'My reports', path: '/wallet?tab=reports' },
               { label: 'Taxes', path: '/wallet?tab=taxes' }

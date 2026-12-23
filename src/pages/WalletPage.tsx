@@ -8,6 +8,7 @@ import { StatementOfAccountModal } from '../components/wallet/StatementOfAccount
 import { TaxComplianceModal } from '../components/wallet/TaxComplianceModal';
 import { BachsConnectCard } from '../components/wallet/BachsConnectCard';
 import { AgencyTransactionsView } from '../components/wallet/AgencyTransactionsView';
+import { TalentPaymentsView, TalentPaymentsTab } from '../components/wallet/TalentPaymentsView';
 import { evaluateWithdrawalCompliance } from '../services/complianceEngine';
 import { formatMoney } from '../data/currencies';
 import { Transaction, TransactionType } from '../types';
@@ -122,6 +123,8 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
   });
   const isClient = currentUser?.active_role === 'CLIENT';
   const isAgency = currentUser?.active_role === 'AGENCY';
+  const isTalent = (currentUser?.active_role || '').toUpperCase() === 'TALENT';
+  const [talentTab, setTalentTab] = useState<TalentPaymentsTab>('overview');
   const [clientView, setClientView] = useState<'weekly-summary' | 'transactions' | 'budgets' | 'activities' | 'custom-export' | 'overview'>(() => {
     const query = currentPath?.includes('?')
       ? currentPath.slice(currentPath.indexOf('?'))
@@ -225,6 +228,21 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       ? currentPath.slice(currentPath.indexOf('?'))
       : window.location.search;
     const tab = new URLSearchParams(query).get('tab');
+
+    if (isTalent) {
+      if (tab === 'withdraw') {
+        onNavigate('/account/settings?tab=withdrawals');
+        return;
+      }
+      if (tab === 'transactions' || tab === 'billing' || tab === 'reports' || tab === 'taxes' || tab === 'overview') {
+        setTalentTab(tab);
+      } else {
+        setTalentTab('overview');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     if (!tab) {
       if (isClient) setClientView('weekly-summary');
       return;
@@ -270,7 +288,7 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
       setClientView('overview');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [currentPath, isClient, isAgency]);
+  }, [currentPath, isClient, isAgency, isTalent]);
 
   const countryCode =
     userCountry === 'Ghana'
@@ -339,6 +357,10 @@ export const WalletPage: React.FC<WalletPageProps> = ({ onNavigate, currentPath 
         return transactions;
     }
   }, [transactions, txFilter]);
+
+  if (isTalent) {
+    return <TalentPaymentsView activeTab={talentTab} onNavigate={onNavigate} />;
+  }
 
   return (
     <div className="rf-wl">
