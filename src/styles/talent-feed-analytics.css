@@ -1150,21 +1150,22 @@
 .rf-tfa-progress-fill {
   height: 100%;
   border-radius: 9999px;
-  background: #A855F7;
+  background: linear-gradient(90deg, var(--rf-green), var(--rf-leaf-green));
 }
 
 .rf-tfa-standout-pill {
   display: inline-block;
   padding: 0.2rem 0.6rem;
   border-radius: 6px;
-  background: rgba(168, 85, 247, 0.14);
-  color: #9333EA;
+  background: rgba(46, 125, 50, 0.12);
+  color: var(--rf-green);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 [data-theme="dark"] .rf-tfa-standout-pill {
-  color: #D8B4FE;
+  background: rgba(102, 187, 42, 0.18);
+  color: #86EFAC;
 }
 
 .rf-tfa-demo-split {
@@ -1172,6 +1173,17 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 2rem;
   margin-top: 1.25rem;
+}
+
+.rf-tfa-demo-sub {
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: var(--rf-slate-300);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.35rem;
 }
 
 .rf-tfa-age-bars {
@@ -1197,7 +1209,7 @@
   width: 100%;
   max-width: 44px;
   border-radius: 8px 8px 2px 2px;
-  background: #A855F7;
+  background: linear-gradient(180deg, var(--rf-leaf-green) 0%, var(--rf-green) 100%);
 }
 
 @media (max-width: 760px) {

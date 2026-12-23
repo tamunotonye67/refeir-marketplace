@@ -1325,9 +1325,9 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
 
             <svg viewBox="0 0 900 220" width="100%" style={{ display: 'block', overflow: 'visible' }} role="img" aria-label="Audience growth area chart">
               <defs>
-                <linearGradient id="rfAudPurpleGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#A855F7" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#A855F7" stopOpacity="0.02" />
+                <linearGradient id="rfAudGreenGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#66BB2A" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#2E7D32" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
               {[
@@ -1344,11 +1344,11 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
               ))}
               <path
                 d="M48,185 L520,185 L560,180 L610,184 L645,171 L675,184 L700,152 L720,92 L732,126 L744,44 L754,96 L766,46 L782,118 L796,86 L812,112 L826,102 L840,178 L875,183 L890,185 L890,185 L48,185 Z"
-                fill="url(#rfAudPurpleGrad)"
+                fill="url(#rfAudGreenGrad)"
               />
               <polyline
                 fill="none"
-                stroke="#A855F7"
+                stroke="#2E7D32"
                 strokeWidth="2.4"
                 strokeLinejoin="round"
                 points="48,185 520,185 560,180 610,184 645,171 675,184 700,152 720,92 732,126 744,44 754,96 766,46 782,118 796,86 812,112 826,102 840,178 875,183 890,185"
@@ -1450,7 +1450,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             <div className="rf-tfa-demo-split">
               <div>
                 <h3 className="rf-tfa-panel-title">Age</h3>
-                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                <div className="rf-tfa-demo-sub">
                   <span>The age distribution of this audience</span>
                   <Info size={13} />
                 </div>
@@ -1472,7 +1472,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
 
               <div>
                 <h3 className="rf-tfa-panel-title">Gender</h3>
-                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                <div className="rf-tfa-demo-sub">
                   <span>The gender distribution of this audience</span>
                   <Info size={13} />
                 </div>
@@ -1490,13 +1490,13 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                   </div>
 
                   <svg width="144" height="144" viewBox="0 0 144 144" aria-label="Gender donut chart">
-                    <circle cx="72" cy="72" r="52" fill="none" stroke="#E9D5FF" strokeWidth="22" />
+                    <circle cx="72" cy="72" r="52" fill="none" stroke="#DCFCE7" strokeWidth="22" />
                     <circle
                       cx="72"
                       cy="72"
                       r="52"
                       fill="none"
-                      stroke="#D8B4FE"
+                      stroke="#66BB2A"
                       strokeWidth="22"
                       strokeDasharray="220 327"
                       strokeDashoffset="-80"
@@ -1506,7 +1506,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                       cy="72"
                       r="52"
                       fill="none"
-                      stroke="#A855F7"
+                      stroke="#2E7D32"
                       strokeWidth="22"
                       strokeDasharray="85 327"
                       strokeDashoffset="165"
@@ -1525,7 +1525,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             <div className="rf-tfa-demo-split" style={{ marginTop: '2.5rem' }}>
               <div>
                 <h3 className="rf-tfa-panel-title">Location</h3>
-                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                <div className="rf-tfa-demo-sub">
                   <span>The top locations for this audience</span>
                   <Info size={13} />
                 </div>
@@ -1562,7 +1562,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
 
               <div>
                 <h3 className="rf-tfa-panel-title">Device</h3>
-                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                <div className="rf-tfa-demo-sub">
                   <span>The devices used by this audience</span>
                   <Info size={13} />
                 </div>
