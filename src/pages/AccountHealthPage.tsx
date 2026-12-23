@@ -59,6 +59,7 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
   const [showProfileDrawer, setShowProfileDrawer] = useState(false);
   const [showScoreInfoModal, setShowScoreInfoModal] = useState(false);
   const [enforcementTab, setEnforcementTab] = useState<'VIOLATIONS' | 'APPEALS'>('VIOLATIONS');
+  const [activeHelpModal, setActiveHelpModal] = useState<'STANDING' | 'ACCESS' | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -282,7 +283,14 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.6rem' }}>
                 <span>Platform access</span>
-                <HelpCircle size={16} color="var(--rf-slate-300)" />
+                <button
+                  type="button"
+                  aria-label="About platform access"
+                  onClick={() => setActiveHelpModal('ACCESS')}
+                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-grid', placeItems: 'center', color: 'var(--rf-slate-300)' }}
+                >
+                  <HelpCircle size={16} />
+                </button>
               </div>
               <p style={{ margin: '0 0 1.25rem', fontSize: '0.875rem', color: 'var(--rf-slate-200)', lineHeight: 1.55 }}>
                 Your account currently has full platform access. Continue to follow Trust &amp; Safety policies to maintain uninterrupted access.
@@ -366,7 +374,14 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.6rem' }}>
                 <span>Account standing</span>
-                <HelpCircle size={16} color="var(--rf-slate-300)" />
+                <button
+                  type="button"
+                  aria-label="About account standing"
+                  onClick={() => setActiveHelpModal('STANDING')}
+                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-grid', placeItems: 'center', color: 'var(--rf-slate-300)' }}
+                >
+                  <HelpCircle size={16} />
+                </button>
               </div>
               <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--rf-slate-200)', lineHeight: 1.55 }}>
                 Based on your enforcement history, your account is in good standing and meets our guidelines. Continue following best practices to maintain your status and avoid future enforcement.
@@ -570,6 +585,94 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
             <Lightbulb size={44} />
           </div>
         </div>
+
+        {/* About account standing / platform access modal */}
+        {activeHelpModal && (
+          <div className="rf-modal-backdrop" onClick={() => setActiveHelpModal(null)}>
+            <div
+              className="rf-modal-content"
+              role="dialog"
+              aria-modal="true"
+              aria-label={activeHelpModal === 'STANDING' ? 'About account standing' : 'About platform access'}
+              onClick={e => e.stopPropagation()}
+              style={{
+                maxWidth: '640px',
+                width: 'min(calc(100vw - 1.5rem), 640px)',
+                padding: '2rem',
+                borderRadius: '18px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
+                  {activeHelpModal === 'STANDING' ? 'About account standing' : 'About platform access'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveHelpModal(null)}
+                  aria-label="Close"
+                  style={{ background: 'none', border: 'none', color: 'var(--rf-slate-300)', cursor: 'pointer' }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {activeHelpModal === 'STANDING' ? (
+                <>
+                  <p style={{ margin: '0 0 1rem', fontSize: '0.9375rem', color: 'var(--rf-cream)', lineHeight: 1.55 }}>
+                    Account standing reflects overall compliance with Refeir&apos;s policies, based on recent activity and any history of policy violations.
+                  </p>
+                  <p style={{ margin: '0 0 1.5rem', fontSize: '0.84375rem', color: 'var(--rf-slate-300)', lineHeight: 1.55 }}>
+                    <strong>Note:</strong> Resolving a single violation doesn&apos;t always restore good account standing, as your status may still be affected by the severity or frequency of other past violations.
+                  </p>
+
+                  <h3 style={{ margin: '0 0 0.85rem', fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+                    Standing statuses:
+                  </h3>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.875rem', color: 'var(--rf-slate-200)', lineHeight: 1.5 }}>
+                    {[
+                      { color: '#16A34A', title: 'Good:', text: 'Your account is in good standing. You have no recent policy violations.' },
+                      { color: '#EAB308', title: 'At risk:', text: 'Your account has one or more minor policy violations. You still have full access, but continued violations can result in your account being blocked.' },
+                      { color: '#F97316', title: 'High risk:', text: 'Your account has multiple or serious policy violations. You still have access. Further violations can result in your account being permanently blocked.' },
+                      { color: '#B91C1C', title: 'Blocked:', text: 'Your account has exceeded the threshold for serious or multiple policy violations and is currently blocked.' },
+                    ].map(item => (
+                      <div key={item.title} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
+                        <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: item.color, marginTop: '6px', flexShrink: 0 }} />
+                        <span>
+                          <strong style={{ color: 'var(--rf-cream)' }}>{item.title}</strong> {item.text}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--rf-slate-200)', lineHeight: 1.6 }}>
+                  Platform access indicates whether your account can submit proposals, publish services, message clients, and withdraw earnings without restrictions. Maintaining verified identity and following Refeir&apos;s Trust &amp; Safety policies keeps your account on Full Access.
+                </p>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.75rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setActiveHelpModal(null)}
+                  style={{
+                    appearance: 'none',
+                    border: 'none',
+                    borderRadius: '10px',
+                    background: '#108a00',
+                    color: '#FFFFFF',
+                    padding: '0.6rem 1.35rem',
+                    fontSize: '0.90625rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Got it
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
