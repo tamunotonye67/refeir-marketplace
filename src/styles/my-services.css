@@ -1,0 +1,570 @@
+.rf-ms-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4.5rem;
+  color: var(--rf-cream);
+  box-sizing: border-box;
+}
+
+.rf-ms-h1 {
+  margin: 0 0 1.85rem;
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--rf-cream);
+}
+
+.rf-ms-section {
+  margin-bottom: 3rem;
+}
+
+.rf-ms-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.rf-ms-h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--rf-cream);
+}
+
+.rf-ms-create-btn {
+  height: 38px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  border: 0;
+  background: #108a00;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.rf-ms-create-btn:hover {
+  background: #0d7300;
+}
+
+/* Sub-tabs + Table Column Header Bar */
+.rf-ms-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+
+.rf-ms-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  overflow-x: auto;
+}
+
+.rf-ms-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.55rem 0 0.7rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--rf-slate-300);
+  cursor: pointer;
+  white-space: nowrap;
+  margin-bottom: -1px;
+}
+
+.rf-ms-tab.is-active {
+  color: var(--rf-cream);
+  font-weight: 600;
+  border-bottom-color: var(--rf-cream);
+}
+
+.rf-ms-col-heads {
+  display: grid;
+  grid-template-columns: 95px 75px 62px 86px;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--rf-slate-300);
+  text-align: center;
+}
+
+.rf-ms-col-orders {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+/* Service / Consultation Rows */
+.rf-ms-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-ms-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 95px 75px 62px 86px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 0.85rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+  border-left: 3px solid transparent;
+  transition: background 0.15s ease, border-left-color 0.15s ease;
+}
+
+.rf-ms-row:hover,
+.rf-ms-row.is-highlighted {
+  background: var(--rf-bg-surface-hover, #f1f5f9);
+  border-left-color: #108a00;
+}
+
+.rf-ms-row-info {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+.rf-ms-thumb {
+  width: 48px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--rf-bg-card-border);
+  background: var(--rf-bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.rf-ms-row-text {
+  min-width: 0;
+}
+
+.rf-ms-row-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--rf-cream);
+}
+
+.rf-ms-row-title.is-green {
+  color: #108a00;
+  cursor: pointer;
+}
+
+.rf-ms-row-title.is-green:hover {
+  text-decoration: underline;
+}
+
+.rf-ms-row-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--rf-slate-300);
+}
+
+.rf-ms-cell-num {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--rf-cream);
+}
+
+.rf-ms-cell-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Toggle Switch */
+.rf-ms-switch {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  border: 0;
+  background: #cbd5e1;
+  padding: 2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.18s ease;
+}
+
+.rf-ms-switch.is-on {
+  background: #1e293b;
+}
+
+.rf-ms-switch-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+}
+
+.rf-ms-switch.is-on .rf-ms-switch-knob {
+  transform: translateX(18px);
+}
+
+/* Action Circle Buttons */
+.rf-ms-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  position: relative;
+}
+
+.rf-ms-circle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--rf-bg-card-border);
+  background: var(--rf-bg-surface);
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.rf-ms-circle-btn:hover,
+.rf-ms-circle-btn.is-active {
+  border-color: #108a00;
+  color: #108a00;
+}
+
+/* More Options Popover Menu */
+.rf-ms-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 195px;
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+  padding: 0.45rem;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.rf-ms-menu-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--rf-cream);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rf-ms-menu-item:hover {
+  background: var(--rf-bg-surface-hover, #f1f5f9);
+}
+
+/* Video Intro Coachmark Popover */
+.rf-ms-coachmark {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: min(290px, calc(100vw - 2rem));
+  background: #14171a;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+  z-index: 25;
+}
+
+.rf-ms-coachmark::after {
+  content: '';
+  position: absolute;
+  right: 52px;
+  top: 100%;
+  border: 8px solid transparent;
+  border-top-color: #14171a;
+}
+
+.rf-ms-coach-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.rf-ms-coach-close {
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 0.15rem;
+}
+
+.rf-ms-coach-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.rf-ms-coach-body {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.48;
+  color: #e2e8f0;
+}
+
+.rf-ms-coach-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rf-ms-coach-btn {
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.5rem 1.05rem;
+  cursor: pointer;
+}
+
+/* Empty State */
+.rf-ms-empty {
+  padding: 3rem 1rem 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.rf-ms-empty-title {
+  margin: 1rem 0 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+}
+
+.rf-ms-empty-sub {
+  margin: 0;
+  font-size: 0.825rem;
+  color: var(--rf-slate-300);
+}
+
+/* How It Works */
+.rf-ms-how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.15rem;
+}
+
+.rf-ms-how-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rf-ms-how-art {
+  height: 185px;
+  border-radius: 14px;
+  background: var(--rf-bg-surface-hover, #f8fafc);
+  border: 1px solid var(--rf-bg-card-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.rf-ms-card-h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--rf-cream);
+}
+
+.rf-ms-card-p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--rf-slate-300);
+}
+
+/* Tips for Success */
+.rf-ms-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.15rem;
+}
+
+.rf-ms-tip-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rf-ms-tip-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background: var(--rf-bg-surface-hover, #f1f5f9);
+}
+
+.rf-ms-tip-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* More Resources */
+.rf-ms-all-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #108a00;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.rf-ms-all-link:hover {
+  text-decoration: underline;
+}
+
+.rf-ms-res-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.1rem;
+}
+
+.rf-ms-res-card {
+  border: 1px solid var(--rf-bg-card-border);
+  background: var(--rf-bg-card);
+  border-radius: 14px;
+  padding: 1.2rem 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.rf-ms-res-card:hover {
+  border-color: #108a00;
+  background: var(--rf-bg-surface-hover, #f8fafc);
+}
+
+.rf-ms-res-icon {
+  color: var(--rf-cream);
+  flex-shrink: 0;
+}
+
+.rf-ms-res-eyebrow {
+  font-size: 0.78rem;
+  color: var(--rf-slate-300);
+  margin-bottom: 0.2rem;
+}
+
+.rf-ms-res-title {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+}
+
+.rf-ms-input-wrap {
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  background: var(--rf-bg-surface);
+}
+
+@media (max-width: 900px) {
+  .rf-ms-how-grid,
+  .rf-ms-tips-grid,
+  .rf-ms-res-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-ms-col-heads {
+    display: none;
+  }
+
+  .rf-ms-row {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .rf-ms-row-actions {
+    justify-content: flex-start;
+  }
+
+  .rf-ms-cell-num,
+  .rf-ms-cell-center {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-ms-page {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .rf-ms-coachmark {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .rf-ms-page {
+    padding: 1rem 0.625rem 2.5rem;
+  }
+}
