@@ -1,0 +1,215 @@
+/* ==========================================================================
+   TALENT STATS & TRENDS (MY STATS + BADGES MODAL)
+   ========================================================================== */
+
+.rf-ts-page {
+  max-width: 1120px;
+  padding: 2rem 0 5rem;
+}
+
+.rf-ts-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.6rem, 3vw, 2.05rem);
+  font-weight: 700;
+  color: var(--rf-cream);
+  letter-spacing: -0.02em;
+}
+
+.rf-ts-sub {
+  margin: 0 0 0.25rem;
+  font-size: 0.90625rem;
+  color: var(--rf-slate-200);
+}
+
+.rf-ts-muted-note {
+  margin: 0 0 1.75rem;
+  font-size: 0.78125rem;
+  color: var(--rf-slate-400);
+}
+
+.rf-ts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.rf-ts-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.rf-ts-card {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 16px;
+  padding: 1.4rem 1.5rem;
+  position: relative;
+}
+
+.rf-ts-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rf-ts-card-title {
+  margin: 0;
+  font-family: var(--rf-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rf-ts-link {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--rf-cream);
+  text-decoration: underline;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rf-ts-link:hover {
+  color: var(--rf-green);
+}
+
+.rf-ts-ring {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 6px solid var(--rf-bg-deep);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  flex-shrink: 0;
+}
+
+.rf-ts-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--rf-bg-card-border);
+  margin: 0.85rem 0 1.15rem;
+  overflow-x: auto;
+}
+
+.rf-ts-tab {
+  appearance: none;
+  background: none;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  padding: 0.5rem 0.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--rf-slate-300);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rf-ts-tab.is-active {
+  color: var(--rf-cream);
+  border-bottom-color: var(--rf-cream);
+}
+
+.rf-ts-info-banner {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.08);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.84375rem;
+  color: var(--rf-cream);
+  line-height: 1.45;
+}
+
+.rf-ts-bottom-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.rf-ts-funnel-row {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+}
+
+.rf-ts-funnel-line {
+  height: 1px;
+  background: var(--rf-bg-card-border);
+  position: relative;
+}
+
+.rf-ts-funnel-marker {
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 3px;
+  height: 15px;
+  border-radius: 2px;
+  background: #60A5FA;
+}
+
+/* Badges Modal */
+.rf-ts-badges-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.rf-ts-badge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rf-ts-badge-btn {
+  appearance: none;
+  background: var(--rf-bg-card);
+  border: 1.5px solid var(--rf-bg-card-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.90625rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  cursor: pointer;
+  text-align: left;
+}
+
+.rf-ts-badge-btn.is-active {
+  border-color: #108a00;
+}
+
+@media (max-width: 900px) {
+  .rf-ts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-ts-bottom-pair,
+  .rf-ts-badges-grid {
+    grid-template-columns: 1fr;
+  }
+}

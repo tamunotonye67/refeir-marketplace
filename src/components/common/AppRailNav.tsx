@@ -961,7 +961,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     <button
                       type="button"
                       className="rf-rail-drawer-item"
-                      onClick={() => go(dashboardPath)}
+                      onClick={() => go(activeRole === 'TALENT' ? '/stats' : dashboardPath)}
                     >
                       <span className="rf-rail-drawer-item-left">
                         <TrendingUp size={18} />
@@ -2127,7 +2127,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               </button>
             ) : (
               <>
-                <button type="button" className="rf-rail-pop-item" onClick={() => go(dashboardPath)}>
+                <button type="button" className="rf-rail-pop-item" onClick={() => go(activeRole === 'TALENT' ? '/stats' : dashboardPath)}>
                   <span className="rf-rail-pop-item-left">
                     <TrendingUp size={16} />
                     <span>Stats and trends</span>

@@ -49,6 +49,7 @@ const STATIC_PRETTY: Record<string, string> = {
   '/proposals': '/talent/proposals',
   '/my-services': '/talent/services',
   '/feed-analytics': '/talent/analytics',
+  '/stats': '/talent/stats',
   // scout workspace
   '/scout-links': '/scout/links',
   '/qr': '/scout/links',
@@ -84,6 +85,7 @@ const PRETTY_TO_INTERNAL: Record<string, string> = {
   '/talent/proposals': '/proposals',
   '/talent/services': '/my-services',
   '/talent/analytics': '/feed-analytics',
+  '/talent/stats': '/stats',
   '/talent/orders': '/orders',
   '/talent/refrica': '/refrica',
   '/talent/top-100': '/top-100',

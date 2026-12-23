@@ -78,6 +78,7 @@ import { ConversionRatesPage } from './pages/ConversionRatesPage';
 import { ActiveIntroductionsPage } from './pages/ActiveIntroductionsPage';
 import { ScoutLinksPage } from './pages/ScoutLinksPage';
 import { TalentFeedAnalyticsPage } from './pages/TalentFeedAnalyticsPage';
+import { TalentStatsPage } from './pages/TalentStatsPage';
 import { toInternalPath, toPrettyPath } from './utils/routes';
 import { AccountHealthPage } from './pages/AccountHealthPage';
 import { ClientReferralsPage } from './pages/ClientReferralsPage';
@@ -274,7 +275,7 @@ export const App: React.FC = () => {
     }
 
     // 4. Talent Profile (/talent/:id or /profile/:id)
-    if ((basePath.startsWith('/talent/') && basePath !== '/talent/analytics') || (basePath.startsWith('/profile/') && basePath.length > 9)) {
+    if ((basePath.startsWith('/talent/') && basePath !== '/talent/analytics' && basePath !== '/talent/stats') || (basePath.startsWith('/profile/') && basePath.length > 9)) {
       const talentId = basePath.startsWith('/talent/') 
         ? basePath.replace('/talent/', '') 
         : basePath.replace('/profile/', '');
@@ -484,6 +485,12 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Talent Feed Analytics" roleRequired="Talent" onNavigate={navigate} />;
         }
         return <TalentFeedAnalyticsPage onNavigate={navigate} />;
+      case '/stats':
+      case '/talent/stats':
+        if (!currentUser) {
+          return <AuthGateWall pageName="My Stats" roleRequired="Talent" onNavigate={navigate} />;
+        }
+        return <TalentStatsPage onNavigate={navigate} />;
       case '/post-job':
         if (!currentUser) {
           return <AuthGateWall pageName="Post a Job" roleRequired="Client" onNavigate={navigate} />;
