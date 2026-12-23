@@ -1981,7 +1981,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
       <RefeirProModal
         isOpen={showProModal}
         onClose={() => setShowProModal(false)}
-        defaultTier="TALENT_PRO"
+        defaultRole="TALENT"
       />
     </div>
   );
