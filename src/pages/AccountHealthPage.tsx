@@ -280,18 +280,46 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
               gap: '1.25rem',
             }}
           >
-            <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ minWidth: 0, flex: 1, position: 'relative' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.6rem' }}>
                 <span>Platform access</span>
                 <button
                   type="button"
                   aria-label="About platform access"
-                  onClick={() => setActiveHelpModal('ACCESS')}
+                  onClick={() => setActiveHelpModal(prev => (prev === 'ACCESS' ? null : 'ACCESS'))}
                   style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-grid', placeItems: 'center', color: 'var(--rf-slate-300)' }}
                 >
                   <HelpCircle size={16} />
                 </button>
               </div>
+
+              {activeHelpModal === 'ACCESS' && (
+                <div
+                  role="tooltip"
+                  style={{
+                    position: 'absolute',
+                    top: '-1.5rem',
+                    left: '175px',
+                    zIndex: 35,
+                    width: 'min(calc(100vw - 2.5rem), 285px)',
+                    background: 'var(--rf-bg-card)',
+                    border: '1px solid var(--rf-bg-card-border)',
+                    borderRadius: '14px',
+                    padding: '1.15rem 1.25rem',
+                    boxShadow: '0 18px 40px -10px rgba(15, 23, 42, 0.2)',
+                    fontSize: '0.84375rem',
+                    color: 'var(--rf-cream)',
+                    lineHeight: 1.55,
+                  }}
+                >
+                  <p style={{ margin: '0 0 0.85rem' }}>
+                    Platform access refers to your ability to use key features on Refeir. Access may be restricted due to issues related to Trust &amp; Safety guidelines.
+                  </p>
+                  <p style={{ margin: 0 }}>
+                    <strong>Note:</strong> Resolving a Platform access issue doesn&apos;t automatically improve your Account Standing.
+                  </p>
+                </div>
+              )}
               <p style={{ margin: '0 0 1.25rem', fontSize: '0.875rem', color: 'var(--rf-slate-200)', lineHeight: 1.55 }}>
                 Your account currently has full platform access. Continue to follow Trust &amp; Safety policies to maintain uninterrupted access.
               </p>
@@ -586,8 +614,8 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
           </div>
         </div>
 
-        {/* About account standing / platform access modal */}
-        {activeHelpModal && (
+        {/* About account standing modal */}
+        {activeHelpModal === 'STANDING' && (
           <div className="rf-modal-backdrop" onClick={() => setActiveHelpModal(null)}>
             <div
               className="rf-modal-content"
