@@ -1761,25 +1761,32 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   <button
                     type="button"
                     className={`rf-rail-icon-btn ${openMenu === 'notifications' ? 'is-active' : ''}`}
-                    onClick={() => setOpenMenu(v => (v === 'notifications' ? null : 'notifications'))}
-                    onMouseEnter={() => openOnHover('notifications')}
-                    onMouseLeave={() => scheduleClose('notifications')}
+                    onClick={() => {
+                      if (hoverCloseTimer.current) {
+                        window.clearTimeout(hoverCloseTimer.current);
+                        hoverCloseTimer.current = null;
+                      }
+                      setOpenMenu(v => (v === 'notifications' ? null : 'notifications'));
+                    }}
                     aria-label="Notifications"
+                    aria-expanded={openMenu === 'notifications'}
                     title="Notifications"
                   >
                     <Bell size={16} />
                     {unreadCount > 0 && <span className="rf-rail-dot" />}
                   </button>
 
-                  <div
-                    className="rf-rail-avatar-wrap"
-                    onMouseEnter={() => openOnHover('account')}
-                    onMouseLeave={() => scheduleClose('account')}
-                  >
+                  <div className="rf-rail-avatar-wrap">
                     <button
                       type="button"
                       className={`rf-rail-avatar-btn ${openMenu === 'account' ? 'is-open' : ''}`}
-                      onClick={() => setOpenMenu(v => (v === 'account' ? null : 'account'))}
+                      onClick={() => {
+                        if (hoverCloseTimer.current) {
+                          window.clearTimeout(hoverCloseTimer.current);
+                          hoverCloseTimer.current = null;
+                        }
+                        setOpenMenu(v => (v === 'account' ? null : 'account'));
+                      }}
                       aria-label="Account menu"
                       aria-expanded={openMenu === 'account'}
                       title={displayName}
@@ -1936,8 +1943,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           className="rf-rail-popover"
           role="dialog"
           aria-label={showMoreAccountLinks ? 'More options' : 'Account menu'}
-          onMouseEnter={() => openOnHover('account')}
-          onMouseLeave={() => scheduleClose('account')}
+          onMouseEnter={!isExpanded ? () => openOnHover('account') : undefined}
+          onMouseLeave={!isExpanded ? () => scheduleClose('account') : undefined}
         >
           {showMoreAccountLinks ? (
             <div key="desktop-more" className="rf-rail-pop-list rf-rail-submenu-anim">
@@ -2640,8 +2647,8 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           className="rf-rail-popover is-notif"
           role="dialog"
           aria-label="Notifications"
-          onMouseEnter={() => openOnHover('notifications')}
-          onMouseLeave={() => scheduleClose('notifications')}
+          onMouseEnter={!isExpanded ? () => openOnHover('notifications') : undefined}
+          onMouseLeave={!isExpanded ? () => scheduleClose('notifications') : undefined}
         >
           <div className="rf-rail-notif-list">
             {notifications.length === 0 ? (

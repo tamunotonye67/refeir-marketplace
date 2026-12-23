@@ -855,86 +855,109 @@ code::-webkit-scrollbar-thumb:hover,
 }
 
 /* ==========================================================================
-   REFEIR-BRANDED LIGHT TOAST NOTIFICATIONS
+   CLEAN MINIMAL TOAST NOTIFICATIONS
    ========================================================================== */
 .rf-toast-card {
   position: fixed;
   bottom: 20px;
   right: 20px;
   z-index: 9999;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F4FAF5 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(46, 125, 50, 0.18);
-  border-radius: 14px;
-  padding: 0.875rem 1rem;
-  box-shadow: 0 18px 40px -12px rgba(15, 46, 30, 0.16), 0 4px 12px rgba(15, 46, 30, 0.06);
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: min(calc(100vw - 24px), 380px);
+  flex-direction: column;
+  gap: 6px;
+  width: min(calc(100vw - 24px), 420px);
+  max-width: 100%;
   box-sizing: border-box;
-  animation: rfFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: rfFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-toast-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
 }
 
 .rf-toast-title {
-  margin: 0 0 2px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #122B1A;
-  line-height: 1.25;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #0F172A;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .rf-toast-message {
   margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: #334155;
-  line-height: 1.4;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #475569;
+  line-height: 1.48;
+  overflow-wrap: break-word;
 }
 
 .rf-toast-close {
   appearance: none;
-  background: rgba(18, 43, 26, 0.06);
+  background: transparent;
   border: none;
   border-radius: 8px;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px 0 0;
   display: grid;
   place-items: center;
-  color: #2C4A36;
+  color: #64748B;
   cursor: pointer;
   flex-shrink: 0;
   transition: background 150ms ease, color 150ms ease;
 }
 
 .rf-toast-close:hover {
-  background: rgba(46, 125, 50, 0.14);
-  color: #122B1A;
+  background: rgba(15, 23, 42, 0.06);
+  color: #0F172A;
 }
 
 [data-theme="dark"] .rf-toast-card {
-  background: linear-gradient(135deg, rgba(15, 46, 30, 0.96) 0%, rgba(18, 43, 26, 0.96) 100%);
-  border-color: rgba(102, 187, 42, 0.28);
-  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.5);
+  background: #1B2127;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme="dark"] .rf-toast-title {
-  color: #FFFFFF;
+  color: #F8FAFC;
 }
 
 [data-theme="dark"] .rf-toast-message {
-  color: #CBD5E1;
+  color: #9CA3AF;
 }
 
 [data-theme="dark"] .rf-toast-close {
-  background: rgba(255, 255, 255, 0.08);
-  color: #CBD5E1;
+  background: transparent;
+  color: #9CA3AF;
 }
 
 [data-theme="dark"] .rf-toast-close:hover {
-  background: rgba(102, 187, 42, 0.22);
-  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+}
+
+@media (max-width: 640px) {
+  .rf-toast-card {
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    padding: 15px 16px;
+    border-radius: 14px;
+  }
 }
 
 /* ============================================================================
