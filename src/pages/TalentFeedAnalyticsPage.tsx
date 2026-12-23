@@ -11,12 +11,14 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Globe2,
   HelpCircle,
   Info,
   LayoutGrid,
   List,
   Lock,
+  MessageSquare,
   Plus,
   ShieldCheck,
   SlidersHorizontal,
@@ -256,39 +258,98 @@ const COLLECTIONS = [
 const GROW_GUIDES = [
   {
     id: 'guide-1',
-    title: 'Create and Boost Job Feed Posts with Refeir Pro',
+    title: 'Boost Your Services & Profile Visibility with Refeir Pro',
     duration: '20m',
     bg: '#EDE9FE',
     pills: ['Targeting', 'Skills', 'Escrow', 'Boost'],
     summary:
-      'Learn how to structure your talent feed posts with high-intent client keywords, clear milestone pricing, and Pro visibility boosts.',
+      'Learn how to structure your service listings with high-intent client keywords, clear milestone pricing, and Pro visibility boosts.',
   },
   {
     id: 'guide-2',
-    title: 'Getting Started with Talent Feed Impressions',
+    title: 'Getting Started with Service & Profile Impressions',
     duration: '30m',
     bg: '#EFE7DA',
-    pills: ['Feed Rank', 'Client Views'],
+    pills: ['Search Rank', 'Client Views'],
     summary:
-      'Understand how Refeir surfaces your job feed posts to verified clients in Nigeria, Kenya, Ghana, South Africa, and the diaspora.',
+      'Understand how Refeir surfaces your services and profile to verified clients in Nigeria, Kenya, Ghana, South Africa, and the diaspora.',
   },
   {
     id: 'guide-3',
-    title: 'Understanding Refeir Feed Formats & Portfolios',
+    title: 'Optimizing Service Packages & Portfolio Previews',
     duration: '23m',
     bg: '#C5DB9B',
     pills: ['Case Study', 'Live Demo'],
     summary:
-      'Compare case-study thumbnails, milestone packages, and video walkthroughs to maximize client saves and shortlist rates.',
+      'Compare case-study thumbnails, milestone packages, and portfolio walkthroughs to maximize client saves and shortlist rates.',
   },
   {
     id: 'guide-4',
-    title: 'Converting Feed Views into Escrow Contracts',
+    title: 'Converting Profile Views into Escrow Contracts',
     duration: '10m',
     bg: '#F8D4FA',
     pills: ['Hook', 'Scope', 'Trust'],
     summary:
-      'Turn profile impressions into funded USD or local-currency milestones using clear deliverables and fast response times.',
+      'Turn profile viewers into funded USD or local-currency milestones using clear deliverables and fast response times.',
+  },
+];
+
+interface ProfileViewerItem {
+  id: string;
+  name: string;
+  role: 'CLIENT' | 'SCOUT';
+  headline: string;
+  location: string;
+  viewedTarget: string;
+  isServiceView: boolean;
+  timeAgo: string;
+  avatar: string;
+}
+
+const PROFILE_VIEWERS: ProfileViewerItem[] = [
+  {
+    id: 'pv-1',
+    name: 'David Kamau',
+    role: 'CLIENT',
+    headline: 'VP Engineering · PaySwift Africa',
+    location: 'Nairobi, Kenya',
+    viewedTarget: 'Viewed your service: Senior React & Next.js Fintech Checkout Architecture',
+    isServiceView: true,
+    timeAgo: '2h ago',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80',
+  },
+  {
+    id: 'pv-2',
+    name: 'Tariq Al-Mansoor',
+    role: 'SCOUT',
+    headline: 'Fintech Talent Scout · Refeir Verified',
+    location: 'London, UK',
+    viewedTarget: 'Viewed your profile & portfolio',
+    isServiceView: false,
+    timeAgo: '5h ago',
+    avatar: 'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?auto=format&fit=crop&w=160&q=80',
+  },
+  {
+    id: 'pv-3',
+    name: 'Tunde Bakare',
+    role: 'CLIENT',
+    headline: 'Founder · KudiFlow Technologies',
+    location: 'Lagos, Nigeria',
+    viewedTarget: 'Viewed your service: M-Pesa, Paystack & Cross-Border Escrow API Integration',
+    isServiceView: true,
+    timeAgo: 'Yesterday',
+    avatar: 'https://images.unsplash.com/photo-1507152832244-10d45c7eda57?auto=format&fit=crop&w=160&q=80',
+  },
+  {
+    id: 'pv-4',
+    name: 'Kwame Boateng',
+    role: 'SCOUT',
+    headline: 'Senior Technical Recruiter',
+    location: 'Accra, Ghana',
+    viewedTarget: 'Viewed your profile & verified credentials',
+    isServiceView: false,
+    timeAgo: '2 days ago',
+    avatar: 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=160&q=80',
   },
 ];
 
@@ -364,6 +425,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
   const [audScopeMenuOpen, setAudScopeMenuOpen] = useState(false);
   const [showAllInterests, setShowAllInterests] = useState(false);
   const [showAllCountries, setShowAllCountries] = useState(false);
+  const [viewerFilter, setViewerFilter] = useState<'ALL' | 'CLIENT' | 'SCOUT' | 'SERVICES'>('ALL');
 
   const [dateRange, setDateRange] = useState<DateRangeKey>('30d');
   const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
@@ -512,8 +574,8 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             </span>
             <span className="rf-tfa-demo-text">
               {demoEnabled
-                ? 'You are previewing Talent Pro Job Feed Analytics with live interactive demo data.'
-                : 'Upgrade to Refeir Pro to unlock Job Feed impressions, engagement, and client save analytics.'}
+                ? 'You are previewing Talent Pro Service & Profile Analytics with live interactive demo data.'
+                : 'Upgrade to Refeir Pro to see who viewed your profile, service impressions, and client saves.'}
             </span>
           </div>
           <div className="rf-tfa-demo-actions">
@@ -559,22 +621,22 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                 className="rf-tfa-inline-link"
                 onClick={() => onNavigate('/my-services')}
               >
-                Talent creator
+                My Services
               </button>
               <span>•</span>
               <button
                 type="button"
                 className="rf-tfa-inline-link"
-                onClick={() => onNavigate('/jobs')}
+                onClick={() => onNavigate('/account/profile')}
               >
-                View Job Feed
+                My Profile
               </button>
             </div>
           </div>
         </div>
 
         <div className="rf-tfa-score-box">
-          <div className="rf-tfa-score-label">Feed Quality Score</div>
+          <div className="rf-tfa-score-label">Profile & Service Score</div>
           <div className="rf-tfa-score-link-row">
             <span className="rf-tfa-score-dot" aria-hidden="true" />
             <button
@@ -955,11 +1017,11 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             </div>
           </section>
 
-          {/* Top Posts Table (Screenshots 4 & 5) */}
-          <section aria-label="Top Job Posts Table" style={{ marginBottom: '2.75rem' }}>
-            <h2 className="rf-tfa-main-title" style={{ marginBottom: '0.2rem' }}>Top Job Posts</h2>
+          {/* Top Services Table */}
+          <section aria-label="Top Services Table" style={{ marginBottom: '2.75rem' }}>
+            <h2 className="rf-tfa-main-title" style={{ marginBottom: '0.2rem' }}>Top Services</h2>
             <p className="rf-tfa-ov-sub" style={{ marginBottom: '0.9rem' }}>
-              Displays up to 50 posts based on the sorted metric
+              Displays up to 50 services based on the sorted metric
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
@@ -984,7 +1046,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                     checked={ovOnlyRecent30}
                     onChange={e => setOvOnlyRecent30(e.target.checked)}
                   />
-                  <span>Posts created in the last 30 days</span>
+                  <span>Services updated in the last 30 days</span>
                 </label>
               </div>
 
@@ -998,7 +1060,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
               <table className="rf-tfa-table">
                 <thead>
                   <tr>
-                    <th>Post</th>
+                    <th>Service</th>
                     <th>Type</th>
                     <th>Source</th>
                     <th>
@@ -1651,10 +1713,10 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             )}
           </div>
 
-          {/* Main Rounded Container: Your Job Feed */}
-          <section className="rf-tfa-main-card" aria-label="Your Job Feed Analytics">
+          {/* Main Rounded Container: Your Services & Profile */}
+          <section className="rf-tfa-main-card" aria-label="Your Services and Profile Analytics">
             <div className="rf-tfa-main-head">
-              <h2 className="rf-tfa-main-title">Your Job Feed</h2>
+              <h2 className="rf-tfa-main-title">Your Services & Profile</h2>
               <div className="rf-tfa-main-actions">
                 <button
                   type="button"
@@ -1686,18 +1748,18 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                       }}
                     >
                       <Plus size={15} />
-                      <span>Post new feed service</span>
+                      <span>Create a new service</span>
                     </button>
                     <button
                       type="button"
                       className="rf-tfa-create-item"
                       onClick={() => {
                         setCreateMenuOpen(false);
-                        onNavigate('/jobs');
+                        onNavigate('/account/profile');
                       }}
                     >
                       <TrendingUp size={15} />
-                      <span>Browse client job feed</span>
+                      <span>Update your profile</span>
                     </button>
                   </div>
                 )}
@@ -1714,7 +1776,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                 <div className="rf-tfa-metric-list">
                   <div className="rf-tfa-metric-row">
                     <div>
-                      <div className="rf-tfa-metric-label">Impressions</div>
+                      <div className="rf-tfa-metric-label">Service impressions</div>
                       <div className="rf-tfa-metric-val">{formatCompact(summaryTotals.impressions)}</div>
                     </div>
                     <span className={`rf-tfa-delta ${deltas.impressions.up ? 'is-up' : 'is-down'}`}>
@@ -1725,7 +1787,18 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
 
                   <div className="rf-tfa-metric-row">
                     <div>
-                      <div className="rf-tfa-metric-label">Engagement</div>
+                      <div className="rf-tfa-metric-label">Profile views</div>
+                      <div className="rf-tfa-metric-val">{Math.round(summaryTotals.impressions * 0.14)}</div>
+                    </div>
+                    <span className={`rf-tfa-delta ${deltas.audience.up ? 'is-up' : 'is-down'}`}>
+                      {deltas.audience.up ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
+                      {deltas.audience.pct}%
+                    </span>
+                  </div>
+
+                  <div className="rf-tfa-metric-row">
+                    <div>
+                      <div className="rf-tfa-metric-label">Engagement & Inquiries</div>
                       <div className="rf-tfa-metric-val">{formatCompact(summaryTotals.engagement)}</div>
                     </div>
                     <span className={`rf-tfa-delta ${deltas.engagement.up ? 'is-up' : 'is-down'}`}>
@@ -1736,7 +1809,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
 
                   <div className="rf-tfa-metric-row">
                     <div>
-                      <div className="rf-tfa-metric-label">Saves</div>
+                      <div className="rf-tfa-metric-label">Saves & Shortlists</div>
                       <div className="rf-tfa-metric-val">{formatCompact(summaryTotals.saves)}</div>
                     </div>
                     <span className={`rf-tfa-delta ${deltas.saves.up ? 'is-up' : 'is-down'}`}>
@@ -1747,7 +1820,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                 </div>
               </div>
 
-              {/* Right Panel: Top Job Posts (clicking any opens its Overview!) */}
+              {/* Right Panel: Top Services (clicking any opens its Overview!) */}
               <div className="rf-tfa-panel">
                 <div className="rf-tfa-panel-head">
                   <button
@@ -1756,7 +1829,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                     onClick={() => setSortMenuOpen(v => !v)}
                     aria-expanded={sortMenuOpen}
                   >
-                    <span>Top Job Posts</span>
+                    <span>Top Services</span>
                     <ChevronDown size={15} />
                   </button>
 
@@ -1793,7 +1866,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                       type="button"
                       className="rf-tfa-post-row"
                       onClick={() => openPostOverview(post.id)}
-                      title="Open Overview for this post"
+                      title="Open Overview for this service"
                     >
                       <img src={post.thumb} alt={post.title} className="rf-tfa-post-thumb" />
                       <div className="rf-tfa-post-title">{post.title}</div>
@@ -1809,6 +1882,79 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                   ))}
                 </div>
               </div>
+            </div>
+          </section>
+
+          {/* LinkedIn-Style: Who Viewed Your Profile & Services */}
+          <section className="rf-tfa-viewers-card" aria-label="Who viewed your profile and services">
+            <div className="rf-tfa-main-head" style={{ marginBottom: '0.5rem' }}>
+              <div>
+                <h2 className="rf-tfa-main-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <Eye size={18} color="var(--rf-green)" />
+                  <span>Who viewed your profile & services</span>
+                </h2>
+                <p className="rf-tfa-ov-sub" style={{ margin: '0.25rem 0 0' }}>
+                  Verified clients and scouts who recently inspected your profile or service listings.
+                </p>
+              </div>
+
+              <div className="rf-reviews-filters" style={{ marginTop: 0 }}>
+                {(
+                  [
+                    { id: 'ALL', label: 'All viewers' },
+                    { id: 'CLIENT', label: 'Clients' },
+                    { id: 'SCOUT', label: 'Scouts' },
+                    { id: 'SERVICES', label: 'Service views' },
+                  ] as const
+                ).map(tab => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={`rf-reviews-filter-btn ${viewerFilter === tab.id ? 'is-active' : ''}`}
+                    onClick={() => setViewerFilter(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rf-tfa-viewers-list">
+              {PROFILE_VIEWERS.filter(v => {
+                if (viewerFilter === 'CLIENT') return v.role === 'CLIENT';
+                if (viewerFilter === 'SCOUT') return v.role === 'SCOUT';
+                if (viewerFilter === 'SERVICES') return v.isServiceView;
+                return true;
+              }).map(viewer => (
+                <div key={viewer.id} className="rf-tfa-viewer-row">
+                  <div className="rf-tfa-viewer-left">
+                    <img src={viewer.avatar} alt={viewer.name} className="rf-tfa-viewer-avatar" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem' }}>
+                        <strong style={{ fontSize: '0.9375rem', color: 'var(--rf-cream)' }}>{viewer.name}</strong>
+                        <span className="rf-tfa-viewer-badge">{viewer.role === 'CLIENT' ? 'Client' : 'Scout'}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)' }}>• {viewer.timeAgo}</span>
+                      </div>
+                      <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-200)', marginTop: '2px' }}>
+                        {viewer.headline} · {viewer.location}
+                      </div>
+                      <div style={{ fontSize: '0.78125rem', color: 'var(--rf-green)', fontWeight: 600, marginTop: '3px' }}>
+                        {viewer.viewedTarget}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="rf-btn rf-btn-secondary rf-btn-sm"
+                    style={{ gap: '0.4rem', flexShrink: 0 }}
+                    onClick={() => onNavigate('/messages')}
+                  >
+                    <MessageSquare size={14} />
+                    <span>Message</span>
+                  </button>
+                </div>
+              ))}
             </div>
           </section>
 

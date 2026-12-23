@@ -241,7 +241,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
             ]
           : [
               { label: 'Job Feeds', path: '/jobs' },
-              { label: 'Feed Analytics (Pro)', path: '/talent/analytics' },
+              { label: 'Service Analytics (Pro)', path: '/talent/analytics' },
               { label: 'Proposals and offers', path: '/proposals' },
               { label: 'Saved job posts', path: '/jobs?tab=saved' },
               { label: 'My services', path: '/my-services' },

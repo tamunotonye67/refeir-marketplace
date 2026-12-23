@@ -285,10 +285,10 @@ export const TalentDashboard: React.FC<TalentDashboardProps> = ({
             onClick={() => onNavigate('/talent/analytics')}
             className="rf-btn rf-btn-secondary"
             style={{ gap: '0.4rem', fontWeight: 700 }}
-            title="View Job Feed impressions, engagement, and saves (Pro)"
+            title="View Service impressions, profile views, and inquiries (Pro)"
           >
             <TrendingUp size={16} />
-            <span>Feed Analytics</span>
+            <span>Service Analytics</span>
           </button>
 
           <button
