@@ -1,0 +1,750 @@
+/* ==========================================================================
+   TALENT PRO — JOB FEED ANALYTICS (PINTEREST-INSPIRED, REFEIR-NATIVE)
+   ========================================================================== */
+
+.rf-tfa-page {
+  max-width: 1180px;
+  padding: 1.75rem 0 5rem;
+}
+
+/* ── Pro Demo / Gate Banner ── */
+.rf-tfa-demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1.15rem;
+  margin-bottom: 1.5rem;
+  border-radius: 14px;
+  background: rgba(46, 125, 50, 0.08);
+  border: 1px solid rgba(46, 125, 50, 0.2);
+}
+
+[data-theme="dark"] .rf-tfa-demo-bar {
+  background: rgba(102, 187, 42, 0.1);
+  border-color: rgba(102, 187, 42, 0.25);
+}
+
+.rf-tfa-demo-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.rf-tfa-demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  background: var(--rf-deep-green);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .rf-tfa-demo-pill {
+  background: var(--rf-leaf-green);
+  color: #09140E;
+}
+
+.rf-tfa-demo-text {
+  font-size: 0.84375rem;
+  color: var(--rf-slate-200);
+  font-weight: 500;
+}
+
+.rf-tfa-demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ── Top Profile Header Bar (Screenshot 1) ── */
+.rf-tfa-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.rf-tfa-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.rf-tfa-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-bg-card-border);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-tfa-profile-name {
+  font-family: var(--rf-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2563EB;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.rf-tfa-profile-name:hover {
+  text-decoration: underline;
+}
+
+[data-theme="dark"] .rf-tfa-profile-name {
+  color: #60A5FA;
+}
+
+.rf-tfa-profile-meta {
+  font-size: 0.8125rem;
+  color: var(--rf-slate-300);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 2px;
+}
+
+.rf-tfa-inline-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--rf-slate-200);
+  text-decoration: underline;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.rf-tfa-inline-link:hover {
+  color: var(--rf-cream);
+}
+
+.rf-tfa-score-box {
+  text-align: right;
+}
+
+.rf-tfa-score-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  margin-bottom: 2px;
+}
+
+.rf-tfa-score-link-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+}
+
+.rf-tfa-score-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3.5px solid var(--rf-cream);
+  background: transparent;
+  display: inline-block;
+}
+
+.rf-tfa-blue-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #2563EB;
+  text-decoration: underline;
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .rf-tfa-blue-link {
+  color: #60A5FA;
+}
+
+/* ── Title + Date Range Dropdown (Screenshots 1 & 2) ── */
+.rf-tfa-heading-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.rf-tfa-page-title {
+  margin: 0;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+  color: var(--rf-cream);
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.rf-tfa-range-trigger {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0.4rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.rf-tfa-range-trigger:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"] .rf-tfa-range-trigger:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.rf-tfa-range-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 220px;
+  z-index: 40;
+  width: min(calc(100vw - 24px), 260px);
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.16);
+  padding: 0.75rem 0.5rem;
+}
+
+.rf-tfa-range-hint {
+  font-size: 0.75rem;
+  color: var(--rf-slate-400);
+  padding: 0.35rem 0.75rem 0.65rem;
+}
+
+.rf-tfa-range-option {
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  cursor: pointer;
+  text-align: left;
+  transition: background 140ms ease;
+}
+
+.rf-tfa-range-option:hover {
+  background: var(--rf-bg-surface-hover);
+}
+
+/* ── Main "Your Job Feed" Outer Container Card ── */
+.rf-tfa-main-card {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 18px;
+  padding: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.rf-tfa-main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.rf-tfa-main-title {
+  margin: 0;
+  font-family: var(--rf-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-tfa-main-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  position: relative;
+}
+
+.rf-tfa-view-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.rf-tfa-view-link:hover {
+  background: var(--rf-bg-surface-hover);
+}
+
+.rf-tfa-create-btn {
+  appearance: none;
+  background: var(--rf-bg-deep);
+  border: 1.5px solid #2563EB;
+  border-radius: 9999px;
+  padding: 0.45rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.rf-tfa-create-btn:hover {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+[data-theme="dark"] .rf-tfa-create-btn {
+  border-color: #60A5FA;
+}
+
+.rf-tfa-create-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 35;
+  width: 210px;
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 14px;
+  box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.16);
+  padding: 0.45rem;
+}
+
+.rf-tfa-create-item {
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  cursor: pointer;
+  text-align: left;
+}
+
+.rf-tfa-create-item:hover {
+  background: var(--rf-bg-surface-hover);
+}
+
+/* ── Two-column Split: Organic Summary & Top Job Posts ── */
+.rf-tfa-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.rf-tfa-panel {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  min-width: 0;
+}
+
+.rf-tfa-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.rf-tfa-panel-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rf-tfa-sort-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0.35rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.rf-tfa-sort-btn:hover {
+  background: var(--rf-bg-surface-hover);
+}
+
+/* Organic Summary Rows */
+.rf-tfa-metric-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rf-tfa-metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 12px;
+  background: var(--rf-bg-deep);
+}
+
+.rf-tfa-metric-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--rf-slate-200);
+  margin-bottom: 0.25rem;
+}
+
+.rf-tfa-metric-val {
+  font-family: var(--rf-font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  line-height: 1.2;
+}
+
+.rf-tfa-delta {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.rf-tfa-delta.is-up {
+  color: #16A34A;
+}
+
+.rf-tfa-delta.is-down {
+  color: #DC2626;
+}
+
+/* Top Job Posts Rows */
+.rf-tfa-posts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rf-tfa-post-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1.8fr) minmax(68px, 0.7fr) minmax(68px, 0.7fr);
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  background: var(--rf-bg-deep);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.rf-tfa-post-row:hover {
+  border-color: var(--rf-bg-card-border);
+  background: var(--rf-bg-surface-hover);
+}
+
+.rf-tfa-post-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.rf-tfa-post-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--rf-cream);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rf-tfa-post-stat-label {
+  font-size: 0.72rem;
+  color: var(--rf-slate-400);
+  margin-bottom: 2px;
+}
+
+.rf-tfa-post-stat-val {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+/* ── Grow Your Reach (Screenshot 3 — 4-card grid) ── */
+.rf-tfa-section-title {
+  margin: 0 0 1.15rem;
+  font-family: var(--rf-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+}
+
+.rf-tfa-grow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin-bottom: 3rem;
+}
+
+.rf-tfa-grow-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--rf-bg-card-border);
+  background: var(--rf-bg-card);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.rf-tfa-grow-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--rf-shadow-md);
+}
+
+.rf-tfa-grow-banner {
+  height: 152px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.rf-tfa-grow-mini-ui {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  font-size: 0.72rem;
+  font-weight: 700;
+  width: 84%;
+}
+
+.rf-tfa-grow-body {
+  padding: 1rem 1.05rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: 1rem;
+}
+
+.rf-tfa-grow-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  line-height: 1.38;
+}
+
+.rf-tfa-grow-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--rf-slate-300);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.rf-tfa-grow-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rf-tfa-grow-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rf-cream);
+  display: grid;
+  place-items: center;
+  color: var(--rf-cream);
+}
+
+/* ── Get More Insights (Screenshots 3 & 4) ── */
+.rf-tfa-insights-wrap {
+  border-top: 1px solid var(--rf-bg-card-border);
+  padding-top: 2.25rem;
+}
+
+.rf-tfa-insights-sub {
+  margin: 0 0 1.35rem;
+  font-size: 0.9375rem;
+  color: var(--rf-slate-200);
+}
+
+.rf-tfa-insights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.rf-tfa-insight-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.90625rem;
+  color: var(--rf-slate-200);
+}
+
+.rf-tfa-insight-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* ── Pro Lock Gate Card (when Demo is toggled off and user isn't Pro) ── */
+.rf-tfa-gate-card {
+  border-radius: 18px;
+  border: 1px solid var(--rf-bg-card-border);
+  background: var(--rf-bg-card);
+  padding: 3rem 1.75rem;
+  text-align: center;
+  max-width: 640px;
+  margin: 2rem auto;
+  box-shadow: var(--rf-shadow-md);
+}
+
+.rf-tfa-gate-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(46, 125, 50, 0.1);
+  color: var(--rf-green);
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 1rem;
+}
+
+/* ── Responsive Breakpoints ── */
+@media (max-width: 960px) {
+  .rf-tfa-split {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-tfa-grow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rf-tfa-range-menu {
+    left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-tfa-page {
+    padding: 1.25rem 0 4rem;
+  }
+
+  .rf-tfa-score-box {
+    text-align: left;
+  }
+
+  .rf-tfa-main-card {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+
+  .rf-tfa-panel {
+    padding: 1rem;
+  }
+
+  .rf-tfa-post-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .rf-tfa-post-thumb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rf-tfa-grow-grid {
+    grid-template-columns: 1fr;
+  }
+}

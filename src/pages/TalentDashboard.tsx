@@ -282,6 +282,16 @@ export const TalentDashboard: React.FC<TalentDashboardProps> = ({
           )}
 
           <button
+            onClick={() => onNavigate('/talent/analytics')}
+            className="rf-btn rf-btn-secondary"
+            style={{ gap: '0.4rem', fontWeight: 700 }}
+            title="View Job Feed impressions, engagement, and saves (Pro)"
+          >
+            <TrendingUp size={16} />
+            <span>Feed Analytics</span>
+          </button>
+
+          <button
             onClick={() => setShowRequestReviewModal(true)}
             className="rf-btn rf-btn-mint"
             style={{ gap: '0.4rem', fontWeight: 800 }}

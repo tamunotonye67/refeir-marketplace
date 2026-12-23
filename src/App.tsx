@@ -77,6 +77,7 @@ import { LinkTelemetryPage } from './pages/LinkTelemetryPage';
 import { ConversionRatesPage } from './pages/ConversionRatesPage';
 import { ActiveIntroductionsPage } from './pages/ActiveIntroductionsPage';
 import { ScoutLinksPage } from './pages/ScoutLinksPage';
+import { TalentFeedAnalyticsPage } from './pages/TalentFeedAnalyticsPage';
 import { toInternalPath, toPrettyPath } from './utils/routes';
 import { AccountHealthPage } from './pages/AccountHealthPage';
 import { ClientReferralsPage } from './pages/ClientReferralsPage';
@@ -477,6 +478,11 @@ export const App: React.FC = () => {
             }}
           />
         );
+      case '/talent/analytics':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Talent Feed Analytics" roleRequired="Talent" onNavigate={navigate} />;
+        }
+        return <TalentFeedAnalyticsPage onNavigate={navigate} />;
       case '/post-job':
         if (!currentUser) {
           return <AuthGateWall pageName="Post a Job" roleRequired="Client" onNavigate={navigate} />;
