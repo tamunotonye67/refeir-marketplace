@@ -16,6 +16,8 @@ import {
   X,
   TrendingUp,
   Award,
+  HelpCircle,
+  Lightbulb,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -56,6 +58,7 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
   const { servicesList, projectsList } = useMarketplace();
   const [showProfileDrawer, setShowProfileDrawer] = useState(false);
   const [showScoreInfoModal, setShowScoreInfoModal] = useState(false);
+  const [enforcementTab, setEnforcementTab] = useState<'VIOLATIONS' | 'APPEALS'>('VIOLATIONS');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -235,6 +238,341 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
   }, [currentUser, projectsList, servicesList]);
 
   if (!currentUser) return null;
+
+  if (currentUser.active_role === 'TALENT') {
+    const fullName = `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() || 'Refeir Talent';
+    const initials = fullName
+      .split(' ')
+      .map(p => p[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+    return (
+      <div className="rf-container" style={{ maxWidth: '1120px', padding: '2rem 0 5rem' }}>
+        <h1 style={{ margin: '0 0 0.35rem', fontFamily: 'var(--rf-font-display)', fontSize: 'clamp(1.6rem, 3vw, 2.05rem)', fontWeight: 700, color: 'var(--rf-cream)', letterSpacing: '-0.02em' }}>
+          Account health
+        </h1>
+        <p style={{ margin: '0 0 1.75rem', fontSize: '0.90625rem', color: 'var(--rf-slate-200)' }}>
+          Manage your account access and stay on track with Refeir&apos;s Trust &amp; Safety guidelines
+        </p>
+
+        {/* Top 2-Column Cards */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+            gap: '1.25rem',
+            marginBottom: '1.5rem',
+          }}
+        >
+          {/* Platform access */}
+          <div
+            style={{
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-bg-card-border)',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: '1.25rem',
+            }}
+          >
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.6rem' }}>
+                <span>Platform access</span>
+                <HelpCircle size={16} color="var(--rf-slate-300)" />
+              </div>
+              <p style={{ margin: '0 0 1.25rem', fontSize: '0.875rem', color: 'var(--rf-slate-200)', lineHeight: 1.55 }}>
+                Your account currently has full platform access. Continue to follow Trust &amp; Safety policies to maintain uninterrupted access.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('/trust-safety')}
+                style={{
+                  appearance: 'none',
+                  border: 'none',
+                  borderRadius: '10px',
+                  background: '#108a00',
+                  color: '#FFFFFF',
+                  padding: '0.65rem 1.25rem',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Learn about our policies
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+              {currentUser.avatar_url ? (
+                <img
+                  src={currentUser.avatar_url}
+                  alt={fullName}
+                  style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--rf-bg-card-border)' }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '50%',
+                    background: 'var(--rf-bg-deep)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontWeight: 700,
+                    fontSize: '1.1rem',
+                    color: 'var(--rf-cream)',
+                  }}
+                >
+                  {initials}
+                </div>
+              )}
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  padding: '0.2rem 0.6rem',
+                  borderRadius: '9999px',
+                  background: 'rgba(16, 138, 0, 0.1)',
+                  color: '#108a00',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <CheckCircle2 size={12} />
+                <span>Full Access</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Account standing */}
+          <div
+            style={{
+              background: 'var(--rf-bg-card)',
+              border: '1px solid var(--rf-bg-card-border)',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: '1.25rem',
+            }}
+          >
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '1.2rem', fontWeight: 600, color: 'var(--rf-cream)', marginBottom: '0.6rem' }}>
+                <span>Account standing</span>
+                <HelpCircle size={16} color="var(--rf-slate-300)" />
+              </div>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--rf-slate-200)', lineHeight: 1.55 }}>
+                Based on your enforcement history, your account is in good standing and meets our guidelines. Continue following best practices to maintain your status and avoid future enforcement.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
+              <svg width="96" height="68" viewBox="0 0 96 68" aria-label="Account standing gauge: Good">
+                <defs>
+                  <linearGradient id="rfStandingArc" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#16A34A" />
+                    <stop offset="50%" stopColor="#FACC15" />
+                    <stop offset="100%" stopColor="#EF4444" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M 14 54 A 34 34 0 1 1 82 54"
+                  fill="none"
+                  stroke="url(#rfStandingArc)"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+                <polygon points="48,40 24,52 48,47" fill="var(--rf-cream)" />
+                <circle cx="48" cy="43" r="4.5" fill="var(--rf-cream)" />
+              </svg>
+              <span
+                style={{
+                  padding: '0.18rem 0.7rem',
+                  borderRadius: '9999px',
+                  background: 'rgba(16, 138, 0, 0.1)',
+                  color: '#108a00',
+                  fontSize: '0.78125rem',
+                  fontWeight: 600,
+                }}
+              >
+                Good
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Enforcement history */}
+        <div
+          style={{
+            background: 'var(--rf-bg-card)',
+            border: '1px solid var(--rf-bg-card-border)',
+            borderRadius: '16px',
+            padding: '1.5rem',
+            marginBottom: '1.5rem',
+          }}
+        >
+          <h2 style={{ margin: '0 0 1rem', fontSize: '1.25rem', fontWeight: 600, color: 'var(--rf-cream)' }}>
+            Enforcement history
+          </h2>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', borderBottom: '1px solid var(--rf-bg-card-border)', marginBottom: '1.25rem' }}>
+            <button
+              type="button"
+              onClick={() => setEnforcementTab('VIOLATIONS')}
+              style={{
+                appearance: 'none',
+                background: 'none',
+                border: 'none',
+                borderBottom: enforcementTab === 'VIOLATIONS' ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                padding: '0.6rem 0.1rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                fontSize: '0.90625rem',
+                fontWeight: 600,
+                color: enforcementTab === 'VIOLATIONS' ? 'var(--rf-cream)' : 'var(--rf-slate-300)',
+                cursor: 'pointer',
+              }}
+            >
+              <span>Policy violations</span>
+              <span style={{ padding: '0.1rem 0.45rem', borderRadius: '9999px', background: 'var(--rf-bg-deep)', fontSize: '0.75rem' }}>0</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setEnforcementTab('APPEALS')}
+              style={{
+                appearance: 'none',
+                background: 'none',
+                border: 'none',
+                borderBottom: enforcementTab === 'APPEALS' ? '2.5px solid var(--rf-cream)' : '2.5px solid transparent',
+                padding: '0.6rem 0.1rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                fontSize: '0.90625rem',
+                fontWeight: 600,
+                color: enforcementTab === 'APPEALS' ? 'var(--rf-cream)' : 'var(--rf-slate-300)',
+                cursor: 'pointer',
+              }}
+            >
+              <span>Submitted appeals</span>
+              <span style={{ padding: '0.1rem 0.45rem', borderRadius: '9999px', background: 'var(--rf-bg-deep)', fontSize: '0.75rem' }}>0</span>
+            </button>
+          </div>
+
+          {enforcementTab === 'VIOLATIONS' ? (
+            <div
+              style={{
+                borderRadius: '14px',
+                background: 'var(--rf-bg-deep)',
+                padding: '3.25rem 1.5rem',
+                textAlign: 'center',
+              }}
+            >
+              <div
+                style={{
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '16px',
+                  background: 'rgba(16, 138, 0, 0.12)',
+                  color: '#108a00',
+                  display: 'inline-grid',
+                  placeItems: 'center',
+                  marginBottom: '1rem',
+                }}
+              >
+                <ShieldCheck size={28} />
+              </div>
+              <div style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--rf-cream)', maxWidth: '380px', margin: '0 auto', lineHeight: 1.4 }}>
+                You don&apos;t have any policy violations. Thanks for following Refeir&apos;s guidelines.
+              </div>
+            </div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '540px' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--rf-bg-card-border)', textAlign: 'left', fontSize: '0.84375rem', color: 'var(--rf-cream)' }}>
+                    <th style={{ padding: '0.75rem 0.5rem', fontWeight: 500 }}>Appeal ID</th>
+                    <th style={{ padding: '0.75rem 0.5rem', fontWeight: 500 }}>Date</th>
+                    <th style={{ padding: '0.75rem 0.5rem', fontWeight: 500 }}>Status</th>
+                    <th style={{ padding: '0.75rem 0.5rem', fontWeight: 500 }}>Last updated</th>
+                    <th style={{ padding: '0.75rem 0.5rem', fontWeight: 500 }}>Next step</th>
+                  </tr>
+                </thead>
+              </table>
+              <div style={{ padding: '2rem 0.5rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--rf-slate-300)' }}>
+                No submitted appeals.
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Trust & Safety tips banner */}
+        <div
+          style={{
+            borderRadius: '16px',
+            background: '#0D4B3E',
+            color: '#FFFFFF',
+            padding: '2rem clamp(1.5rem, 4vw, 2.5rem)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '1.5rem',
+          }}
+        >
+          <div style={{ maxWidth: '540px' }}>
+            <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'rgba(255,255,255,0.88)', marginBottom: '0.45rem' }}>
+              Trust &amp; Safety tips
+            </div>
+            <h3 style={{ margin: '0 0 1.25rem', fontSize: 'clamp(1.2rem, 2.4vw, 1.5rem)', fontWeight: 700, color: '#FFFFFF', lineHeight: 1.3 }}>
+              Learn how to maintain full access, improve your account standing, and avoid policy violations.
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('/trust-safety')}
+              style={{
+                appearance: 'none',
+                border: 'none',
+                borderRadius: '10px',
+                background: '#FFFFFF',
+                color: '#0D4B3E',
+                padding: '0.65rem 1.25rem',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              See best practices
+            </button>
+          </div>
+
+          <div
+            style={{
+              width: '92px',
+              height: '92px',
+              borderRadius: '20px',
+              background: 'rgba(255, 255, 255, 0.12)',
+              display: 'grid',
+              placeItems: 'center',
+              color: '#FCD34D',
+              flexShrink: 0,
+            }}
+          >
+            <Lightbulb size={44} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const isClient = currentUser.active_role === 'CLIENT';
   const done = checks.filter(c => c.done).length;
