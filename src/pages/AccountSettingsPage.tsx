@@ -296,6 +296,18 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
   const [newTeamName, setNewTeamName] = useState('');
   const [showStatementModal, setShowStatementModal] = useState(false);
   const [showAddPayoutModal, setShowAddPayoutModal] = useState(false);
+  const [showLocalWalletPromoModal, setShowLocalWalletPromoModal] = useState(false);
+  const [showLocalWalletHowItWorks, setShowLocalWalletHowItWorks] = useState(false);
+
+  useEffect(() => {
+    if (activeSection !== 'WITHDRAWALS') return;
+    const uid = currentUser?.id || 'guest';
+    try {
+      const dismissedKey = `refeir_local_wallet_promo_seen_${uid}`;
+      if (sessionStorage.getItem(dismissedKey) === '1') return;
+    } catch {}
+    setShowLocalWalletPromoModal(true);
+  }, [activeSection, currentUser?.id]);
   const [isAddingBillingMethod, setIsAddingBillingMethod] = useState(false);
   const [selectedBillingMethodType, setSelectedBillingMethodType] = useState<'card' | null>(null);
   const [agencyBillingMethods, setAgencyBillingMethods] = useState<Array<{
@@ -8402,6 +8414,214 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
           isOpen={showAddPayoutModal}
           onClose={() => setShowAddPayoutModal(false)}
         />
+
+        {showLocalWalletPromoModal && (
+          <div
+            className="rf-modal-backdrop"
+            style={{ zIndex: 1050 }}
+            onClick={() => {
+              try {
+                sessionStorage.setItem(`refeir_local_wallet_promo_seen_${userId}`, '1');
+              } catch {}
+              setShowLocalWalletPromoModal(false);
+              setShowLocalWalletHowItWorks(false);
+            }}
+          >
+            <div
+              className="rf-modal-content"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="rf-local-wallet-promo-title"
+              onClick={e => e.stopPropagation()}
+              style={{
+                maxWidth: '540px',
+                width: 'min(calc(100vw - 1.5rem), 540px)',
+                padding: 'clamp(1.75rem, 4vw, 2.5rem) clamp(1.35rem, 4vw, 2.25rem)',
+                borderRadius: '20px',
+                textAlign: 'center',
+                position: 'relative',
+              }}
+            >
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem(`refeir_local_wallet_promo_seen_${userId}`, '1');
+                  } catch {}
+                  setShowLocalWalletPromoModal(false);
+                  setShowLocalWalletHowItWorks(false);
+                }}
+                style={{
+                  position: 'absolute',
+                  top: '1rem',
+                  right: '1rem',
+                  appearance: 'none',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--rf-slate-300)',
+                  cursor: 'pointer',
+                  padding: '0.35rem',
+                  borderRadius: '8px',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                <X size={20} />
+              </button>
+
+              <h2
+                id="rf-local-wallet-promo-title"
+                style={{
+                  margin: '0.5rem 0 0.75rem',
+                  fontFamily: 'var(--rf-font-display)',
+                  fontSize: 'clamp(1.35rem, 3vw, 1.75rem)',
+                  fontWeight: 700,
+                  color: 'var(--rf-cream)',
+                  lineHeight: 1.25,
+                }}
+              >
+                New! Withdraw your earnings in NGN, instantly
+              </h2>
+
+              <p
+                style={{
+                  margin: '0 auto 1.5rem',
+                  fontSize: '0.9375rem',
+                  color: 'var(--rf-slate-200)',
+                  lineHeight: 1.5,
+                  maxWidth: '420px',
+                }}
+              >
+                Withdraw your Refeir earnings with SmartCash and MTN Mobile Money.
+              </p>
+
+              {/* SmartCash & MTN Logos */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '1.25rem',
+                  marginBottom: '1.35rem',
+                }}
+              >
+                <div
+                  title="SmartCash (Airtel)"
+                  style={{
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '12px',
+                    background: 'rgba(220, 38, 38, 0.08)',
+                    display: 'grid',
+                    placeItems: 'center',
+                  }}
+                >
+                  <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-label="SmartCash">
+                    <path
+                      d="M17.5 4C11.2 4 6 8.9 6 15.2c0 3.7 1.8 6.9 4.7 8.9 1.7 1.2 4.3 1.9 6.6 1.9 4.9 0 8.7-3.4 8.7-7.7 0-3.5-2.6-6.2-6-6.2-2.2 0-4.1 1.2-4.8 3-.5 1.3-.1 2.8 1 3.5.9.6 2.1.4 2.7-.4.4-.5.4-1.2 0-1.7-.3-.4-.9-.4-1.3-.1"
+                      stroke="#E11D48"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+
+                <div
+                  title="MTN Mobile Money"
+                  style={{
+                    padding: '0.3rem 0.75rem',
+                    borderRadius: '9999px',
+                    border: '1.5px solid var(--rf-cream)',
+                    fontFamily: 'var(--rf-font-display)',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.04em',
+                    color: 'var(--rf-cream)',
+                  }}
+                >
+                  MTN
+                </div>
+              </div>
+
+              <p
+                style={{
+                  margin: '0 0 1.35rem',
+                  fontSize: '0.84375rem',
+                  color: 'var(--rf-slate-300)',
+                }}
+              >
+                Activation takes up to 3 days. Each withdrawal costs $1.99.
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      sessionStorage.setItem(`refeir_local_wallet_promo_seen_${userId}`, '1');
+                    } catch {}
+                    setShowLocalWalletPromoModal(false);
+                    setShowLocalWalletHowItWorks(false);
+                    setShowAddPayoutModal(true);
+                  }}
+                  style={{
+                    appearance: 'none',
+                    border: 'none',
+                    borderRadius: '9999px',
+                    background: '#108a00',
+                    color: '#FFFFFF',
+                    padding: '0.75rem 2.25rem',
+                    fontSize: '0.9375rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    minWidth: 'min(100%, 240px)',
+                  }}
+                >
+                  Set up Local Wallet
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowLocalWalletHowItWorks(v => !v)}
+                  style={{
+                    appearance: 'none',
+                    background: 'none',
+                    border: 'none',
+                    padding: '0.2rem 0.5rem',
+                    color: '#108a00',
+                    textDecoration: 'underline',
+                    fontSize: '0.90625rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  How it works
+                </button>
+              </div>
+
+              {showLocalWalletHowItWorks && (
+                <div
+                  style={{
+                    marginTop: '1.15rem',
+                    padding: '0.95rem 1.1rem',
+                    borderRadius: '12px',
+                    background: 'var(--rf-bg-deep)',
+                    border: '1px solid var(--rf-bg-card-border)',
+                    textAlign: 'left',
+                    fontSize: '0.8125rem',
+                    color: 'var(--rf-slate-200)',
+                    lineHeight: 1.55,
+                  }}
+                >
+                  1. Link your verified SmartCash or MTN Mobile Money wallet.<br />
+                  2. Wallet verification activates within 1–3 business days.<br />
+                  3. Withdraw your Refeir earnings in NGN anytime for a flat $1.99 fee.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
 };
