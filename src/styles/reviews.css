@@ -1,0 +1,376 @@
+/* ==========================================================================
+   REFEIR REVIEWS PAGE — MODERN DASHBOARD-ALIGNED + SLANTED EDITORIAL CARDS
+   ========================================================================== */
+
+.rf-reviews-page {
+  padding: 3rem 0 6rem;
+  max-width: 1180px;
+}
+
+/* ── Modern Header & Summary Bar ── */
+.rf-reviews-hero {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.rf-reviews-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  background: rgba(46, 125, 50, 0.08);
+  border: 1px solid rgba(46, 125, 50, 0.18);
+  color: var(--rf-green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.rf-reviews-title {
+  margin: 0 auto 0.85rem;
+  max-width: 720px;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.85rem, 4vw, 2.85rem);
+  font-weight: 800;
+  color: var(--rf-cream);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.rf-reviews-subtitle {
+  margin: 0 auto 1.75rem;
+  max-width: 580px;
+  font-size: 1rem;
+  color: var(--rf-slate-300);
+  line-height: 1.6;
+}
+
+/* Modern Dashboard-style Trust Summary Pill Bar */
+.rf-reviews-summary-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 16px;
+  background: var(--rf-bg-deep);
+  border: 1px solid var(--rf-bg-card-border);
+  box-shadow: var(--rf-shadow-sm);
+  max-width: 100%;
+}
+
+.rf-reviews-rating-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.rf-reviews-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.rf-reviews-score {
+  font-family: var(--rf-font-display);
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--rf-cream);
+}
+
+.rf-reviews-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--rf-bg-card-border);
+}
+
+.rf-reviews-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--rf-slate-200);
+}
+
+.rf-reviews-metric strong {
+  color: var(--rf-cream);
+  font-weight: 700;
+}
+
+/* Role Filter Pills */
+.rf-reviews-filters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.rf-reviews-filter-btn {
+  appearance: none;
+  border: 1px solid var(--rf-bg-card-border);
+  background: var(--rf-bg-card);
+  color: var(--rf-slate-200);
+  padding: 0.5rem 1.05rem;
+  border-radius: 9999px;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.rf-reviews-filter-btn:hover {
+  border-color: rgba(46, 125, 50, 0.35);
+  color: var(--rf-cream);
+  background: var(--rf-bg-surface-hover);
+}
+
+.rf-reviews-filter-btn.is-active {
+  background: var(--rf-deep-green);
+  border-color: var(--rf-deep-green);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .rf-reviews-filter-btn.is-active {
+  background: var(--rf-leaf-green);
+  border-color: var(--rf-leaf-green);
+  color: #09140E;
+}
+
+/* ── Slanted Overlapping Editorial Review Grid (Matches Reference Images 2 & 3) ── */
+.rf-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.25rem 2.75rem;
+  margin-bottom: 4.5rem;
+  align-items: stretch;
+}
+
+.rf-review-item {
+  position: relative;
+  padding-top: 26px;
+  padding-left: 26px;
+  min-width: 0;
+  display: flex;
+}
+
+/* Slanted Overlapping Portrait */
+.rf-review-portrait-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 164px;
+  height: 204px;
+  z-index: 2;
+  filter: drop-shadow(0 14px 26px rgba(15, 46, 30, 0.16));
+  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-review-item:hover .rf-review-portrait-wrap {
+  transform: translateY(-3px);
+}
+
+.rf-review-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+  background: var(--rf-bg-deep);
+}
+
+/* Slanted Card Surface */
+.rf-review-card-shell {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  filter: drop-shadow(0 12px 28px rgba(15, 46, 30, 0.07));
+  display: flex;
+}
+
+.rf-review-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #F3F6F4;
+  clip-path: polygon(2.4% 0%, 100% 0%, 97.6% 100%, 0% 100%);
+  padding: 2.15rem 2.25rem 2.25rem 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: background 200ms ease;
+}
+
+.rf-review-item:hover .rf-review-card {
+  background: #EDF3EF;
+}
+
+[data-theme="dark"] .rf-review-card-shell {
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.35));
+}
+
+[data-theme="dark"] .rf-review-card {
+  background: #14221A;
+}
+
+[data-theme="dark"] .rf-review-item:hover .rf-review-card {
+  background: #182A20;
+}
+
+/* Large Opening Quote Mark */
+.rf-review-quote-icon {
+  display: block;
+  color: rgba(46, 125, 50, 0.35);
+  margin-bottom: 0.75rem;
+  user-select: none;
+}
+
+[data-theme="dark"] .rf-review-quote-icon {
+  color: rgba(163, 245, 91, 0.35);
+}
+
+.rf-review-quote-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--rf-slate-100);
+  line-height: 1.68;
+}
+
+.rf-review-author {
+  margin-top: 1.35rem;
+  font-family: var(--rf-font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--rf-cream);
+  line-height: 1.4;
+}
+
+/* ── Modern Bottom CTA Banner ── */
+.rf-reviews-cta {
+  border-radius: 20px;
+  padding: 2.75rem 2rem;
+  text-align: center;
+  background: linear-gradient(135deg, #0F2E1E 0%, #1B4332 100%);
+  color: #FFFFFF;
+  box-shadow: 0 20px 44px -16px rgba(15, 46, 30, 0.35);
+}
+
+.rf-reviews-cta-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(102, 187, 42, 0.16);
+  border: 1px solid rgba(102, 187, 42, 0.32);
+  color: #A3F55B;
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 1rem;
+}
+
+.rf-reviews-cta h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--rf-font-display);
+  font-size: clamp(1.375rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
+
+.rf-reviews-cta p {
+  margin: 0 auto 1.65rem;
+  max-width: 480px;
+  font-size: 0.96875rem;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+}
+
+.rf-reviews-cta-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.rf-reviews-cta-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.rf-reviews-cta-secondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+/* ── Tablet & Mobile Responsiveness ── */
+@media (max-width: 960px) {
+  .rf-reviews-grid {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+    gap: 2.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-reviews-page {
+    padding: 2rem 0 4.5rem;
+  }
+
+  .rf-reviews-summary-bar {
+    padding: 0.75rem 1rem;
+    gap: 0.65rem 1rem;
+    width: 100%;
+  }
+
+  .rf-reviews-divider {
+    display: none;
+  }
+
+  .rf-review-item {
+    flex-direction: column;
+    padding-top: 0;
+    padding-left: 0;
+  }
+
+  .rf-review-portrait-wrap {
+    position: relative;
+    width: 120px;
+    height: 148px;
+    margin-left: 16px;
+    margin-bottom: -36px;
+  }
+
+  .rf-review-card {
+    clip-path: polygon(2% 0%, 100% 0%, 98% 100%, 0% 100%);
+    padding: 3.25rem 1.35rem 1.65rem 1.35rem;
+  }
+
+  .rf-review-quote-text {
+    font-size: 0.90625rem;
+  }
+
+  .rf-reviews-cta {
+    padding: 2rem 1.25rem;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .rf-reviews-title {
+    font-size: 1.55rem;
+  }
+
+  .rf-review-card {
+    padding: 3rem 1.1rem 1.45rem 1.1rem;
+  }
+}
