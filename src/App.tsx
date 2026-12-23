@@ -274,7 +274,7 @@ export const App: React.FC = () => {
     }
 
     // 4. Talent Profile (/talent/:id or /profile/:id)
-    if (basePath.startsWith('/talent/') || (basePath.startsWith('/profile/') && basePath.length > 9)) {
+    if ((basePath.startsWith('/talent/') && basePath !== '/talent/analytics') || (basePath.startsWith('/profile/') && basePath.length > 9)) {
       const talentId = basePath.startsWith('/talent/') 
         ? basePath.replace('/talent/', '') 
         : basePath.replace('/profile/', '');
@@ -478,6 +478,7 @@ export const App: React.FC = () => {
             }}
           />
         );
+      case '/feed-analytics':
       case '/talent/analytics':
         if (!currentUser) {
           return <AuthGateWall pageName="Talent Feed Analytics" roleRequired="Talent" onNavigate={navigate} />;
