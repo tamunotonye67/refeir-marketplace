@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Globe2,
   HelpCircle,
   Info,
   LayoutGrid,
@@ -19,6 +20,8 @@ import {
   Plus,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
+  Tablet,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -292,6 +295,49 @@ const GROW_GUIDES = [
 const CHART_SERIES_RATIO = [0.42, 0.48, 0.72, 0.56, 0.68, 0.52, 0.5, 0.34, 0.33, 0.61, 0.67, 0.74, 0.63, 0.4, 0.46, 0.44, 0.69, 0.59, 0.71, 0.6, 0.66, 0.57, 0.43, 0.89, 0.58, 0.96, 0.47, 0.54, 0.38];
 const CHART_DATES = ['Nov 21', 'Nov 25', 'Nov 29', 'Dec 3', 'Dec 7', 'Dec 11', 'Dec 15', 'Dec 19'];
 
+const AUDIENCE_INTERESTS = [
+  { name: 'Fintech & Payments', affinity: '3.36x', reachPct: 16.4, reachCount: '1.64K', standout: false, thumb: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=100&q=80' },
+  { name: 'SaaS Engineering', affinity: '1.86x', reachPct: 35.6, reachCount: '3.56K', standout: false, thumb: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=100&q=80' },
+  { name: 'Product Design', affinity: '1.71x', reachPct: 45.5, reachCount: '4.55K', standout: true, thumb: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=100&q=80' },
+  { name: 'AI & Automation', affinity: '1.54x', reachPct: 44.9, reachCount: '4.49K', standout: false, thumb: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=100&q=80' },
+  { name: 'Mobile Apps', affinity: '1.45x', reachPct: 58.2, reachCount: '5.82K', standout: false, thumb: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=100&q=80' },
+  { name: 'E-Commerce', affinity: '1.28x', reachPct: 50.5, reachCount: '5.05K', standout: false, thumb: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=100&q=80' },
+  { name: 'Cloud & DevOps', affinity: '1.26x', reachPct: 55.8, reachCount: '5.58K', standout: false, thumb: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=100&q=80' },
+  { name: 'Startup Growth', affinity: '1.25x', reachPct: 66.3, reachCount: '6.63K', standout: false, thumb: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=100&q=80' },
+];
+
+const AUDIENCE_AGE_BARS = [
+  { label: '18-24', pctText: '40.7%', heightPct: 86 },
+  { label: '25-34', pctText: '42.9%', heightPct: 92 },
+  { label: '35-44', pctText: '8.5%', heightPct: 24 },
+  { label: '45-49', pctText: '<5%', heightPct: 14 },
+  { label: '50-54', pctText: '<5%', heightPct: 14 },
+  { label: '55-64', pctText: '<5%', heightPct: 14 },
+  { label: '65+', pctText: '<5%', heightPct: 14 },
+];
+
+const AUDIENCE_LOCATIONS = [
+  { rank: 1, country: 'Nigeria', pct: '30.1%' },
+  { rank: 2, country: 'United Kingdom', pct: '26.4%' },
+  { rank: 3, country: 'Kenya', pct: '16.9%' },
+  { rank: 4, country: 'United States', pct: '6.4%' },
+  { rank: 5, country: 'Ghana', pct: '6.0%' },
+  { rank: 6, country: 'South Africa', pct: '4.8%' },
+  { rank: 7, country: 'Rwanda', pct: '3.2%' },
+  { rank: 8, country: 'Egypt', pct: '2.7%' },
+  { rank: 9, country: 'Canada', pct: '2.1%' },
+  { rank: 10, country: 'Germany', pct: '1.4%' },
+];
+
+const AUDIENCE_DEVICES = [
+  { rank: 1, name: 'Web', pct: 64.3, kind: 'web' as const },
+  { rank: 2, name: 'Android Mobile', pct: 44.3, kind: 'phone' as const },
+  { rank: 3, name: 'iPhone', pct: 21.6, kind: 'phone' as const },
+  { rank: 4, name: 'Mobile Web', pct: 11.5, kind: 'web' as const },
+  { rank: 5, name: 'Android Tablet', pct: 3.3, kind: 'tablet' as const },
+  { rank: 6, name: 'iPad', pct: 2.2, kind: 'tablet' as const },
+];
+
 const formatCompact = (n: number): string => {
   if (n >= 1000) {
     return `${(n / 1000).toFixed(2).replace(/\.00$/, '')}k`;
@@ -308,8 +354,16 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
   const [demoEnabled, setDemoEnabled] = useState(true);
   const [showProModal, setShowProModal] = useState(false);
 
-  const [viewMode, setViewMode] = useState<'summary' | 'overview'>('summary');
+  const [viewMode, setViewMode] = useState<'summary' | 'overview' | 'audience'>('summary');
   const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
+
+  // Audience Insights controls
+  const [audTab, setAudTab] = useState<'talent' | 'all' | 'compare'>('talent');
+  const [audScope, setAudScope] = useState<'total' | 'engaged'>('total');
+  const [audScopeMenuOpen, setAudScopeMenuOpen] = useState(false);
+  const [showAllInterests, setShowAllInterests] = useState(false);
+  const [showAllCountries, setShowAllCountries] = useState(false);
 
   const [dateRange, setDateRange] = useState<DateRangeKey>('30d');
   const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
@@ -1032,13 +1086,11 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                   key={col.id}
                   type="button"
                   className="rf-tfa-board-card"
-                  onClick={() =>
-                    showToast(
-                      col.name,
-                      `${col.impressions.toLocaleString()} impressions • ${col.engagements} engagements • ${col.saves} saves`,
-                      'INFO'
-                    )
-                  }
+                  onClick={() => {
+                    setSelectedCollectionId(col.id);
+                    setViewMode('audience');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 >
                   <div className="rf-tfa-board-collage">
                     <img src={col.images[0]} alt={col.name} className="rf-tfa-board-img-main" />
@@ -1134,6 +1186,426 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
               </div>
             </div>
           </div>
+        </div>
+      ) : viewMode === 'audience' ? (
+        /* ==================================================================
+           AUDIENCE INSIGHTS VIEW (Matches Screenshots 2–8)
+           ================================================================== */
+        <div>
+          <button
+            type="button"
+            className="rf-tfa-back-btn"
+            onClick={() => setViewMode('overview')}
+          >
+            <ArrowLeft size={16} />
+            <span>
+              Back to Overview
+              {selectedCollectionId
+                ? ` • ${COLLECTIONS.find(c => c.id === selectedCollectionId)?.name || ''}`
+                : ''}
+            </span>
+          </button>
+
+          {/* Top Tabs */}
+          <div className="rf-tfa-aud-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={audTab === 'talent'}
+              className={`rf-tfa-aud-tab ${audTab === 'talent' ? 'is-active' : ''}`}
+              onClick={() => setAudTab('talent')}
+            >
+              {displayName}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={audTab === 'all'}
+              className={`rf-tfa-aud-tab ${audTab === 'all' ? 'is-active' : ''}`}
+              onClick={() => setAudTab('all')}
+            >
+              All Refeir clients
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={audTab === 'compare'}
+              className={`rf-tfa-aud-tab ${audTab === 'compare' ? 'is-active' : ''}`}
+              onClick={() => setAudTab('compare')}
+            >
+              Compare
+            </button>
+          </div>
+
+          {/* Scope Dropdown + Export CSV */}
+          <div className="rf-tfa-aud-controls">
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem', position: 'relative' }}>
+              <span style={{ fontSize: '0.9375rem', color: 'var(--rf-cream)' }}>You are viewing insights for</span>
+              <button
+                type="button"
+                className="rf-tfa-ov-pill-select is-blue"
+                onClick={() => setAudScopeMenuOpen(v => !v)}
+              >
+                <span>{audScope === 'total' ? 'Your total audience' : 'Your engaged audience'}</span>
+                <ChevronDown size={15} />
+              </button>
+
+              {audScopeMenuOpen && (
+                <div className="rf-tfa-create-menu" style={{ left: '190px', top: '44px', width: '230px' }}>
+                  <button
+                    type="button"
+                    className="rf-tfa-create-item"
+                    onClick={() => {
+                      setAudScope('total');
+                      setAudScopeMenuOpen(false);
+                    }}
+                  >
+                    <span>Your total audience</span>
+                    {audScope === 'total' && <Check size={14} style={{ marginLeft: 'auto' }} />}
+                  </button>
+                  <button
+                    type="button"
+                    className="rf-tfa-create-item"
+                    onClick={() => {
+                      setAudScope('engaged');
+                      setAudScopeMenuOpen(false);
+                    }}
+                  >
+                    <span>Your engaged audience</span>
+                    {audScope === 'engaged' && <Check size={14} style={{ marginLeft: 'auto' }} />}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="rf-tfa-promote-btn"
+              onClick={() => {
+                const csv = [
+                  'Interest,Affinity,AudienceReach,Count',
+                  ...AUDIENCE_INTERESTS.map(i => `"${i.name}",${i.affinity},${i.reachPct}%,${i.reachCount}`),
+                ].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'refeir-audience-insights.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('CSV exported', 'Audience insights exported to refeir-audience-insights.csv.', 'SUCCESS');
+              }}
+            >
+              Export CSV
+            </button>
+          </div>
+
+          {/* Audience Summary Card (Screenshots 2 & 3) */}
+          <section className="rf-tfa-aud-card" aria-label="Audience summary">
+            <h2 className="rf-tfa-main-title">Audience summary</h2>
+            <div className="rf-tfa-aud-kpis">
+              <div>
+                <div className="rf-tfa-perf-label">Audience size in last 30 days <Info size={13} /></div>
+                <div className="rf-tfa-aud-kpi-val">
+                  {audTab === 'all' ? '142K' : audScope === 'total' ? '10K' : '2.4K'}
+                </div>
+              </div>
+              <div>
+                <div className="rf-tfa-perf-label">Audience growth over time <Info size={13} /></div>
+                <div className="rf-tfa-aud-kpi-val" style={{ color: '#16A34A', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <ArrowUp size={18} />
+                  <span>{audScope === 'total' ? '8100%' : '3420%'}</span>
+                </div>
+              </div>
+              <div>
+                <div className="rf-tfa-perf-label">Top age group <Info size={13} /></div>
+                <div className="rf-tfa-aud-kpi-val">25-34</div>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 900 220" width="100%" style={{ display: 'block', overflow: 'visible' }} role="img" aria-label="Audience growth area chart">
+              <defs>
+                <linearGradient id="rfAudPurpleGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#A855F7" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#A855F7" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              {[
+                { label: '0', y: 185 },
+                { label: '1.25K', y: 142 },
+                { label: '2.5K', y: 99 },
+                { label: '3.75K', y: 56 },
+                { label: '5K', y: 14 },
+              ].map(t => (
+                <g key={t.label}>
+                  <line x1="48" y1={t.y} x2="890" y2={t.y} stroke="rgba(148, 163, 184, 0.2)" strokeWidth="1" />
+                  <text x="4" y={t.y + 4} fontSize="11" fill="var(--rf-slate-400)">{t.label}</text>
+                </g>
+              ))}
+              <path
+                d="M48,185 L520,185 L560,180 L610,184 L645,171 L675,184 L700,152 L720,92 L732,126 L744,44 L754,96 L766,46 L782,118 L796,86 L812,112 L826,102 L840,178 L875,183 L890,185 L890,185 L48,185 Z"
+                fill="url(#rfAudPurpleGrad)"
+              />
+              <polyline
+                fill="none"
+                stroke="#A855F7"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+                points="48,185 520,185 560,180 610,184 645,171 675,184 700,152 720,92 732,126 744,44 754,96 766,46 782,118 796,86 812,112 826,102 840,178 875,183 890,185"
+              />
+              {[
+                { label: 'Jun 2025', x: 75 },
+                { label: 'Dec 2025', x: 335 },
+                { label: 'Jun 2026', x: 615 },
+                { label: 'Nov 2026', x: 870 },
+              ].map(d => (
+                <text key={d.label} x={d.x} y="206" fontSize="11" fill="var(--rf-slate-400)" textAnchor="middle">
+                  {d.label}
+                </text>
+              ))}
+            </svg>
+          </section>
+
+          {/* Audience Interests Card (Screenshots 3 & 5) */}
+          <section className="rf-tfa-aud-card" aria-label="Audience interests">
+            <h2 className="rf-tfa-main-title" style={{ marginBottom: '0.25rem' }}>Audience interests</h2>
+            <p className="rf-tfa-ov-sub">
+              See what your audience is uniquely interested in so you can make more informed decisions around targeting, creative, and more.
+            </p>
+
+            <div className="rf-tfa-table-wrap">
+              <table className="rf-tfa-table">
+                <thead>
+                  <tr>
+                    <th>Interests</th>
+                    <th>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <span>Affinity</span>
+                        <ArrowDown size={13} />
+                        <Info size={13} />
+                      </span>
+                    </th>
+                    <th>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <span>Audience reach</span>
+                        <Info size={13} />
+                      </span>
+                    </th>
+                    <th />
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {(showAllInterests ? AUDIENCE_INTERESTS : AUDIENCE_INTERESTS.slice(0, 5)).map(item => (
+                    <tr key={item.name}>
+                      <td>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem', fontWeight: 600 }}>
+                          <img src={item.thumb} alt="" style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover' }} />
+                          <span>{item.name}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <strong>{item.affinity}</strong> <span style={{ color: 'var(--rf-slate-300)' }}>likely to engage</span>
+                      </td>
+                      <td>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+                          <div className="rf-tfa-progress-track">
+                            <div className="rf-tfa-progress-fill" style={{ width: `${item.reachPct}%` }} />
+                          </div>
+                          <span><strong>{item.reachPct}%</strong> of your audience</span>
+                          <strong style={{ marginLeft: '0.5rem' }}>({item.reachCount})</strong>
+                        </div>
+                      </td>
+                      <td>
+                        {item.standout && <span className="rf-tfa-standout-pill">Standout audience</span>}
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <ChevronRight size={15} color="var(--rf-slate-400)" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <button
+              type="button"
+              className="rf-tfa-back-btn"
+              style={{ marginTop: '0.85rem', marginBottom: 0, color: 'var(--rf-cream)' }}
+              onClick={() => setShowAllInterests(v => !v)}
+            >
+              <span>{showAllInterests ? 'Show fewer categories' : 'View all 8 categories'}</span>
+              {showAllInterests ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
+            </button>
+          </section>
+
+          {/* Demographics Card (Screenshots 6, 7, 8) */}
+          <section className="rf-tfa-aud-card" aria-label="Demographics">
+            <h2 className="rf-tfa-main-title" style={{ marginBottom: '0.25rem' }}>Demographics</h2>
+            <p className="rf-tfa-ov-sub" style={{ marginBottom: 0 }}>
+              Who makes up this audience - age, gender, and geographic distribution based on the last 30 days of engagement.
+            </p>
+
+            {/* Age & Gender */}
+            <div className="rf-tfa-demo-split">
+              <div>
+                <h3 className="rf-tfa-panel-title">Age</h3>
+                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                  <span>The age distribution of this audience</span>
+                  <Info size={13} />
+                </div>
+
+                <div className="rf-tfa-age-bars">
+                  {AUDIENCE_AGE_BARS.map(bar => (
+                    <div key={bar.label} className="rf-tfa-age-col">
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--rf-cream)' }}>{bar.pctText}</span>
+                      <div className="rf-tfa-age-bar" style={{ height: `${bar.heightPct}%` }} />
+                    </div>
+                  ))}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '0.5rem', marginTop: '0.45rem', textAlign: 'center', fontSize: '0.75rem', color: 'var(--rf-slate-300)' }}>
+                  {AUDIENCE_AGE_BARS.map(bar => (
+                    <span key={bar.label}>{bar.label}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="rf-tfa-panel-title">Gender</h3>
+                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                  <span>The gender distribution of this audience</span>
+                  <Info size={13} />
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.5rem', flexWrap: 'wrap', marginTop: '1.5rem' }}>
+                  <div style={{ textAlign: 'right', fontSize: '0.84375rem', lineHeight: 1.4 }}>
+                    <div style={{ marginBottom: '0.85rem' }}>
+                      <strong>26.0%</strong>
+                      <div style={{ color: 'var(--rf-slate-300)' }}>Female</div>
+                    </div>
+                    <div>
+                      <strong>6.6%</strong>
+                      <div style={{ color: 'var(--rf-slate-300)' }}>Unspecified</div>
+                    </div>
+                  </div>
+
+                  <svg width="144" height="144" viewBox="0 0 144 144" aria-label="Gender donut chart">
+                    <circle cx="72" cy="72" r="52" fill="none" stroke="#E9D5FF" strokeWidth="22" />
+                    <circle
+                      cx="72"
+                      cy="72"
+                      r="52"
+                      fill="none"
+                      stroke="#D8B4FE"
+                      strokeWidth="22"
+                      strokeDasharray="220 327"
+                      strokeDashoffset="-80"
+                    />
+                    <circle
+                      cx="72"
+                      cy="72"
+                      r="52"
+                      fill="none"
+                      stroke="#A855F7"
+                      strokeWidth="22"
+                      strokeDasharray="85 327"
+                      strokeDashoffset="165"
+                    />
+                  </svg>
+
+                  <div style={{ fontSize: '0.84375rem', lineHeight: 1.4 }}>
+                    <strong>67.4%</strong>
+                    <div style={{ color: 'var(--rf-slate-300)' }}>Male</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Location & Device */}
+            <div className="rf-tfa-demo-split" style={{ marginTop: '2.5rem' }}>
+              <div>
+                <h3 className="rf-tfa-panel-title">Location</h3>
+                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                  <span>The top locations for this audience</span>
+                  <Info size={13} />
+                </div>
+
+                <table className="rf-tfa-table" style={{ minWidth: 0, marginTop: '0.75rem' }}>
+                  <thead>
+                    <tr>
+                      <th />
+                      <th>Country</th>
+                      <th>% of audience reach</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(showAllCountries ? AUDIENCE_LOCATIONS : AUDIENCE_LOCATIONS.slice(0, 6)).map(loc => (
+                      <tr key={loc.country}>
+                        <td style={{ width: '28px', color: 'var(--rf-slate-400)' }}>{loc.rank}</td>
+                        <td style={{ fontWeight: 500 }}>{loc.country}</td>
+                        <td style={{ fontWeight: 600 }}>{loc.pct}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <button
+                  type="button"
+                  className="rf-tfa-back-btn"
+                  style={{ marginTop: '0.75rem', marginBottom: 0, color: 'var(--rf-cream)' }}
+                  onClick={() => setShowAllCountries(v => !v)}
+                >
+                  <span>{showAllCountries ? 'Show fewer countries' : 'View all 10 countries'}</span>
+                  {showAllCountries ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
+                </button>
+              </div>
+
+              <div>
+                <h3 className="rf-tfa-panel-title">Device</h3>
+                <div className="rf-tfa-perf-label" style={{ marginTop: '0.25rem' }}>
+                  <span>The devices used by this audience</span>
+                  <Info size={13} />
+                </div>
+
+                <table className="rf-tfa-table" style={{ minWidth: 0, marginTop: '0.75rem' }}>
+                  <thead>
+                    <tr>
+                      <th />
+                      <th>Device</th>
+                      <th>% of audience reach</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {AUDIENCE_DEVICES.map(dev => (
+                      <tr key={dev.name}>
+                        <td style={{ width: '28px', color: 'var(--rf-slate-400)' }}>{dev.rank}</td>
+                        <td>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
+                            {dev.kind === 'web' ? (
+                              <Globe2 size={15} />
+                            ) : dev.kind === 'phone' ? (
+                              <Smartphone size={15} />
+                            ) : (
+                              <Tablet size={15} />
+                            )}
+                            <span>{dev.name}</span>
+                          </span>
+                        </td>
+                        <td>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+                            <div className="rf-tfa-progress-track">
+                              <div className="rf-tfa-progress-fill" style={{ width: `${dev.pct}%` }} />
+                            </div>
+                            <span style={{ fontWeight: 600 }}>{dev.pct}%</span>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </div>
       ) : (
         /* ==================================================================
