@@ -17,7 +17,6 @@ import {
   Info,
   LayoutGrid,
   List,
-  Lock,
   MessageSquare,
   Plus,
   ShieldCheck,
@@ -657,24 +656,81 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
       </div>
 
       {!canViewAnalytics ? (
-        <div className="rf-tfa-gate-card">
-          <div className="rf-tfa-gate-icon">
-            <Lock size={26} />
+        <div className="rf-tfa-pro-bento">
+          <div className="rf-tfa-pro-hero">
+            <div>
+              <span className="rf-tfa-pro-chip">
+                <ShieldCheck size={13} />
+                <span>Refeir Talent Pro</span>
+              </span>
+              <h1 style={{ margin: '0.85rem 0 0.5rem', fontSize: 'clamp(1.375rem, 2.5vw, 1.75rem)', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2 }}>
+                See who viewed your profile &amp; services
+              </h1>
+              <p style={{ margin: 0, fontSize: '0.9375rem', color: 'rgba(255, 255, 255, 0.8)', lineHeight: 1.55 }}>
+                Unlock full service impressions, client &amp; scout profile views, audience demographics, and 90-day performance trends.
+              </p>
+            </div>
+
+            <ul className="rf-tfa-pro-list">
+              <li>
+                <Eye size={16} color="#A3F55B" />
+                <span>Full list of Clients &amp; Scouts who viewed your profile</span>
+              </li>
+              <li>
+                <TrendingUp size={16} color="#A3F55B" />
+                <span>Service impressions, saves, and outbound click trends</span>
+              </li>
+              <li>
+                <Globe2 size={16} color="#A3F55B" />
+                <span>Audience location, device &amp; interest insights with CSV export</span>
+              </li>
+            </ul>
+
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button type="button" className="rf-btn rf-btn-primary" onClick={() => setShowProModal(true)}>
+                <span>Upgrade to Talent Pro</span>
+                <ArrowRight size={15} />
+              </button>
+              <button
+                type="button"
+                className="rf-btn"
+                style={{ background: 'rgba(255,255,255,0.12)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.22)' }}
+                onClick={() => setDemoEnabled(true)}
+              >
+                Preview Pro Demo
+              </button>
+            </div>
           </div>
-          <h1 style={{ margin: '0 0 0.65rem', fontSize: '1.5rem', fontWeight: 800, color: 'var(--rf-cream)' }}>
-            Unlock Talent Pro Feed Analytics
-          </h1>
-          <p style={{ margin: '0 auto 1.5rem', maxWidth: '460px', color: 'var(--rf-slate-300)', lineHeight: 1.6 }}>
-            Track impressions, client engagement, saves, and top-performing job feed posts across 7, 14, 30, and 90-day windows.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <button type="button" className="rf-btn rf-btn-primary" onClick={() => setShowProModal(true)}>
-              <span>Upgrade to Talent Pro</span>
-              <ArrowRight size={15} />
-            </button>
-            <button type="button" className="rf-btn rf-btn-secondary" onClick={() => setDemoEnabled(true)}>
-              Preview Pro Demo
-            </button>
+
+          <div className="rf-tfa-pro-preview">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
+                <span style={{ fontWeight: 700, fontSize: '0.9375rem', color: 'var(--rf-cream)' }}>
+                  Recent Profile &amp; Service Viewers
+                </span>
+                <span className="rf-tfa-viewer-badge">4 this week</span>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                {PROFILE_VIEWERS.slice(0, 3).map(v => (
+                  <div key={v.id} className="rf-tfa-pro-blur-row">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', minWidth: 0 }}>
+                      <img src={v.avatar} alt="" className="rf-tfa-viewer-avatar" style={{ width: '36px', height: '36px', filter: 'blur(3px)' }} />
+                      <div className="rf-tfa-pro-blur-text">
+                        <div style={{ fontWeight: 700, fontSize: '0.84375rem', color: 'var(--rf-cream)' }}>{v.name}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-300)' }}>{v.headline}</div>
+                      </div>
+                    </div>
+                    <span className="rf-tfa-viewer-badge">{v.role === 'CLIENT' ? 'Client' : 'Scout'}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--rf-bg-card-border)', paddingTop: '0.85rem' }}>
+              <span>Service impressions (30d)</span>
+              <strong style={{ color: 'var(--rf-cream)', fontSize: '0.9375rem' }}>{formatCompact(summaryTotals.impressions)}</strong>
+            </div>
           </div>
         </div>
       ) : viewMode === 'overview' ? (

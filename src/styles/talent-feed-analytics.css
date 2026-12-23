@@ -678,27 +678,93 @@
   flex-shrink: 0;
 }
 
-/* ── Pro Lock Gate Card (when Demo is toggled off and user isn't Pro) ── */
-.rf-tfa-gate-card {
+/* ── Modern Pro Upgrade Bento (when Demo is toggled off and user isn't Pro) ── */
+.rf-tfa-pro-bento {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+  align-items: stretch;
+}
+
+.rf-tfa-pro-hero {
+  border-radius: 18px;
+  padding: 2rem;
+  background: linear-gradient(135deg, #0F2E1E 0%, #18442D 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  box-shadow: 0 20px 44px -16px rgba(15, 46, 30, 0.35);
+}
+
+.rf-tfa-pro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  background: rgba(102, 187, 42, 0.16);
+  border: 1px solid rgba(102, 187, 42, 0.32);
+  color: #A3F55B;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.rf-tfa-pro-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.rf-tfa-pro-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.rf-tfa-pro-preview {
   border-radius: 18px;
   border: 1px solid var(--rf-bg-card-border);
   background: var(--rf-bg-card);
-  padding: 3rem 1.75rem;
-  text-align: center;
-  max-width: 640px;
-  margin: 2rem auto;
-  box-shadow: var(--rf-shadow-md);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
 }
 
-.rf-tfa-gate-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: rgba(46, 125, 50, 0.1);
-  color: var(--rf-green);
-  display: inline-grid;
-  place-items: center;
-  margin-bottom: 1rem;
+.rf-tfa-pro-blur-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: var(--rf-bg-deep);
+}
+
+.rf-tfa-pro-blur-text {
+  filter: blur(4px);
+  user-select: none;
+  opacity: 0.75;
+}
+
+@media (max-width: 860px) {
+  .rf-tfa-pro-bento {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Responsive Breakpoints ── */
