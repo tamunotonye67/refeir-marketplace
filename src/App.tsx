@@ -82,6 +82,7 @@ import { TalentFeedAnalyticsPage } from './pages/TalentFeedAnalyticsPage';
 import { TalentStatsPage } from './pages/TalentStatsPage';
 import { toInternalPath, toPrettyPath } from './utils/routes';
 import { AccountHealthPage } from './pages/AccountHealthPage';
+import { RefeirCreditsPage } from './pages/RefeirCreditsPage';
 import { ClientReferralsPage } from './pages/ClientReferralsPage';
 import { SubCategoryLandingPage } from './pages/SubCategoryLandingPage';
 import { AuthGateWall } from './components/common/AuthGateWall';
@@ -566,6 +567,12 @@ export const App: React.FC = () => {
           return <AuthGateWall pageName="Account health" onNavigate={navigate} />;
         }
         return <AccountHealthPage onNavigate={navigate} />;
+      case '/refeir-credits':
+      case '/credits':
+        if (!currentUser) {
+          return <AuthGateWall pageName="Refeir Credits" onNavigate={navigate} />;
+        }
+        return <RefeirCreditsPage onNavigate={navigate} />;
       case '/verification':
         if (!currentUser) {
           return <AuthGateWall pageName="Verification" onNavigate={navigate} />;

@@ -1032,7 +1032,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   <button
                     type="button"
                     className="rf-rail-drawer-item"
-                    onClick={() => go('/wallet')}
+                    onClick={() => go('/refeir-credits')}
                   >
                     <span className="rf-rail-drawer-item-left">
                       <Zap size={18} />
@@ -2188,7 +2188,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                 </span>
               </button>
             ) : (
-              <button type="button" className="rf-rail-pop-item" onClick={() => go('/wallet')}>
+              <button type="button" className="rf-rail-pop-item" onClick={() => go('/refeir-credits')}>
                 <span className="rf-rail-pop-item-left">
                   <Zap size={16} />
                   <span>Refeir Credits</span>
@@ -2452,7 +2452,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                   <button
                     type="button"
                     className="rf-rail-prospects-credits-link"
-                    onClick={() => go('/pricing')}
+                    onClick={() => go('/refeir-credits')}
                   >
                     Get Refeir Credits
                   </button>{' '}
