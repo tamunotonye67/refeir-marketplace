@@ -50,6 +50,7 @@ import { AboutPage } from './pages/AboutPage';
 import { BlogPage } from './pages/BlogPage';
 import { HelpPage } from './pages/HelpPage';
 import { TwoStepResetPage } from './pages/TwoStepResetPage';
+import { TrustSafetyArticleView } from './components/help/TrustSafetyArticleView';
 import { PartnershipsPage } from './pages/PartnershipsPage';
 import { InvestorsPage } from './pages/InvestorsPage';
 import { SuccessStoriesPage } from './pages/SuccessStoriesPage';
@@ -729,6 +730,8 @@ export const App: React.FC = () => {
         return <HelpPage onNavigate={navigate} />;
       case '/help/two-step-reset':
         return <TwoStepResetPage onNavigate={navigate} />;
+      case '/help/trust-and-safety':
+        return <TrustSafetyArticleView onNavigate={navigate} />;
       case '/success-stories':
         return <SuccessStoriesPage onNavigate={navigate} />;
       case '/reviews':
@@ -918,7 +921,8 @@ export const App: React.FC = () => {
     basePath === '/business' ||
     basePath === '/enterprise' ||
     basePath === '/help' ||
-    basePath === '/help/two-step-reset';
+    basePath === '/help/two-step-reset' ||
+    basePath === '/help/trust-and-safety';
 
   // Landing flow pages that showcase an ambient luminous hero gradient
   const isTransparentLandingPage =
@@ -938,7 +942,10 @@ export const App: React.FC = () => {
   const isCompactFooter = !isFullFooterPage;
 
   // Help Center pages render their own HelpCenterHeader
-  const isHelpCenterPage = basePath === '/help' || basePath === '/help/two-step-reset';
+  const isHelpCenterPage =
+    basePath === '/help' ||
+    basePath === '/help/two-step-reset' ||
+    basePath === '/help/trust-and-safety';
 
   // Signed-in workspace & marketplace pages always use the vertical icon-rail navigation
   const useRailNav =

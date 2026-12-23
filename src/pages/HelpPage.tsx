@@ -117,7 +117,7 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
       title: 'Trust & Safety',
       icon: <ShieldCheck size={22} />,
       description: 'Terms of Service, Escrow Security, Scam Prevention',
-      path: '/trust-safety'
+      path: '/help/trust-and-safety'
     },
     {
       id: 'service-catalog',
@@ -196,7 +196,7 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
       title: 'Trust & Safety',
       icon: <ShieldCheck size={22} />,
       description: 'Terms of Service, Escrow Security, Personal Data',
-      path: '/trust-safety'
+      path: '/help/trust-and-safety'
     },
     {
       id: 'agency-catalog',
@@ -275,7 +275,7 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
       title: 'Trust & Safety',
       icon: <ShieldCheck size={22} />,
       description: 'Transparent Disclosure, Terms & Compliance',
-      path: '/trust-safety'
+      path: '/help/trust-and-safety'
     },
     {
       id: 'scout-dashboard',
@@ -354,7 +354,7 @@ const ACCOUNT_CARDS: Record<AccountTab, HelpCategorySection[]> = {
       title: 'Trust & Safety',
       icon: <Lock size={22} />,
       description: 'Terms of Service, Online Safety, Personal Data',
-      path: '/trust-safety'
+      path: '/help/trust-and-safety'
     },
     {
       id: 'project-catalog',

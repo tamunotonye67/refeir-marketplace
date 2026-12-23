@@ -325,7 +325,7 @@ export const AccountHealthPage: React.FC<AccountHealthPageProps> = ({ onNavigate
               </p>
               <button
                 type="button"
-                onClick={() => onNavigate('/trust-safety')}
+                onClick={() => onNavigate('/help/trust-and-safety')}
                 style={{
                   appearance: 'none',
                   border: 'none',
