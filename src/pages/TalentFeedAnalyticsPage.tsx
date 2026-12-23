@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   Award,
@@ -8,13 +9,16 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   HelpCircle,
+  Info,
   LayoutGrid,
   List,
   Lock,
   Plus,
   ShieldCheck,
+  SlidersHorizontal,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -30,17 +34,23 @@ interface TalentFeedAnalyticsPageProps {
 
 type DateRangeKey = '7d' | '14d' | '30d' | '90d';
 type TopSortKey = 'impressions' | 'engagement' | 'saves';
+type OverviewMetricKey = 'impressions' | 'engagement' | 'outboundClicks' | 'saves' | 'totalAudience' | 'engagedAudience';
 
 interface FeedPostMetric {
   id: string;
   title: string;
   thumb: string;
   category: string;
+  type: 'Organic' | 'Boosted';
+  source: string;
   impressions: number;
   engagement: number;
+  outboundClicks: number;
   saves: number;
-  ctr: string;
+  totalAudience: number;
+  engagedAudience: number;
   inquiries: number;
+  recent30: boolean;
 }
 
 const RANGE_LABELS: Record<DateRangeKey, string> = {
@@ -48,6 +58,13 @@ const RANGE_LABELS: Record<DateRangeKey, string> = {
   '14d': 'Last 14 days',
   '30d': 'Last 30 days',
   '90d': 'Last 90 days',
+};
+
+const RANGE_SPANS: Record<DateRangeKey, string> = {
+  '7d': '12/15/2026 - 12/22/2026',
+  '14d': '12/08/2026 - 12/22/2026',
+  '30d': '11/21/2026 - 12/21/2026',
+  '90d': '09/23/2026 - 12/21/2026',
 };
 
 const RANGE_MULTIPLIER: Record<DateRangeKey, number> = {
@@ -63,27 +80,42 @@ const RANGE_DELTAS: Record<
     impressions: { pct: number; up: boolean };
     engagement: { pct: number; up: boolean };
     saves: { pct: number; up: boolean };
+    outbound: { pct: number; up: boolean };
+    audience: { pct: number; up: boolean };
+    engagedAudience: { pct: number; up: boolean };
   }
 > = {
   '7d': {
     impressions: { pct: 18, up: true },
     engagement: { pct: 12, up: true },
     saves: { pct: 25, up: true },
+    outbound: { pct: 8, up: true },
+    audience: { pct: 15, up: true },
+    engagedAudience: { pct: 10, up: true },
   },
   '14d': {
     impressions: { pct: 9, up: true },
     engagement: { pct: 6, up: true },
     saves: { pct: 14, up: true },
+    outbound: { pct: 0, up: true },
+    audience: { pct: 11, up: true },
+    engagedAudience: { pct: 5, up: true },
   },
   '30d': {
     impressions: { pct: 24, up: true },
     engagement: { pct: 19, up: true },
     saves: { pct: 33, up: true },
+    outbound: { pct: 12, up: true },
+    audience: { pct: 21, up: true },
+    engagedAudience: { pct: 16, up: true },
   },
   '90d': {
     impressions: { pct: 41, up: true },
     engagement: { pct: 29, up: true },
     saves: { pct: 48, up: true },
+    outbound: { pct: 20, up: true },
+    audience: { pct: 36, up: true },
+    engagedAudience: { pct: 27, up: true },
   },
 };
 
@@ -93,33 +125,128 @@ const BASE_FEED_POSTS: FeedPostMetric[] = [
     title: 'Senior React & Next.js Fintech Checkout Architecture',
     thumb: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=240&q=80',
     category: 'Frontend & Fintech',
+    type: 'Organic',
+    source: 'Your Feed',
     impressions: 1370,
     engagement: 35,
+    outboundClicks: 14,
     saves: 9,
-    ctr: '2.55%',
+    totalAudience: 980,
+    engagedAudience: 31,
     inquiries: 6,
+    recent30: true,
   },
   {
     id: 'post-2',
     title: 'M-Pesa, Paystack & Cross-Border Escrow API Integration',
     thumb: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=240&q=80',
     category: 'Backend & Payments',
+    type: 'Organic',
+    source: 'Your Feed',
     impressions: 842,
     engagement: 21,
+    outboundClicks: 9,
     saves: 4,
-    ctr: '2.49%',
+    totalAudience: 615,
+    engagedAudience: 19,
     inquiries: 4,
+    recent30: true,
   },
   {
     id: 'post-3',
     title: 'SaaS Product Design System & Mobile Responsive Audit',
     thumb: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=240&q=80',
     category: 'UI/UX Design',
+    type: 'Organic',
+    source: 'Your Feed',
     impressions: 510,
     engagement: 12,
+    outboundClicks: 5,
     saves: 3,
-    ctr: '2.35%',
+    totalAudience: 375,
+    engagedAudience: 12,
     inquiries: 2,
+    recent30: true,
+  },
+  {
+    id: 'post-4',
+    title: 'Full-Stack TypeScript & Supabase Real-Time Marketplace',
+    thumb: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=240&q=80',
+    category: 'Frontend & Fintech',
+    type: 'Organic',
+    source: 'Your Feed',
+    impressions: 295,
+    engagement: 9,
+    outboundClicks: 3,
+    saves: 2,
+    totalAudience: 210,
+    engagedAudience: 8,
+    inquiries: 2,
+    recent30: false,
+  },
+  {
+    id: 'post-5',
+    title: 'Cross-Border Payroll Dashboard & Multi-Currency Ledger',
+    thumb: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=240&q=80',
+    category: 'Backend & Payments',
+    type: 'Boosted',
+    source: 'Your Feed',
+    impressions: 218,
+    engagement: 7,
+    outboundClicks: 2,
+    saves: 2,
+    totalAudience: 164,
+    engagedAudience: 6,
+    inquiries: 1,
+    recent30: true,
+  },
+];
+
+const COLLECTIONS = [
+  {
+    id: 'col-1',
+    name: 'Fintech & Escrow Builds',
+    postsCount: 8,
+    impressions: 2060,
+    engagements: 48,
+    postClicks: 36,
+    outboundClicks: 14,
+    saves: 11,
+    images: [
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=300&q=80',
+      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=300&q=80',
+    ],
+  },
+  {
+    id: 'col-2',
+    name: 'SaaS & Product Design',
+    postsCount: 5,
+    impressions: 685,
+    engagements: 19,
+    postClicks: 15,
+    outboundClicks: 6,
+    saves: 4,
+    images: [
+      'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=300&q=80',
+      'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=300&q=80',
+    ],
+  },
+  {
+    id: 'col-3',
+    name: 'API & Mobile Integrations',
+    postsCount: 4,
+    impressions: 420,
+    engagements: 12,
+    postClicks: 9,
+    outboundClicks: 4,
+    saves: 3,
+    images: [
+      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=300&q=80',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=300&q=80',
+    ],
   },
 ];
 
@@ -162,6 +289,9 @@ const GROW_GUIDES = [
   },
 ];
 
+const CHART_SERIES_RATIO = [0.42, 0.48, 0.72, 0.56, 0.68, 0.52, 0.5, 0.34, 0.33, 0.61, 0.67, 0.74, 0.63, 0.4, 0.46, 0.44, 0.69, 0.59, 0.71, 0.6, 0.66, 0.57, 0.43, 0.89, 0.58, 0.96, 0.47, 0.54, 0.38];
+const CHART_DATES = ['Nov 21', 'Nov 25', 'Nov 29', 'Dec 3', 'Dec 7', 'Dec 11', 'Dec 15', 'Dec 19'];
+
 const formatCompact = (n: number): string => {
   if (n >= 1000) {
     return `${(n / 1000).toFixed(2).replace(/\.00$/, '')}k`;
@@ -178,14 +308,27 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
   const [demoEnabled, setDemoEnabled] = useState(true);
   const [showProModal, setShowProModal] = useState(false);
 
+  const [viewMode, setViewMode] = useState<'summary' | 'overview'>('summary');
+  const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
+
   const [dateRange, setDateRange] = useState<DateRangeKey>('30d');
   const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [sortBy, setSortBy] = useState<TopSortKey>('impressions');
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
-  const [showFullBreakdown, setShowFullBreakdown] = useState(false);
-  const [selectedPost, setSelectedPost] = useState<FeedPostMetric | null>(null);
   const [activeGuide, setActiveGuide] = useState<(typeof GROW_GUIDES)[number] | null>(null);
+
+  // Overview-specific controls
+  const [ovFormatMenuOpen, setOvFormatMenuOpen] = useState(false);
+  const [ovRangeMenuOpen, setOvRangeMenuOpen] = useState(false);
+  const [ovMetric, setOvMetric] = useState<OverviewMetricKey>('impressions');
+  const [ovMetricMenuOpen, setOvMetricMenuOpen] = useState(false);
+  const [ovSplitBy, setOvSplitBy] = useState<'No Split' | 'Category' | 'Post Type'>('No Split');
+  const [ovSplitMenuOpen, setOvSplitMenuOpen] = useState(false);
+  const [ovOnlyRecent30, setOvOnlyRecent30] = useState(false);
+  const [ovMoreFilters, setOvMoreFilters] = useState(false);
+  const [ovCategoryFilter, setOvCategoryFilter] = useState<string>('ALL');
+  const [boardPage, setBoardPage] = useState(0);
 
   const displayName = currentUser
     ? `${currentUser.first_name} ${currentUser.last_name}`.trim()
@@ -213,7 +356,10 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
         title: matchedService ? matchedService.title : post.title,
         impressions: Math.round(post.impressions * mult),
         engagement: Math.max(1, Math.round(post.engagement * mult)),
+        outboundClicks: Math.max(1, Math.round(post.outboundClicks * mult)),
         saves: Math.max(1, Math.round(post.saves * mult)),
+        totalAudience: Math.round(post.totalAudience * mult),
+        engagedAudience: Math.max(1, Math.round(post.engagedAudience * mult)),
         inquiries: Math.max(1, Math.round(post.inquiries * mult)),
       };
     });
@@ -221,7 +367,39 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
     return posts.sort((a, b) => b[sortBy] - a[sortBy]);
   }, [dateRange, sortBy, servicesList, currentUser]);
 
+  const topThreePosts = useMemo(() => scaledPosts.slice(0, 3), [scaledPosts]);
+
+  const overviewPosts = useMemo(() => {
+    return scaledPosts.filter(p => {
+      if (ovOnlyRecent30 && !p.recent30) return false;
+      if (ovCategoryFilter !== 'ALL' && p.category !== ovCategoryFilter) return false;
+      return true;
+    });
+  }, [scaledPosts, ovOnlyRecent30, ovCategoryFilter]);
+
+  const activeOverviewScopePosts = useMemo(() => {
+    if (focusedPostId) {
+      const found = scaledPosts.find(p => p.id === focusedPostId);
+      if (found) return [found];
+    }
+    return overviewPosts;
+  }, [focusedPostId, scaledPosts, overviewPosts]);
+
   const totals = useMemo(() => {
+    return activeOverviewScopePosts.reduce(
+      (acc, item) => ({
+        impressions: acc.impressions + item.impressions,
+        engagement: acc.engagement + item.engagement,
+        outboundClicks: acc.outboundClicks + item.outboundClicks,
+        saves: acc.saves + item.saves,
+        totalAudience: acc.totalAudience + item.totalAudience,
+        engagedAudience: acc.engagedAudience + item.engagedAudience,
+      }),
+      { impressions: 0, engagement: 0, outboundClicks: 0, saves: 0, totalAudience: 0, engagedAudience: 0 }
+    );
+  }, [activeOverviewScopePosts]);
+
+  const summaryTotals = useMemo(() => {
     return scaledPosts.reduce(
       (acc, item) => ({
         impressions: acc.impressions + item.impressions,
@@ -234,10 +412,43 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
 
   const deltas = RANGE_DELTAS[dateRange];
   const canViewAnalytics = isPro || demoEnabled;
+  const focusedPost = focusedPostId ? scaledPosts.find(p => p.id === focusedPostId) || null : null;
+
+  const openPostOverview = (postId: string | null) => {
+    setFocusedPostId(postId);
+    setViewMode('overview');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Chart calculations for Overview
+  const activeMetricTotal = totals[ovMetric];
+  const chartPeak = Math.max(40, Math.round((activeMetricTotal / 18) * 1.15));
+  const yTicks = [0, Math.round(chartPeak * 0.25), Math.round(chartPeak * 0.5), Math.round(chartPeak * 0.75), chartPeak];
+
+  const chartPoints = useMemo(() => {
+    const w = 900;
+    const h = 220;
+    const padX = 48;
+    const usableW = w - padX - 65; // leave hatched real-time unavailable zone on right
+    return CHART_SERIES_RATIO.map((ratio, idx) => {
+      const x = padX + (idx / (CHART_SERIES_RATIO.length - 1)) * usableW;
+      const y = h - 24 - ratio * (h - 42);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+  }, [ovMetric, dateRange, focusedPostId]);
+
+  const metricLabelMap: Record<OverviewMetricKey, string> = {
+    impressions: 'Impressions',
+    engagement: 'Engagements',
+    outboundClicks: 'Outbound clicks',
+    saves: 'Saves',
+    totalAudience: 'Total audience',
+    engagedAudience: 'Engaged audience',
+  };
 
   return (
     <div className="rf-container rf-tfa-page">
-      {/* Pro Demo Bar (lets user access Pro analytics immediately in demo mode or test the Pro gate) */}
+      {/* Pro Demo Bar */}
       {!isPro && (
         <div className="rf-tfa-demo-bar" role="region" aria-label="Refeir Pro Demo">
           <div className="rf-tfa-demo-left">
@@ -270,7 +481,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
         </div>
       )}
 
-      {/* Top Profile Header Bar (Screenshot 1) */}
+      {/* Top Profile Header Bar */}
       <div className="rf-tfa-topbar">
         <div className="rf-tfa-profile">
           {currentUser?.avatar_url ? (
@@ -350,9 +561,586 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             </button>
           </div>
         </div>
+      ) : viewMode === 'overview' ? (
+        /* ==================================================================
+           OVERVIEW VIEW (Matches Pinterest Overview Screenshots 2–7)
+           ================================================================== */
+        <div>
+          <button
+            type="button"
+            className="rf-tfa-back-btn"
+            onClick={() => {
+              setViewMode('summary');
+              setFocusedPostId(null);
+            }}
+          >
+            <ArrowLeft size={16} />
+            <span>Back to Data and analytics</span>
+          </button>
+
+          <h1 className="rf-tfa-ov-title">Overview</h1>
+          <p className="rf-tfa-ov-sub">
+            Percent changes are compared to 30 days before the selected date range. Metrics updated 1 day ago.
+          </p>
+
+          {/* Filter Pills Row */}
+          <div className="rf-tfa-ov-filters">
+            <div className="rf-tfa-ov-filter-group">
+              <span className="rf-tfa-ov-filter-label">Date range</span>
+              <button
+                type="button"
+                className="rf-tfa-ov-pill-select"
+                onClick={() => setOvRangeMenuOpen(v => !v)}
+              >
+                <span>{RANGE_LABELS[dateRange]}</span>
+                <ChevronDown size={15} />
+              </button>
+              <span className="rf-tfa-ov-date-span">{RANGE_SPANS[dateRange]}</span>
+
+              {ovRangeMenuOpen && (
+                <div className="rf-tfa-create-menu" style={{ left: 0, top: '62px' }}>
+                  {(Object.keys(RANGE_LABELS) as DateRangeKey[]).map(key => (
+                    <button
+                      key={key}
+                      type="button"
+                      className="rf-tfa-create-item"
+                      onClick={() => {
+                        setDateRange(key);
+                        setOvRangeMenuOpen(false);
+                      }}
+                    >
+                      <span>{RANGE_LABELS[key]}</span>
+                      {dateRange === key && <Check size={14} style={{ marginLeft: 'auto' }} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rf-tfa-ov-filter-group">
+              <span className="rf-tfa-ov-filter-label">
+                <span>Post format</span>
+                <Info size={13} />
+              </span>
+              <button
+                type="button"
+                className="rf-tfa-ov-pill-select is-blue"
+                onClick={() => setOvFormatMenuOpen(v => !v)}
+              >
+                <span>{focusedPost ? focusedPost.title.slice(0, 26) + (focusedPost.title.length > 26 ? '…' : '') : 'All Posts'}</span>
+                <ChevronDown size={15} />
+              </button>
+
+              {ovFormatMenuOpen && (
+                <div className="rf-tfa-create-menu" style={{ left: 0, top: '62px', width: '270px' }}>
+                  <button
+                    type="button"
+                    className="rf-tfa-create-item"
+                    onClick={() => {
+                      setFocusedPostId(null);
+                      setOvFormatMenuOpen(false);
+                    }}
+                  >
+                    <span>All Posts</span>
+                    {!focusedPostId && <Check size={14} style={{ marginLeft: 'auto' }} />}
+                  </button>
+                  {scaledPosts.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="rf-tfa-create-item"
+                      onClick={() => {
+                        setFocusedPostId(p.id);
+                        setOvFormatMenuOpen(false);
+                      }}
+                    >
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title}</span>
+                      {focusedPostId === p.id && <Check size={14} style={{ marginLeft: 'auto', flexShrink: 0 }} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="rf-tfa-ov-more-btn"
+              onClick={() => setOvMoreFilters(v => !v)}
+            >
+              <span>More filters</span>
+              <SlidersHorizontal size={15} />
+            </button>
+          </div>
+
+          {ovMoreFilters && (
+            <div className="rf-reviews-filters" style={{ justifyContent: 'flex-start', marginTop: '-0.5rem', marginBottom: '1.25rem' }}>
+              {['ALL', 'Frontend & Fintech', 'Backend & Payments', 'UI/UX Design'].map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`rf-reviews-filter-btn ${ovCategoryFilter === cat ? 'is-active' : ''}`}
+                  onClick={() => setOvCategoryFilter(cat)}
+                >
+                  {cat === 'ALL' ? 'All Categories' : cat}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Overall performance 6-KPI Card */}
+          <section className="rf-tfa-perf-card" aria-label="Overall performance">
+            <h2 className="rf-tfa-main-title" style={{ marginBottom: '0.25rem' }}>Overall performance</h2>
+            <p className="rf-tfa-ov-sub" style={{ marginBottom: 0 }}>
+              Percent changes are compared to 30 days before the selected date range. Metrics updated 1 day ago.
+            </p>
+
+            <div className="rf-tfa-perf-grid">
+              <div>
+                <div className="rf-tfa-perf-label">Impressions <Info size={13} /></div>
+                <div className="rf-tfa-perf-val-row">
+                  <span className="rf-tfa-perf-val">{formatCompact(totals.impressions)}</span>
+                  <span className={`rf-tfa-delta ${deltas.impressions.up ? 'is-up' : 'is-down'}`}>
+                    {deltas.impressions.up ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                    {deltas.impressions.pct}%
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="rf-tfa-perf-label">Engagements <Info size={13} /></div>
+                <div className="rf-tfa-perf-val-row">
+                  <span className="rf-tfa-perf-val">{formatCompact(totals.engagement)}</span>
+                  <span className={`rf-tfa-delta ${deltas.engagement.up ? 'is-up' : 'is-down'}`}>
+                    {deltas.engagement.up ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                    {deltas.engagement.pct}%
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="rf-tfa-perf-label">Outbound clicks <Info size={13} /></div>
+                <div className="rf-tfa-perf-val-row">
+                  <span className="rf-tfa-perf-val">{formatCompact(totals.outboundClicks)}</span>
+                  <span className="rf-tfa-delta is-up">
+                    <ArrowUp size={13} />
+                    {deltas.outbound.pct}%
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="rf-tfa-perf-label">Saves <Info size={13} /></div>
+                <div className="rf-tfa-perf-val-row">
+                  <span className="rf-tfa-perf-val">{formatCompact(totals.saves)}</span>
+                  <span className={`rf-tfa-delta ${deltas.saves.up ? 'is-up' : 'is-down'}`}>
+                    {deltas.saves.up ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                    {deltas.saves.pct}%
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="rf-tfa-perf-label">Total audience <Info size={13} /></div>
+                <div className="rf-tfa-perf-val-row">
+                  <span className="rf-tfa-perf-val">{formatCompact(totals.totalAudience)}</span>
+                  <span className={`rf-tfa-delta ${deltas.audience.up ? 'is-up' : 'is-down'}`}>
+                    {deltas.audience.up ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                    {deltas.audience.pct}%
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="rf-tfa-perf-label">Engaged audience <Info size={13} /></div>
+                <div className="rf-tfa-perf-val-row">
+                  <span className="rf-tfa-perf-val">{formatCompact(totals.engagedAudience)}</span>
+                  <span className={`rf-tfa-delta ${deltas.engagedAudience.up ? 'is-up' : 'is-down'}`}>
+                    {deltas.engagedAudience.up ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                    {deltas.engagedAudience.pct}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Performance over time */}
+          <section className="rf-tfa-chart-section" aria-label="Performance over time">
+            <h2 className="rf-tfa-main-title">Performance over time</h2>
+
+            <div className="rf-tfa-chart-controls">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', position: 'relative' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--rf-slate-200)' }}>Metric</span>
+                <button
+                  type="button"
+                  className="rf-tfa-ov-pill-select"
+                  onClick={() => setOvMetricMenuOpen(v => !v)}
+                >
+                  <span>{metricLabelMap[ovMetric]}</span>
+                  <ChevronDown size={15} />
+                </button>
+                {ovMetricMenuOpen && (
+                  <div className="rf-tfa-create-menu" style={{ left: '48px', top: '44px' }}>
+                    {(Object.keys(metricLabelMap) as OverviewMetricKey[]).map(m => (
+                      <button
+                        key={m}
+                        type="button"
+                        className="rf-tfa-create-item"
+                        onClick={() => {
+                          setOvMetric(m);
+                          setOvMetricMenuOpen(false);
+                        }}
+                      >
+                        <span>{metricLabelMap[m]}</span>
+                        {ovMetric === m && <Check size={14} style={{ marginLeft: 'auto' }} />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', position: 'relative' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--rf-slate-200)' }}>Split by</span>
+                <button
+                  type="button"
+                  className="rf-tfa-ov-pill-select"
+                  onClick={() => setOvSplitMenuOpen(v => !v)}
+                >
+                  <span>{ovSplitBy}</span>
+                  <ChevronDown size={15} />
+                </button>
+                {ovSplitMenuOpen && (
+                  <div className="rf-tfa-create-menu" style={{ right: 0, top: '44px' }}>
+                    {(['No Split', 'Category', 'Post Type'] as const).map(sp => (
+                      <button
+                        key={sp}
+                        type="button"
+                        className="rf-tfa-create-item"
+                        onClick={() => {
+                          setOvSplitBy(sp);
+                          setOvSplitMenuOpen(false);
+                        }}
+                      >
+                        <span>{sp}</span>
+                        {ovSplitBy === sp && <Check size={14} style={{ marginLeft: 'auto' }} />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="rf-tfa-chart-box">
+              <svg viewBox="0 0 900 245" width="100%" style={{ display: 'block', overflow: 'visible' }} role="img" aria-label="Performance over time line chart">
+                <defs>
+                  <pattern id="rfHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(148, 163, 184, 0.25)" strokeWidth="2" />
+                  </pattern>
+                </defs>
+
+                {/* Hatched unavailable zone on far right */}
+                <rect x="835" y="10" width="55" height="190" fill="url(#rfHatch)" />
+
+                {/* Y-axis horizontal gridlines & labels */}
+                {yTicks.map((tick, idx) => {
+                  const y = 196 - (idx / (yTicks.length - 1)) * 178;
+                  return (
+                    <g key={tick + '-' + idx}>
+                      <line x1="42" y1={y} x2="890" y2={y} stroke="rgba(148, 163, 184, 0.18)" strokeWidth="1" />
+                      <text x="6" y={y + 4} fontSize="11" fill="var(--rf-slate-400)">
+                        {tick}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Axes */}
+                <line x1="42" y1="10" x2="42" y2="196" stroke="var(--rf-slate-300)" strokeWidth="1.2" />
+                <line x1="42" y1="196" x2="890" y2="196" stroke="var(--rf-slate-300)" strokeWidth="1.2" />
+
+                {/* Line */}
+                <polyline
+                  fill="none"
+                  stroke="#0F2E1E"
+                  strokeWidth="2.4"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  points={chartPoints}
+                />
+
+                {/* X-axis dates */}
+                {CHART_DATES.map((d, idx) => {
+                  const x = 64 + (idx / (CHART_DATES.length - 1)) * 740;
+                  return (
+                    <text key={d} x={x} y="216" fontSize="11" fill="var(--rf-slate-400)" textAnchor="middle">
+                      {d}
+                    </text>
+                  );
+                })}
+              </svg>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--rf-slate-400)', marginTop: '0.25rem' }}>
+                <span>Real-time data unavailable</span>
+                <span style={{ display: 'inline-block', width: '28px', height: '10px', background: 'repeating-linear-gradient(-45deg, transparent, transparent 3px, rgba(148,163,184,0.35) 3px, rgba(148,163,184,0.35) 5px)' }} />
+              </div>
+            </div>
+
+            <div className="rf-tfa-chart-legend">
+              <div style={{ fontWeight: 700, color: 'var(--rf-cream)' }}>Metrics</div>
+              <div style={{ fontWeight: 700, color: 'var(--rf-cream)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span>Total {metricLabelMap[ovMetric].toLowerCase()}</span>
+                <Info size={13} />
+              </div>
+            </div>
+            <div className="rf-tfa-chart-legend" style={{ borderTop: 'none', marginTop: 0 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', color: 'var(--rf-cream)' }}>
+                <span style={{ width: '16px', height: '3px', background: '#0F2E1E', borderRadius: '2px', display: 'inline-block' }} />
+                <span>Total</span>
+                <Info size={13} color="var(--rf-slate-400)" />
+              </div>
+              <div style={{ fontWeight: 600, color: 'var(--rf-cream)' }}>{activeMetricTotal.toLocaleString()}</div>
+            </div>
+          </section>
+
+          {/* Top Posts Table (Screenshots 4 & 5) */}
+          <section aria-label="Top Job Posts Table" style={{ marginBottom: '2.75rem' }}>
+            <h2 className="rf-tfa-main-title" style={{ marginBottom: '0.2rem' }}>Top Job Posts</h2>
+            <p className="rf-tfa-ov-sub" style={{ marginBottom: '0.9rem' }}>
+              Displays up to 50 posts based on the sorted metric
+            </p>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--rf-slate-200)' }}>Sort by</span>
+                <button
+                  type="button"
+                  className="rf-tfa-ov-pill-select"
+                  onClick={() =>
+                    setSortBy(prev =>
+                      prev === 'impressions' ? 'engagement' : prev === 'engagement' ? 'saves' : 'impressions'
+                    )
+                  }
+                >
+                  <span>{sortBy === 'impressions' ? 'Impressions' : sortBy === 'engagement' ? 'Engagements' : 'Saves'}</span>
+                  <ChevronDown size={15} />
+                </button>
+
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.84375rem', color: 'var(--rf-slate-200)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={ovOnlyRecent30}
+                    onChange={e => setOvOnlyRecent30(e.target.checked)}
+                  />
+                  <span>Posts created in the last 30 days</span>
+                </label>
+              </div>
+
+              <span style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span>{RANGE_SPANS[dateRange]}</span>
+                <Info size={13} />
+              </span>
+            </div>
+
+            <div className="rf-tfa-table-wrap">
+              <table className="rf-tfa-table">
+                <thead>
+                  <tr>
+                    <th>Post</th>
+                    <th>Type</th>
+                    <th>Source</th>
+                    <th>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <ArrowDown size={13} />
+                        <span>Total {sortBy === 'impressions' ? 'impressions' : sortBy === 'engagement' ? 'engagements' : 'saves'}</span>
+                      </span>
+                    </th>
+                    <th style={{ textAlign: 'right' }} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {overviewPosts.map(post => (
+                    <tr key={post.id}>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => setFocusedPostId(post.id)}
+                          style={{
+                            appearance: 'none',
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.75rem',
+                            color: 'var(--rf-cream)',
+                            fontWeight: 500,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <img src={post.thumb} alt={post.title} style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} />
+                          <span>{post.title}</span>
+                        </button>
+                      </td>
+                      <td>{post.type}</td>
+                      <td>{post.source}</td>
+                      <td style={{ fontWeight: 600 }}>{post[sortBy].toLocaleString()}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          className="rf-tfa-promote-btn"
+                          onClick={() =>
+                            showToast(
+                              'Boost queued',
+                              `"${post.title}" has been queued for Refeir Pro Feed Boost.`,
+                              'SUCCESS'
+                            )
+                          }
+                        >
+                          Promote
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div style={{ textAlign: 'right', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--rf-cream)', marginTop: '0.65rem' }}>
+              {overviewPosts.length} rows
+            </div>
+          </section>
+
+          {/* Top Collections / Boards (Screenshots 6 & 7) */}
+          <section aria-label="Top Collections">
+            <h2 className="rf-tfa-main-title" style={{ marginBottom: '0.75rem' }}>Top Collections</h2>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--rf-slate-200)' }}>Sort by</span>
+                <span className="rf-tfa-ov-pill-select" style={{ cursor: 'default' }}>
+                  <span>Impressions</span>
+                  <ChevronDown size={15} />
+                </span>
+              </div>
+              <span style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span>{RANGE_SPANS[dateRange]}</span>
+                <Info size={13} />
+              </span>
+            </div>
+
+            <div className="rf-tfa-boards-grid">
+              {COLLECTIONS.map(col => (
+                <button
+                  key={col.id}
+                  type="button"
+                  className="rf-tfa-board-card"
+                  onClick={() =>
+                    showToast(
+                      col.name,
+                      `${col.impressions.toLocaleString()} impressions • ${col.engagements} engagements • ${col.saves} saves`,
+                      'INFO'
+                    )
+                  }
+                >
+                  <div className="rf-tfa-board-collage">
+                    <img src={col.images[0]} alt={col.name} className="rf-tfa-board-img-main" />
+                    <img src={col.images[1]} alt="" className="rf-tfa-board-img-sub" />
+                    <img src={col.images[2]} alt="" className="rf-tfa-board-img-sub" />
+                    <div className="rf-tfa-board-overlay">
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{col.impressions}</div>
+                        <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Impressions</div>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{col.engagements}</div>
+                        <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Engagements</div>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{col.postClicks}</div>
+                        <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Post clicks</div>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{col.outboundClicks}</div>
+                        <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Outbound clicks</div>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{col.saves}</div>
+                        <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Saves</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rf-tfa-board-meta">
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.9375rem', color: 'var(--rf-cream)' }}>{col.name}</div>
+                      <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)' }}>{col.postsCount} Posts</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.9375rem', color: 'var(--rf-cream)' }}>{formatCompact(col.impressions)}</div>
+                      <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-300)' }}>Impressions</div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', marginTop: '1rem' }}>
+              <button
+                type="button"
+                aria-label="Previous"
+                onClick={() => setBoardPage(p => Math.max(0, p - 1))}
+                style={{ border: 'none', background: 'transparent', color: 'var(--rf-slate-400)', cursor: 'pointer' }}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              {[0, 1, 2].map(dot => (
+                <span
+                  key={dot}
+                  onClick={() => setBoardPage(dot)}
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    cursor: 'pointer',
+                    background: boardPage === dot ? 'var(--rf-cream)' : 'var(--rf-slate-500)',
+                  }}
+                />
+              ))}
+              <button
+                type="button"
+                aria-label="Next"
+                onClick={() => setBoardPage(p => Math.min(2, p + 1))}
+                style={{ border: 'none', background: 'transparent', color: 'var(--rf-slate-400)', cursor: 'pointer' }}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </section>
+
+          {/* Footer (Screenshot 7) */}
+          <div className="rf-tfa-ov-footer">
+            <p style={{ margin: '0 0 1.5rem', fontSize: '0.8125rem', color: 'var(--rf-slate-300)' }}>
+              The data reported on this page is an estimate. Some charts require a minimum number of users to display.
+            </p>
+            <div style={{ textAlign: 'center', fontSize: '0.8125rem', color: 'var(--rf-slate-300)', lineHeight: 1.7 }}>
+              <div>Daily data is recorded in UTC.</div>
+              <div>
+                More questions?{' '}
+                <button
+                  type="button"
+                  className="rf-tfa-inline-link"
+                  style={{ fontWeight: 700, color: 'var(--rf-cream)', textDecoration: 'none' }}
+                  onClick={() => onNavigate('/help')}
+                >
+                  Get help.
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       ) : (
+        /* ==================================================================
+           SUMMARY VIEW (Screenshots 1–4 from first batch)
+           ================================================================== */
         <>
-          {/* Heading + Date Range Dropdown (Screenshots 1 & 2) */}
+          {/* Heading + Date Range Dropdown */}
           <div className="rf-tfa-heading-row">
             <h1 className="rf-tfa-page-title">
               <span>Data and analytics:</span>
@@ -391,7 +1179,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             )}
           </div>
 
-          {/* Main Rounded Container: Your Job Feed (Screenshots 1 & 2) */}
+          {/* Main Rounded Container: Your Job Feed */}
           <section className="rf-tfa-main-card" aria-label="Your Job Feed Analytics">
             <div className="rf-tfa-main-head">
               <h2 className="rf-tfa-main-title">Your Job Feed</h2>
@@ -399,9 +1187,9 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                 <button
                   type="button"
                   className="rf-tfa-view-link"
-                  onClick={() => setShowFullBreakdown(v => !v)}
+                  onClick={() => openPostOverview(null)}
                 >
-                  <span>{showFullBreakdown ? 'Compact View' : 'View Analytics'}</span>
+                  <span>View Analytics</span>
                   <LayoutGrid size={15} />
                 </button>
 
@@ -455,7 +1243,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                   <div className="rf-tfa-metric-row">
                     <div>
                       <div className="rf-tfa-metric-label">Impressions</div>
-                      <div className="rf-tfa-metric-val">{formatCompact(totals.impressions)}</div>
+                      <div className="rf-tfa-metric-val">{formatCompact(summaryTotals.impressions)}</div>
                     </div>
                     <span className={`rf-tfa-delta ${deltas.impressions.up ? 'is-up' : 'is-down'}`}>
                       {deltas.impressions.up ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
@@ -466,7 +1254,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                   <div className="rf-tfa-metric-row">
                     <div>
                       <div className="rf-tfa-metric-label">Engagement</div>
-                      <div className="rf-tfa-metric-val">{formatCompact(totals.engagement)}</div>
+                      <div className="rf-tfa-metric-val">{formatCompact(summaryTotals.engagement)}</div>
                     </div>
                     <span className={`rf-tfa-delta ${deltas.engagement.up ? 'is-up' : 'is-down'}`}>
                       {deltas.engagement.up ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
@@ -477,7 +1265,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                   <div className="rf-tfa-metric-row">
                     <div>
                       <div className="rf-tfa-metric-label">Saves</div>
-                      <div className="rf-tfa-metric-val">{formatCompact(totals.saves)}</div>
+                      <div className="rf-tfa-metric-val">{formatCompact(summaryTotals.saves)}</div>
                     </div>
                     <span className={`rf-tfa-delta ${deltas.saves.up ? 'is-up' : 'is-down'}`}>
                       {deltas.saves.up ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
@@ -487,7 +1275,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                 </div>
               </div>
 
-              {/* Right Panel: Top Job Posts */}
+              {/* Right Panel: Top Job Posts (clicking any opens its Overview!) */}
               <div className="rf-tfa-panel">
                 <div className="rf-tfa-panel-head">
                   <button
@@ -527,12 +1315,13 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                 </div>
 
                 <div className="rf-tfa-posts-list">
-                  {scaledPosts.map(post => (
+                  {topThreePosts.map(post => (
                     <button
                       key={post.id}
                       type="button"
                       className="rf-tfa-post-row"
-                      onClick={() => setSelectedPost(post)}
+                      onClick={() => openPostOverview(post.id)}
+                      title="Open Overview for this post"
                     >
                       <img src={post.thumb} alt={post.title} className="rf-tfa-post-thumb" />
                       <div className="rf-tfa-post-title">{post.title}</div>
@@ -549,46 +1338,9 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
                 </div>
               </div>
             </div>
-
-            {showFullBreakdown && (
-              <div
-                style={{
-                  marginTop: '1.25rem',
-                  padding: '1rem 1.25rem',
-                  borderRadius: '12px',
-                  background: 'var(--rf-bg-deep)',
-                  border: '1px solid var(--rf-bg-card-border)',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '1.25rem 2.5rem',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div>
-                  <div className="rf-tfa-post-stat-label">Avg. Engagement Rate</div>
-                  <div className="rf-tfa-post-stat-val">
-                    {totals.impressions > 0 ? `${((totals.engagement / totals.impressions) * 100).toFixed(2)}%` : '0%'}
-                  </div>
-                </div>
-                <div>
-                  <div className="rf-tfa-post-stat-label">Client Shortlist Saves</div>
-                  <div className="rf-tfa-post-stat-val">{totals.saves}</div>
-                </div>
-                <div>
-                  <div className="rf-tfa-post-stat-label">Direct Inquiries</div>
-                  <div className="rf-tfa-post-stat-val">
-                    {scaledPosts.reduce((sum, p) => sum + p.inquiries, 0)}
-                  </div>
-                </div>
-                <div>
-                  <div className="rf-tfa-post-stat-label">Top Performing Category</div>
-                  <div className="rf-tfa-post-stat-val">{scaledPosts[0]?.category}</div>
-                </div>
-              </div>
-            )}
           </section>
 
-          {/* Grow Your Reach (Screenshot 3 — 4-card grid) */}
+          {/* Grow Your Reach */}
           <section aria-label="Grow your reach">
             <h2 className="rf-tfa-section-title">Grow your reach</h2>
             <div className="rf-tfa-grow-grid">
@@ -637,7 +1389,7 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             </div>
           </section>
 
-          {/* Get More Insights (Screenshots 3 & 4) */}
+          {/* Get More Insights */}
           <section className="rf-tfa-insights-wrap" aria-label="Get more insights">
             <h2 className="rf-tfa-section-title" style={{ marginBottom: '0.35rem' }}>
               Get more insights
@@ -726,55 +1478,6 @@ export const TalentFeedAnalyticsPage: React.FC<TalentFeedAnalyticsPageProps> = (
             </div>
           </section>
         </>
-      )}
-
-      {/* Post Detail Modal */}
-      {selectedPost && (
-        <div className="rf-modal-backdrop" onClick={() => setSelectedPost(null)}>
-          <div
-            className="rf-modal-content"
-            style={{ maxWidth: '480px', padding: '1.5rem' }}
-            onClick={e => e.stopPropagation()}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1rem' }}>
-              <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 700, color: 'var(--rf-cream)' }}>
-                {selectedPost.title}
-              </h3>
-              <button type="button" className="rf-toast-close" onClick={() => setSelectedPost(null)} aria-label="Close">
-                <X size={16} />
-              </button>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.75rem', marginBottom: '1.25rem' }}>
-              <div className="rf-tfa-metric-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
-                <span className="rf-tfa-post-stat-label">Impressions ({RANGE_LABELS[dateRange]})</span>
-                <span className="rf-tfa-post-stat-val">{selectedPost.impressions.toLocaleString()}</span>
-              </div>
-              <div className="rf-tfa-metric-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
-                <span className="rf-tfa-post-stat-label">Engagement</span>
-                <span className="rf-tfa-post-stat-val">{selectedPost.engagement}</span>
-              </div>
-              <div className="rf-tfa-metric-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
-                <span className="rf-tfa-post-stat-label">Client Saves</span>
-                <span className="rf-tfa-post-stat-val">{selectedPost.saves}</span>
-              </div>
-              <div className="rf-tfa-metric-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
-                <span className="rf-tfa-post-stat-label">Engagement Rate</span>
-                <span className="rf-tfa-post-stat-val">{selectedPost.ctr}</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="rf-btn rf-btn-primary"
-              style={{ width: '100%' }}
-              onClick={() => {
-                setSelectedPost(null);
-                onNavigate('/my-services');
-              }}
-            >
-              Manage in My Services
-            </button>
-          </div>
-        </div>
       )}
 
       {/* Guide Modal */}
