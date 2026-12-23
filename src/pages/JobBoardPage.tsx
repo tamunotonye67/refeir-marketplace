@@ -10,6 +10,7 @@ import { ClientReputationScorecard } from '../components/marketplace/ClientReput
 import { SpotlightTour, SpotlightStep } from '../components/common/SpotlightTour';
 import { CountryFlag } from '../components/common/CountryFlag';
 import { ClientHomeView } from '../components/client/ClientHomeView';
+import { JobSearchView } from '../components/jobs/JobSearchView';
 import {
   formatMoney,
   createMoney,
@@ -922,8 +923,22 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate, currentP
     return <ClientHomeView onNavigate={onNavigate} />;
   }
 
+  const isSearchView =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('view') === 'search';
+
   return (
     <div className="rf-jb">
+      {isSearchView ? (
+        <JobSearchView
+          jobs={jobsList}
+          userCountry={currentUser?.country}
+          pinnedJobIds={pinnedJobIds}
+          onTogglePin={handleTogglePin}
+          onSelectJob={j => (isScout ? setSelectedJobForRefer(j) : setSelectedJobForProposal(j))}
+          onBackToFeed={() => onNavigate('/jobs')}
+        />
+      ) : (
       <div className="rf-jb-layout">
         <div className="rf-jb-main">
           {/* Hero Promo Slideshow */}
@@ -1727,6 +1742,7 @@ export const JobBoardPage: React.FC<JobBoardPageProps> = ({ onNavigate, currentP
           </button>
         </aside>
       </div>
+      )}
 
       {/* Post a Job Modal */}
       {showPostJobModal && (

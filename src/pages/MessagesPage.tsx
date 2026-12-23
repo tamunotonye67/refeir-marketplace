@@ -8,16 +8,22 @@ import '../styles/messages.css';
 import {
   ArrowLeft,
   Ban,
+  Bookmark,
   Briefcase,
   CalendarPlus,
   ChevronDown,
   ChevronUp,
   Clock,
   Eye,
+  EyeOff,
+  Keyboard,
   Lightbulb,
+  MessageSquare,
+  MessageSquarePlus,
   MoreHorizontal,
   PanelRight,
   Paperclip,
+  Plug,
   Search,
   Send,
   Settings,
@@ -106,9 +112,10 @@ export const detectProhibitedContent = (
 
 interface MessagesPageProps {
   initialThreadId?: string;
+  onNavigate?: (path: string) => void;
 }
 
-export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) => {
+export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId, onNavigate = () => {} }) => {
   const { currentUser } = useAuth();
   const { markChatAsRead, showToast } = useNotification();
   const { theme } = useTheme();
@@ -119,6 +126,9 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
   const [listQuery, setListQuery] = useState('');
   const [filterUnread, setFilterUnread] = useState(false);
   const [filterFavorites, setFilterFavorites] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showTypeFilterMenu, setShowTypeFilterMenu] = useState(false);
+  const [threadTypeFilter, setThreadTypeFilter] = useState<'ALL' | 'INTERVIEWS' | 'CONTRACTS' | 'DIRECT' | 'SAVED' | 'HIDDEN'>('ALL');
 
   const [mobileView, setMobileView] = useState<'LIST' | 'CHAT'>(() =>
     initialThreadId ? 'CHAT' : 'LIST'
@@ -239,6 +249,11 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
   const filteredThreads = threads.filter(t => {
     if (filterUnread && t.unread === 0) return false;
     if (filterFavorites && !t.favorite) return false;
+    if (threadTypeFilter === 'INTERVIEWS' && t.category !== 'NEGOTIATION') return false;
+    if (threadTypeFilter === 'CONTRACTS' && t.category !== 'CLIENT') return false;
+    if (threadTypeFilter === 'DIRECT' && t.category === 'ADMIN') return false;
+    if (threadTypeFilter === 'SAVED' && !t.favorite) return false;
+    if (threadTypeFilter === 'HIDDEN') return false;
     if (listQuery.trim()) {
       const q = listQuery.toLowerCase();
       return (
@@ -393,15 +408,73 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
               >
                 <Search size={17} />
               </button>
-              <button
-                type="button"
-                className="rf-msg-icon-btn"
-                onClick={() => toggleFavoriteThread(activeThread.id)}
-                aria-label="Toggle favorite on current thread"
-                title={activeThread.favorite ? 'Remove from favorites' : 'Mark as favorite'}
-              >
-                <MoreHorizontal size={17} />
-              </button>
+              <div style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  className="rf-msg-icon-btn"
+                  onClick={() => {
+                    setShowMoreMenu(v => !v);
+                    setShowTypeFilterMenu(false);
+                  }}
+                  aria-label="Message options"
+                  aria-expanded={showMoreMenu}
+                >
+                  <MoreHorizontal size={17} />
+                </button>
+
+                {showMoreMenu && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      left: 0,
+                      zIndex: 40,
+                      width: '220px',
+                      background: 'var(--rf-bg-card)',
+                      border: '1px solid var(--rf-bg-card-border)',
+                      borderRadius: '14px',
+                      boxShadow: '0 16px 36px -8px rgba(15, 23, 42, 0.16)',
+                      padding: '0.45rem',
+                    }}
+                  >
+                    {[
+                      { label: 'Start a new conversation', icon: MessageSquarePlus, action: () => onNavigate('/jobs?view=search') },
+                      { label: 'Message settings', icon: Settings, action: () => onNavigate('/account/settings?tab=notifications') },
+                      { label: 'Out of office', icon: Clock, action: () => showToast('Out of office', 'Auto-responder is currently turned off.', 'INFO') },
+                      { label: 'Shortcut keys', icon: Keyboard, action: () => showToast('Shortcuts', 'Press Enter to send • Shift+Enter for new line', 'INFO') },
+                      { label: 'Configure integrations', icon: Plug, action: () => onNavigate('/account/settings') },
+                    ].map(item => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          item.action();
+                        }}
+                        style={{
+                          width: '100%',
+                          appearance: 'none',
+                          background: 'transparent',
+                          border: 'none',
+                          borderRadius: '9px',
+                          padding: '0.55rem 0.7rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.55rem',
+                          fontSize: '0.84375rem',
+                          fontWeight: 500,
+                          color: 'var(--rf-cream)',
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                        }}
+                      >
+                        <item.icon size={15} />
+                        <span>{item.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -409,7 +482,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
             <div className="rf-msg-list-search">
               <input
                 type="text"
-                className="rf-msg-list-search-input"
+                className="rf-msg-list-search-input rf-bare-input"
                 placeholder="Search messages..."
                 value={listQuery}
                 onChange={e => setListQuery(e.target.value)}
@@ -418,10 +491,75 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
             </div>
           )}
 
-          <div className="rf-msg-list-filters">
-            <span className="rf-msg-icon-btn" style={{ width: 28, height: 28 }} aria-hidden="true">
+          <div className="rf-msg-list-filters" style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className={`rf-msg-icon-btn ${showTypeFilterMenu || threadTypeFilter !== 'ALL' ? 'is-active' : ''}`}
+              style={{ width: 28, height: 28 }}
+              aria-label="Filter conversation type"
+              onClick={() => {
+                setShowTypeFilterMenu(v => !v);
+                setShowMoreMenu(false);
+              }}
+            >
               <FilterIcon size={15} />
-            </span>
+            </button>
+
+            {showTypeFilterMenu && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 6px)',
+                  left: 0,
+                  zIndex: 40,
+                  width: '220px',
+                  background: 'var(--rf-bg-card)',
+                  border: '1px solid var(--rf-bg-card-border)',
+                  borderRadius: '14px',
+                  boxShadow: '0 16px 36px -8px rgba(15, 23, 42, 0.16)',
+                  padding: '0.45rem',
+                }}
+              >
+                {(
+                  [
+                    { id: 'INTERVIEWS', label: 'All interviews', icon: Briefcase },
+                    { id: 'CONTRACTS', label: 'All contracts', icon: Send },
+                    { id: 'DIRECT', label: 'All 1:1 messages', icon: MessageSquare },
+                    { id: 'SAVED', label: 'Saved messages', icon: Bookmark },
+                    { id: 'HIDDEN', label: 'Hidden and archived', icon: EyeOff },
+                  ] as const
+                ).map(opt => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setThreadTypeFilter(prev => (prev === opt.id ? 'ALL' : opt.id));
+                      setShowTypeFilterMenu(false);
+                    }}
+                    style={{
+                      width: '100%',
+                      appearance: 'none',
+                      background: threadTypeFilter === opt.id ? 'var(--rf-bg-surface-hover)' : 'transparent',
+                      border: 'none',
+                      borderRadius: '9px',
+                      padding: '0.55rem 0.7rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.6rem',
+                      fontSize: '0.84375rem',
+                      fontWeight: threadTypeFilter === opt.id ? 700 : 500,
+                      color: 'var(--rf-cream)',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <opt.icon size={15} />
+                    <span>{opt.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setFilterUnread(v => !v)}
@@ -464,8 +602,8 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
             ))}
 
             {filteredThreads.length === 0 && (
-              <div style={{ padding: '1.5rem 0.75rem', fontSize: '0.825rem', color: 'var(--rf-slate-400)', textAlign: 'center' }}>
-                No conversations match this filter.
+              <div style={{ padding: '4rem 1rem', fontSize: '0.90625rem', color: 'var(--rf-slate-400)', textAlign: 'center' }}>
+                Conversations will appear here
               </div>
             )}
           </div>
@@ -476,6 +614,47 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
           className={`rf-msg-chat-pane ${mobileView === 'LIST' ? 'is-hidden-mobile' : ''}`}
           aria-label="Active conversation"
         >
+          {filteredThreads.length === 0 ? (
+            <div
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '2rem',
+                textAlign: 'center',
+                gap: '0.75rem',
+              }}
+            >
+              <MessageSquare size={38} color="var(--rf-slate-400)" strokeWidth={1.6} />
+              <h2 style={{ margin: '0.25rem 0 0', fontSize: '1.5rem', fontWeight: 700, color: 'var(--rf-slate-300)' }}>
+                Welcome to Messages
+              </h2>
+              <p style={{ margin: 0, maxWidth: '340px', fontSize: '0.90625rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
+                Once you connect with a client, you&apos;ll be able to chat and collaborate here
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('/jobs?view=search')}
+                style={{
+                  marginTop: '0.5rem',
+                  appearance: 'none',
+                  border: 'none',
+                  borderRadius: '9999px',
+                  background: '#108a00',
+                  color: '#FFFFFF',
+                  padding: '0.65rem 1.5rem',
+                  fontSize: '0.90625rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Search for jobs
+              </button>
+            </div>
+          ) : (
+            <>
           <header className="rf-msg-chat-head">
             <div className="rf-msg-chat-head-top">
               <div className="rf-msg-chat-title-wrap">
@@ -733,6 +912,8 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ initialThreadId }) =
               </div>
             </div>
           </form>
+            </>
+          )}
         </section>
 
         {/* Pane 3: Right Details Sidebar */}

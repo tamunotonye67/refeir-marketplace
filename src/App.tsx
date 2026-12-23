@@ -547,7 +547,7 @@ export const App: React.FC = () => {
         if (!currentUser) {
           return <AuthGateWall pageName="Messages" onNavigate={navigate} />;
         }
-        return <MessagesPage initialThreadId={getQueryParam(currentPath, 'thread') || undefined} />;
+        return <MessagesPage initialThreadId={getQueryParam(currentPath, 'thread') || undefined} onNavigate={navigate} />;
       case '/disputes':
         if (!currentUser) {
           return <AuthGateWall pageName="Disputes" onNavigate={navigate} />;
