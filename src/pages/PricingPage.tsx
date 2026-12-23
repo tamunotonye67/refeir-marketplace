@@ -1,5 +1,23 @@
 import React, { useState } from 'react';
-import { Check, ChevronDown, ArrowRight } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  Briefcase,
+  Compass,
+  Building2,
+  ShieldCheck,
+  Zap,
+  TrendingUp,
+  Award,
+  Users,
+  Rocket,
+  FileText,
+  Clock,
+  Lock,
+} from 'lucide-react';
 import { RefeirProModal } from '../components/common/RefeirProModal';
 import '../styles/pricing.css';
 
@@ -69,56 +87,137 @@ const CORE_PLANS = [
   }
 ];
 
-const PRO_PLANS: {
-  role: Role;
+interface RefeirOneBenefit {
+  icon: React.ReactNode;
+  text: string;
+}
+
+interface RefeirOneGroup {
+  title: string;
+  items: RefeirOneBenefit[];
+}
+
+interface RefeirOneTier {
+  id: string;
   name: string;
-  usd: number;
-  ngn: string;
-  desc: string;
-  highlight: boolean;
-  features: string[];
-}[] = [
+  role: Role;
+  monthlyUsd: number;
+  annualMonthlyUsd: number;
+  popular?: boolean;
+  cta: string;
+  note: string;
+  lead: string;
+  groups: RefeirOneGroup[];
+}
+
+const REFEIR_ONE_TIERS: RefeirOneTier[] = [
   {
+    id: 'one-plus',
+    name: 'One Plus',
     role: 'SCOUT',
-    name: 'Scout Pro',
-    usd: 19,
-    ngn: '₦25,000',
-    desc: 'For active scouts growing a referral network.',
-    highlight: false,
-    features: [
-      '5 Airfee waiver tokens per month',
-      'Priority referral review',
-      'Earnings & pipeline analytics'
-    ]
+    monthlyUsd: 7,
+    annualMonthlyUsd: 5.5,
+    cta: 'Get One Plus',
+    note: 'Includes Talent & Scout starter access',
+    lead: 'Our introductory plan:',
+    groups: [
+      {
+        title: 'Marketplace Benefits',
+        items: [
+          { icon: <Award size={15} />, text: 'Verified Refeir One badge on profile' },
+          { icon: <TrendingUp size={15} />, text: 'Higher ranking in Talent & Service search' },
+          { icon: <Zap size={15} />, text: '15 bonus Refeir Credits every month' },
+          { icon: <Briefcase size={15} />, text: 'Custom profile handle & portfolio showcase' },
+        ],
+      },
+      {
+        title: 'Scout & Analytics Benefits',
+        items: [
+          { icon: <Compass size={15} />, text: '2 Airfee waiver tokens per month' },
+          { icon: <FileText size={15} />, text: 'Basic link telemetry & click tracking' },
+        ],
+      },
+    ],
   },
   {
+    id: 'one-premium',
+    name: 'One Premium',
     role: 'TALENT',
-    name: 'Talent Pro',
-    usd: 29,
-    ngn: '₦38,000',
-    desc: 'For professionals who want priority visibility.',
-    highlight: true,
-    features: [
-      'Featured placement in search results',
-      'Verified Pro badge on profile',
-      'Higher ranking on enterprise briefs',
-      'Refeir Desk dispatch priority'
-    ]
+    monthlyUsd: 25,
+    annualMonthlyUsd: 20,
+    popular: true,
+    cta: 'Get One Premium',
+    note: 'Unlocks Talent Pro + Scout Pro + Refrica AI',
+    lead: 'Everything in One Plus, and:',
+    groups: [
+      {
+        title: 'Talent & Agency Benefits',
+        items: [
+          { icon: <Rocket size={15} />, text: 'Featured placement in client search results' },
+          { icon: <Users size={15} />, text: 'Profile Viewers & Service Impression Analytics' },
+          { icon: <Zap size={15} />, text: '50 bonus Refeir Credits every month' },
+          { icon: <Clock size={15} />, text: 'Priority dispatch for Refeir Desk briefs' },
+        ],
+      },
+      {
+        title: 'Scout & Refrica AI Benefits',
+        items: [
+          { icon: <Compass size={15} />, text: '5 Airfee waiver tokens per month' },
+          { icon: <TrendingUp size={15} />, text: 'Refrica AI proposal & brief matching assistant' },
+          { icon: <Check size={15} />, text: 'Priority referral review & payout speed' },
+        ],
+      },
+    ],
   },
   {
+    id: 'one-super',
+    name: 'One Super',
     role: 'CLIENT',
-    name: 'Refeir Desk Pro',
-    usd: 49,
-    ngn: '₦65,000',
-    desc: 'For teams that hire regularly and want concierge matching.',
-    highlight: false,
-    features: [
-      'Shortlist delivered in under 24 hours',
-      'Dedicated hiring partner',
-      'Zero dispute administration fees',
-      'Custom NDA & IP workflow support'
-    ]
-  }
+    monthlyUsd: 49,
+    annualMonthlyUsd: 39,
+    cta: 'Get One Super',
+    note: 'Full Talent, Scout, Agency & Client Pro access',
+    lead: 'Everything in One Premium, and:',
+    groups: [
+      {
+        title: 'Multi-Role & Client Benefits',
+        items: [
+          { icon: <Building2 size={15} />, text: 'Switch seamlessly across Talent, Scout, Agency & Client' },
+          { icon: <Clock size={15} />, text: 'Refeir Desk Pro: 24-hour curated talent shortlists' },
+          { icon: <ShieldCheck size={15} />, text: 'Zero dispute administration fees on Trust Vault' },
+          { icon: <Users size={15} />, text: 'Team seats & agency client roster management' },
+        ],
+      },
+      {
+        title: 'AI & Priority Benefits',
+        items: [
+          { icon: <Rocket size={15} />, text: 'Unlimited Refrica AI scopes & pitch drafts' },
+          { icon: <TrendingUp size={15} />, text: 'Real-time audience & conversion funnel insights' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'one-ultra',
+    name: 'One Ultra',
+    role: 'CLIENT',
+    monthlyUsd: 99,
+    annualMonthlyUsd: 79,
+    cta: 'Get One Ultra',
+    note: 'Enterprise multi-seat & concierge access',
+    lead: 'Everything in One Super, and:',
+    groups: [
+      {
+        title: 'Enterprise & Concierge Benefits',
+        items: [
+          { icon: <Award size={15} />, text: 'Dedicated hiring & scouting partner' },
+          { icon: <Lock size={15} />, text: 'Custom NDA, IP & consolidated Trust Vault invoicing' },
+          { icon: <Rocket size={15} />, text: 'Earliest access to new Refeir & Refrica AI tools' },
+          { icon: <ShieldCheck size={15} />, text: 'VIP 2-hour Trust & Safety and payout support' },
+        ],
+      },
+    ],
+  },
 ];
 
 const CHANNELS: { key: Channel; label: string }[] = [
@@ -159,6 +258,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   const [channel, setChannel] = useState<Channel>('SCOUT');
   const [currency, setCurrency] = useState<Currency>('USD');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
+  const [oneCarouselIndex, setOneCarouselIndex] = useState<number>(0);
 
   const openProModalForRole = (role: Role) => {
     setProRole(role);
@@ -363,51 +464,141 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Optional Pro Plans */}
-      <section className="rf-pr-section">
-        <div className="rf-pr-head">
-          <h2 className="rf-pr-h2">Optional Pro plans</h2>
-          <p className="rf-pr-sub">Monthly upgrades for extra visibility and dedicated support. Cancel anytime.</p>
-        </div>
+      {/* Refeir One — Unified Multi-Role Subscription */}
+      <section className="rf-pr-section" id="refeir-one">
+        <div className="rf-one-shell">
+          <div className="rf-one-topbar">
+            <div className="rf-one-brand-icons" aria-label="Included workspaces">
+              <span className="rf-one-role-dot" title="Talent">
+                <Briefcase size={15} />
+              </span>
+              <span className="rf-one-role-dot" title="Scout">
+                <Compass size={15} />
+              </span>
+              <span className="rf-one-role-dot" title="Agency">
+                <Building2 size={15} />
+              </span>
+              <span className="rf-one-role-dot" title="Client">
+                <ShieldCheck size={15} />
+              </span>
+            </div>
 
-        <div className="rf-pr-grid">
-          {PRO_PLANS.map((plan) => (
-            <div
-              key={plan.role}
-              className={`rf-pr-card${plan.highlight ? ' is-highlight' : ''}`}
-            >
-              <div className="rf-pr-card-top">
-                <h3 className="rf-pr-card-title">{plan.name}</h3>
-                {plan.highlight && <span className="rf-pr-tag">Recommended</span>}
+            <div className="rf-one-heading-wrap">
+              <h2 className="rf-one-title">Refeir One</h2>
+              <p className="rf-one-subtitle">
+                One membership across Talent, Scout, Agency &amp; Client workspaces
+              </p>
+            </div>
+
+            <div className="rf-one-billing-wrap">
+              <div className="rf-one-billing-toggle" role="tablist" aria-label="Billing interval">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={billingCycle === 'MONTHLY'}
+                  className={`rf-one-billing-btn${billingCycle === 'MONTHLY' ? ' is-active' : ''}`}
+                  onClick={() => setBillingCycle('MONTHLY')}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={billingCycle === 'ANNUAL'}
+                  className={`rf-one-billing-btn${billingCycle === 'ANNUAL' ? ' is-active' : ''}`}
+                  onClick={() => setBillingCycle('ANNUAL')}
+                >
+                  Annual
+                  <span className="rf-one-save-pill">-20%</span>
+                </button>
               </div>
-              <p className="rf-pr-card-desc">{plan.desc}</p>
+            </div>
+          </div>
 
-              <div className="rf-pr-price">
-                <div className="rf-pr-price-row">
-                  <span className="rf-pr-price-num">${plan.usd}</span>
-                  <span className="rf-pr-price-per">/month</span>
-                </div>
-                <span className="rf-pr-price-unit">or {plan.ngn}/month</span>
-              </div>
-
+          <div className="rf-one-carousel-wrap">
+            {oneCarouselIndex > 0 && (
               <button
                 type="button"
-                className={`rf-pr-btn is-full${plan.highlight ? ' is-primary' : ''}`}
-                onClick={() => openProModalForRole(plan.role)}
+                className="rf-one-nav-btn is-prev"
+                aria-label="Previous Refeir One plans"
+                onClick={() => setOneCarouselIndex(0)}
               >
-                Upgrade to {plan.name}
+                <ChevronLeft size={18} />
               </button>
+            )}
 
-              <ul className="rf-pr-list">
-                {plan.features.map((f) => (
-                  <li key={f}>
-                    <Check size={16} strokeWidth={2.25} className="rf-pr-check" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="rf-one-viewport">
+              <div
+                className="rf-one-track"
+                style={{
+                  transform: `translateX(calc(-${oneCarouselIndex} * (100% / 3 + 6px)))`,
+                }}
+              >
+                {REFEIR_ONE_TIERS.map((tier) => {
+                  const unitUsd =
+                    billingCycle === 'ANNUAL' ? tier.annualMonthlyUsd : tier.monthlyUsd;
+                  return (
+                    <article
+                      key={tier.id}
+                      className={`rf-one-card${tier.popular ? ' is-popular' : ''}`}
+                    >
+                      <div className="rf-one-card-head">
+                        <h3 className="rf-one-tier-name">{tier.name}</h3>
+                        {tier.popular && (
+                          <span className="rf-one-popular-badge">Most popular</span>
+                        )}
+                      </div>
+
+                      <div className="rf-one-price-line">
+                        <span className="rf-one-price-amt">{formatCur(unitUsd)}</span>
+                        <span className="rf-one-price-unit">/month</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`rf-one-cta${tier.popular ? ' is-popular' : ''}`}
+                        onClick={() => openProModalForRole(tier.role)}
+                      >
+                        {tier.cta}
+                      </button>
+                      <p className="rf-one-cta-note">{tier.note}</p>
+
+                      <div className="rf-one-tier-lead">{tier.lead}</div>
+
+                      {tier.groups.map((grp) => (
+                        <div key={grp.title} className="rf-one-group">
+                          <div className="rf-one-group-title">{grp.title}</div>
+                          <ul className="rf-one-benefits">
+                            {grp.items.map((item) => (
+                              <li key={item.text} className="rf-one-benefit-item">
+                                <span className="rf-one-benefit-icon">{item.icon}</span>
+                                <span>{item.text}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </article>
+                  );
+                })}
+              </div>
             </div>
-          ))}
+
+            {oneCarouselIndex < 1 && (
+              <button
+                type="button"
+                className="rf-one-nav-btn is-next"
+                aria-label="Next Refeir One plans"
+                onClick={() => setOneCarouselIndex(1)}
+              >
+                <ChevronRight size={18} />
+              </button>
+            )}
+          </div>
+
+          <p className="rf-one-disclaimer">
+            Prices shown do not include applicable taxes or fees. Refeir One subscriptions auto-renew until canceled. Cancel anytime from Account Settings at least 24 hours prior to renewal. Local NGN, KES, GHS, and USD billing supported.
+          </p>
         </div>
       </section>
 
