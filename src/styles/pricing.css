@@ -120,10 +120,10 @@
 }
 
 .rf-pr-title-lg {
-  font-size: clamp(2rem, 5.2vw, 4.25rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-size: clamp(1.95rem, 4.75vw, 3.85rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   margin: 0 0 18px;
   color: var(--pr-text);
   max-width: 920px;
