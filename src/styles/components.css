@@ -2501,13 +2501,11 @@
 }
 
 .rf-skills-flyout-grid {
-  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 1.8vw, 1.5rem);
-  margin-bottom: clamp(1rem, 2.2vh, 1.75rem);
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
   align-items: stretch;
-  min-height: 0;
 }
 
 @media (max-width: 960px) {
@@ -2520,26 +2518,21 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: clamp(1rem, 2.2vh, 1.75rem) clamp(1rem, 1.6vw, 1.45rem);
+  padding: 1.25rem;
   border-radius: 12px;
   box-sizing: border-box;
 }
 
 .rf-skills-flyout-col-list {
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(0.25rem, 0.8vh, 0.65rem);
-  min-height: 0;
+  gap: 0.35rem;
 }
 
 .rf-skills-flyout-skill-item {
-  flex: 1 1 auto;
-  max-height: 68px;
-  padding: clamp(0.45rem, 1.05vh, 0.85rem) 0.75rem;
+  padding: 0.45rem 0.65rem;
   border-radius: 8px;
-  font-size: clamp(0.84rem, 1.1vh, 0.94rem);
+  font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -2556,7 +2549,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(0.7rem, 1.4vh, 1rem) clamp(1rem, 1.6vw, 1.35rem);
+  padding: 0.75rem 1.25rem;
   border-radius: 10px;
   flex-wrap: wrap;
   gap: 0.75rem;
