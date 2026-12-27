@@ -95,7 +95,7 @@
   border-radius: 999px;
   background: var(--pr-soft);
   border: 1px solid var(--pr-border);
-  margin-bottom: 32px;
+  margin-bottom: 52px;
   max-width: 100%;
   overflow-x: auto;
 }
@@ -106,7 +106,7 @@
   color: var(--pr-muted);
   font-size: 0.875rem;
   font-weight: 600;
-  padding: 9px 26px;
+  padding: 10px 42px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -370,8 +370,11 @@
   .rf-pr-two-grid {
     grid-template-columns: 1fr;
   }
+  .rf-pr-role-switcher {
+    margin-bottom: 36px;
+  }
   .rf-pr-role-tab {
-    padding: 8px 16px;
+    padding: 9px 22px;
     font-size: 0.825rem;
   }
   .rf-pr-tier-card {
