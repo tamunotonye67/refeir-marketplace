@@ -238,7 +238,7 @@
 .rf-pr-tier-title {
   margin: 0 0 6px;
   font-size: clamp(1.9rem, 2.8vw, 2.35rem);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.15;
   color: var(--pr-text);
@@ -247,6 +247,7 @@
 .rf-pr-tier-desc {
   margin: 0 0 20px;
   font-size: 0.9375rem;
+  font-weight: 500;
   color: var(--pr-muted);
   line-height: 1.45;
 }
