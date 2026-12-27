@@ -3265,7 +3265,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="rf-grid-cards rf-featured-talent-slider">
             {talentList
               .filter(talent => talent.is_pro || talent.is_featured)
-              .slice(0, 3)
+              .slice(0, 4)
               .map(talent => (
                 <FeaturedTalentCard
                   key={talent.id}
