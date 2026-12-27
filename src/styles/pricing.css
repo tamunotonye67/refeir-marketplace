@@ -207,33 +207,51 @@
 
 .rf-pr-tier-card {
   position: relative;
+  overflow: hidden;
   background: var(--pr-surface);
-  border: 1px solid var(--pr-border);
-  border-radius: 18px;
-  padding: 32px 30px 28px;
+  border: 2.5px solid var(--pr-border);
+  border-radius: 20px;
+  padding: 34px 30px 28px;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.025),
+    0 6px 22px rgba(15, 23, 42, 0.055);
 }
 
 .rf-pr-tier-card.is-pro {
-  border: 2px solid #84CC16;
-  box-shadow: 0 12px 32px rgba(46, 125, 50, 0.09);
+  border: 3px solid #B6F08A;
+  box-shadow:
+    0 0 0 1px rgba(169, 237, 118, 0.28),
+    0 12px 30px rgba(132, 204, 22, 0.16),
+    0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="dark"] .rf-pr-tier-card.is-pro {
+  border-color: rgba(163, 245, 91, 0.65);
+  box-shadow:
+    0 0 0 1px rgba(163, 245, 91, 0.18),
+    0 12px 32px rgba(102, 187, 42, 0.18);
 }
 
 .rf-pr-popular-ribbon {
   position: absolute;
   top: 0;
-  right: 20px;
-  background: #BEF264;
-  color: #14532D;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  right: 0;
+  background: #B6F08A;
+  color: #111827;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: 0 0 8px 8px;
+  padding: 7px 16px 7px 18px;
+  border-radius: 0 0 0 18px;
+}
+
+[data-theme="dark"] .rf-pr-popular-ribbon {
+  background: #A3F55B;
+  color: #08130C;
 }
 
 .rf-pr-tier-title {
