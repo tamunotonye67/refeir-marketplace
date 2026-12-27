@@ -531,17 +531,29 @@
 }
 
 .rf-pr-compare-label-cell {
-  padding: 13px 16px 13px 0;
+  padding: 15px 16px;
   border-right: 1px solid var(--cmp-line);
   border-bottom: 1px solid var(--cmp-line);
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
+  transition: background-color 0.16s ease;
+}
+
+.rf-pr-compare-label-cell.is-open {
+  background-color: #F7F7F7;
+  padding-top: 18px;
+  padding-bottom: 20px;
+}
+
+[data-theme="dark"] .rf-pr-compare-label-cell.is-open {
+  background-color: rgba(255, 255, 255, 0.045);
 }
 
 .rf-pr-compare-label-cell.is-group-title {
-  font-size: 1.0625rem;
+  padding-left: 0;
+  font-size: 1.125rem;
   font-weight: 500;
   color: var(--pr-text);
   letter-spacing: -0.01em;
@@ -564,14 +576,26 @@
   gap: 12px;
   text-align: left;
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 400;
   color: var(--pr-text);
   cursor: pointer;
 }
 
 .rf-pr-compare-label-btn:hover {
-  color: var(--pr-green);
+  color: var(--pr-text);
+}
+
+.rf-pr-compare-label-btn.is-open {
+  color: var(--pr-muted);
+}
+
+.rf-pr-compare-label-cell:not(.is-group-title):not(.is-open):hover {
+  background-color: #FAFAFA;
+}
+
+[data-theme="dark"] .rf-pr-compare-label-cell:not(.is-group-title):not(.is-open):hover {
+  background-color: rgba(255, 255, 255, 0.025);
 }
 
 .rf-pr-compare-chevron {
@@ -582,14 +606,15 @@
 
 .rf-pr-compare-label-btn.is-open .rf-pr-compare-chevron {
   transform: rotate(180deg);
-  color: var(--pr-green);
+  color: var(--pr-muted);
 }
 
 .rf-pr-compare-desc {
-  margin: 8px 0 2px;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--pr-muted);
+  margin: 14px 0 2px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--pr-text);
   max-width: 520px;
 }
 
@@ -675,11 +700,18 @@
     font-size: 0.72rem;
   }
   .rf-pr-compare-label-cell {
-    padding: 11px 10px 11px 0;
+    padding: 12px 10px;
+  }
+  .rf-pr-compare-label-cell.is-group-title {
+    padding-left: 0;
   }
   .rf-pr-compare-label-btn {
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     gap: 6px;
+  }
+  .rf-pr-compare-desc {
+    font-size: 0.8125rem;
+    margin-top: 10px;
   }
   .rf-pr-compare-text-val {
     font-size: 0.72rem;

@@ -845,7 +845,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
                         key={row.label}
                         className={`rf-pr-compare-row${isVeryLastRow ? ' is-last-row' : ''}`}
                       >
-                        <div className="rf-pr-compare-label-cell">
+                        <div className={`rf-pr-compare-label-cell${isOpen ? ' is-open' : ''}`}>
                           <button
                             type="button"
                             className={`rf-pr-compare-label-btn${isOpen ? ' is-open' : ''}`}
