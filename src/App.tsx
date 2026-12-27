@@ -695,6 +695,12 @@ export const App: React.FC = () => {
         }
         return <AdminPortalPage onNavigate={navigate} />;
       case '/pricing':
+        if (currentUser) {
+          if (window.location.pathname !== '/settings') {
+            window.history.replaceState({}, '', '/settings?tab=membership');
+          }
+          return <AccountSettingsPage onNavigate={navigate} currentPath="/settings?tab=membership" />;
+        }
         return <PricingPage onNavigate={navigate} />;
       case '/business/start':
       case '/enterprise/start':

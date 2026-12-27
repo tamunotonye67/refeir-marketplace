@@ -1515,13 +1515,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                 )}
               </div>
 
-              {/* 5. PRICING (Direct link) */}
-              <button
-                className={`rf-nav-dropdown-trigger ${currentPath === '/pricing' ? 'active' : ''}`}
-                onClick={() => handleLinkClick('/pricing')}
-              >
-                <span>Pricing</span>
-              </button>
+              {/* 5. PRICING (Landing page link — hidden when logged in) */}
+              {!currentUser && (
+                <button
+                  className={`rf-nav-dropdown-trigger ${currentPath === '/pricing' ? 'active' : ''}`}
+                  onClick={() => handleLinkClick('/pricing')}
+                >
+                  <span>Pricing</span>
+                </button>
+              )}
 
               {/* 6. BUSINESS (Direct link) */}
               <button
