@@ -445,6 +445,73 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
 
       {/* 2-Card Free vs Pro Comparison */}
       <section className="rf-pr-two-wrap">
+        {/* Curvy Stepped-Arch Backdrop with Subtle Diagonal Pattern */}
+        <div className="rf-pr-arch-backdrop" aria-hidden="true">
+          <svg
+            className="rf-pr-arch-svg"
+            viewBox="0 0 1440 430"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="rfPrArchBase" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="var(--pr-arch-edge, #F7F8F7)" stopOpacity="0.85" />
+                <stop offset="32%" stopColor="var(--pr-arch-mid, #EEF5ED)" stopOpacity="0.95" />
+                <stop offset="50%" stopColor="var(--pr-arch-glow, #E1F2DF)" stopOpacity="1" />
+                <stop offset="68%" stopColor="var(--pr-arch-mid, #EEF5ED)" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="var(--pr-arch-edge, #F7F8F7)" stopOpacity="0.85" />
+              </linearGradient>
+
+              <pattern
+                id="rfPrArchStripes"
+                width="14"
+                height="14"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(40)"
+              >
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="14"
+                  stroke="var(--pr-arch-stripe, rgba(46, 125, 50, 0.08))"
+                  strokeWidth="1.2"
+                />
+              </pattern>
+
+              <linearGradient id="rfPrArchStripeFade" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="white" stopOpacity="0.1" />
+                <stop offset="30%" stopColor="white" stopOpacity="0.7" />
+                <stop offset="50%" stopColor="white" stopOpacity="1" />
+                <stop offset="70%" stopColor="white" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="white" stopOpacity="0.1" />
+              </linearGradient>
+
+              <mask id="rfPrArchStripeMask">
+                <rect x="0" y="0" width="1440" height="430" fill="url(#rfPrArchStripeFade)" />
+              </mask>
+
+              <path
+                id="rfPrArchShape"
+                d="M 0,428 L 0,348 Q 0,318 30,318 L 72,318 Q 108,318 118,284 C 145,190 250,12 720,12 C 1190,12 1295,190 1322,284 Q 1332,318 1368,318 L 1410,318 Q 1440,318 1440,348 L 1440,428 Z"
+              />
+            </defs>
+
+            <use href="#rfPrArchShape" fill="url(#rfPrArchBase)" />
+            <use
+              href="#rfPrArchShape"
+              fill="url(#rfPrArchStripes)"
+              mask="url(#rfPrArchStripeMask)"
+            />
+            <use
+              href="#rfPrArchShape"
+              fill="none"
+              stroke="var(--pr-arch-stroke, rgba(15, 23, 42, 0.08))"
+              strokeWidth="1.25"
+            />
+          </svg>
+        </div>
+
         <div className="rf-pr-two-grid">
           {activeDeck.cards.map((card) => (
             <article
