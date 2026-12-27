@@ -69,7 +69,7 @@
   --rf-info:       #4CAF50;
 
   /* Typography */
-  --rf-font-display: 'Plus Jakarta Sans', 'Outfit', 'Sora', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --rf-font-display: 'Geist', 'Plus Jakarta Sans', 'Outfit', 'Sora', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   --rf-font-sans: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --rf-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -189,6 +189,10 @@ body {
   flex-direction: column;
   background-color: var(--rf-bg-base);
   color: var(--rf-cream);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--rf-font-display);
 }
 
 a {

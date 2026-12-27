@@ -569,7 +569,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.24rem;
-  font-family: 'Outfit', 'Syne', var(--rf-font-display);
+  font-family: var(--rf-font-display);
   font-size: clamp(0.84rem, 1.35vw, 0.96rem);
   font-weight: 800;
   letter-spacing: 0.03em;
