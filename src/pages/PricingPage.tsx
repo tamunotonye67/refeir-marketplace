@@ -17,6 +17,8 @@ import {
   FileText,
   Clock,
   Lock,
+  CheckCircle2,
+  Info,
 } from 'lucide-react';
 import { RefeirProModal } from '../components/common/RefeirProModal';
 import '../styles/pricing.css';
@@ -208,6 +210,185 @@ const ROLE_PRICING_DECKS: Record<Role, RoleDeckConfig> = {
   },
 };
 
+interface KeyFeatureRow {
+  label: string;
+  desc: string;
+  free: boolean | string;
+  pro: boolean | string;
+  freeInfo?: string;
+}
+
+interface KeyFeatureGroup {
+  title: string;
+  rows: KeyFeatureRow[];
+}
+
+interface RoleComparisonConfig {
+  freeName: string;
+  freePrice: string;
+  proName: string;
+  proPrice: string;
+  groups: KeyFeatureGroup[];
+}
+
+const KEY_FEATURES_BY_ROLE: Record<Role, RoleComparisonConfig> = {
+  CLIENT: {
+    freeName: 'Free',
+    freePrice: '5% escrow fee',
+    proName: 'Business Pro',
+    proPrice: '$49 / month · 5% escrow fee',
+    groups: [
+      {
+        title: 'Discover trusted talent',
+        rows: [
+          { label: 'Access to Refeir’s Pan-African marketplace', desc: 'Browse vetted professionals across 54 African countries ready for milestone-based work.', free: true, pro: true },
+          { label: 'ID-verified talent only', desc: 'Every talent profile completes government ID and identity checks before accepting escrow contracts.', free: true, pro: true },
+          { label: 'Verified reviews and work history', desc: 'Inspect real milestone completion ratings, client testimonials, and verified project portfolios.', free: true, pro: true },
+          { label: 'Easily filter to top specialists', desc: 'Filter talent by skill category, country hub, rate range, availability, and verified tier.', free: true, pro: true },
+          { label: 'Expert-Vetted talent', desc: 'Priority access to the top vetted specialists screened for complex, high-trust deliverables.', free: false, pro: true },
+        ],
+      },
+      {
+        title: 'Move faster with built-in AI',
+        rows: [
+          { label: 'Guided project brief creation', desc: 'Turn a short idea into a structured milestone brief with clear scope and budgets.', free: true, pro: true },
+          { label: 'Automatically invite top candidates to apply', desc: 'Refrica AI matches and notifies relevant vetted talent as soon as your brief goes live.', free: false, pro: true },
+          { label: 'Curated shortlists of top candidates', desc: 'Receive scout-vetted shortlists delivered in 24–48 hours tailored to your project requirements.', free: 'Limited access', pro: 'Unlimited access' },
+          { label: 'Summarized talent work and milestone logs', desc: 'Digest weekly deliverables, progress updates, and payout history cleanly in one place.', free: 'Limited access', pro: 'Unlimited access' },
+        ],
+      },
+      {
+        title: 'Engage the right candidates',
+        rows: [
+          { label: 'Talent invites per project post', desc: 'Directly invite verified professionals to review and submit proposals on your open brief.', free: '30', pro: '60' },
+          { label: 'Direct messages', desc: 'Start conversations with vetted specialists before funding a milestone contract.', free: '5 per day*', pro: '15 per day*' },
+          { label: 'Direct contracts', desc: 'Send protected milestone offers directly to talent you already know or worked with.', free: true, pro: true },
+        ],
+      },
+      {
+        title: 'Collaborate and hire',
+        rows: [
+          { label: 'Message, share files, and voice or video call', desc: 'Coordinate deliverables, feedback, and kickoffs inside your Refeir project workspace.', free: true, pro: true },
+          { label: 'Built-in milestone tracking tools', desc: 'Track funded milestones, revision windows, and approval status from kickoff to payout.', free: true, pro: true },
+          { label: 'Automatic team enrollment with company email', desc: 'Connect your company domain so teammates automatically join your hiring workspace.', free: false, pro: true },
+          { label: 'Admin access for multiple users', desc: 'Assign hiring managers, approvers, and finance admins with clear role permissions.', free: false, pro: true },
+          { label: 'Advanced team management and permissions', desc: 'Control project visibility, spending approvals, and workspace governance across departments.', free: false, pro: true },
+        ],
+      },
+      {
+        title: 'Manage and pay',
+        rows: [
+          { label: 'Trust Vault escrow protection', desc: 'Funds are locked safely until you inspect and approve each milestone deliverable.', free: true, pro: true },
+          { label: 'Payment protection and dispute resolution', desc: 'Structured mediation ensures fair outcomes if a deliverable ever needs review.', free: true, pro: true },
+          { label: 'Operational and financial reporting', desc: 'Export milestone receipts, invoices, and multi-currency spend summaries anytime.', free: true, pro: true },
+          { label: 'Manage & pay multiple contracts in bulk', desc: 'Approve milestones and settle multi-talent batches in a single consolidated checkout.', free: false, pro: true },
+          { label: 'Zero dispute administration fees', desc: 'Priority Trust Vault dispute handling with no administration fee for Business Pro teams.', free: false, pro: true },
+          { label: 'Consolidated multi-currency billing', desc: 'Manage invoices cleanly across USD, NGN, KES, and GHS from one central ledger.', free: false, pro: true },
+        ],
+      },
+      {
+        title: 'Receive support',
+        rows: [
+          { label: 'Customer support access', desc: 'Fast help from our Trust & Safety and operations team whenever you need assistance.', free: true, pro: 'Premium access' },
+          { label: 'API integration access', desc: 'Connect Refeir hiring workflows and milestone reporting with your internal tools.', free: true, pro: true },
+        ],
+      },
+    ],
+  },
+  TALENT: {
+    freeName: 'Free',
+    freePrice: '$0 / month',
+    proName: 'Talent Pro',
+    proPrice: '$19.99 / month',
+    groups: [
+      {
+        title: 'Connect with clients',
+        rows: [
+          { label: 'Monthly Refeir Credits', desc: 'Credits used to apply to open client briefs and boost visibility in competitive categories.', free: '0', freeInfo: 'Free accounts can purchase Credits anytime as needed.', pro: '50' },
+          { label: 'Additional Credits cost', desc: 'Pay-as-you-go pricing whenever you need extra Refeir Credits beyond your monthly grant.', free: '$0.15', pro: '$0.15' },
+          { label: 'Direct Contracts rate', desc: 'Platform fee charged when you invite and invoice your own clients through Refeir Trust Vault.', free: '5%', pro: '0%' },
+          { label: 'Offer paid consultations', desc: 'Let clients book paid 1-on-1 discovery or advisory sessions directly from your profile.', free: true, pro: true },
+        ],
+      },
+      {
+        title: 'Discover and win opportunities',
+        rows: [
+          { label: 'Access to Refrica AI', desc: 'Use Refrica AI to polish proposals, scope milestones, and match relevant client briefs faster.', free: 'Limited', pro: 'Unlimited' },
+          { label: 'Easily filter to relevant jobs', desc: 'Filter live projects by skill, budget range, currency, region, and scout-referred tags.', free: true, pro: true },
+          { label: 'Get insights on your competition', desc: 'See proposal activity, typical bid ranges, and audience analytics to refine your pitch.', free: false, pro: true },
+          { label: 'Save jobs for later', desc: 'Bookmark promising briefs and review them when you are ready to apply.', free: true, pro: true },
+          { label: 'Personalized job alerts', desc: 'Get instant alerts the moment high-fit client briefs match your skills and rate.', free: false, pro: true },
+          { label: 'Boost your proposal visibility', desc: 'Stand out at the top of client shortlists when applying to high-demand projects.', free: true, pro: true },
+        ],
+      },
+      {
+        title: 'Optimize your profile',
+        rows: [
+          { label: 'Showcase your portfolio', desc: 'Display case studies, live demos, and verified milestone outcomes on your public profile.', free: true, pro: true },
+          { label: 'Boost your profile', desc: 'Appear higher in search results when clients and scouts look for your specialty.', free: true, pro: true },
+          { label: 'Availability badge', desc: 'Signal immediately to clients and scouts when you are open for new projects.', free: true, pro: true },
+          { label: 'Always active profile', desc: 'Keep your profile visible in client search even during breaks between active contracts.', free: false, pro: true },
+          { label: 'Keep your earnings private', desc: 'Choose to hide individual milestone totals from your public profile view.', free: false, pro: true },
+          { label: 'Custom profile URL', desc: 'Claim a clean, shareable Refeir handle to link from LinkedIn, resumes, and portfolios.', free: false, pro: true },
+        ],
+      },
+      {
+        title: 'Payments and support',
+        rows: [
+          { label: 'Easily withdraw earnings', desc: 'Withdraw approved payouts in USD, NGN, KES, or GHS directly to your local bank or wallet.', free: true, pro: true },
+          { label: 'Trust Vault protection and dispute resolution', desc: 'Milestone funds are locked before work starts so you are always paid for approved work.', free: true, pro: true },
+          { label: 'Know when a client’s payment method is verified', desc: 'Spot verified clients instantly before investing time in a proposal.', free: true, pro: true },
+          { label: 'Support access', desc: 'Priority Trust & Safety assistance and faster payout support for Pro talent.', free: false, pro: true },
+        ],
+      },
+    ],
+  },
+  SCOUT: {
+    freeName: 'Free',
+    freePrice: '$0 / month',
+    proName: 'Scout Pro',
+    proPrice: '$14.99 / month',
+    groups: [
+      {
+        title: 'Refer and earn',
+        rows: [
+          { label: 'Standard referral commission', desc: 'Earn automatically on every milestone delivered by talent you successfully refer.', free: '10%', pro: '10%' },
+          { label: 'Platform fee on standard referrals', desc: 'Standard referrals up to 10% carry zero platform deduction on your scout earnings.', free: '0%', pro: '0%' },
+          { label: 'Monthly Airfee waiver tokens', desc: 'Waive the 2% Airfee on custom referral rates above 10% each month.', free: '0', freeInfo: 'Free scouts pay 2% Airfee only on custom rates above 10%.', pro: '5' },
+          { label: 'Custom referral rate support', desc: 'Negotiate custom introduction percentages directly on high-value enterprise briefs.', free: true, pro: true },
+        ],
+      },
+      {
+        title: 'Match faster with Refrica AI',
+        rows: [
+          { label: 'Access to Refrica AI', desc: 'Draft sharp introductions and pair the right talent from your roster to live briefs.', free: 'Limited', pro: 'Unlimited' },
+          { label: 'Automated talent-to-brief matching', desc: 'Surface the strongest matches from your network as soon as a client posts a role.', free: false, pro: true },
+          { label: 'Priority dispatch for Refeir Desk briefs', desc: 'Get early access to curated hiring briefs seeking fast scout-vetted shortlists.', free: false, pro: true },
+          { label: 'Saved talent rosters', desc: 'Organize trusted engineers, designers, and marketers into shareable shortlists.', free: true, pro: true },
+        ],
+      },
+      {
+        title: 'Analytics and visibility',
+        rows: [
+          { label: 'Link telemetry & click tracking', desc: 'Track clicks, sign-ups, and attribution across your shareable referral links.', free: 'Basic', pro: 'Full' },
+          { label: 'Conversion & payout analytics', desc: 'Monitor which skills, channels, and client hubs deliver your highest commission yields.', free: false, pro: true },
+          { label: 'Verified Scout Pro badge', desc: 'Build instant trust with clients and talent using your verified Scout Pro credential.', free: false, pro: true },
+          { label: 'Featured scout ranking', desc: 'Appear higher in scout directories for clients seeking dedicated sourcing partners.', free: false, pro: true },
+        ],
+      },
+      {
+        title: 'Payments and support',
+        rows: [
+          { label: 'Automatic Trust Vault escrow payouts', desc: 'Your commission releases automatically from escrow the moment a milestone is approved.', free: true, pro: true },
+          { label: 'Multi-currency withdrawals', desc: 'Cash out commissions seamlessly in USD, NGN, KES, or GHS.', free: true, pro: true },
+          { label: 'Priority referral review & payout speed', desc: 'Expedited verification and settlement for active Scout Pro accounts.', free: false, pro: true },
+          { label: 'Support access', desc: 'Direct partner assistance for referral attribution and dispute mediation.', free: false, pro: true },
+        ],
+      },
+    ],
+  },
+};
+
 interface RefeirOneBenefit {
   icon: React.ReactNode;
   text: string;
@@ -383,7 +564,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
   const [oneCarouselIndex, setOneCarouselIndex] = useState<number>(0);
 
+  const [openFeatureKey, setOpenFeatureKey] = useState<string | null>(null);
   const activeDeck = ROLE_PRICING_DECKS[activePricingRole];
+  const activeComparison = KEY_FEATURES_BY_ROLE[activePricingRole];
 
   const openProModalForRole = (role: Role) => {
     setProRole(role);
@@ -577,6 +760,120 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* Key Features Sticky Comparison Matrix */}
+      <section className="rf-pr-compare-section" aria-label="Key Features comparison">
+        <div className="rf-pr-compare-table">
+          {/* Sticky Header Row (stays pinned beneath navbar while scrolling feature groups) */}
+          <div className="rf-pr-compare-sticky-head">
+            <div className="rf-pr-compare-title-cell">
+              <h2 className="rf-pr-compare-heading">Key Features</h2>
+            </div>
+
+            <div className="rf-pr-compare-plan-cell">
+              <div className="rf-pr-compare-plan-name">{activeComparison.freeName}</div>
+              <div className="rf-pr-compare-plan-price">{activeComparison.freePrice}</div>
+              <button
+                type="button"
+                className="rf-pr-compare-btn"
+                onClick={() => onNavigate('/signup')}
+              >
+                Sign up
+              </button>
+            </div>
+
+            <div className="rf-pr-compare-plan-cell is-pro-col is-pro-top">
+              <div className="rf-pr-compare-plan-name">{activeComparison.proName}</div>
+              <div className="rf-pr-compare-plan-price">{activeComparison.proPrice}</div>
+              <button
+                type="button"
+                className="rf-pr-compare-btn is-pro"
+                onClick={() => openProModalForRole(activePricingRole)}
+              >
+                Sign up
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Feature Groups */}
+          <div className="rf-pr-compare-body">
+            {activeComparison.groups.map((group, gIdx) => {
+              const isLastGroup = gIdx === activeComparison.groups.length - 1;
+              return (
+                <div key={group.title} className="rf-pr-compare-group">
+                  <div className="rf-pr-compare-row is-group-header">
+                    <div className="rf-pr-compare-label-cell is-group-title">{group.title}</div>
+                    <div className="rf-pr-compare-val-cell" />
+                    <div className="rf-pr-compare-val-cell is-pro-col" />
+                  </div>
+
+                  {group.rows.map((row, rIdx) => {
+                    const rowKey = `${activePricingRole}-${gIdx}-${rIdx}`;
+                    const isOpen = openFeatureKey === rowKey;
+                    const isVeryLastRow = isLastGroup && rIdx === group.rows.length - 1;
+
+                    const renderValue = (val: boolean | string, info?: string) => {
+                      if (val === true) {
+                        return (
+                          <CheckCircle2
+                            size={20}
+                            strokeWidth={1.75}
+                            className="rf-pr-compare-check"
+                            aria-label="Included"
+                          />
+                        );
+                      }
+                      if (val === false) {
+                        return <span className="rf-pr-compare-empty" aria-label="Not included" />;
+                      }
+                      return (
+                        <span className="rf-pr-compare-text-val">
+                          <span>{val}</span>
+                          {info && (
+                            <span title={info} className="rf-pr-compare-info" aria-label={info}>
+                              <Info size={14} strokeWidth={1.75} />
+                            </span>
+                          )}
+                        </span>
+                      );
+                    };
+
+                    return (
+                      <div
+                        key={row.label}
+                        className={`rf-pr-compare-row${isVeryLastRow ? ' is-last-row' : ''}`}
+                      >
+                        <div className="rf-pr-compare-label-cell">
+                          <button
+                            type="button"
+                            className={`rf-pr-compare-label-btn${isOpen ? ' is-open' : ''}`}
+                            aria-expanded={isOpen}
+                            onClick={() => setOpenFeatureKey(isOpen ? null : rowKey)}
+                          >
+                            <span>{row.label}</span>
+                            <ChevronDown size={16} className="rf-pr-compare-chevron" />
+                          </button>
+                          {isOpen && <p className="rf-pr-compare-desc">{row.desc}</p>}
+                        </div>
+
+                        <div className="rf-pr-compare-val-cell">
+                          {renderValue(row.free, row.freeInfo)}
+                        </div>
+
+                        <div
+                          className={`rf-pr-compare-val-cell is-pro-col${isVeryLastRow ? ' is-pro-bottom' : ''}`}
+                        >
+                          {renderValue(row.pro)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
