@@ -392,7 +392,7 @@
 .rf-pr-compare-section {
   max-width: 960px;
   margin: 0 auto;
-  padding-top: 84px;
+  padding-top: 128px;
 }
 
 .rf-pr-compare-table {
@@ -668,7 +668,7 @@
 
 @media (max-width: 760px) {
   .rf-pr-compare-section {
-    padding-top: 56px;
+    padding-top: 84px;
   }
   .rf-pr-compare-sticky-head {
     top: var(--rf-header-height, 60px);
