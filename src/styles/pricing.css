@@ -121,12 +121,13 @@
 
 .rf-pr-title-lg {
   font-size: clamp(1.95rem, 4.75vw, 3.85rem);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.1;
   margin: 0 0 18px;
   color: var(--pr-text);
-  max-width: 920px;
+  max-width: 780px;
+  text-wrap: balance;
 }
 
 .rf-pr-subtitle-centered {
