@@ -145,7 +145,7 @@ const RESOURCE_TOPICS: Record<
     title: 'Subscriptions',
     subtitle: 'Extra credits when referred companies upgrade their hiring plan.',
     bullets: [
-      'When a referred business upgrades to Business Plus or Enterprise, your account earns a matching hiring credit.',
+      'When a referred business upgrades to Business Pro or Enterprise, your account earns a matching hiring credit.',
       'Subscription referral credits apply automatically to your next invoice or escrow deposit.',
     ],
     actionLabel: 'View plans',

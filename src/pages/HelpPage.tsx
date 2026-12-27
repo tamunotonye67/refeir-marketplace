@@ -455,7 +455,7 @@ const PARTNER_DOCS: PartnerDocSection[] = [
     subtitle: 'Recurring plan upgrades and hiring credits',
     icon: <RefreshCw size={16} />,
     summary:
-      'When a referred organization subscribes to Business Plus or Enterprise plans, recurring plan fees also contribute to your partner rewards.',
+      'When a referred organization subscribes to Business Pro or Enterprise plans, recurring plan fees also contribute to your partner rewards.',
     points: [
       'Monthly and annual workspace plan upgrades are tracked under the same referred organization.',
       'Upgrades from Free to paid hiring tiers apply automatically with no extra claim step needed.',

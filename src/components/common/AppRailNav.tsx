@@ -468,7 +468,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           ? 'Agency'
           : 'Talent';
 
-  const planLabel = currentUser?.is_pro ? `${roleLabel} • Refeir Pro` : `${roleLabel} Basic`;
+  const planLabel = currentUser?.is_pro ? `${roleLabel} • Refeir Pro` : `${roleLabel} Free`;
 
   const isItemActive = (match: string[]) =>
     match.some(m => basePath === m || (m !== '/' && basePath.startsWith(`${m}/`)));
@@ -992,7 +992,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     }}
                   >
                     <span className="rf-rail-pro-title">
-                      <span>{activeRole === 'CLIENT' ? 'Try Business Plus' : 'Try Refeir Pro'}</span>
+                      <span>{activeRole === 'CLIENT' ? 'Try Business Pro' : 'Try Refeir Pro'}</span>
                       <ArrowRight size={14} />
                     </span>
                     <p className="rf-rail-pro-desc">
@@ -1003,7 +1003,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     <button
                       type="button"
                       className="rf-rail-pro-close"
-                      aria-label={activeRole === 'CLIENT' ? 'Dismiss Business Plus card' : 'Dismiss Refeir Pro card'}
+                      aria-label={activeRole === 'CLIENT' ? 'Dismiss Business Pro card' : 'Dismiss Refeir Pro card'}
                       onClick={e => {
                         e.stopPropagation();
                         setShowProCard(false);
@@ -1173,12 +1173,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                               : `${displayName} (Talent)`;
                       const sub =
                         role === 'CLIENT'
-                          ? 'Client • Basic'
+                          ? 'Client • Free'
                           : role === 'SCOUT'
                             ? 'Scout • Verified'
                             : role === 'AGENCY'
                               ? 'Agency • Team'
-                              : 'Talent • Basic';
+                              : 'Talent • Free';
                       return (
                         <button
                           key={role}
@@ -2154,7 +2154,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               }}
             >
               <span className="rf-rail-pro-title">
-                <span>{activeRole === 'CLIENT' ? 'Try Business Plus' : 'Try Refeir Pro'}</span>
+                <span>{activeRole === 'CLIENT' ? 'Try Business Pro' : 'Try Refeir Pro'}</span>
                 <ArrowRight size={14} />
               </span>
               <p className="rf-rail-pro-desc">
@@ -2165,7 +2165,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               <button
                 type="button"
                 className="rf-rail-pro-close"
-                aria-label={activeRole === 'CLIENT' ? 'Dismiss Business Plus card' : 'Dismiss Refeir Pro card'}
+                aria-label={activeRole === 'CLIENT' ? 'Dismiss Business Pro card' : 'Dismiss Refeir Pro card'}
                 onClick={e => {
                   e.stopPropagation();
                   setShowProCard(false);
@@ -2321,12 +2321,12 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                           : `${displayName} (Talent)`;
                   const sub =
                     role === 'CLIENT'
-                      ? 'Client • Basic'
+                      ? 'Client • Free'
                       : role === 'SCOUT'
                         ? 'Scout • Verified'
                         : role === 'AGENCY'
                           ? 'Agency • Team'
-                          : 'Talent • Basic';
+                          : 'Talent • Free';
                   return (
                     <button
                       key={role}

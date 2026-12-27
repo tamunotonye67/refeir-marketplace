@@ -828,7 +828,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           {renderNavFlyoutItem(<Award size={15} />, 'Level Overview', 'KYC status & verified badge tier', () => handleLinkClick('/verification'))}
                           {renderNavFlyoutItem(<CheckCircle2 size={15} />, 'Endorsements', 'Reputation & verified reviews', () => handleLinkClick('/dashboard/talent'))}
                           {renderNavFlyoutItem(<MessageSquare size={15} />, 'Contacts', 'Client & scout messaging threads', () => handleLinkClick('/messages'))}
-                          {renderNavFlyoutHeading('Talent Plus', true)}
+                          {renderNavFlyoutHeading('Talent Pro', true)}
                           {renderNavFlyoutItem(<Award size={15} color="#F4B942" />, 'Program Benefits', 'Featured carousel boost & 0% fee rate', () => handleLinkClick('/pricing'), 'Pro', true)}
                         </div>
                       )}
@@ -932,7 +932,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                           {renderNavFlyoutItem(<Award size={15} />, 'Scout Tier & Levels', 'Elite Scout ranking & badges', () => handleLinkClick('/verification'))}
                           {renderNavFlyoutItem(<Compass size={15} />, 'Talent Roster', 'Browse & endorse African talent', () => handleLinkClick('/marketplace'))}
                           {renderNavFlyoutItem(<MessageSquare size={15} />, 'Contacts', 'Client negotiations & introductions', () => handleLinkClick('/messages'))}
-                          {renderNavFlyoutHeading('Scout Plus', true)}
+                          {renderNavFlyoutHeading('Scout Pro', true)}
                           {renderNavFlyoutItem(<Ticket size={15} color="#F4B942" />, 'Airfee & Token Yields', 'Monthly token grants & 0% fee rate', () => handleLinkClick('/pricing'), 'Pro', true)}
                         </div>
                       )}
@@ -2456,17 +2456,17 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                       <div style={{ fontSize: '0.75rem', color: textMuted }}>
                         {currentUser.active_role === 'CLIENT'
                           ? currentUser.is_pro
-                            ? 'Client · Business Plus'
-                            : 'Client · Basic'
+                            ? 'Client · Business Pro'
+                            : 'Client · Free'
                           : currentUser.active_role === 'SCOUT'
                             ? currentUser.is_pro
                               ? 'Scout · Pro'
-                              : 'Scout · Basic'
+                              : 'Scout · Free'
                             : currentUser.active_role === 'AGENCY'
-                              ? 'Agency · Basic'
+                              ? 'Agency · Free'
                               : currentUser.is_pro
                                 ? 'Talent · Pro'
-                                : 'Talent · Basic'}
+                                : 'Talent · Free'}
                       </div>
                     </div>
 
@@ -2722,7 +2722,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                                   </div>
                                   <div>
                                     <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Scout</div>
-                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Scout Pro' : 'Scout Basic'}</div>
+                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Scout Pro' : 'Scout Free'}</div>
                                   </div>
                                 </div>
                                 {currentUser.active_role === 'SCOUT' ? (
@@ -2771,7 +2771,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                                   </div>
                                   <div>
                                     <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Talent</div>
-                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Talent Pro' : 'Talent Basic'}</div>
+                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Talent Pro' : 'Talent Free'}</div>
                                   </div>
                                 </div>
                                 {currentUser.active_role === 'TALENT' ? (
@@ -2820,7 +2820,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                                   </div>
                                   <div>
                                     <div style={{ fontSize: '0.8125rem', fontWeight: 800, color: textCream }}>Client</div>
-                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Client Business Plus' : 'Client Basic'}</div>
+                                    <div style={{ fontSize: '0.68rem', color: 'var(--rf-leaf-green)', fontWeight: 600 }}>{currentUser.is_pro ? 'Client Business Pro' : 'Client Free'}</div>
                                   </div>
                                 </div>
                                 {currentUser.active_role === 'CLIENT' ? (

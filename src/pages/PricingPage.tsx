@@ -36,56 +36,177 @@ const CURRENCIES: Record<Currency, { symbol: string; rate: number; label: string
   GHS: { symbol: 'GH₵ ', rate: 15, label: 'GHS (GH₵)' }
 };
 
-const CORE_PLANS = [
-  {
-    key: 'client',
-    name: 'Clients',
-    desc: 'Hire vetted talent with every milestone protected in escrow.',
-    price: '5%',
-    unit: 'marketplace fee per milestone',
-    cta: 'Start hiring',
-    path: '/marketplace',
-    highlight: false,
-    features: [
-      'Post projects for free',
-      'Escrow-protected milestone payments',
-      'Curated referrals from verified scouts',
-      'Pay in USD, NGN, KES, or GHS'
-    ]
+interface RoleTierCard {
+  name: string;
+  desc: string;
+  cta: string;
+  lead: string;
+  features: string[];
+  priceBig: string;
+  priceUnit: string;
+  example?: string;
+  popular?: boolean;
+  isPro: boolean;
+  actionType: 'NAVIGATE' | 'PRO_MODAL';
+  path?: string;
+}
+
+interface RoleDeckConfig {
+  label: string;
+  headline: string;
+  subtitle: string;
+  altPrompt: string;
+  altLinkLabel: string;
+  altTarget: Role;
+  cards: [RoleTierCard, RoleTierCard];
+}
+
+const ROLE_PRICING_DECKS: Record<Role, RoleDeckConfig> = {
+  CLIENT: {
+    label: 'Clients',
+    headline: 'Flexible pricing that scales with your business',
+    subtitle:
+      "Access scout-vetted African talent for one-time milestones or ongoing projects. It's free to get started—pay only when you fund escrow.",
+    altPrompt: 'Looking to work or refer?',
+    altLinkLabel: 'Join as talent',
+    altTarget: 'TALENT',
+    cards: [
+      {
+        name: 'Free',
+        desc: 'Hire for occasional, project-based work',
+        cta: 'Get started for free',
+        lead: 'Free includes:',
+        features: [
+          'Marketplace access—vetted talent across Africa',
+          'Talent profiles—portfolios, ratings, and work history',
+          'Hiring tools—proposals, referrals, and milestone terms',
+          'Project workspace—messages, deliverables, and status',
+          'Trust Vault escrow—only pay for approved milestones',
+        ],
+        priceBig: '5%',
+        priceUnit: 'escrow protection fee',
+        example: 'For example, a $100 milestone costs $105 in total with zero monthly retainer.',
+        isPro: false,
+        actionType: 'NAVIGATE',
+        path: '/marketplace',
+      },
+      {
+        name: 'Business Pro',
+        desc: 'Hire for complex, ongoing work at scale',
+        cta: 'Get started with Pro',
+        lead: 'Everything in Free, plus:',
+        popular: true,
+        features: [
+          'Curated shortlists—scout-vetted talent in 24–48 hours',
+          'Expert-Vetted talent—priority access to top African specialists',
+          'Refrica AI hiring—automated scopes and brief matching',
+          'Consolidated multi-currency billing (USD, NGN, KES, GHS)',
+          'Zero dispute administration fees on Trust Vault',
+        ],
+        priceBig: '$49',
+        priceUnit: '/ month · 5% escrow fee',
+        example: 'Unlock team seats, priority mediation, and curated scout shortlists.',
+        isPro: true,
+        actionType: 'PRO_MODAL',
+      },
+    ],
   },
-  {
-    key: 'scout',
-    name: 'Scouts',
-    desc: 'Refer skilled talent from your network and earn on every milestone.',
-    price: '0%',
-    unit: 'platform fee on standard referrals',
-    cta: 'Start referring',
-    path: '/dashboard/scout',
-    highlight: true,
-    features: [
-      'Earn 10% on every milestone delivered',
-      '0% fee on referral rates up to 10%',
-      '2% Airfee on custom rates above 10% (waived with token)',
-      'Automatic payout from escrow on approval'
-    ]
+  TALENT: {
+    label: 'Talent',
+    headline: 'Grow your freelance business your way',
+    subtitle:
+      'Find jobs, win more clients through trusted referrals, and get paid reliably via Trust Vault—start free, upgrade plans when you’re ready.',
+    altPrompt: 'Looking to hire?',
+    altLinkLabel: 'Join as a client',
+    altTarget: 'CLIENT',
+    cards: [
+      {
+        name: 'Free',
+        desc: 'Best for talent getting started on Refeir',
+        cta: 'Get started today',
+        lead: 'Free includes:',
+        features: [
+          'Find opportunities fast—open projects updated in real time',
+          'Showcase your portfolio—highlight your best work to win clients',
+          'All-in-one workspace—manage proposals, messages, and milestones',
+          'Trust Vault protection—get paid reliably for approved work',
+          'Keep 95% on direct project proposals and 90% on scout referrals',
+        ],
+        priceBig: '$0',
+        priceUnit: '/ month',
+        isPro: false,
+        actionType: 'NAVIGATE',
+        path: '/dashboard/talent',
+      },
+      {
+        name: 'Talent Pro',
+        desc: 'Perfect for experts ready to grow their business',
+        cta: 'Get started today',
+        lead: 'Everything in Free, plus:',
+        popular: true,
+        features: [
+          'Get 50 Refeir Credits each month—apply to more projects',
+          'Receive personalized job alerts—discover relevant briefs faster',
+          'Unlock profile & proposal analytics—see who viewed your services',
+          'Pay 0% platform fee on direct client invitations',
+          'Featured placement in client search results across Africa',
+        ],
+        priceBig: '$19.99',
+        priceUnit: '/ month',
+        isPro: true,
+        actionType: 'PRO_MODAL',
+      },
+    ],
   },
-  {
-    key: 'talent',
-    name: 'Talent',
-    desc: 'Win work through trusted referrals and get paid on time.',
-    price: '10%',
-    unit: 'scout commission on referred work',
-    cta: 'Create profile',
-    path: '/dashboard/talent',
-    highlight: false,
-    features: [
-      'Free profile — no monthly subscription required',
-      'Milestone funds locked in escrow before work starts',
-      'Keep 95% on direct project proposals',
-      'Fast local and cross-border withdrawals'
-    ]
-  }
-];
+  SCOUT: {
+    label: 'Scouts',
+    headline: 'Earn reliably from your trusted network',
+    subtitle:
+      'Refer vetted African professionals to live client briefs and earn 10% on every approved milestone—start free, upgrade when you scale.',
+    altPrompt: 'Looking to hire?',
+    altLinkLabel: 'Join as a client',
+    altTarget: 'CLIENT',
+    cards: [
+      {
+        name: 'Free',
+        desc: 'Best for scouts starting to refer talent',
+        cta: 'Get started today',
+        lead: 'Free includes:',
+        features: [
+          'Earn 10% commission on every approved milestone',
+          '0% platform fee on standard referral rates up to 10%',
+          'Shareable referral links with automatic attribution',
+          'Automatic Trust Vault payout on milestone approval',
+          'Multi-currency withdrawals in USD, NGN, KES, or GHS',
+        ],
+        priceBig: '$0',
+        priceUnit: '/ month',
+        example: '2% Airfee applies only to custom referral rates above 10%.',
+        isPro: false,
+        actionType: 'NAVIGATE',
+        path: '/dashboard/scout',
+      },
+      {
+        name: 'Scout Pro',
+        desc: 'Built for active scouts & talent connectors',
+        cta: 'Get started today',
+        lead: 'Everything in Free, plus:',
+        popular: true,
+        features: [
+          'Monthly Airfee waiver tokens—keep more on custom referral rates',
+          'Refrica AI matching—pair top talent to open briefs faster',
+          'Link telemetry & conversion analytics on every referral',
+          'Priority referral review and faster escrow payout speed',
+          'Verified Scout Pro badge on your public profile',
+        ],
+        priceBig: '$14.99',
+        priceUnit: '/ month',
+        isPro: true,
+        actionType: 'PRO_MODAL',
+      },
+    ],
+  },
+};
 
 interface RefeirOneBenefit {
   icon: React.ReactNode;
@@ -112,14 +233,14 @@ interface RefeirOneTier {
 
 const REFEIR_ONE_TIERS: RefeirOneTier[] = [
   {
-    id: 'one-plus',
-    name: 'One Plus',
+    id: 'one-pro',
+    name: 'One Pro',
     role: 'SCOUT',
     monthlyUsd: 7,
     annualMonthlyUsd: 5.5,
-    cta: 'Get One Plus',
-    note: 'Includes Talent & Scout starter access',
-    lead: 'Our introductory plan:',
+    cta: 'Get One Pro',
+    note: 'Includes Talent & Scout starter Pro access',
+    lead: 'Our introductory Pro plan:',
     groups: [
       {
         title: 'Marketplace Benefits',
@@ -134,7 +255,7 @@ const REFEIR_ONE_TIERS: RefeirOneTier[] = [
         title: 'Scout & Analytics Benefits',
         items: [
           { icon: <Compass size={15} />, text: '2 Airfee waiver tokens per month' },
-          { icon: <FileText size={15} />, text: 'Basic link telemetry & click tracking' },
+          { icon: <FileText size={15} />, text: 'Core link telemetry & click tracking' },
         ],
       },
     ],
@@ -148,7 +269,7 @@ const REFEIR_ONE_TIERS: RefeirOneTier[] = [
     popular: true,
     cta: 'Get One Premium',
     note: 'Unlocks Talent Pro + Scout Pro + Refrica AI',
-    lead: 'Everything in One Plus, and:',
+    lead: 'Everything in One Pro, and:',
     groups: [
       {
         title: 'Talent & Agency Benefits',
@@ -252,6 +373,7 @@ const FAQS = [
 const PRESETS = [500, 1000, 2500, 5000, 10000];
 
 export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
+  const [activePricingRole, setActivePricingRole] = useState<Role>('CLIENT');
   const [showProModal, setShowProModal] = useState(false);
   const [proRole, setProRole] = useState<Role>('TALENT');
   const [milestoneAmount, setMilestoneAmount] = useState<number>(1000);
@@ -260,6 +382,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
   const [oneCarouselIndex, setOneCarouselIndex] = useState<number>(0);
+
+  const activeDeck = ROLE_PRICING_DECKS[activePricingRole];
 
   const openProModalForRole = (role: Role) => {
     setProRole(role);
@@ -292,83 +416,79 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="rf-pr-page">
-      {/* Clean Split Hero */}
-      <section className="rf-pr-hero">
-        <div className="rf-pr-hero-text">
-          <h1 className="rf-pr-title">Simple, transparent pricing</h1>
-          <p className="rf-pr-subtitle">
-            Free to join. No monthly retainers required. You only pay a small fee when milestones are funded and delivered through escrow.
-          </p>
-          <div className="rf-pr-hero-actions">
+      {/* Segmented Role Switcher + Centered Hero */}
+      <section className="rf-pr-hero-centered">
+        <div className="rf-pr-role-switcher" role="tablist" aria-label="Pricing by role">
+          {(['CLIENT', 'TALENT', 'SCOUT'] as Role[]).map((r) => (
             <button
+              key={r}
               type="button"
-              className="rf-pr-btn is-primary"
-              onClick={() => onNavigate('/marketplace')}
+              role="tab"
+              aria-selected={activePricingRole === r}
+              className={`rf-pr-role-tab${activePricingRole === r ? ' is-active' : ''}`}
+              onClick={() => setActivePricingRole(r)}
             >
-              Get started
+              {ROLE_PRICING_DECKS[r].label}
             </button>
-            <button
-              type="button"
-              className="rf-pr-btn"
-              onClick={() => {
-                const el = document.getElementById('rf-pr-calculator');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Estimate fees
-            </button>
-          </div>
+          ))}
         </div>
 
-        <div className="rf-pr-hero-photo">
-          <img
-            src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80"
-            alt="Professionals collaborating in a workspace"
-          />
-        </div>
+        <h1 className="rf-pr-title-lg">{activeDeck.headline}</h1>
+        <p className="rf-pr-subtitle-centered">{activeDeck.subtitle}</p>
+        <p className="rf-pr-alt-link">
+          {activeDeck.altPrompt}{' '}
+          <button type="button" onClick={() => setActivePricingRole(activeDeck.altTarget)}>
+            {activeDeck.altLinkLabel}
+          </button>
+        </p>
       </section>
 
-      {/* Core Marketplace Plans */}
-      <section className="rf-pr-section">
-        <div className="rf-pr-head">
-          <h2 className="rf-pr-h2">Core marketplace fees</h2>
-          <p className="rf-pr-sub">Pay per milestone. Every project is protected by escrow.</p>
-        </div>
-
-        <div className="rf-pr-grid">
-          {CORE_PLANS.map((plan) => (
-            <div
-              key={plan.key}
-              className={`rf-pr-card${plan.highlight ? ' is-highlight' : ''}`}
+      {/* 2-Card Free vs Pro Comparison */}
+      <section className="rf-pr-two-wrap">
+        <div className="rf-pr-two-grid">
+          {activeDeck.cards.map((card) => (
+            <article
+              key={card.name}
+              className={`rf-pr-tier-card${card.isPro ? ' is-pro' : ''}`}
             >
-              <div className="rf-pr-card-top">
-                <h3 className="rf-pr-card-title">{plan.name}</h3>
-                {plan.highlight && <span className="rf-pr-tag">Most popular</span>}
-              </div>
-              <p className="rf-pr-card-desc">{plan.desc}</p>
+              {card.popular && <span className="rf-pr-popular-ribbon">Popular</span>}
 
-              <div className="rf-pr-price">
-                <span className="rf-pr-price-num">{plan.price}</span>
-                <span className="rf-pr-price-unit">{plan.unit}</span>
-              </div>
+              <h2 className="rf-pr-tier-title">{card.name}</h2>
+              <p className="rf-pr-tier-desc">{card.desc}</p>
 
               <button
                 type="button"
-                className={`rf-pr-btn is-full${plan.highlight ? ' is-primary' : ''}`}
-                onClick={() => onNavigate(plan.path)}
+                className={`rf-pr-tier-cta${card.isPro ? ' is-pro' : ''}`}
+                onClick={() => {
+                  if (card.actionType === 'PRO_MODAL') {
+                    openProModalForRole(activePricingRole);
+                  } else {
+                    onNavigate(card.path || '/marketplace');
+                  }
+                }}
               >
-                {plan.cta}
+                {card.cta}
               </button>
 
-              <ul className="rf-pr-list">
-                {plan.features.map((f) => (
+              <div className="rf-pr-tier-lead">{card.lead}</div>
+
+              <ul className="rf-pr-tier-list">
+                {card.features.map((f) => (
                   <li key={f}>
                     <Check size={16} strokeWidth={2.25} className="rf-pr-check" />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+
+              <div className="rf-pr-tier-foot">
+                <div className="rf-pr-tier-price-row">
+                  <span className="rf-pr-tier-price-big">{card.priceBig}</span>
+                  <span className="rf-pr-tier-price-unit">{card.priceUnit}</span>
+                </div>
+                {card.example && <p className="rf-pr-tier-example">{card.example}</p>}
+              </div>
+            </article>
           ))}
         </div>
       </section>

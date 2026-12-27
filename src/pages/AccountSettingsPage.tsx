@@ -1894,13 +1894,13 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {isAgency ? 'Unlock Agency Plus' : 'Unlock Business Plus'}
+                    {isAgency ? 'Unlock Agency Pro' : 'Unlock Business Pro'}
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--rf-slate-400)', lineHeight: 1.5 }}>
                   {isAgency
-                    ? 'Connect your agency email domain so new teammates automatically join your agency on Refeir. This feature is included in your Agency Plus membership.'
-                    : 'Connect your company email domain so new teammates automatically join your company on Refeir. This feature is included in your Business Plus membership.'}{' '}
+                    ? 'Connect your agency email domain so new teammates automatically join your agency on Refeir. This feature is included in your Agency Pro membership.'
+                    : 'Connect your company email domain so new teammates automatically join your company on Refeir. This feature is included in your Business Pro membership.'}{' '}
                   <button
                     type="button"
                     onClick={() => onNavigate('/pricing')}
@@ -5647,7 +5647,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                       CURRENT PLAN
                     </span>
                     <div style={{ fontSize: '1.5rem', fontWeight: 500, color: 'var(--rf-cream)' }}>
-                      {isTalent ? 'Talent Free' : isScout ? 'Scout Standard' : isAgency ? 'Agency Basic' : 'Basic'}
+                      {isTalent ? 'Talent Free' : isScout ? 'Scout Free' : isAgency ? 'Agency Free' : 'Free'}
                     </div>
                     <div style={{ fontSize: '0.88rem', color: 'var(--rf-slate-400)', marginTop: '0.35rem' }}>
                       Plan start date: 8/24/2026{' '}
@@ -6510,7 +6510,7 @@ export const AccountSettingsPage: React.FC<AccountSettingsPageProps> = ({ onNavi
                           {maskedFullName}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-                          <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Basic</span>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--rf-slate-400)' }}>Free</span>
                           <span style={{ fontSize: '0.9rem', color: 'var(--rf-cream)' }}>{fullName}</span>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
