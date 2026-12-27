@@ -28,15 +28,6 @@ interface PricingPageProps {
 }
 
 type Role = 'SCOUT' | 'TALENT' | 'CLIENT';
-type Channel = 'SCOUT' | 'DIRECT' | 'PROPOSAL';
-type Currency = 'USD' | 'NGN' | 'KES' | 'GHS';
-
-const CURRENCIES: Record<Currency, { symbol: string; rate: number; label: string }> = {
-  USD: { symbol: '$', rate: 1, label: 'USD ($)' },
-  NGN: { symbol: '₦', rate: 1550, label: 'NGN (₦)' },
-  KES: { symbol: 'KSh ', rate: 130, label: 'KES (KSh)' },
-  GHS: { symbol: 'GH₵ ', rate: 15, label: 'GHS (GH₵)' }
-};
 
 interface RoleTierCard {
   name: string;
@@ -522,12 +513,6 @@ const REFEIR_ONE_TIERS: RefeirOneTier[] = [
   },
 ];
 
-const CHANNELS: { key: Channel; label: string }[] = [
-  { key: 'SCOUT', label: 'Scout referral' },
-  { key: 'DIRECT', label: 'Direct hire' },
-  { key: 'PROPOSAL', label: 'Talent proposal' }
-];
-
 const FAQS = [
   {
     q: 'How does a scout referral work on a $1,000 milestone?',
@@ -551,15 +536,10 @@ const FAQS = [
   }
 ];
 
-const PRESETS = [500, 1000, 2500, 5000, 10000];
-
 export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   const [activePricingRole, setActivePricingRole] = useState<Role>('CLIENT');
   const [showProModal, setShowProModal] = useState(false);
   const [proRole, setProRole] = useState<Role>('TALENT');
-  const [milestoneAmount, setMilestoneAmount] = useState<number>(1000);
-  const [channel, setChannel] = useState<Channel>('SCOUT');
-  const [currency, setCurrency] = useState<Currency>('USD');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
   const [oneCarouselIndex, setOneCarouselIndex] = useState<number>(0);
@@ -572,30 +552,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
     setProRole(role);
     setShowProModal(true);
   };
-
-  const formatCur = (valUsd: number) => {
-    const cfg = CURRENCIES[currency];
-    return `${cfg.symbol}${Math.round(valUsd * cfg.rate).toLocaleString()}`;
-  };
-
-  const clientTotal = Math.round(milestoneAmount * 1.05);
-  let scoutAmount = 0;
-  let talentAmount = Math.round(milestoneAmount * 0.9);
-  let talentPercent = 90;
-  let platformTotal = Math.round(milestoneAmount * 0.05);
-  let platformNote = '5% client fee';
-
-  if (channel === 'SCOUT') {
-    scoutAmount = Math.round(milestoneAmount * 0.1);
-  } else if (channel === 'DIRECT') {
-    platformTotal = Math.round(milestoneAmount * 0.15);
-    platformNote = '5% client + 10% direct';
-  } else {
-    talentPercent = 95;
-    talentAmount = Math.round(milestoneAmount * 0.95);
-    platformTotal = Math.round(milestoneAmount * 0.1);
-    platformNote = '5% client + 5% talent';
-  }
 
   return (
     <div className="rf-pr-page">
@@ -877,97 +833,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Fee Calculator */}
-      <section id="rf-pr-calculator" className="rf-pr-section">
-        <div className="rf-pr-head">
-          <h2 className="rf-pr-h2">Fee calculator</h2>
-          <p className="rf-pr-sub">See the exact payout breakdown for any milestone.</p>
-        </div>
-
-        <div className="rf-pr-calc">
-          <div className="rf-pr-calc-left">
-            <label className="rf-pr-label">Hiring type</label>
-            <div className="rf-pr-tabs" role="tablist">
-              {CHANNELS.map((c) => (
-                <button
-                  key={c.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={channel === c.key}
-                  className={channel === c.key ? 'is-active' : ''}
-                  onClick={() => setChannel(c.key)}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="rf-pr-amount-head">
-              <label className="rf-pr-label" htmlFor="rf-pr-range">
-                Milestone amount
-              </label>
-              <select
-                className="rf-pr-select"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as Currency)}
-                aria-label="Currency"
-              >
-                {(Object.keys(CURRENCIES) as Currency[]).map((c) => (
-                  <option key={c} value={c}>
-                    {CURRENCIES[c].label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="rf-pr-amount-val">{formatCur(milestoneAmount)}</div>
-
-            <input
-              id="rf-pr-range"
-              type="range"
-              min={200}
-              max={10000}
-              step={50}
-              value={milestoneAmount}
-              onChange={(e) => setMilestoneAmount(Number(e.target.value))}
-              className="rf-pr-range"
-            />
-
-            <div className="rf-pr-presets">
-              {PRESETS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={milestoneAmount === p ? 'is-active' : ''}
-                  onClick={() => setMilestoneAmount(p)}
-                >
-                  {formatCur(p)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rf-pr-calc-right">
-            <div className="rf-pr-row">
-              <span>Client pays <em>(milestone + 5%)</em></span>
-              <strong>{formatCur(clientTotal)}</strong>
-            </div>
-            <div className="rf-pr-row">
-              <span>Talent receives <em>({talentPercent}%)</em></span>
-              <strong className="is-green">{formatCur(talentAmount)}</strong>
-            </div>
-            <div className="rf-pr-row">
-              <span>Scout earns {channel === 'SCOUT' && <em>(10%)</em>}</span>
-              <strong>{scoutAmount > 0 ? formatCur(scoutAmount) : '—'}</strong>
-            </div>
-            <div className="rf-pr-row">
-              <span>Refeir fee <em>({platformNote})</em></span>
-              <strong>{formatCur(platformTotal)}</strong>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Refeir One — Unified Multi-Role Subscription */}
       <section className="rf-pr-section rf-one-section" id="refeir-one">
         <div className="rf-one-shell">
@@ -1054,7 +919,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
                       </div>
 
                       <div className="rf-one-price-line">
-                        <span className="rf-one-price-amt">{formatCur(unitUsd)}</span>
+                        <span className="rf-one-price-amt">${Math.round(unitUsd).toLocaleString()}</span>
                         <span className="rf-one-price-unit">/month</span>
                       </div>
 
