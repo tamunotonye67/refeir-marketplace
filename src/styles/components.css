@@ -2456,6 +2456,112 @@
   z-index: 89;
 }
 
+/* Full-viewport-height Skills Dropdown Flyout (adapts to normal click & F11 fullscreen) */
+.rf-skills-flyout-container {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: calc(100vh - var(--rf-skills-flyout-top, 120px));
+  height: calc(100dvh - var(--rf-skills-flyout-top, 120px));
+  min-height: calc(100vh - var(--rf-skills-flyout-top, 120px));
+  min-height: calc(100dvh - var(--rf-skills-flyout-top, 120px));
+  max-height: calc(100vh - var(--rf-skills-flyout-top, 120px));
+  max-height: calc(100dvh - var(--rf-skills-flyout-top, 120px));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  z-index: 100;
+}
+
+.rf-skills-flyout-inner {
+  flex: 1 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(1rem, 2.6vh, 2.25rem);
+  padding-bottom: clamp(1rem, 2.4vh, 2rem);
+  box-sizing: border-box;
+}
+
+.rf-skills-flyout-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  flex-shrink: 0;
+  margin-bottom: clamp(1rem, 2.2vh, 1.75rem);
+  padding-bottom: clamp(0.75rem, 1.6vh, 1.15rem);
+}
+
+.rf-skills-flyout-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+  margin-bottom: clamp(1rem, 2.2vh, 1.75rem);
+  align-items: stretch;
+  min-height: 0;
+}
+
+@media (max-width: 960px) {
+  .rf-skills-flyout-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+}
+
+.rf-skills-flyout-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1rem, 2.2vh, 1.75rem) clamp(1rem, 1.6vw, 1.45rem);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.rf-skills-flyout-col-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.25rem, 0.8vh, 0.65rem);
+  min-height: 0;
+}
+
+.rf-skills-flyout-skill-item {
+  flex: 1 1 auto;
+  max-height: 68px;
+  padding: clamp(0.45rem, 1.05vh, 0.85rem) 0.75rem;
+  border-radius: 8px;
+  font-size: clamp(0.84rem, 1.1vh, 0.94rem);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rf-skills-flyout-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(0.7rem, 1.4vh, 1rem) clamp(1rem, 1.6vw, 1.35rem);
+  border-radius: 10px;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .rf-skills-scroll-container::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;

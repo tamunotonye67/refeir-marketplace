@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -604,6 +604,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const skillsScrollRef = useRef<HTMLDivElement>(null);
   const [showStickySkills, setShowStickySkills] = useState(false);
   const [activeSkillFlyout, setActiveSkillFlyout] = useState<string | null>(null);
+  const [skillsFlyoutTop, setSkillsFlyoutTop] = useState<number>(120);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
   const [isHeroSearchActive, setIsHeroSearchActive] = useState(false);
@@ -730,17 +731,87 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   }, [isHeroSearchActive, isMobile]);
 
-  // Lock body scroll when mobile search overlay is open
+  // Lock page scroll when mobile search overlay or full-viewport skills flyout is open
   useEffect(() => {
-    if (isHeroSearchActive && isMobile) {
+    const shouldLockScroll = (isHeroSearchActive && isMobile) || (Boolean(activeSkillFlyout) && !isMobile);
+    if (shouldLockScroll) {
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     };
-  }, [isHeroSearchActive, isMobile]);
+  }, [isHeroSearchActive, isMobile, activeSkillFlyout]);
+
+  // Keep skills flyout sized to the exact remaining viewport height (normal mode & F11 fullscreen)
+  useLayoutEffect(() => {
+    if (!showStickySkills && !activeSkillFlyout) return;
+
+    const timers: number[] = [];
+    let rafId = 0;
+
+    const measureFlyoutTop = () => {
+      if (!stickyBarRef.current) return;
+      const rect = stickyBarRef.current.getBoundingClientRect();
+      if (rect.bottom > 0) {
+        const borderBottom = parseFloat(window.getComputedStyle(stickyBarRef.current).borderBottomWidth) || 0;
+        // Floor the flyout's actual top edge (sticky bar padding-box bottom) to eliminate any sub-pixel gap at viewport bottom
+        setSkillsFlyoutTop(Math.max(0, Math.floor(rect.bottom - borderBottom)));
+      }
+    };
+
+    const scheduleMeasure = () => {
+      measureFlyoutTop();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measureFlyoutTop);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && activeSkillFlyout) {
+        setActiveSkillFlyout(null);
+      } else if (e.key === 'F11') {
+        scheduleMeasure();
+        timers.push(window.setTimeout(measureFlyoutTop, 150));
+        timers.push(window.setTimeout(measureFlyoutTop, 400));
+      }
+    };
+
+    scheduleMeasure();
+
+    window.addEventListener('resize', scheduleMeasure);
+    document.addEventListener('fullscreenchange', scheduleMeasure);
+    document.addEventListener('webkitfullscreenchange', scheduleMeasure);
+    window.addEventListener('keydown', handleKeyDown);
+    const vv = window.visualViewport;
+    if (vv) {
+      vv.addEventListener('resize', scheduleMeasure);
+    }
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && stickyBarRef.current) {
+      resizeObserver = new ResizeObserver(scheduleMeasure);
+      resizeObserver.observe(stickyBarRef.current);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      timers.forEach(id => window.clearTimeout(id));
+      window.removeEventListener('resize', scheduleMeasure);
+      document.removeEventListener('fullscreenchange', scheduleMeasure);
+      document.removeEventListener('webkitfullscreenchange', scheduleMeasure);
+      window.removeEventListener('keydown', handleKeyDown);
+      if (vv) {
+        vv.removeEventListener('resize', scheduleMeasure);
+      }
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+    };
+  }, [showStickySkills, activeSkillFlyout]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -1571,25 +1642,22 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div
             className="rf-skills-flyout-container"
             style={{
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              right: 0,
+              '--rf-skills-flyout-top': `${skillsFlyoutTop}px`,
               background: isDark ? '#07160D' : '#FFFFFF',
               borderTop: isDark ? '1px solid rgba(102, 187, 42, 0.28)' : '1px solid rgba(18, 43, 26, 0.08)',
-              borderBottom: isDark ? '1px solid rgba(102, 187, 42, 0.28)' : '1px solid rgba(18, 43, 26, 0.12)',
               boxShadow: isDark ? '0 24px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(102, 187, 42, 0.1)' : '0 20px 40px -10px rgba(18, 43, 26, 0.14)',
-              zIndex: 100,
-              animation: 'rfGlassyFlyoutAppear 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
-              padding: 'clamp(1rem, 3vw, 2rem) 0',
-              maxHeight: 'calc(100vh - 140px)',
-              overflowY: 'auto'
-            }}
+              animation: 'rfGlassyFlyoutAppear 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
+            } as React.CSSProperties}
           >
-            <div className="rf-container-wide">
+            <div className="rf-container-wide rf-skills-flyout-inner">
               {/* Header inside flyout */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '1.5rem', paddingBottom: '1rem', borderBottom: '1px solid rgba(18, 43, 26, 0.08)', flexWrap: 'wrap', gap: '1rem' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
+              <div
+                className="rf-skills-flyout-header"
+                style={{
+                  borderBottom: isDark ? '1px solid rgba(102, 187, 42, 0.18)' : '1px solid rgba(18, 43, 26, 0.08)'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', minWidth: 0 }}>
                   <div
                     style={{
                       width: '36px',
@@ -1611,12 +1679,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveSkillFlyout(null);
                       onNavigate(`/subcategories/${selectedFlyoutGroup.id}`);
                     }}
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer', minWidth: 0 }}
                   >
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F2E1E', margin: 0, lineHeight: 1.25 }}>
+                    <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F2E1E', margin: 0, lineHeight: 1.25 }}>
                       {selectedFlyoutGroup.label}
                     </h3>
-                    <p style={{ fontSize: '0.825rem', color: '#64748B', margin: '0.35rem 0 0 0', lineHeight: 1.45 }}>
+                    <p style={{ fontSize: '0.825rem', color: isDark ? '#94A3B8' : '#64748B', margin: '0.35rem 0 0 0', lineHeight: 1.45 }}>
                       {selectedFlyoutGroup.tagline}
                     </p>
                   </div>
@@ -1640,7 +1708,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     onClick={() => setActiveSkillFlyout(null)}
                     aria-label="Close flyout"
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', padding: '0.25rem', display: 'flex', alignItems: 'center' }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: isDark ? '#94A3B8' : '#64748B', padding: '0.25rem', display: 'flex', alignItems: 'center' }}
                   >
                     <X size={18} />
                   </button>
@@ -1648,11 +1716,18 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* 3-Column Grid of subskills */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
+              <div className="rf-skills-flyout-grid">
                 {selectedFlyoutGroup.columns.map((col, idx) => {
                   const colSlug = col.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
                   return (
-                    <div key={idx} style={{ background: '#F8FAFC', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(18, 43, 26, 0.06)' }}>
+                    <div
+                      key={idx}
+                      className="rf-skills-flyout-col"
+                      style={{
+                        background: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8FAFC',
+                        border: isDark ? '1px solid rgba(102, 187, 42, 0.16)' : '1px solid rgba(18, 43, 26, 0.06)'
+                      }}
+                    >
                       <div
                         onClick={() => {
                           setActiveSkillFlyout(null);
@@ -1664,53 +1739,46 @@ export const HomePage: React.FC<HomePageProps> = ({
                           textTransform: 'uppercase',
                           color: '#66BB2A',
                           letterSpacing: '0.04em',
-                          marginBottom: '0.875rem',
+                          marginBottom: 'clamp(0.75rem, 1.6vh, 1.25rem)',
                           cursor: 'pointer',
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '0.3rem'
+                          gap: '0.3rem',
+                          flexShrink: 0
                         }}
                       >
                         <span>{col.title}</span>
                         <ArrowRight size={12} />
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <div className="rf-skills-flyout-col-list">
                         {col.skills.map((s, sIdx) => {
                           const skillSlug = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
                           return (
                             <div
                               key={sIdx}
+                              className="rf-skills-flyout-skill-item"
                               onClick={() => {
                                 setActiveSkillFlyout(null);
                                 onNavigate(`/subcategories/${skillSlug}?title=${encodeURIComponent(s)}&cat=${encodeURIComponent(selectedFlyoutGroup.id)}`);
                               }}
                               style={{
-                                padding: '0.45rem 0.65rem',
-                                borderRadius: '8px',
-                                fontSize: '0.84rem',
-                                fontWeight: 500,
-                                color: '#1E293B',
-                                cursor: 'pointer',
-                                transition: 'all 0.15s ease',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between'
+                                color: isDark ? '#E2E8F0' : '#1E293B'
                               }}
                               onMouseEnter={e => {
-                                e.currentTarget.style.background = '#FFFFFF';
+                                e.currentTarget.style.background = isDark ? 'rgba(102, 187, 42, 0.14)' : '#FFFFFF';
                                 e.currentTarget.style.color = '#66BB2A';
                                 e.currentTarget.style.transform = 'translateX(3px)';
-                                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)';
+                                e.currentTarget.style.boxShadow = isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.08)';
                               }}
                               onMouseLeave={e => {
                                 e.currentTarget.style.background = 'transparent';
-                                e.currentTarget.style.color = '#1E293B';
+                                e.currentTarget.style.color = isDark ? '#E2E8F0' : '#1E293B';
                                 e.currentTarget.style.transform = 'translateX(0)';
                                 e.currentTarget.style.boxShadow = 'none';
                               }}
                             >
                               <span>{s}</span>
-                              <ChevronRight size={13} color="#94A3B8" />
+                              <ChevronRight size={13} color="#94A3B8" style={{ flexShrink: 0 }} />
                             </div>
                           );
                         })}
@@ -1721,19 +1789,36 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* Bottom footer with Top African Hubs */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#F0FDF4', padding: '0.75rem 1.25rem', borderRadius: '10px', border: '1px solid rgba(102, 187, 42, 0.2)', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div
+                className="rf-skills-flyout-footer"
+                style={{
+                  background: isDark ? 'rgba(102, 187, 42, 0.1)' : '#F0FDF4',
+                  border: isDark ? '1px solid rgba(102, 187, 42, 0.25)' : '1px solid rgba(102, 187, 42, 0.2)'
+                }}
+              >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: '#66BB2A', letterSpacing: '0.04em' }}>
                     Top Pan-African Talent Hubs:
                   </span>
                   {selectedFlyoutGroup.topHubs.map((hub, hIdx) => (
-                    <span key={hIdx} style={{ fontSize: '0.8rem', fontWeight: 600, color: '#14532D', background: '#FFFFFF', padding: '0.2rem 0.6rem', borderRadius: '9999px', border: '1px solid rgba(22, 101, 52, 0.15)' }}>
+                    <span
+                      key={hIdx}
+                      style={{
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        color: isDark ? '#E2F5D3' : '#14532D',
+                        background: isDark ? 'rgba(7, 22, 13, 0.7)' : '#FFFFFF',
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '9999px',
+                        border: isDark ? '1px solid rgba(102, 187, 42, 0.25)' : '1px solid rgba(22, 101, 52, 0.15)'
+                      }}
+                    >
                       {hub}
                     </span>
                   ))}
                 </div>
 
-                <div style={{ fontSize: '0.78rem', color: '#166534', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.78rem', color: isDark ? '#BBF7D0' : '#166534', fontWeight: 600 }}>
                   🛡️ 100% Trust Vault Escrow Protected on all milestone contracts
                 </div>
               </div>
