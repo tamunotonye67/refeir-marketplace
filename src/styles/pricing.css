@@ -161,29 +161,29 @@
   max-width: 920px;
   margin: 0 auto;
   padding-top: 8px;
-  --pr-arch-edge: #F7F8F7;
-  --pr-arch-mid: #ECF5EB;
-  --pr-arch-glow: #DCF0DA;
-  --pr-arch-stripe: rgba(46, 125, 50, 0.085);
-  --pr-arch-stroke: rgba(15, 23, 42, 0.075);
+  --pr-arch-edge: #F8F9F8;
+  --pr-arch-mid: #F0F5F0;
+  --pr-arch-glow: #E2F1E0;
+  --pr-arch-stripe: rgba(46, 125, 50, 0.042);
+  --pr-arch-stroke: rgba(15, 23, 42, 0.065);
 }
 
 [data-theme="dark"] .rf-pr-two-wrap {
-  --pr-arch-edge: rgba(163, 245, 91, 0.02);
-  --pr-arch-mid: rgba(163, 245, 91, 0.055);
-  --pr-arch-glow: rgba(163, 245, 91, 0.095);
-  --pr-arch-stripe: rgba(163, 245, 91, 0.09);
-  --pr-arch-stroke: rgba(163, 245, 91, 0.16);
+  --pr-arch-edge: rgba(163, 245, 91, 0.01);
+  --pr-arch-mid: rgba(163, 245, 91, 0.032);
+  --pr-arch-glow: rgba(163, 245, 91, 0.065);
+  --pr-arch-stripe: rgba(163, 245, 91, 0.05);
+  --pr-arch-stroke: rgba(163, 245, 91, 0.12);
 }
 
 .rf-pr-arch-backdrop {
   position: absolute;
-  top: -115px;
+  top: -36px;
   left: 50%;
   transform: translateX(-50%);
   width: 100vw;
   max-width: 100vw;
-  height: 410px;
+  height: 315px;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
@@ -237,9 +237,10 @@
 
 .rf-pr-tier-title {
   margin: 0 0 6px;
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.9rem, 2.8vw, 2.35rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   color: var(--pr-text);
 }
 

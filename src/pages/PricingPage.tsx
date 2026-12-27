@@ -445,69 +445,89 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
 
       {/* 2-Card Free vs Pro Comparison */}
       <section className="rf-pr-two-wrap">
-        {/* Curvy Stepped-Arch Backdrop with Subtle Diagonal Pattern */}
+        {/* Subtle Flat Stepped-Arch Backdrop with Whisper-Soft Diagonal Pattern */}
         <div className="rf-pr-arch-backdrop" aria-hidden="true">
           <svg
             className="rf-pr-arch-svg"
-            viewBox="0 0 1440 430"
+            viewBox="0 0 1440 340"
             preserveAspectRatio="none"
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <linearGradient id="rfPrArchBase" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="var(--pr-arch-edge, #F7F8F7)" stopOpacity="0.85" />
-                <stop offset="32%" stopColor="var(--pr-arch-mid, #EEF5ED)" stopOpacity="0.95" />
-                <stop offset="50%" stopColor="var(--pr-arch-glow, #E1F2DF)" stopOpacity="1" />
-                <stop offset="68%" stopColor="var(--pr-arch-mid, #EEF5ED)" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="var(--pr-arch-edge, #F7F8F7)" stopOpacity="0.85" />
-              </linearGradient>
+              {/* Soft radial glow concentrated gently behind the gap between the two cards */}
+              <radialGradient id="rfPrArchGlow" cx="50%" cy="98%" r="48%" fx="50%" fy="98%">
+                <stop offset="0%" stopColor="var(--pr-arch-glow, #E4F2E2)" stopOpacity="0.88" />
+                <stop offset="48%" stopColor="var(--pr-arch-mid, #F1F6F1)" stopOpacity="0.58" />
+                <stop offset="82%" stopColor="var(--pr-arch-edge, #F7F8F8)" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="var(--pr-arch-edge, #F7F8F8)" stopOpacity="0" />
+              </radialGradient>
 
               <pattern
                 id="rfPrArchStripes"
-                width="14"
-                height="14"
+                width="16"
+                height="16"
                 patternUnits="userSpaceOnUse"
-                patternTransform="rotate(40)"
+                patternTransform="rotate(42)"
               >
                 <line
                   x1="0"
                   y1="0"
                   x2="0"
-                  y2="14"
-                  stroke="var(--pr-arch-stripe, rgba(46, 125, 50, 0.08))"
-                  strokeWidth="1.2"
+                  y2="16"
+                  stroke="var(--pr-arch-stripe, rgba(46, 125, 50, 0.04))"
+                  strokeWidth="1"
                 />
               </pattern>
 
-              <linearGradient id="rfPrArchStripeFade" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="white" stopOpacity="0.1" />
-                <stop offset="30%" stopColor="white" stopOpacity="0.7" />
-                <stop offset="50%" stopColor="white" stopOpacity="1" />
-                <stop offset="70%" stopColor="white" stopOpacity="0.7" />
-                <stop offset="100%" stopColor="white" stopOpacity="0.1" />
+              {/* Vertical fade so the top edge dissolves seamlessly into white (never a sharp dome) */}
+              <linearGradient id="rfPrArchTopFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="white" stopOpacity="0" />
+                <stop offset="28%" stopColor="white" stopOpacity="0.35" />
+                <stop offset="68%" stopColor="white" stopOpacity="0.92" />
+                <stop offset="100%" stopColor="white" stopOpacity="1" />
               </linearGradient>
 
-              <mask id="rfPrArchStripeMask">
-                <rect x="0" y="0" width="1440" height="430" fill="url(#rfPrArchStripeFade)" />
+              <linearGradient id="rfPrArchStrokeFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="white" stopOpacity="0" />
+                <stop offset="45%" stopColor="white" stopOpacity="0.1" />
+                <stop offset="72%" stopColor="white" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="white" stopOpacity="0.9" />
+              </linearGradient>
+
+              <mask id="rfPrArchFillMask">
+                <rect x="0" y="0" width="1440" height="340" fill="url(#rfPrArchTopFade)" />
+              </mask>
+
+              <mask id="rfPrArchStrokeMask">
+                <rect x="0" y="0" width="1440" height="340" fill="url(#rfPrArchStrokeFade)" />
               </mask>
 
               <path
                 id="rfPrArchShape"
-                d="M 0,428 L 0,348 Q 0,318 30,318 L 72,318 Q 108,318 118,284 C 145,190 250,12 720,12 C 1190,12 1295,190 1322,284 Q 1332,318 1368,318 L 1410,318 Q 1440,318 1440,348 L 1440,428 Z"
+                d="M 0,339 L 0,292 L 70,292 Q 100,292 108,262 Q 116,232 146,232 L 154,232 Q 190,145 340,78 Q 520,10 720,10 Q 920,10 1100,78 Q 1250,145 1286,232 L 1294,232 Q 1324,232 1332,262 Q 1340,292 1370,292 L 1440,292 L 1440,339 Z"
               />
             </defs>
 
-            <use href="#rfPrArchShape" fill="url(#rfPrArchBase)" />
+            <use href="#rfPrArchShape" fill="url(#rfPrArchGlow)" mask="url(#rfPrArchFillMask)" />
             <use
               href="#rfPrArchShape"
               fill="url(#rfPrArchStripes)"
-              mask="url(#rfPrArchStripeMask)"
+              mask="url(#rfPrArchFillMask)"
             />
             <use
               href="#rfPrArchShape"
               fill="none"
-              stroke="var(--pr-arch-stroke, rgba(15, 23, 42, 0.08))"
-              strokeWidth="1.25"
+              stroke="var(--pr-arch-stroke, rgba(15, 23, 42, 0.065))"
+              strokeWidth="1"
+              mask="url(#rfPrArchStrokeMask)"
+            />
+            <line
+              x1="0"
+              y1="339"
+              x2="1440"
+              y2="339"
+              stroke="var(--pr-arch-stroke, rgba(15, 23, 42, 0.06))"
+              strokeWidth="1"
             />
           </svg>
         </div>
