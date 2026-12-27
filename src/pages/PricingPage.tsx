@@ -465,7 +465,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Refeir One — Unified Multi-Role Subscription */}
-      <section className="rf-pr-section" id="refeir-one">
+      <section className="rf-pr-section rf-one-section" id="refeir-one">
         <div className="rf-one-shell">
           <div className="rf-one-topbar">
             <div className="rf-one-brand-icons" aria-label="Included workspaces">
@@ -531,8 +531,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
               <div
                 className="rf-one-track"
                 style={{
-                  transform: `translateX(calc(-${oneCarouselIndex} * (100% / 3 + 6px)))`,
-                }}
+                  '--rf-one-index': oneCarouselIndex,
+                } as React.CSSProperties}
               >
                 {REFEIR_ONE_TIERS.map((tier) => {
                   const unitUsd =

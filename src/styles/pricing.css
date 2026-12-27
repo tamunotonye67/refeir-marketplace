@@ -591,11 +591,15 @@
    Refeir One — Unified Multi-Role Subscription Deck
    ========================================================================= */
 
+.rf-pr-section.rf-one-section {
+  max-width: min(1520px, 100%);
+}
+
 .rf-one-shell {
   background: var(--pr-soft);
   border: 1px solid var(--pr-border);
   border-radius: 20px;
-  padding: 28px;
+  padding: 32px 36px;
   position: relative;
 }
 
@@ -604,7 +608,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
 .rf-one-brand-icons {
@@ -710,8 +714,9 @@
 .rf-one-track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 36px) / 3);
-  gap: 18px;
+  grid-auto-columns: calc((100% - 48px) / 3);
+  gap: 24px;
+  transform: translateX(calc(-1 * var(--rf-one-index, 0) * (100% / 3 + 8px)));
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -719,7 +724,7 @@
   background: var(--pr-surface);
   border: 1px solid var(--pr-border);
   border-radius: 16px;
-  padding: 24px 22px;
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -901,8 +906,14 @@
 }
 
 @media (max-width: 1024px) {
+  .rf-one-shell {
+    padding: 26px 24px;
+  }
+
   .rf-one-track {
     grid-auto-columns: calc((100% - 18px) / 2);
+    gap: 18px;
+    transform: translateX(calc(-1 * var(--rf-one-index, 0) * (50% + 9px)));
   }
 }
 
