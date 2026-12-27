@@ -77,7 +77,7 @@
 
 /* Centered Role Switcher + Hero (Clients / Talent / Scouts) */
 .rf-pr-hero-centered {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 44px 0 36px;
   text-align: center;
@@ -118,13 +118,13 @@
 }
 
 .rf-pr-title-lg {
-  font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+  font-size: clamp(2rem, 5.2vw, 4.25rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 16px;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 0 0 18px;
   color: var(--pr-text);
-  max-width: 720px;
+  max-width: 920px;
 }
 
 .rf-pr-subtitle-centered {
@@ -313,6 +313,12 @@
   }
   .rf-pr-tier-card {
     padding: 26px 20px 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .rf-pr-title-lg {
+    font-size: clamp(1.65rem, 7vw, 1.9375rem);
   }
 }
 
