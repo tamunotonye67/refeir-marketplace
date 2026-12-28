@@ -639,27 +639,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
             Manage vetted talent, milestone contracts, referrals, and escrow payouts all on one
             platform built for real work across Africa.
           </p>
-
-          <div className="rf-pr-showcase-dots" role="tablist" aria-label="Featured profiles">
-            {SPOTLIGHT_PROFILES.map((p, idx) => (
-              <button
-                key={p.name}
-                type="button"
-                role="tab"
-                aria-selected={spotlightIndex === idx}
-                className={`rf-pr-showcase-dot${spotlightIndex === idx ? ' is-active' : ''}`}
-                onClick={() => setSpotlightIndex(idx)}
-              >
-                <span className="rf-pr-showcase-dot-label">{p.name}</span>
-                <span className="rf-pr-showcase-dot-track" aria-hidden="true">
-                  <span
-                    key={`${idx}-${spotlightIndex}-${spotlightPaused ? 'p' : 'r'}`}
-                    className="rf-pr-showcase-dot-fill"
-                  />
-                </span>
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="rf-pr-spot-stage" aria-live="polite">

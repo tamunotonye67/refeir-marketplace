@@ -111,75 +111,8 @@
   font-size: clamp(1rem, 1.25vw, 1.125rem);
   line-height: 1.6;
   color: var(--pr-muted);
-  margin: 0 0 32px;
+  margin: 0;
   max-width: 470px;
-}
-
-/* Interactive profile progress strip */
-.rf-pr-showcase-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.rf-pr-showcase-dot {
-  border: 0;
-  background: transparent;
-  padding: 4px 0;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 68px;
-}
-
-.rf-pr-showcase-dot-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--pr-muted);
-  opacity: 0.7;
-  transition: color 0.2s ease, opacity 0.2s ease;
-}
-
-.rf-pr-showcase-dot.is-active .rf-pr-showcase-dot-label {
-  color: var(--pr-text);
-  opacity: 1;
-}
-
-.rf-pr-showcase-dot-track {
-  display: block;
-  width: 68px;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.1);
-  overflow: hidden;
-}
-
-[data-theme="dark"] .rf-pr-showcase-dot-track {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.rf-pr-showcase-dot-fill {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: inherit;
-  background: var(--pr-green);
-}
-
-.rf-pr-showcase-dot.is-active .rf-pr-showcase-dot-fill {
-  animation: rfSpotlightProgress 4.2s linear forwards;
-}
-
-.rf-pr-showcase-hero:hover .rf-pr-showcase-dot.is-active .rf-pr-showcase-dot-fill {
-  animation-play-state: paused;
-}
-
-@keyframes rfSpotlightProgress {
-  from { width: 0%; }
-  to { width: 100%; }
 }
 
 /* Right stage: layered deck + circular portrait + floating badges */
@@ -602,8 +535,7 @@
   .rf-pr-spot-tab-3,
   .rf-pr-spot-badge.is-top-right,
   .rf-pr-spot-badge.is-bottom-left,
-  .rf-pr-spot-avail-dot,
-  .rf-pr-showcase-dot.is-active .rf-pr-showcase-dot-fill {
+  .rf-pr-spot-avail-dot {
     animation: none !important;
   }
 }
