@@ -562,8 +562,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
             Unlock more projects, top talent, and referral rewards
           </h1>
           <p className="rf-pr-showcase-sub">
-            Manage vetted talent, milestone contracts, referrals, and escrow payouts all on one
-            platform built for real work across Africa.
+            Everything you need to hire, refer &amp; get paid
           </p>
         </div>
 
