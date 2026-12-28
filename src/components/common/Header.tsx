@@ -753,7 +753,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
               </button>
 
             {/* Navigation Menus */}
-            <nav className="rf-nav-links" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+            <nav className="rf-nav-links" style={{ display: 'flex', alignItems: 'center', gap: '0.95rem' }}>
               {currentUser ? (
                 /* =========================================================================
                    LOGGED-IN ROLE-SPECIFIC NAVIGATION
