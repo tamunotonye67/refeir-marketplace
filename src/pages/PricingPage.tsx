@@ -603,6 +603,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
         </svg>
 
         <div className="rf-pr-portrait-wrap">
+          <div className="rf-pr-portrait-orb" aria-hidden="true" />
           <img
             src="/images/zainab-scout-portrait.png"
             alt="Smiling woman wearing big stylish glasses with arms folded"
