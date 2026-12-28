@@ -559,7 +559,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
       <section className="rf-pr-showcase-hero">
         <div className="rf-pr-showcase-copy">
           <h1 className="rf-pr-showcase-title">
-            Everything you need to hire, refer &amp; get paid
+            Unlock more projects, top talent, and referral rewards
           </h1>
           <p className="rf-pr-showcase-sub">
             Manage vetted talent, milestone contracts, referrals, and escrow payouts all on one
