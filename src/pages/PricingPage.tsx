@@ -569,7 +569,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
 
         <div className="rf-pr-portrait-wrap">
           <img
-            src="/images/zainab-scout-portrait.jpg"
+            src="/images/zainab-scout-portrait.png"
             alt="Smiling woman wearing big stylish glasses with arms folded"
             className="rf-pr-portrait-img"
             loading="eager"

@@ -121,8 +121,7 @@
   width: min(100%, 440px);
   aspect-ratio: 1 / 1.02;
   margin: 0 auto;
-  overflow: hidden;
-  border-radius: 28px 28px 0 0;
+  overflow: visible;
   animation: rfPortraitEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -141,34 +140,28 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 58%, rgba(0, 0, 0, 0.52) 80%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 58%, rgba(0, 0, 0, 0.52) 80%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  mask-composite: intersect;
+  object-fit: contain;
+  object-position: center bottom;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, rgba(0, 0, 0, 0.48) 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, rgba(0, 0, 0, 0.48) 86%, transparent 100%);
 }
 
 /* Progressive bottom blur + seamless fade into page background */
 .rf-pr-portrait-fade {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: -8%;
+  right: -8%;
   bottom: 0;
-  height: 44%;
+  height: 30%;
   pointer-events: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 48%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 48%, #000 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 50%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 50%, #000 100%);
   background: linear-gradient(
     to bottom,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.62) 55%,
+    rgba(255, 255, 255, 0.55) 58%,
     var(--pr-bg) 100%
   );
 }
