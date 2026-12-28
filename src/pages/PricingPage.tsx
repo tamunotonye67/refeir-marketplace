@@ -614,6 +614,22 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
+      {/* Clean 3-Column Platform Highlights Strip */}
+      <section className="rf-pr-stats-strip" aria-label="Refeir pricing highlights">
+        <div className="rf-pr-stat-item">
+          <div className="rf-pr-stat-value">10%</div>
+          <div className="rf-pr-stat-label">scout referral commission</div>
+        </div>
+        <div className="rf-pr-stat-item">
+          <div className="rf-pr-stat-value">100%</div>
+          <div className="rf-pr-stat-label">escrow-protected milestones</div>
+        </div>
+        <div className="rf-pr-stat-item">
+          <div className="rf-pr-stat-value">5%</div>
+          <div className="rf-pr-stat-label">simple client marketplace fee</div>
+        </div>
+      </section>
+
       {/* Segmented Role Switcher + Centered Hero */}
       <section id="rf-pr-plans" className="rf-pr-hero-centered">
         <div className="rf-pr-role-switcher" role="tablist" aria-label="Pricing by role">
