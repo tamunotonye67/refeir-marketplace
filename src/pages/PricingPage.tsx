@@ -572,7 +572,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
             }}
           >
             <span>Compare plans</span>
-            <ChevronDown size={19} strokeWidth={2.2} className="rf-pr-compare-cta-icon" />
+            <ChevronDown size={24} strokeWidth={2.2} className="rf-pr-compare-cta-icon" />
           </button>
         </div>
 

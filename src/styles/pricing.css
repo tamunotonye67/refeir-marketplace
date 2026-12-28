@@ -116,23 +116,24 @@
 }
 
 .rf-pr-compare-cta-btn {
-  margin-top: 32px;
-  height: 56px;
-  padding: 0 34px;
+  margin-top: 38px;
+  height: 76px;
+  padding: 0 56px;
+  max-width: 100%;
   border-radius: 999px;
   border: 1px solid rgba(20, 28, 24, 0.08);
   background: #141C18;
   color: #FFFFFF;
   font-family: var(--rf-font-display);
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 14px;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
   white-space: nowrap;
 }
@@ -252,6 +253,11 @@
 @media (max-width: 420px) {
   .rf-pr-showcase-title {
     font-size: clamp(1.75rem, 8vw, 2.05rem);
+  }
+  .rf-pr-compare-cta-btn {
+    height: 64px;
+    padding: 0 36px;
+    font-size: 1.1rem;
   }
   .rf-pr-portrait-wrap {
     width: 100%;
