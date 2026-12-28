@@ -82,12 +82,12 @@
 .rf-pr-showcase-hero {
   position: relative;
   z-index: 1;
-  max-width: 1060px;
+  max-width: 1220px;
   margin: 0 auto;
   padding: clamp(44px, 6vw, 76px) 0 clamp(28px, 4vw, 48px);
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: clamp(36px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(36px, 5vw, 80px);
   align-items: center;
 }
 
@@ -112,13 +112,13 @@
   line-height: 1.6;
   color: var(--pr-muted);
   margin: 0;
-  max-width: 470px;
+  max-width: 520px;
 }
 
 /* Right stage: layered deck + circular portrait + floating badges */
 .rf-pr-spot-stage {
   position: relative;
-  width: min(100%, 410px);
+  width: min(100%, 430px);
   aspect-ratio: 1 / 1.04;
   margin: 0 auto;
   display: flex;
