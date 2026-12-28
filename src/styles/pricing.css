@@ -399,12 +399,12 @@
 
 /* Clean 3-Column Stats Strip (between hero and plans toggle) */
 .rf-pr-stats-strip {
-  max-width: 1360px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: clamp(32px, 4.5vw, 60px) 0 clamp(28px, 3.5vw, 48px);
+  padding: clamp(28px, 4vw, 52px) 0 clamp(24px, 3vw, 40px);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(28px, 5vw, 88px);
+  gap: clamp(24px, 4vw, 64px);
   align-items: start;
 }
 
@@ -415,36 +415,36 @@
 
 .rf-pr-stat-value {
   font-family: var(--rf-font-display);
-  font-size: clamp(2.85rem, 5.2vw, 4.25rem);
-  font-weight: 400;
+  font-size: clamp(2.15rem, 3.8vw, 3.25rem);
+  font-weight: 500;
   letter-spacing: -0.03em;
-  line-height: 1.04;
+  line-height: 1.08;
   color: var(--pr-text);
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .rf-pr-stat-label {
-  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-size: 0.9375rem;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--pr-muted);
 }
 
 @media (max-width: 640px) {
   .rf-pr-stats-strip {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 28px 0 22px;
+    gap: 24px;
+    padding: 24px 0 18px;
   }
   .rf-pr-stat-item {
     text-align: center;
   }
   .rf-pr-stat-value {
-    font-size: clamp(2.4rem, 10vw, 3.1rem);
-    margin-bottom: 8px;
+    font-size: clamp(1.95rem, 8vw, 2.35rem);
+    margin-bottom: 6px;
   }
   .rf-pr-stat-label {
-    font-size: 1rem;
+    font-size: 0.875rem;
   }
 }
 
