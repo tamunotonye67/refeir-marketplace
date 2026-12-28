@@ -2901,34 +2901,39 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
             ) : (
               <>
                 <button
-                  onClick={() => onNavigate('/login')}
-                  className="rf-btn rf-btn-ghost rf-btn-sm rf-header-login-btn"
-                  style={{
-                    fontWeight: 600,
-                    fontSize: '0.86rem',
-                    color: isDark ? 'var(--rf-cream)' : '#122B1A',
-                    border: '1px solid var(--rf-bg-card-border)',
-                    padding: '0.5rem 1.25rem',
-                    borderRadius: '999px',
-                    letterSpacing: '-0.01em'
-                  }}
-                >
-                  <span>Login</span>
-                </button>
-
-                <button
                   onClick={() => onNavigate('/signup')}
                   className="rf-btn rf-btn-primary rf-btn-sm"
                   style={{
+                    height: '44px',
                     fontWeight: 600,
-                    fontSize: '0.86rem',
-                    padding: '0.5rem 1.35rem',
+                    fontSize: '0.9rem',
+                    padding: '0 22px',
                     borderRadius: '999px',
                     letterSpacing: '-0.01em',
-                    boxShadow: '0 4px 12px rgba(102, 187, 42, 0.28)'
+                    boxShadow: 'none',
+                    whiteSpace: 'nowrap'
                   }}
                 >
-                  <span>Sign Up</span>
+                  <span>Sign up</span>
+                </button>
+
+                <button
+                  onClick={() => onNavigate('/login')}
+                  className="rf-btn rf-btn-ghost rf-btn-sm rf-header-login-btn"
+                  style={{
+                    height: '44px',
+                    fontWeight: 500,
+                    fontSize: '0.9rem',
+                    color: isDark ? 'var(--rf-cream)' : '#122B1A',
+                    border: 'none',
+                    background: 'transparent',
+                    padding: '0 10px',
+                    borderRadius: '999px',
+                    letterSpacing: '-0.01em',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  <span>Log in</span>
                 </button>
               </>
             )}
