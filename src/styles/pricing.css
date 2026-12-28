@@ -115,8 +115,45 @@
   max-width: 520px;
 }
 
-.rf-pr-compare-cta-btn {
+.rf-pr-compare-cta-row {
   margin-top: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  position: relative;
+}
+
+.rf-pr-doodle-arrow {
+  width: clamp(110px, 12vw, 172px);
+  height: auto;
+  color: #2E7D32;
+  opacity: 0.78;
+  flex-shrink: 0;
+  pointer-events: none;
+  margin-top: -26px;
+  overflow: visible;
+}
+
+.rf-pr-doodle-shaft {
+  animation: rfDoodleDash 2.8s linear infinite;
+}
+
+@keyframes rfDoodleDash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 28;
+  }
+}
+
+[data-theme="dark"] .rf-pr-doodle-arrow {
+  color: #A3F55B;
+  opacity: 0.85;
+}
+
+.rf-pr-compare-cta-btn {
   height: 76px;
   padding: 0 56px;
   max-width: 100%;
@@ -245,6 +282,12 @@
     flex-direction: column;
     align-items: center;
   }
+  .rf-pr-compare-cta-row {
+    justify-content: center;
+  }
+  .rf-pr-doodle-arrow {
+    display: none;
+  }
   .rf-pr-portrait-wrap {
     width: min(100%, 490px);
   }
@@ -265,7 +308,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rf-pr-portrait-wrap {
+  .rf-pr-portrait-wrap,
+  .rf-pr-doodle-shaft {
     animation: none !important;
   }
 }

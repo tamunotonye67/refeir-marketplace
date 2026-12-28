@@ -564,16 +564,42 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           <p className="rf-pr-showcase-sub">
             Everything you need to hire, refer &amp; get paid
           </p>
-          <button
-            type="button"
-            className="rf-pr-compare-cta-btn"
-            onClick={() => {
-              document.getElementById('rf-pr-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-          >
-            <span>Compare plans</span>
-            <ChevronDown size={24} strokeWidth={2.2} className="rf-pr-compare-cta-icon" />
-          </button>
+          <div className="rf-pr-compare-cta-row">
+            <button
+              type="button"
+              className="rf-pr-compare-cta-btn"
+              onClick={() => {
+                document.getElementById('rf-pr-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              <span>Compare plans</span>
+              <ChevronDown size={24} strokeWidth={2.2} className="rf-pr-compare-cta-icon" />
+            </button>
+
+            <svg
+              className="rf-pr-doodle-arrow"
+              viewBox="0 0 180 96"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                className="rf-pr-doodle-shaft"
+                d="M174 16 C146 14 126 32 120 50 C115 65 127 75 133 63 C139 51 120 35 90 42 C58 49 38 56 12 58"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeDasharray="7 7"
+              />
+              <path
+                d="M26 46 L10 58 L27 69"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
         </div>
 
         <div className="rf-pr-portrait-wrap">
