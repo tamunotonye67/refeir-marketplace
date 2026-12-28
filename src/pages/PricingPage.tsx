@@ -575,32 +575,32 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
               <span>Compare plans</span>
               <ChevronDown size={24} strokeWidth={2.2} className="rf-pr-compare-cta-icon" />
             </button>
-
-            <svg
-              className="rf-pr-doodle-arrow"
-              viewBox="0 0 180 96"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                className="rf-pr-doodle-shaft"
-                d="M174 16 C146 14 126 32 120 50 C115 65 127 75 133 63 C139 51 120 35 90 42 C58 49 38 56 12 58"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeDasharray="7 7"
-              />
-              <path
-                d="M26 46 L10 58 L27 69"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
           </div>
         </div>
+
+        <svg
+          className="rf-pr-doodle-arrow"
+          viewBox="0 0 460 270"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            className="rf-pr-doodle-shaft"
+            d="M454 18 C392 14 344 74 300 132 C258 188 232 214 210 192 C190 172 208 140 232 152 C256 164 246 210 198 222 C142 236 78 230 14 222"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeDasharray="8 8"
+          />
+          <path
+            d="M32 208 L12 222 L30 238"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
 
         <div className="rf-pr-portrait-wrap">
           <img

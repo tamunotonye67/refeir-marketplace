@@ -125,13 +125,15 @@
 }
 
 .rf-pr-doodle-arrow {
-  width: clamp(110px, 12vw, 172px);
+  position: absolute;
+  left: 25%;
+  top: 38%;
+  width: 39%;
   height: auto;
+  z-index: 3;
   color: #2E7D32;
   opacity: 0.78;
-  flex-shrink: 0;
   pointer-events: none;
-  margin-top: -26px;
   overflow: visible;
 }
 
