@@ -2118,7 +2118,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <h1
                     className="rf-hero-headline"
                     style={{
-                      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                      fontFamily: 'var(--rf-font-sans)',
                       fontSize: 'clamp(2.3rem, 4.8vw, 3.95rem)',
                       fontWeight: 500,
                       lineHeight: 1.15,
@@ -2142,7 +2142,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <p
                     className="rf-hero-subheadline"
                     style={{
-                      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                      fontFamily: 'var(--rf-font-sans)',
                       fontSize: 'clamp(1.05rem, 2.2vw, 1.35rem)',
                       fontWeight: 500,
                       color: 'rgba(255, 255, 255, 0.96)',

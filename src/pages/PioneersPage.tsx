@@ -291,7 +291,7 @@ const StatusLookupModal: React.FC<StatusModalProps> = ({ isOpen, onClose }) => {
             ADMISSIONS PORTAL
           </span>
         </div>
-        <h3 style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF', marginBottom: 8, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+        <h3 style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF', marginBottom: 8, fontFamily: 'var(--rf-font-display)' }}>
           Check Application Status
         </h3>
         <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', marginBottom: 24, lineHeight: 1.6 }}>
@@ -690,7 +690,7 @@ const HeroSection: React.FC = () => (
           <h1 style={{
             fontSize: 'clamp(38px, 6.5vw, 76px)', fontWeight: 900, lineHeight: 1.04,
             color: '#FFFFFF', letterSpacing: '-0.025em', marginBottom: 24,
-            fontFamily: 'Plus Jakarta Sans, sans-serif'
+            fontFamily: 'var(--rf-font-display)'
           }}>
             DON'T JUST<br />
             JOIN REFEIR.<br />
@@ -894,7 +894,7 @@ const WhyRefeir: React.FC = () => (
         <h2 style={{
           fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, color: RF_DARK_GREEN,
           lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 24,
-          fontFamily: 'Plus Jakarta Sans, sans-serif'
+          fontFamily: 'var(--rf-font-display)'
         }}>
           Africa is full of<br />talented people.
         </h2>
@@ -970,7 +970,7 @@ const WhatIsPioneers: React.FC = () => (
       <h2 style={{
         fontSize: 'clamp(28px, 5vw, 54px)', fontWeight: 900, color: RF_DARK_GREEN,
         lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 20,
-        fontFamily: 'Plus Jakarta Sans, sans-serif'
+        fontFamily: 'var(--rf-font-display)'
       }}>
         WE'RE NOT BUILDING<br />
         <span style={{ color: RF_GREEN }}>REFEIR ALONE.</span>
@@ -1079,7 +1079,7 @@ const WhoWeAreLookingFor: React.FC = () => (
         </p>
         <h2 style={{
           fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, color: '#FFFFFF',
-          lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'Plus Jakarta Sans, sans-serif'
+          lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'var(--rf-font-display)'
         }}>
           There is a place for your skills.
         </h2>
@@ -1197,7 +1197,7 @@ const WhyBecomePioneer: React.FC = () => (
         </p>
         <h2 style={{
           fontSize: 'clamp(28px, 4.5vw, 48px)', fontWeight: 900, color: RF_DARK_GREEN,
-          lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'Plus Jakarta Sans, sans-serif'
+          lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'var(--rf-font-display)'
         }}>
           BUILD SOMETHING REAL.<br />
           <span style={{ color: RF_GREEN }}>GROW WHILE YOU DO IT.</span>
@@ -1277,7 +1277,7 @@ const HowItWorks: React.FC = () => (
         </p>
         <h2 style={{
           fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, color: RF_DARK_GREEN,
-          lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'Plus Jakarta Sans, sans-serif'
+          lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'var(--rf-font-display)'
         }}>
           Six Simple Steps.
         </h2>
@@ -1304,7 +1304,7 @@ const HowItWorks: React.FC = () => (
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 15, fontWeight: 900,
               color: i === 0 ? RF_DEEP_GREEN : i === 5 ? RF_MINT_ACCENT : '#64748B',
-              fontFamily: 'Plus Jakarta Sans, sans-serif',
+              fontFamily: 'var(--rf-font-display)',
               boxShadow: i === 0 ? `0 0 0 6px ${RF_LEAF_GREEN}25` : i === 5 ? `0 0 0 6px ${RF_DEEP_GREEN}20` : 'none'
             }}>
               {s.n}
@@ -1363,7 +1363,7 @@ const Founding100: React.FC = () => {
         <h2 style={{
           fontSize: 'clamp(32px, 5vw, 60px)', fontWeight: 900, color: '#FFFFFF',
           lineHeight: 1.05, letterSpacing: '-0.02em', marginBottom: 14,
-          fontFamily: 'Plus Jakarta Sans, sans-serif'
+          fontFamily: 'var(--rf-font-display)'
         }}>
           THE REFEIR FOUNDING 100
         </h2>
@@ -1392,7 +1392,7 @@ const Founding100: React.FC = () => {
             FOUNDING PIONEERS
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8 }}>
-            <span style={{ fontSize: 72, fontWeight: 900, color: RF_MINT_ACCENT, lineHeight: 1, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+            <span style={{ fontSize: 72, fontWeight: 900, color: RF_MINT_ACCENT, lineHeight: 1, fontFamily: 'var(--rf-font-display)' }}>
               {count !== null ? count : '—'}
             </span>
             <span style={{ fontSize: 28, fontWeight: 700, color: 'rgba(255,255,255,0.35)' }}>/</span>
@@ -1442,7 +1442,7 @@ const MoreThanCommunity: React.FC = () => (
         <h2 style={{
           fontSize: 'clamp(28px, 4vw, 46px)', fontWeight: 900, color: RF_DARK_GREEN,
           lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 24,
-          fontFamily: 'Plus Jakarta Sans, sans-serif'
+          fontFamily: 'var(--rf-font-display)'
         }}>
           MORE THAN A COMMUNITY.
         </h2>
@@ -1511,7 +1511,7 @@ const PioneerJourney: React.FC = () => (
         <h2 style={{
           fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, color: RF_DARK_GREEN,
           lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 20,
-          fontFamily: 'Plus Jakarta Sans, sans-serif'
+          fontFamily: 'var(--rf-font-display)'
         }}>
           Where Could You Go?
         </h2>
@@ -1704,7 +1704,7 @@ const ApplicationSection: React.FC = () => {
           <div style={{ fontSize: 64, marginBottom: 24 }}>🚀</div>
           <h2 style={{
             fontSize: 'clamp(26px, 4vw, 42px)', fontWeight: 900, color: '#FFFFFF',
-            lineHeight: 1.1, marginBottom: 16, fontFamily: 'Plus Jakarta Sans, sans-serif'
+            lineHeight: 1.1, marginBottom: 16, fontFamily: 'var(--rf-font-display)'
           }}>
             APPLICATION RECEIVED
           </h2>
@@ -1755,7 +1755,7 @@ const ApplicationSection: React.FC = () => {
           <h2 style={{
             fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, color: '#FFFFFF',
             lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 14,
-            fontFamily: 'Plus Jakarta Sans, sans-serif'
+            fontFamily: 'var(--rf-font-display)'
           }}>
             READY TO HELP BUILD REFEIR?
           </h2>
@@ -2193,7 +2193,7 @@ const FAQSection: React.FC = () => {
           </p>
           <h2 style={{
             fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, color: RF_DARK_GREEN,
-            lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'Plus Jakarta Sans, sans-serif'
+            lineHeight: 1.1, letterSpacing: '-0.02em', fontFamily: 'var(--rf-font-display)'
           }}>
             Common Questions.
           </h2>
@@ -2260,7 +2260,7 @@ const FinalCTA: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate
       <h2 style={{
         fontSize: 'clamp(34px, 6vw, 70px)', fontWeight: 900, color: '#FFFFFF',
         lineHeight: 1.05, letterSpacing: '-0.025em', marginBottom: 24,
-        fontFamily: 'Plus Jakarta Sans, sans-serif'
+        fontFamily: 'var(--rf-font-display)'
       }}>
         THE FUTURE WON'T<br />
         <span style={{
@@ -2414,7 +2414,7 @@ export const PioneersPage: React.FC<PioneersPageProps> = ({ onNavigate }) => {
   const [statusModalOpen, setStatusModalOpen] = useState(false);
 
   return (
-    <div style={{ minHeight: '100vh', fontFamily: 'Plus Jakarta Sans, Manrope, sans-serif' }}>
+    <div style={{ minHeight: '100vh', fontFamily: 'var(--rf-font-sans)' }}>
       <KeyframeStyles />
       <StatusLookupModal isOpen={statusModalOpen} onClose={() => setStatusModalOpen(false)} />
       <PioneersNav onNavigate={onNavigate} onOpenStatus={() => setStatusModalOpen(true)} />

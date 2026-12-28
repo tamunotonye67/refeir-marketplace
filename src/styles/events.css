@@ -435,7 +435,7 @@
 }
 
 .rf-ev-cal-month {
-  font-family: 'Helvetica Neue', Helvetica, 'Arimo', Arial, sans-serif;
+  font-family: var(--rf-font-display);
   font-size: clamp(1.3rem, 2.1vw, 1.65rem);
   font-weight: 400;
   letter-spacing: -0.045em;
@@ -445,7 +445,7 @@
 }
 
 .rf-ev-cal-word {
-  font-family: 'Helvetica Neue', Helvetica, 'Arimo', Arial, sans-serif;
+  font-family: var(--rf-font-display);
   font-size: clamp(3.25rem, 5.4vw, 4.55rem);
   font-weight: 400;
   letter-spacing: -0.062em;

@@ -6483,7 +6483,7 @@
 }
 
 .rf-refeir-talent-name {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--rf-font-sans);
   font-size: 1.05rem;
   font-weight: 700;
   margin: 0;
