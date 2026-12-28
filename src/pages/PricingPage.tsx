@@ -564,6 +564,16 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           <p className="rf-pr-showcase-sub">
             Everything you need to hire, refer &amp; get paid
           </p>
+          <button
+            type="button"
+            className="rf-pr-compare-cta-btn"
+            onClick={() => {
+              document.getElementById('rf-pr-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            <span>Compare plans</span>
+            <ChevronDown size={19} strokeWidth={2.2} className="rf-pr-compare-cta-icon" />
+          </button>
         </div>
 
         <div className="rf-pr-portrait-wrap">
@@ -578,7 +588,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Segmented Role Switcher + Centered Hero */}
-      <section className="rf-pr-hero-centered">
+      <section id="rf-pr-plans" className="rf-pr-hero-centered">
         <div className="rf-pr-role-switcher" role="tablist" aria-label="Pricing by role">
           {(['CLIENT', 'TALENT', 'SCOUT'] as Role[]).map((r) => (
             <button
