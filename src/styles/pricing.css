@@ -82,12 +82,12 @@
 .rf-pr-showcase-hero {
   position: relative;
   z-index: 1;
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: clamp(24px, 3.5vw, 44px) 0 clamp(8px, 1.5vw, 18px);
+  padding: clamp(20px, 3vw, 38px) 0 clamp(6px, 1.2vw, 14px);
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
-  gap: clamp(28px, 4vw, 60px);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 3.5vw, 56px);
   align-items: center;
 }
 
@@ -118,7 +118,7 @@
 /* Right portrait: standalone woman with soft bottom blur & seamless background fade */
 .rf-pr-portrait-wrap {
   position: relative;
-  width: min(100%, 620px);
+  width: min(100%, 720px);
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   overflow: hidden;
@@ -189,7 +189,7 @@
     align-items: center;
   }
   .rf-pr-portrait-wrap {
-    width: min(100%, 440px);
+    width: min(100%, 490px);
   }
 }
 
