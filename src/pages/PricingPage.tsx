@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   ChevronDown,
@@ -19,6 +19,7 @@ import {
   Lock,
   CheckCircle2,
   Info,
+  Star,
 } from 'lucide-react';
 import { RefeirProModal } from '../components/common/RefeirProModal';
 import '../styles/pricing.css';
@@ -536,6 +537,64 @@ const FAQS = [
   }
 ];
 
+interface SpotlightProfile {
+  name: string;
+  roleLabel: string;
+  rate: string;
+  image: string;
+  imageAlt: string;
+  earned: string;
+  metricValue: string;
+  metricLabel: string;
+  hasStar?: boolean;
+  trustLabel: string;
+  trustIcon: 'SHIELD' | 'ZAP' | 'CHECK';
+  accent: string;
+}
+
+const SPOTLIGHT_PROFILES: SpotlightProfile[] = [
+  {
+    name: 'Amara',
+    roleLabel: 'TOP INDEPENDENT',
+    rate: '$85 - $130/hr',
+    image: '/images/talent-welcome-1-right.jpg',
+    imageAlt: 'Amara, vetted African product designer',
+    earned: '$58k+',
+    metricValue: '4.9',
+    metricLabel: 'rating',
+    hasStar: true,
+    trustLabel: 'Identity verified',
+    trustIcon: 'SHIELD',
+    accent: 'emerald',
+  },
+  {
+    name: 'Chidi',
+    roleLabel: 'ENGINEERING LEAD',
+    rate: '$70 - $115/hr',
+    image: '/images/talent-welcome-2-right.jpg',
+    imageAlt: 'Chidi, vetted African full-stack engineer',
+    earned: '$104k+',
+    metricValue: '70x',
+    metricLabel: 'hired',
+    trustLabel: 'Quick responder',
+    trustIcon: 'ZAP',
+    accent: 'forest',
+  },
+  {
+    name: 'Zainab',
+    roleLabel: 'VERIFIED SCOUT',
+    rate: '10% referral fee',
+    image: '/images/talent-welcome-3-right.jpg',
+    imageAlt: 'Zainab, top African talent scout',
+    earned: '$42k+',
+    metricValue: '98%',
+    metricLabel: 'match rate',
+    trustLabel: 'Escrow protected',
+    trustIcon: 'CHECK',
+    accent: 'lime',
+  },
+];
+
 export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   const [activePricingRole, setActivePricingRole] = useState<Role>('CLIENT');
   const [showProModal, setShowProModal] = useState(false);
@@ -543,10 +602,21 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
   const [oneCarouselIndex, setOneCarouselIndex] = useState<number>(0);
+  const [spotlightIndex, setSpotlightIndex] = useState<number>(0);
+  const [spotlightPaused, setSpotlightPaused] = useState<boolean>(false);
 
   const [openFeatureKey, setOpenFeatureKey] = useState<string | null>(null);
   const activeDeck = ROLE_PRICING_DECKS[activePricingRole];
   const activeComparison = KEY_FEATURES_BY_ROLE[activePricingRole];
+  const activeProfile = SPOTLIGHT_PROFILES[spotlightIndex];
+
+  useEffect(() => {
+    if (spotlightPaused) return;
+    const timer = window.setInterval(() => {
+      setSpotlightIndex((prev) => (prev + 1) % SPOTLIGHT_PROFILES.length);
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, [spotlightPaused]);
 
   const openProModalForRole = (role: Role) => {
     setProRole(role);
@@ -555,6 +625,119 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="rf-pr-page">
+      {/* Animated Talent Spotlight Showcase Hero */}
+      <section
+        className="rf-pr-showcase-hero"
+        onMouseEnter={() => setSpotlightPaused(true)}
+        onMouseLeave={() => setSpotlightPaused(false)}
+      >
+        <div className="rf-pr-showcase-copy">
+          <h1 className="rf-pr-showcase-title">
+            Everything you need to hire, refer &amp; get paid
+          </h1>
+          <p className="rf-pr-showcase-sub">
+            Manage vetted talent, milestone contracts, referrals, and escrow payouts all on one
+            platform built for real work across Africa.
+          </p>
+
+          <div className="rf-pr-showcase-dots" role="tablist" aria-label="Featured profiles">
+            {SPOTLIGHT_PROFILES.map((p, idx) => (
+              <button
+                key={p.name}
+                type="button"
+                role="tab"
+                aria-selected={spotlightIndex === idx}
+                className={`rf-pr-showcase-dot${spotlightIndex === idx ? ' is-active' : ''}`}
+                onClick={() => setSpotlightIndex(idx)}
+              >
+                <span className="rf-pr-showcase-dot-label">{p.name}</span>
+                <span className="rf-pr-showcase-dot-track" aria-hidden="true">
+                  <span
+                    key={`${idx}-${spotlightIndex}-${spotlightPaused ? 'p' : 'r'}`}
+                    className="rf-pr-showcase-dot-fill"
+                  />
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rf-pr-spot-stage" aria-live="polite">
+          {/* Four corner viewfinder brackets */}
+          <span className="rf-pr-spot-bracket is-tl" aria-hidden="true" />
+          <span className="rf-pr-spot-bracket is-tr" aria-hidden="true" />
+          <span className="rf-pr-spot-bracket is-bl" aria-hidden="true" />
+          <span className="rf-pr-spot-bracket is-br" aria-hidden="true" />
+
+          {/* Layered stacked card deck fanning from behind */}
+          <div className={`rf-pr-spot-stack is-accent-${activeProfile.accent}`} aria-hidden="true">
+            <span className="rf-pr-spot-tab rf-pr-spot-tab-3" />
+            <span className="rf-pr-spot-tab rf-pr-spot-tab-2" />
+            <span className="rf-pr-spot-tab rf-pr-spot-tab-1" />
+          </div>
+
+          {/* Main frosted portrait frame */}
+          <div className={`rf-pr-spot-card is-accent-${activeProfile.accent}`}>
+            <div className="rf-pr-spot-circle">
+              {SPOTLIGHT_PROFILES.map((p, idx) => (
+                <img
+                  key={p.name}
+                  src={p.image}
+                  alt={p.imageAlt}
+                  className={`rf-pr-spot-img${spotlightIndex === idx ? ' is-active' : ''}`}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Top-right floating profile badge */}
+          <div
+            key={`top-${activeProfile.name}`}
+            className="rf-pr-spot-badge is-top-right"
+          >
+            <div className="rf-pr-spot-badge-name">{activeProfile.name}</div>
+            <div className="rf-pr-spot-role-pill">
+              <Award size={12} strokeWidth={2.2} />
+              <span>{activeProfile.roleLabel}</span>
+            </div>
+            <div className="rf-pr-spot-rate">{activeProfile.rate}</div>
+          </div>
+
+          {/* Bottom-left floating metrics & trust badge */}
+          <div
+            key={`bot-${activeProfile.name}`}
+            className="rf-pr-spot-badge is-bottom-left"
+          >
+            <div className="rf-pr-spot-avail">
+              <span className="rf-pr-spot-avail-dot" aria-hidden="true" />
+              <span>Available</span>
+            </div>
+            <div className="rf-pr-spot-stats">
+              <div className="rf-pr-spot-stat">
+                <strong>{activeProfile.earned}</strong>
+                <span>earned</span>
+              </div>
+              <div className="rf-pr-spot-stat">
+                <strong>
+                  {activeProfile.metricValue}
+                  {activeProfile.hasStar && (
+                    <Star size={13} fill="currentColor" strokeWidth={0} className="rf-pr-spot-star" />
+                  )}
+                </strong>
+                <span>{activeProfile.metricLabel}</span>
+              </div>
+            </div>
+            <div className="rf-pr-spot-trust">
+              {activeProfile.trustIcon === 'SHIELD' && <ShieldCheck size={13} strokeWidth={2.2} />}
+              {activeProfile.trustIcon === 'ZAP' && <Zap size={13} strokeWidth={2.2} />}
+              {activeProfile.trustIcon === 'CHECK' && <CheckCircle2 size={13} strokeWidth={2.2} />}
+              <span>{activeProfile.trustLabel}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Segmented Role Switcher + Centered Hero */}
       <section className="rf-pr-hero-centered">
         <div className="rf-pr-role-switcher" role="tablist" aria-label="Pricing by role">
@@ -572,7 +755,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           ))}
         </div>
 
-        <h1 className="rf-pr-title-lg">{activeDeck.headline}</h1>
+        <h2 className="rf-pr-title-lg">{activeDeck.headline}</h2>
         <p className="rf-pr-subtitle-centered">{activeDeck.subtitle}</p>
         <p className="rf-pr-alt-link">
           {activeDeck.altPrompt}{' '}

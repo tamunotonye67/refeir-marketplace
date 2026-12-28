@@ -392,13 +392,20 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
     </div>
   );
 
-  const showTransparentNav = isTransparent && !isScrolled;
+  const isPricingRoute = currentPath === '/pricing' || currentPath.startsWith('/pricing?');
+  const showTransparentNav = !isPricingRoute && isTransparent && !isScrolled;
 
   let headerDynamicStyle: React.CSSProperties = {
     transition: 'background 0.35s ease, backdrop-filter 0.35s ease, -webkit-backdrop-filter 0.35s ease, border-color 0.35s ease'
   };
 
-  if (showTransparentNav) {
+  if (isPricingRoute) {
+    headerDynamicStyle = {
+      ...headerDynamicStyle,
+      borderBottom: 'none',
+      boxShadow: 'none'
+    };
+  } else if (showTransparentNav) {
     headerDynamicStyle = {
       ...headerDynamicStyle,
       background: 'transparent',
@@ -427,11 +434,141 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
   return (
     <>
       <header
-        className={`rf-header ${isTransparent ? (isScrolled ? 'rf-header--scrolled' : 'rf-header--transparent') : ''}`}
+        className={`rf-header ${isPricingRoute ? 'rf-header--pricing-curved' : ''} ${!isPricingRoute && isTransparent ? (isScrolled ? 'rf-header--scrolled' : 'rf-header--transparent') : ''}`}
         ref={headerRef}
         style={headerDynamicStyle}
       >
-        {currentPath === '/help' || currentPath.startsWith('/help') ? (
+        {isPricingRoute ? (
+          /* =========================================================================
+             DEDICATED CREATIVE CURVED-TAB PRICING NAVBAR
+             ========================================================================= */
+          <div className="rf-pr-nav-shell">
+            {/* Left raised curved shoulder that blends organically into the page below */}
+            <div className="rf-pr-nav-shoulder">
+              <button
+                type="button"
+                className="rf-pr-nav-close-btn"
+                onClick={() => handleLinkClick('/')}
+                aria-label="Back to Refeir Home"
+                title="Back to Home"
+              >
+                <X size={16} strokeWidth={2} />
+              </button>
+
+              <button
+                type="button"
+                className="rf-pr-nav-brand-btn"
+                onClick={() => handleLinkClick('/')}
+                aria-label="Refeir Home"
+              >
+                <span className="rf-pr-nav-title">Pricing</span>
+              </button>
+
+              {/* Organic S-curve scoop connecting raised light shoulder to dark top bar */}
+              <svg
+                className="rf-pr-nav-scoop"
+                viewBox="0 0 64 58"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M0,0 C24,0 32,58 64,58 L0,58 Z" />
+              </svg>
+            </div>
+
+            {/* Center floating pill navigation inside the dark top bar */}
+            <nav className="rf-pr-nav-pills" aria-label="Pricing navigation">
+              <button
+                type="button"
+                className="rf-pr-nav-pill"
+                onClick={() => handleLinkClick('/marketplace')}
+              >
+                <Briefcase size={14} strokeWidth={1.85} />
+                <span>Marketplace</span>
+              </button>
+              <button
+                type="button"
+                className="rf-pr-nav-pill"
+                onClick={() => handleLinkClick('/scouts')}
+              >
+                <Compass size={14} strokeWidth={1.85} />
+                <span>Scouts</span>
+              </button>
+              <button
+                type="button"
+                className="rf-pr-nav-pill"
+                onClick={() => handleLinkClick('/business')}
+              >
+                <Building2 size={14} strokeWidth={1.85} />
+                <span>Business</span>
+              </button>
+              <button
+                type="button"
+                className="rf-pr-nav-pill is-active"
+                aria-current="page"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              >
+                <Layers size={14} strokeWidth={2} />
+                <span>Pricing</span>
+              </button>
+              <button
+                type="button"
+                className="rf-pr-nav-pill"
+                onClick={() => handleLinkClick('/help')}
+              >
+                <HelpCircle size={14} strokeWidth={1.85} />
+                <span>Help</span>
+              </button>
+            </nav>
+
+            {/* Right compact actions */}
+            <div className="rf-pr-nav-actions">
+              <button
+                type="button"
+                className="rf-pr-nav-icon-btn"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              </button>
+
+              {!currentUser ? (
+                <>
+                  <button
+                    type="button"
+                    className="rf-pr-nav-auth-ghost"
+                    onClick={() => setShowLoginModal(true)}
+                  >
+                    Log in
+                  </button>
+                  <button
+                    type="button"
+                    className="rf-pr-nav-auth-cta"
+                    onClick={() => setShowSignupModal(true)}
+                  >
+                    Sign up
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="rf-pr-nav-auth-cta"
+                  onClick={() => handleLinkClick(getRoleDashboardPath(currentUser.active_role))}
+                >
+                  Dashboard
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="rf-pr-nav-mobile-menu"
+                onClick={() => setShowMobileDrawer(!showMobileDrawer)}
+                aria-label="Toggle navigation menu"
+              >
+                {showMobileDrawer ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </div>
+        ) : currentPath === '/help' || currentPath.startsWith('/help') ? (
           /* =========================================================================
              DEDICATED HELP & SUPPORT NAVBAR
              ========================================================================= */
