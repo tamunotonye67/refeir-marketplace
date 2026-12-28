@@ -2349,42 +2349,83 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
               </div>
             )}
 
-            {/* Theme Toggle Button (Light / Dark Mode) — Shown only when logged out; logged-in users switch theme inside Profile menu like the left rail */}
+            {/* Modern Sliding Theme Toggle (Light / Dark Mode) — Shown only when logged out; logged-in users switch theme inside Profile menu */}
             {!currentUser && (
               <button
+                type="button"
+                role="switch"
+                aria-checked={theme === 'dark'}
                 onClick={toggleTheme}
                 className="rf-header-theme-btn"
                 aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 style={{
+                  position: 'relative',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(18, 43, 26, 0.06)',
-                  border: '1px solid var(--rf-bg-card-border)',
-                  color: theme === 'dark' ? '#F6B21A' : '#122B1A',
+                  justifyContent: 'space-between',
+                  width: '62px',
+                  height: '34px',
+                  padding: '3px',
+                  borderRadius: '999px',
+                  background: theme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.055)',
+                  border: theme === 'dark' ? '1px solid rgba(163, 245, 91, 0.22)' : '1px solid rgba(15, 23, 42, 0.08)',
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  padding: 0,
-                  flexShrink: 0
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.transform = 'scale(1.08)';
-                  e.currentTarget.style.borderColor = 'var(--rf-leaf-green)';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.borderColor = 'var(--rf-bg-card-border)';
+                  transition: 'background 0.25s ease, border-color 0.25s ease',
+                  flexShrink: 0,
+                  boxSizing: 'border-box'
                 }}
               >
-                {theme === 'dark' ? (
-                  <Sun size={17} color="#F6B21A" />
-                ) : (
-                  <Moon size={17} color="#122B1A" />
-                )}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    top: '2px',
+                    left: '2px',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '50%',
+                    background: theme === 'dark' ? '#172A1E' : '#FFFFFF',
+                    border: theme === 'dark' ? '1px solid rgba(163, 245, 91, 0.35)' : '1px solid rgba(15, 23, 42, 0.06)',
+                    boxShadow: theme === 'dark'
+                      ? '0 2px 8px rgba(0, 0, 0, 0.4)'
+                      : '0 2px 6px rgba(15, 23, 42, 0.1)',
+                    transform: theme === 'dark' ? 'translateX(28px)' : 'translateX(0)',
+                    transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, border-color 0.25s ease'
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'relative',
+                    zIndex: 1,
+                    width: '26px',
+                    height: '26px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: theme === 'dark' ? 'rgba(255, 255, 255, 0.45)' : '#111827',
+                    transition: 'color 0.25s ease'
+                  }}
+                >
+                  <Sun size={14} strokeWidth={2.1} />
+                </span>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'relative',
+                    zIndex: 1,
+                    width: '26px',
+                    height: '26px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: theme === 'dark' ? '#A3F55B' : 'rgba(15, 23, 42, 0.42)',
+                    transition: 'color 0.25s ease'
+                  }}
+                >
+                  <Moon size={14} strokeWidth={2.1} />
+                </span>
               </button>
             )}
 
