@@ -513,34 +513,199 @@ const REFEIR_ONE_TIERS: RefeirOneTier[] = [
   },
 ];
 
-const FAQS = [
+interface FaqEntry {
+  q: string;
+  preview: React.ReactNode;
+  more?: React.ReactNode;
+}
+
+const buildFaqs = (onNavigate: (path: string) => void): FaqEntry[] => [
   {
-    q: 'How does a scout referral work on a $1,000 milestone?',
-    a: 'The client funds $1,050 into escrow ($1,000 milestone + 5% marketplace fee). When the work is approved, the talent receives $900 and the referring scout earns $100.'
+    q: 'What does Refeir cost for clients?',
+    preview: (
+      <>
+        Joining Refeir and posting projects is free. You only pay a small fee when you fund a
+        milestone and pay talent through{' '}
+        <button type="button" className="rf-pr-faq-inline-link" onClick={() => onNavigate('/help')}>
+          escrow
+        </button>
+        .
+      </>
+    ),
+    more: (
+      <>
+        <p>
+          For example, if a project costs $100, clients on the Free plan pay a 5% marketplace fee,
+          for a total of $105. Funds stay protected until you approve the work.
+        </p>
+        <p>
+          Clients on the Business Pro plan pay a flat monthly subscription to unlock priority
+          shortlists, team hiring tools, and dedicated support—with no surprise charges when you
+          start a project.
+        </p>
+      </>
+    ),
   },
   {
-    q: 'What happens when a client hires talent directly?',
-    a: 'On a $1,000 milestone, the client pays $1,050. The talent receives $900 on approval, and Refeir retains a 10% direct hire fee plus the 5% client fee.'
+    q: 'How is the client service fee calculated?',
+    preview: (
+      <>
+        On the{' '}
+        <button
+          type="button"
+          className="rf-pr-faq-inline-link"
+          onClick={() => document.getElementById('rf-pr-plans')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          Free
+        </button>{' '}
+        plan, you pay a 5% marketplace fee on every milestone you fund for vetted talent, whether
+        the hire came through a scout referral, a direct invite, or a proposal.
+      </>
+    ),
+    more: (
+      <p>
+        On the{' '}
+        <button
+          type="button"
+          className="rf-pr-faq-inline-link"
+          onClick={() => document.getElementById('rf-pr-plans')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          Business Pro
+        </button>{' '}
+        plan, your monthly membership covers advanced hiring controls, multi-member workspace
+        access, and faster matching while keeping milestone billing simple and upfront.
+      </p>
+    ),
   },
   {
-    q: 'What if talent wins work through their own proposal?',
-    a: 'When talent applies directly to an open project and wins, they keep 95% of the milestone ($950 on a $1,000 milestone) while the client pays the standard 5% fee.'
+    q: 'When do I pay a client service fee?',
+    preview: (
+      <>
+        For both Free and Business Pro plans, you only pay a fee when you fund a milestone. Your
+        saved{' '}
+        <button
+          type="button"
+          className="rf-pr-faq-inline-link"
+          onClick={() => onNavigate('/settings?tab=billing')}
+        >
+          billing method
+        </button>{' '}
+        is charged only when you approve and fund a payment.
+      </>
+    ),
+    more: (
+      <p>
+        Browsing profiles, reviewing scout referrals, posting jobs, and chatting with talent are
+        always free. Pro plan subscriptions bill once every 30 days and can be canceled anytime.
+      </p>
+    ),
   },
   {
-    q: 'When are funds released from escrow?',
-    a: 'Clients fund each milestone upfront. Money is held in escrow while work is in progress and released to the talent and scout as soon as the client approves the deliverable.'
+    q: 'Can I change my plan later on?',
+    preview: (
+      <>
+        Yes. You can upgrade your account from Free to Pro at any time. There are no penalties or
+        lock-in periods for switching plans.
+      </>
+    ),
+    more: (
+      <p>
+        Pro plans run on a 30-day cycle. If you downgrade back to Free, your Pro features stay
+        active until the end of your current billing cycle. You can manage your plan anytime under{' '}
+        <button
+          type="button"
+          className="rf-pr-faq-inline-link"
+          onClick={() => onNavigate('/settings?tab=membership')}
+        >
+          Settings / membership
+        </button>
+        .
+      </p>
+    ),
   },
   {
-    q: 'Do I need a Pro plan to use Refeir?',
-    a: 'No. Joining, posting projects, referring talent, and winning work are free. Pro plans are optional monthly upgrades and can be canceled anytime.'
-  }
+    q: 'What payment methods do you accept?',
+    preview: (
+      <>
+        To see which payment options are available to you, visit your{' '}
+        <button
+          type="button"
+          className="rf-pr-faq-inline-link"
+          onClick={() => onNavigate('/settings?tab=billing')}
+        >
+          profile settings
+        </button>
+        . Note: Based on your country, your options may vary. Learn more about{' '}
+        <button type="button" className="rf-pr-faq-inline-link" onClick={() => onNavigate('/help')}>
+          billing methods
+        </button>
+        .
+      </>
+    ),
+  },
+  {
+    q: 'Are there any other fees?',
+    preview: (
+      <>
+        Both Free and Business Pro plans have no upfront cost to join and no hidden fee for
+        browsing, shortlisting, or messaging talent.
+      </>
+    ),
+    more: (
+      <>
+        <p>
+          When a scout refers talent to a project, the scout earns 10% of the milestone value once
+          approved. That comes out of the milestone payout—not as an extra charge on your bill.
+        </p>
+        <p>
+          If talent wins a project directly through their own proposal (without a scout), they keep
+          95% of the milestone and Refeir keeps a 5% platform fee. For direct hires without a scout,
+          talent receives 90% and Refeir retains 10%.
+        </p>
+      </>
+    ),
+  },
+  {
+    q: 'How does escrow payout release work?',
+    preview: (
+      <>
+        Every milestone is funded upfront and held safely in Refeir escrow while work is in
+        progress. Nobody gets paid until the deliverable is ready and approved.
+      </>
+    ),
+    more: (
+      <>
+        <p>Once you approve a completed milestone:</p>
+        <ul className="rf-pr-faq-list">
+          <li>The talent receives their payout straight to their Refeir wallet.</li>
+          <li>The referring scout (if there is one) earns their 10% commission automatically.</li>
+          <li>If something looks off, you can request revisions or open a review before releasing funds.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    q: 'How does Refeir make money?',
+    preview: (
+      <>
+        Refeir earns from a simple fee on completed milestones—5% for clients—plus optional monthly
+        Pro plans for clients, talent, and scouts who want extra tools.
+      </>
+    ),
+    more: (
+      <p>
+        We only earn when real work gets funded and approved. Posting a job, applying for a
+        project, or referring someone you trust is free.
+      </p>
+    ),
+  },
 ];
 
 export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   const [activePricingRole, setActivePricingRole] = useState<Role>('CLIENT');
   const [showProModal, setShowProModal] = useState(false);
   const [proRole, setProRole] = useState<Role>('TALENT');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [expandedFaqs, setExpandedFaqs] = useState<Record<number, boolean>>({});
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
   const [oneCarouselIndex, setOneCarouselIndex] = useState<number>(0);
 
@@ -1074,30 +1239,46 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="rf-pr-section">
-        <div className="rf-pr-head">
-          <h2 className="rf-pr-h2">Frequently asked questions</h2>
-        </div>
+      {/* FAQ — 2-Column Rounded Panel */}
+      <section className="rf-pr-faq-panel" aria-labelledby="rf-pr-faq-heading">
+        <div className="rf-pr-faq-grid">
+          <div className="rf-pr-faq-left">
+            <h2 id="rf-pr-faq-heading" className="rf-pr-faq-title">
+              Frequently asked questions
+            </h2>
+          </div>
 
-        <div className="rf-pr-faq">
-          {FAQS.map((item, i) => {
-            const open = openFaq === i;
-            return (
-              <div key={item.q} className={`rf-pr-faq-item${open ? ' is-open' : ''}`}>
-                <button
-                  type="button"
-                  className="rf-pr-faq-q"
-                  aria-expanded={open}
-                  onClick={() => setOpenFaq(open ? null : i)}
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown size={18} className="rf-pr-faq-icon" />
-                </button>
-                {open && <div className="rf-pr-faq-a">{item.a}</div>}
-              </div>
-            );
-          })}
+          <div className="rf-pr-faq-right">
+            {buildFaqs(onNavigate).map((item, i) => {
+              const isExpanded = Boolean(expandedFaqs[i]);
+              return (
+                <article key={item.q} className="rf-pr-faq-item">
+                  <h3 className="rf-pr-faq-q">{item.q}</h3>
+                  <div className="rf-pr-faq-body">
+                    <p>{item.preview}</p>
+                    {item.more && isExpanded && (
+                      <div className="rf-pr-faq-more">{item.more}</div>
+                    )}
+                  </div>
+                  {item.more && (
+                    <button
+                      type="button"
+                      className="rf-pr-faq-toggle"
+                      aria-expanded={isExpanded}
+                      onClick={() =>
+                        setExpandedFaqs((prev) => ({
+                          ...prev,
+                          [i]: !prev[i],
+                        }))
+                      }
+                    >
+                      {isExpanded ? 'Read less' : 'Read more'}
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
