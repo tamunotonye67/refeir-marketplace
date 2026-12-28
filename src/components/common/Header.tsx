@@ -2942,23 +2942,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
             ) : (
               <>
                 <button
-                  onClick={() => onNavigate('/signup')}
-                  className="rf-btn rf-btn-primary rf-btn-sm"
-                  style={{
-                    height: '44px',
-                    fontWeight: 600,
-                    fontSize: '0.9rem',
-                    padding: '0 22px',
-                    borderRadius: '999px',
-                    letterSpacing: '-0.01em',
-                    boxShadow: 'none',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  <span>Sign up</span>
-                </button>
-
-                <button
                   onClick={() => onNavigate('/login')}
                   className="rf-btn rf-btn-ghost rf-btn-sm rf-header-login-btn"
                   style={{
@@ -2975,6 +2958,23 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                   }}
                 >
                   <span>Log in</span>
+                </button>
+
+                <button
+                  onClick={() => onNavigate('/signup')}
+                  className="rf-btn rf-btn-primary rf-btn-sm"
+                  style={{
+                    height: '44px',
+                    fontWeight: 600,
+                    fontSize: '0.9rem',
+                    padding: '0 22px',
+                    borderRadius: '999px',
+                    letterSpacing: '-0.01em',
+                    boxShadow: 'none',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  <span>Sign up</span>
                 </button>
               </>
             )}
