@@ -82,12 +82,12 @@
 .rf-pr-showcase-hero {
   position: relative;
   z-index: 1;
-  max-width: 1220px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(44px, 6vw, 76px) 0 clamp(28px, 4vw, 48px);
+  padding: clamp(24px, 3.5vw, 44px) 0 clamp(8px, 1.5vw, 18px);
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  gap: clamp(36px, 5vw, 80px);
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
+  gap: clamp(28px, 4vw, 60px);
   align-items: center;
 }
 
@@ -118,10 +118,10 @@
 /* Right portrait: standalone woman with soft bottom blur & seamless background fade */
 .rf-pr-portrait-wrap {
   position: relative;
-  width: min(100%, 440px);
-  aspect-ratio: 1 / 1.02;
+  width: min(100%, 620px);
+  aspect-ratio: 1 / 1;
   margin: 0 auto;
-  overflow: visible;
+  overflow: hidden;
   animation: rfPortraitEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -149,8 +149,8 @@
 /* Progressive bottom blur + seamless fade into page background */
 .rf-pr-portrait-fade {
   position: absolute;
-  left: -8%;
-  right: -8%;
+  left: 0;
+  right: 0;
   bottom: 0;
   height: 30%;
   pointer-events: none;
@@ -179,8 +179,8 @@
   .rf-pr-showcase-hero {
     grid-template-columns: 1fr;
     text-align: center;
-    padding-top: 34px;
-    gap: 28px;
+    padding-top: 32px;
+    gap: 20px;
   }
   .rf-pr-showcase-copy {
     text-align: center;
@@ -189,7 +189,7 @@
     align-items: center;
   }
   .rf-pr-portrait-wrap {
-    width: min(100%, 340px);
+    width: min(100%, 440px);
   }
 }
 
@@ -198,7 +198,7 @@
     font-size: clamp(1.75rem, 8vw, 2.05rem);
   }
   .rf-pr-portrait-wrap {
-    width: min(100%, 300px);
+    width: 100%;
   }
 }
 
