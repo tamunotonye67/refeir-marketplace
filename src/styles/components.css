@@ -2982,12 +2982,14 @@
 
   .rf-trusted-brands-section {
     margin-top: 0 !important;
-    padding: 1.15rem 0 1.25rem 0 !important;
+    padding: 1rem 0 !important;
     border-top: none !important;
+    display: flex !important;
+    align-items: center !important;
   }
 
   .rf-trusted-brands-title-wrap {
-    margin-bottom: 0.75rem !important;
+    margin-bottom: 0 !important;
   }
 
 

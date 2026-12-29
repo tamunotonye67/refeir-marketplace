@@ -2245,32 +2245,37 @@ export const HomePage: React.FC<HomePageProps> = ({
           background: '#0A170F',
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          padding: isMobile ? '1.25rem 0' : '2.25rem 0',
+          padding: isMobile ? '1rem 0' : '2.25rem 0',
           marginTop: 0,
           overflow: 'hidden',
-          position: 'relative'
+          position: 'relative',
+          display: isMobile ? 'flex' : 'block',
+          alignItems: isMobile ? 'center' : undefined
         }}
       >
         <div
           className="rf-trusted-brands-title-wrap"
           style={{
             textAlign: isMobile ? 'left' : 'center',
-            marginBottom: isMobile ? '0.45rem' : '1.5rem',
-            padding: '0 1rem'
+            marginBottom: isMobile ? 0 : '1.5rem',
+            padding: isMobile ? '0 0.5rem 0 1rem' : '0 1rem',
+            flexShrink: 0,
+            zIndex: 3
           }}
         >
           <p
             style={{
               fontFamily: 'var(--rf-font-display)',
-              fontSize: isMobile ? '0.625rem' : '0.72rem',
+              fontSize: isMobile ? '0.6rem' : '0.72rem',
               fontWeight: 700,
               textTransform: 'uppercase',
               color: 'rgba(255, 255, 255, 0.55)',
-              letterSpacing: isMobile ? '0.1em' : '0.14em',
+              letterSpacing: isMobile ? '0.09em' : '0.14em',
+              whiteSpace: 'nowrap',
               margin: 0
             }}
           >
-            {isMobile ? 'Trusted by' : 'TRUSTED BY TOP TEAMS'}
+            {isMobile ? 'Trusted by:' : 'TRUSTED BY TOP TEAMS'}
           </p>
         </div>
 
@@ -2278,7 +2283,9 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div
           style={{
             position: 'relative',
-            width: '100%',
+            flex: isMobile ? '1 1 auto' : undefined,
+            minWidth: 0,
+            width: isMobile ? 'auto' : '100%',
             overflow: 'hidden',
             maskImage: isMobile
               ? 'linear-gradient(to right, transparent 0%, black 18%, black 94%, transparent 100%)'
@@ -2296,8 +2303,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 left: 0,
                 top: 0,
                 bottom: 0,
-                width: '72px',
-                background: 'linear-gradient(90deg, #0A170F 18%, rgba(10, 23, 15, 0.68) 58%, transparent 100%)',
+                width: '48px',
+                background: 'linear-gradient(90deg, #0A170F 12%, rgba(10, 23, 15, 0.65) 55%, transparent 100%)',
                 backdropFilter: 'blur(4px)',
                 WebkitBackdropFilter: 'blur(4px)',
                 pointerEvents: 'none',
