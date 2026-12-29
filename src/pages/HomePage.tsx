@@ -2235,33 +2235,61 @@ export const HomePage: React.FC<HomePageProps> = ({
           position: 'relative'
         }}
       >
-        <div className="rf-trusted-brands-title-wrap" style={{ textAlign: 'center', marginBottom: isMobile ? '0.75rem' : '1.5rem', padding: '0 1rem' }}>
+        <div
+          className="rf-trusted-brands-title-wrap"
+          style={{
+            textAlign: isMobile ? 'left' : 'center',
+            marginBottom: isMobile ? '0.45rem' : '1.5rem',
+            padding: '0 1rem'
+          }}
+        >
           <p
             style={{
               fontFamily: 'var(--rf-font-display)',
-              fontSize: '0.72rem',
+              fontSize: isMobile ? '0.625rem' : '0.72rem',
               fontWeight: 700,
               textTransform: 'uppercase',
               color: 'rgba(255, 255, 255, 0.55)',
-              letterSpacing: '0.14em',
+              letterSpacing: isMobile ? '0.1em' : '0.14em',
               margin: 0
             }}
           >
-            TRUSTED BY TOP TEAMS
+            {isMobile ? 'Trusted by' : 'TRUSTED BY TOP TEAMS'}
           </p>
         </div>
 
-        {/* Marquee Ticker Track with Soft Edge Fading */}
+        {/* Marquee Ticker Track with Soft Left Blur Emergence on Mobile */}
         <div
           style={{
             position: 'relative',
             width: '100%',
             overflow: 'hidden',
-            maskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)'
+            maskImage: isMobile
+              ? 'linear-gradient(to right, transparent 0%, black 18%, black 94%, transparent 100%)'
+              : 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+            WebkitMaskImage: isMobile
+              ? 'linear-gradient(to right, transparent 0%, black 18%, black 94%, transparent 100%)'
+              : 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)'
           }}
         >
-          <div className="rf-marquee-track" style={{ display: 'flex', gap: '3.75rem', alignItems: 'center' }}>
+          {isMobile && (
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: '72px',
+                background: 'linear-gradient(90deg, #0A170F 18%, rgba(10, 23, 15, 0.68) 58%, transparent 100%)',
+                backdropFilter: 'blur(4px)',
+                WebkitBackdropFilter: 'blur(4px)',
+                pointerEvents: 'none',
+                zIndex: 2
+              }}
+            />
+          )}
+          <div className="rf-marquee-track" style={{ display: 'flex', gap: isMobile ? '2.5rem' : '3.75rem', alignItems: 'center' }}>
             {/* Duplicated array for seamless infinite looping */}
             {[...TRUSTED_BRANDS, ...TRUSTED_BRANDS].map((brand, idx) => (
               <div
@@ -2269,7 +2297,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.75rem',
+                  gap: isMobile ? '0.6rem' : '0.75rem',
                   color: '#FFFFFF',
                   opacity: 0.9,
                   flexShrink: 0,
@@ -2290,7 +2318,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <span
                   style={{
-                    fontSize: '1.0625rem',
+                    fontSize: isMobile ? '0.92rem' : '1.0625rem',
                     fontWeight: 800,
                     letterSpacing: '0.04em',
                     color: '#FFFFFF',
