@@ -2715,6 +2715,15 @@
     display: none !important;
   }
 
+  .rf-header-signup-btn.is-at-top {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 8px !important;
+    color: var(--rf-cream, #122B1A) !important;
+    font-weight: 500 !important;
+  }
+
   /* 2. User profile shows only avatar on mobile navbar */
   .rf-header-user-info,
   .rf-header-user-chevron {

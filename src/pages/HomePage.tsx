@@ -2121,7 +2121,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     style={{
                       fontFamily: 'var(--rf-font-sans)',
                       fontSize: 'clamp(2.3rem, 4.8vw, 3.95rem)',
-                      fontWeight: 400,
+                      fontWeight: isMobile ? 400 : 500,
                       lineHeight: 1.15,
                       letterSpacing: '-0.025em',
                       color: '#FFFFFF',
@@ -2145,7 +2145,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     style={{
                       fontFamily: 'var(--rf-font-sans)',
                       fontSize: 'clamp(1.05rem, 2.2vw, 1.35rem)',
-                      fontWeight: 400,
+                      fontWeight: isMobile ? 400 : 500,
                       color: 'rgba(255, 255, 255, 0.96)',
                       lineHeight: 1.58,
                       letterSpacing: '-0.01em',
