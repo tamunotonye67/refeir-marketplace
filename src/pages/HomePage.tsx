@@ -1854,7 +1854,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div
             className={`rf-hero-announcement ${isScrolled ? 'is-scrolled' : ''}`}
             style={{
-              background: 'linear-gradient(90deg, #CEEABF 0%, #E2F5D3 35%, #F4FBF0 70%, #FFFFFF 100%)',
+              background: 'linear-gradient(95deg, #F4FAD2 0%, #E7F7D4 48%, #E2F4EE 100%)',
               border: isMobile
                 ? 'none'
                 : isDark
@@ -1888,18 +1888,18 @@ export const HomePage: React.FC<HomePageProps> = ({
               <span
                 className="rf-hero-announcement-text"
                 style={{
-                  fontFamily: 'var(--rf-font-display)',
+                  fontFamily: "'Sora', 'Inter', sans-serif",
                   fontSize: isMobile ? 'clamp(0.70rem, 2.7vw, 0.82rem)' : 'clamp(0.85rem, 1.1vw, 0.95rem)',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   color: '#122B1A',
-                  letterSpacing: '-0.01em',
+                  letterSpacing: '-0.02em',
                   lineHeight: 1.2,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis'
                 }}
               >
-                Get from <span style={{ fontWeight: 700, color: 'inherit' }}>10%</span> just by Referring Talents.
+                Get from <span style={{ fontWeight: 600, color: 'inherit' }}>10%</span> just by Referring Talents.
               </span>
             </div>
 
@@ -1915,7 +1915,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 border: 'none',
                 padding: '0.15rem 0',
                 fontSize: isMobile ? 'clamp(0.8rem, 3.4vw, 0.9rem)' : '0.85rem',
-                fontWeight: 500,
+                fontWeight: 400,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
@@ -1934,7 +1934,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 style={{
                   textDecoration: 'underline',
                   textUnderlineOffset: '3px',
-                  textDecorationThickness: '1.5px',
+                  textDecorationThickness: '1px',
                 }}
               >
                 Start Scouting
@@ -1947,7 +1947,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {isMobile && (
             <div
               className="rf-hero-announcement-spacer"
-              style={{ height: '74px', width: '100%', flexShrink: 0 }}
+              style={{ height: '84px', width: '100%', flexShrink: 0 }}
               aria-hidden="true"
             />
           )}
