@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
 import { useMarketplace } from '../context/MarketplaceContext';
+import '../styles/two-factor.css';
 import { TalentCard } from '../components/marketplace/TalentCard';
 import { FeaturedTalentCard } from '../components/home/FeaturedTalentCard';
 import { PopularServiceCategoryCard, ServiceCategoryItem } from '../components/home/PopularServiceCategoryCard';
@@ -2158,59 +2159,42 @@ export const HomePage: React.FC<HomePageProps> = ({
                     Refer or hire experts across Africa who use AI to work smarter, deliver better, and turn real connections into real opportunities
                   </p>
 
-                  {/* Search Bar */}
+                  {/* Search Bar (Matches Help Center Pill) */}
                   <form
                     onSubmit={handleSearchSubmit}
                     onClick={() => setIsHeroSearchActive(true)}
-                    className="rf-hero-search-form"
-                    style={{ maxWidth: '680px', width: '100%', marginBottom: '1.75rem', cursor: 'pointer' }}
+                    className={`rf-hc-search-pill ${isHeroSearchActive || searchQuery.length > 0 ? 'is-active' : ''}`}
+                    style={{ maxWidth: '640px', width: '100%', marginBottom: '1.75rem', cursor: 'pointer' }}
                   >
-                    <div
-                      className="rf-hero-search-container"
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        background: 'rgba(8, 20, 12, 0.82)',
-                        backdropFilter: 'blur(20px)',
-                        WebkitBackdropFilter: 'blur(20px)',
-                        border: '1px solid rgba(102, 187, 42, 0.4)',
-                        borderRadius: '16px',
-                        padding: '0.4rem 0.5rem',
-                        boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
-                        color: '#FFFFFF'
-                      }}
-                    >
-                      <div className="rf-hero-search-left-icon" style={{ paddingLeft: '0.75rem', paddingRight: '0.5rem', display: 'flex', alignItems: 'center', color: '#4ADE80' }}>
-                        <Search size={19} className="rf-search-icon-wiggle" />
-                      </div>
+                    <div className="rf-hc-search-pill-inner">
                       <input
                         type="text"
                         value={searchQuery}
                         onFocus={() => setIsHeroSearchActive(true)}
                         onChange={e => setSearchQuery(e.target.value)}
                         placeholder="What talent or service are you looking for?"
-                        className="rf-hero-search-input"
-                        style={{
-                          background: 'transparent',
-                          backgroundColor: 'transparent',
-                          border: 'none',
-                          outline: 'none',
-                          color: '#FFFFFF',
-                          fontSize: '0.925rem',
-                          flex: 1,
-                          padding: '0.55rem 0.5rem',
-                          minWidth: 0,
-                          cursor: 'pointer'
-                        }}
+                        className="rf-hc-search-input rf-bare-input"
+                        aria-label="What talent or service are you looking for?"
                       />
+                      {searchQuery.length > 0 && (
+                        <button
+                          type="button"
+                          className="rf-hc-search-clear"
+                          onClick={e => {
+                            e.stopPropagation();
+                            setSearchQuery('');
+                          }}
+                          aria-label="Clear search"
+                        >
+                          <X size={16} />
+                        </button>
+                      )}
                       <button
                         type="submit"
-                        className="rf-btn rf-btn-mint rf-hero-search-submit-btn"
-                        style={{ padding: '0.55rem 1.25rem', fontSize: '0.875rem' }}
+                        className="rf-hc-search-btn"
                         aria-label="Search"
                       >
-                        <span className="rf-hero-search-text">Search</span>
-                        <Search size={16} color="#0F2E1E" className="rf-hero-search-icon-only rf-search-icon-wiggle" />
+                        <Search size={19} strokeWidth={2.2} />
                       </button>
                     </div>
                   </form>
