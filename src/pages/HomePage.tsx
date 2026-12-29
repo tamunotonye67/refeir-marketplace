@@ -2156,7 +2156,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       MozOsxFontSmoothing: 'grayscale'
                     }}
                   >
-                    Refer or hire experts across Africa who use AI to work smarter, deliver better, and turn real connections into real opportunities
+                    Refer vetted African talent, hire with escrow, and earn on every milestone.
                   </p>
 
                   {/* Search Bar (Matches Help Center Pill) */}
