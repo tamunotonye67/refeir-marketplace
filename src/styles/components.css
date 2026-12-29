@@ -2850,9 +2850,9 @@
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     padding: 0.42rem 0.85rem !important;
-    gap: 0.45rem !important;
+    gap: 0.35rem !important;
     transform: scaleY(0.98) !important;
   }
 
@@ -2862,10 +2862,17 @@
     border-bottom: 1px solid rgba(18, 43, 26, 0.15) !important;
   }
 
-  .rf-hero-announcement .rf-hero-announcement-text-wrap,
-  .rf-hero-announcement.is-scrolled .rf-hero-announcement-text-wrap {
+  .rf-hero-announcement .rf-hero-announcement-text-wrap {
     min-width: 0 !important;
     flex: 1 1 auto !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .rf-hero-announcement.is-scrolled .rf-hero-announcement-text-wrap {
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
     overflow: hidden !important;
     display: flex !important;
     align-items: center !important;
