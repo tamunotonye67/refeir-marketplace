@@ -2207,11 +2207,27 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="rf-hero-cta-group" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.875rem', marginBottom: isMobile ? '1rem' : '2rem' }}>
                     <button
                       onClick={() => onNavigate('/dashboard/scout')}
-                      className="rf-btn rf-btn-primary rf-btn-lg rf-hero-cta-btn"
-                      style={{ gap: '0.5rem', borderRadius: '9999px', boxShadow: '0 4px 20px rgba(102,187,42,0.45)' }}
+                      className="rf-hero-cta-btn rf-hero-cta-glossy"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.5rem',
+                        height: isMobile ? '48px' : '52px',
+                        padding: isMobile ? '0 1.5rem' : '0 2.1rem',
+                        borderRadius: '9999px',
+                        border: '1px solid rgba(255, 255, 255, 0.22)',
+                        background: 'linear-gradient(180deg, #4FE043 0%, #24B42E 48%, #159420 100%)',
+                        color: '#FFFFFF',
+                        fontSize: isMobile ? '0.9375rem' : '1rem',
+                        fontWeight: 600,
+                        letterSpacing: '-0.01em',
+                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 4px 20px rgba(36, 180, 46, 0.55), 0 0 28px rgba(79, 224, 67, 0.25)',
+                        cursor: 'pointer'
+                      }}
                     >
                       <span>Find Opportunities</span>
-                      <ArrowRight size={16} />
+                      <ArrowRight size={16} strokeWidth={2.3} />
                     </button>
                   </div>
                 </>

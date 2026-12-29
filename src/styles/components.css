@@ -2961,16 +2961,18 @@
   }
 
   .rf-hero-cta-btn {
-    flex: 1 1 50% !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
     min-width: 0 !important;
-    padding: 0.75rem 0.35rem !important;
-    font-size: 0.8125rem !important;
-    font-weight: 700 !important;
+    height: 48px !important;
+    padding: 0 1.25rem !important;
+    font-size: 0.9375rem !important;
+    font-weight: 600 !important;
     justify-content: center !important;
     text-align: center !important;
     white-space: nowrap !important;
     border-radius: 9999px !important;
-    gap: 0.35rem !important;
+    gap: 0.45rem !important;
   }
 
   .rf-hero-cta-secondary {
