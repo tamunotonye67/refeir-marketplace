@@ -2203,37 +2203,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </div>
                   </form>
 
-                  {/* CTA Buttons */}
+                  {/* CTA Button */}
                   <div className="rf-hero-cta-group" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.875rem', marginBottom: isMobile ? '1rem' : '2rem' }}>
                     <button
-                      onClick={() => onNavigate('/marketplace')}
+                      onClick={() => onNavigate('/dashboard/scout')}
                       className="rf-btn rf-btn-primary rf-btn-lg rf-hero-cta-btn"
                       style={{ gap: '0.5rem', borderRadius: '9999px', boxShadow: '0 4px 20px rgba(102,187,42,0.45)' }}
                     >
-                      <span className="rf-desktop-only">Browse African Talent</span>
-                      <span className="rf-mobile-only">Browse Talent</span>
+                      <span>Find Opportunities</span>
                       <ArrowRight size={16} />
-                    </button>
-                    <button
-                      onClick={() => onNavigate('/dashboard/scout')}
-                      className="rf-hero-cta-btn rf-hero-cta-secondary"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        padding: '0.875rem 1.75rem',
-                        borderRadius: '9999px',
-                        fontSize: '1.0625rem',
-                        fontWeight: 800,
-                        color: '#FFFFFF',
-                        background: 'rgba(255,255,255,0.12)',
-                        backdropFilter: 'blur(8px)',
-                        border: '1px solid rgba(255,255,255,0.25)',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <span className="rf-desktop-only">Find Opportunities</span>
-                      <span className="rf-mobile-only">Find Opportunities</span>
                     </button>
                   </div>
                 </>
