@@ -2777,7 +2777,7 @@
     overflow-x: hidden !important;
   }
 
-  /* Announcement Banner: Consistently single-line, slim & fixed below navbar on mobile (eliminates layout bounce) */
+  /* Announcement Banner: Bouncy spring collapse on scroll down, spring back on scroll up */
   .rf-hero-announcement,
   .rf-hero-announcement.is-scrolled {
     display: flex !important;
@@ -2805,8 +2805,21 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
     box-sizing: border-box !important;
     background: linear-gradient(90deg, #CEEABF 0%, #E2F5D3 35%, #F4FBF0 70%, #FFFFFF 100%) !important;
+    transform-origin: top center !important;
+  }
+
+  .rf-hero-announcement {
+    transform: translateY(0) scaleY(1) !important;
     opacity: 1 !important;
-    transition: none !important;
+    pointer-events: auto !important;
+    transition: transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 240ms ease !important;
+  }
+
+  .rf-hero-announcement.is-scrolled {
+    transform: translateY(-115%) scaleY(0.82) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease !important;
   }
 
   [data-theme="dark"] .rf-hero-announcement,
