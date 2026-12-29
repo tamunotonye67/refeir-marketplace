@@ -2888,24 +2888,24 @@
 
   .rf-hero-headline {
     padding-top: 0.35rem !important;
-    font-size: clamp(1.15rem, 6vw, 1.85rem) !important;
+    font-size: clamp(1.2rem, 6.2vw, 1.85rem) !important;
     line-height: 1.18 !important;
-    text-wrap: balance;
+    text-wrap: unset !important;
   }
 
-  /* Hero subheadline on mobile: fluid vw sizing so it stays on 2 lines across all phones */
+  /* Hero subheadline on mobile: fluid vw sizing so it stays on 2 lines across phones */
   .rf-subheadline-mobile-br {
     display: none !important;
   }
 
   .rf-hero-subheadline {
-    font-size: clamp(0.72rem, 3.35vw, 0.92rem) !important;
+    font-size: clamp(0.65rem, 2.7vw, 0.86rem) !important;
     line-height: 1.45 !important;
     letter-spacing: -0.01em !important;
     padding-right: 0 !important;
     max-width: 100% !important;
     margin-bottom: 1.15rem !important;
-    text-wrap: balance;
+    text-wrap: unset !important;
   }
 
   /* Hero Search Bar on Mobile: Balanced padding, centered alignment, and ample breathing room */
