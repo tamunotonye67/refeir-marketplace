@@ -2208,7 +2208,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <button
                       onClick={() => onNavigate('/marketplace')}
                       className="rf-btn rf-btn-primary rf-btn-lg rf-hero-cta-btn"
-                      style={{ gap: '0.5rem', boxShadow: '0 4px 20px rgba(102,187,42,0.45)' }}
+                      style={{ gap: '0.5rem', borderRadius: '9999px', boxShadow: '0 4px 20px rgba(102,187,42,0.45)' }}
                     >
                       <span className="rf-desktop-only">Browse African Talent</span>
                       <span className="rf-mobile-only">Browse Talent</span>
@@ -2222,7 +2222,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         alignItems: 'center',
                         gap: '0.5rem',
                         padding: '0.875rem 1.75rem',
-                        borderRadius: '14px',
+                        borderRadius: '9999px',
                         fontSize: '1.0625rem',
                         fontWeight: 800,
                         color: '#FFFFFF',

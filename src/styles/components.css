@@ -2965,7 +2965,7 @@
     justify-content: center !important;
     text-align: center !important;
     white-space: nowrap !important;
-    border-radius: 12px !important;
+    border-radius: 9999px !important;
     gap: 0.35rem !important;
   }
 
