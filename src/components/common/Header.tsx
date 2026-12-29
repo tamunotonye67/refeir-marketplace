@@ -2998,24 +2998,50 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
           aria-modal="true"
           aria-label="Mobile Navigation"
         >
-          {/* Header with Logo and Close button */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', paddingBottom: '0.875rem', borderBottom: `1px solid ${navBorderDivider}` }}>
+          {/* Top Bar: Close + Logo on left, Theme + Search on right */}
+          <div className="rf-mobile-drawer-topbar">
+            <div className="rf-mobile-drawer-top-left">
+              <button
+                type="button"
+                onClick={() => setShowMobileDrawer(false)}
+                className="rf-mobile-drawer-icon-btn"
+                aria-label="Close menu"
+              >
+                <X size={22} />
+              </button>
               <div onClick={() => { setShowMobileDrawer(false); onNavigate('/'); }} style={{ cursor: 'pointer' }}>
                 <RefeirLogo size="sm" isLight={isDarkTheme} showTagline={false} />
               </div>
-              <button
-                onClick={() => setShowMobileDrawer(false)}
-                className="rf-mobile-menu-btn"
-                style={{ width: '36px', height: '36px' }}
-                aria-label="Close menu"
-              >
-                <X size={18} />
-              </button>
             </div>
 
-            {/* User Profile Card or Auth CTA */}
-            {currentUser ? (
-              <div style={{ padding: '0.875rem', borderRadius: 'var(--rf-radius-lg)', background: isDarkTheme ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)', border: '1px solid rgba(102, 187, 42, 0.25)', marginBottom: '1.25rem' }}>
+            <div className="rf-mobile-drawer-top-right">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="rf-mobile-drawer-theme-btn"
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              >
+                {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+                <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMobileDrawer(false);
+                  onNavigate('/marketplace');
+                }}
+                className="rf-mobile-drawer-icon-btn"
+                aria-label="Search marketplace"
+              >
+                <Search size={20} />
+              </button>
+            </div>
+          </div>
+
+          <div className="rf-mobile-drawer-body">
+            {/* Logged-in User Profile Card */}
+            {currentUser && (
+              <div style={{ padding: '0.875rem', borderRadius: 'var(--rf-radius-lg)', background: isDarkTheme ? 'rgba(102, 187, 42, 0.08)' : 'rgba(102, 187, 42, 0.12)', border: '1px solid rgba(102, 187, 42, 0.25)', marginBottom: '1rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.65rem' }}>
                   <img
                     src={currentUser.avatar_url || 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=100&q=80'}
@@ -3032,7 +3058,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                   </div>
                 </div>
 
-                {/* Role Switch Buttons */}
                 <div style={{ display: 'flex', gap: '0.35rem' }}>
                   {(['SCOUT', 'TALENT', 'CLIENT'] as const).map(role => (
                     <button
@@ -3059,32 +3084,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                   ))}
                 </div>
               </div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', marginBottom: '1.25rem' }}>
-                <button
-                  onClick={() => {
-                    setShowMobileDrawer(false);
-                    onNavigate('/login');
-                  }}
-                  className="rf-btn rf-btn-secondary rf-btn-sm"
-                  style={{ width: '100%', padding: '0.65rem', justifyContent: 'center', fontWeight: 700 }}
-                >
-                  Log In
-                </button>
-                <button
-                  onClick={() => {
-                    setShowMobileDrawer(false);
-                    onNavigate('/signup');
-                  }}
-                  className="rf-btn rf-btn-primary rf-btn-sm"
-                  style={{ width: '100%', padding: '0.65rem', justifyContent: 'center', fontWeight: 700 }}
-                >
-                  Sign Up
-                </button>
-              </div>
             )}
 
-            {/* Modern Clean Navigation List without icons (Matches desktop navbar options) */}
             <nav className="rf-mobile-nav-list" aria-label="Mobile Menu Navigation">
               {!currentUser ? (
                 /* Public Guest Navigation */
@@ -3108,47 +3109,33 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                     </button>
                     {mobileExpandedSection === 'recruit' && (
                       <div className="rf-mobile-nav-subitems">
-                        <button
-                          onClick={() => handleExploreCategoryClick('Software & Mobile')}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Software & Mobile Engineering
+                        <button onClick={() => handleExploreCategoryClick('Software & Mobile')} className="rf-mobile-nav-sublink">
+                          <span>Software &amp; Mobile Engineering</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => handleExploreCategoryClick('AI & Data Science')}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          AI Studios & Data Science
+                        <button onClick={() => handleExploreCategoryClick('AI & Data Science')} className="rf-mobile-nav-sublink">
+                          <span>AI Studios &amp; Data Science</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => handleExploreCategoryClick('Product & UI/UX Design')}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Design & UI/UX
+                        <button onClick={() => handleExploreCategoryClick('Product & UI/UX Design')} className="rf-mobile-nav-sublink">
+                          <span>Design &amp; UI/UX</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => handleExploreCategoryClick('Growth & Marketing')}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Growth & Marketing
+                        <button onClick={() => handleExploreCategoryClick('Growth & Marketing')} className="rf-mobile-nav-sublink">
+                          <span>Growth &amp; Marketing</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => handleExploreCategoryClick('Legal & FinTech IP')}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Legal & FinTech Operations
+                        <button onClick={() => handleExploreCategoryClick('Legal & FinTech IP')} className="rf-mobile-nav-sublink">
+                          <span>Legal &amp; FinTech Operations</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Post a Job Requirement
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-green-link">
+                          <span>Post a Job Requirement</span>
+                          <ChevronRight size={15} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/marketplace'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Browse All 54 Nations
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/marketplace'); }} className="rf-mobile-nav-green-link">
+                          <span>Browse All 54 Nations</span>
+                          <ChevronRight size={15} />
                         </button>
                       </div>
                     )}
@@ -3173,29 +3160,25 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                     </button>
                     {mobileExpandedSection === 'scout' && (
                       <div className="rf-mobile-nav-subitems">
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/scout'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Scout Dashboard
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/scout'); }} className="rf-mobile-nav-sublink">
+                          <span>Scout Dashboard</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/marketplace'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Refer a Talent to Clients
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/marketplace'); }} className="rf-mobile-nav-sublink">
+                          <span>Refer a Talent to Clients</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/scout-sourcing'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          How Scouting Works
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/scout-sourcing'); }} className="rf-mobile-nav-sublink">
+                          <span>How Scouting Works</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/wallet'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Trust Vault Payouts & Multi-Currency
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/wallet'); }} className="rf-mobile-nav-sublink">
+                          <span>Trust Vault Payouts &amp; Multi-Currency</span>
+                          <ChevronRight size={16} />
+                        </button>
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/scouts'); }} className="rf-mobile-nav-green-link">
+                          <span>Start referring</span>
+                          <ChevronRight size={15} />
                         </button>
                       </div>
                     )}
@@ -3220,29 +3203,37 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                     </button>
                     {mobileExpandedSection === 'talent' && (
                       <div className="rf-mobile-nav-subitems">
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Browse Open Jobs
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-sublink">
+                          <span>AI &amp; Automation</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/talent'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Talent Workspace
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-sublink">
+                          <span>Development &amp; IT</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/verification'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Get Verified
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-sublink">
+                          <span>Design &amp; Creative</span>
+                          <ChevronRight size={16} />
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/disputes'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Payment & Milestone Protection
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-sublink">
+                          <span>Video &amp; Audio</span>
+                          <ChevronRight size={16} />
+                        </button>
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-sublink">
+                          <span>Marketing</span>
+                          <ChevronRight size={16} />
+                        </button>
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/jobs'); }} className="rf-mobile-nav-green-link">
+                          <span>See all jobs</span>
+                          <ChevronRight size={15} />
+                        </button>
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/dashboard/talent'); }} className="rf-mobile-nav-green-link">
+                          <span>Talent Workspace</span>
+                          <ChevronRight size={15} />
+                        </button>
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/verification'); }} className="rf-mobile-nav-green-link">
+                          <span>Get Verified</span>
+                          <ChevronRight size={15} />
                         </button>
                       </div>
                     )}
@@ -3267,47 +3258,37 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                     </button>
                     {mobileExpandedSection === 'why-refeir' && (
                       <div className="rf-mobile-nav-subitems">
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/why-refeir'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Why Refeir &amp; Our Vision
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/why-refeir'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title" style={{ fontSize: '1.05rem' }}>Learn about Refeir</span>
+                          <span className="rf-mobile-nav-rich-desc">Get to know the Pan-African platform built for trusted referrals and escrow work</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/protection'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Milestone Pay Protection
+
+                        <div className="rf-mobile-nav-eyebrow">Resources</div>
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/success-stories'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Success stories</span>
+                          <span className="rf-mobile-nav-rich-desc">Discover how teams work strategically to grow</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/success-stories'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Success Stories
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/protection'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Milestone Pay Protection</span>
+                          <span className="rf-mobile-nav-rich-desc">Learn how Trust Vault secures every project</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/reviews'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Refeir Reviews (4.9/5.0)
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/reviews'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Refeir Reviews (4.9/5.0)</span>
+                          <span className="rf-mobile-nav-rich-desc">See what it’s like to collaborate on Refeir</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/demo-tour'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Cross-Border Demo Tour
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/demo-tour'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Cross-Border Demo Tour</span>
+                          <span className="rf-mobile-nav-rich-desc">Explore how payouts work across 54 nations</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/countries'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          54 African Countries Hub
+
+                        <div className="rf-mobile-nav-eyebrow">What’s New</div>
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/countries'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">54 African Countries Hub</span>
+                          <span className="rf-mobile-nav-rich-desc">Regional hubs, currencies &amp; compliance</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/about'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          About Refeir &amp; Leadership
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/about'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">About Refeir &amp; Leadership</span>
+                          <span className="rf-mobile-nav-rich-desc">Fair opportunities across the continent</span>
                         </button>
                       </div>
                     )}
@@ -3352,41 +3333,29 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                     </button>
                     {mobileExpandedSection === 'resources' && (
                       <div className="rf-mobile-nav-subitems">
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/tools'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Free Business Tools
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/tools'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Free Business Tools</span>
+                          <span className="rf-mobile-nav-rich-desc">Calculators, generators &amp; contract helpers</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/catalog'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Project Catalog
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/catalog'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Project Catalog</span>
+                          <span className="rf-mobile-nav-rich-desc">Fixed-price deliverables ready to book</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/ai-wizards'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          AI Studios &amp; Wizards
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/ai-wizards'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">AI Studios &amp; Wizards</span>
+                          <span className="rf-mobile-nav-rich-desc">Vetted AI engineers, agents &amp; creative specialists</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/blog'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Refeir Blog &amp; Guides
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/blog'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Refeir Blog &amp; Guides</span>
+                          <span className="rf-mobile-nav-rich-desc">Playbooks for African remote teams &amp; scouts</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/community'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Community Hub
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/community'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Community Hub</span>
+                          <span className="rf-mobile-nav-rich-desc">Connect with Scouts, Talent &amp; Agencies</span>
                         </button>
-                        <button
-                          onClick={() => { setShowMobileDrawer(false); onNavigate('/help'); }}
-                          className="rf-mobile-nav-sublink"
-                        >
-                          Help &amp; Support Center
+                        <button onClick={() => { setShowMobileDrawer(false); onNavigate('/help'); }} className="rf-mobile-nav-rich-item">
+                          <span className="rf-mobile-nav-rich-title">Help &amp; Support Center</span>
+                          <span className="rf-mobile-nav-rich-desc">Policies, Trust &amp; Safety, and account help</span>
                         </button>
                       </div>
                     )}
@@ -3785,22 +3754,61 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                 )
               )}
             </nav>
+          </div>
 
-            {/* Drawer Footer Controls */}
-            <div style={{ marginTop: 'auto', paddingTop: '1.25rem', borderTop: `1px solid ${navBorderDivider}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <button
-                onClick={toggleTheme}
-                className="rf-btn rf-btn-secondary rf-btn-sm"
-                style={{ padding: '0.45rem 0.85rem', fontSize: '0.78rem', fontWeight: 600 }}
-              >
-                <span>{theme === 'dark' ? 'Light Theme' : 'Dark Theme'}</span>
-              </button>
-
-              <span style={{ fontSize: '0.6875rem', color: navTextMuted }}>
-                Refeir Pan-Africa
-              </span>
-            </div>
-          </aside>
+          {/* Pinned Bottom CTA Bar */}
+          <div className="rf-mobile-drawer-footer">
+            {!currentUser ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileDrawer(false);
+                    onNavigate('/login');
+                  }}
+                  className="rf-mobile-footer-login"
+                >
+                  Log in
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileDrawer(false);
+                    onNavigate('/signup');
+                  }}
+                  className="rf-mobile-footer-signup"
+                >
+                  Sign up
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setShowMobileDrawer(false);
+                    await logout();
+                    onNavigate('/');
+                  }}
+                  className="rf-mobile-footer-login"
+                  style={{ color: '#EF4444' }}
+                >
+                  Sign out
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileDrawer(false);
+                    onNavigate(getRoleDashboardPath(currentUser.active_role));
+                  }}
+                  className="rf-mobile-footer-signup"
+                >
+                  Go to Workspace
+                </button>
+              </>
+            )}
+          </div>
+        </aside>
       )}
 
       {/* =========================================================================
