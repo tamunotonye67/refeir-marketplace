@@ -2192,9 +2192,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <button
                         type="submit"
                         className="rf-hc-search-btn"
+                        style={{
+                          background: 'var(--rf-leaf-green, #66BB2A)',
+                          color: 'var(--rf-dark-green, #122B1A)',
+                        }}
                         aria-label="Search"
                       >
-                        <Search size={19} strokeWidth={2.2} />
+                        <Search size={19} strokeWidth={2.3} />
                       </button>
                     </div>
                   </form>
