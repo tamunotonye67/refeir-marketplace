@@ -1913,11 +1913,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 color: '#122B1A',
                 background: 'transparent',
                 border: 'none',
-                borderBottom: '2px solid #66BB2A',
-                padding: '0.25rem 0',
-                paddingBottom: '2px',
-                fontSize: isMobile ? 'clamp(0.70rem, 2.5vw, 0.80rem)' : '0.85rem',
-                fontWeight: 600,
+                padding: '0.15rem 0',
+                fontSize: isMobile ? 'clamp(0.8rem, 3.4vw, 0.9rem)' : '0.85rem',
+                fontWeight: 500,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
@@ -1932,8 +1930,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                 e.currentTarget.style.transform = 'translateX(0)';
               }}
             >
-              <span>Start Scouting</span>
-              <ArrowRight size={14} color="#66BB2A" />
+              <span
+                style={{
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '3px',
+                  textDecorationThickness: '1.5px',
+                }}
+              >
+                Start Scouting
+              </span>
+              <ChevronRight size={15} className="rf-hero-announcement-arrow" />
             </button>
           </div>
 
@@ -1941,7 +1947,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {isMobile && (
             <div
               className="rf-hero-announcement-spacer"
-              style={{ height: '34px', width: '100%', flexShrink: 0 }}
+              style={{ height: '74px', width: '100%', flexShrink: 0 }}
               aria-hidden="true"
             />
           )}
