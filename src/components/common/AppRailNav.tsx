@@ -1547,7 +1547,7 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                     className="rf-rail-drawer-item"
                     onClick={() => {
                       setMobileDrawerOpen(false);
-                      setOpenMenu('notifications');
+                      go('/notifications');
                     }}
                   >
                     <span className="rf-rail-drawer-item-left">
@@ -1636,7 +1636,13 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
               <button
                 type="button"
                 className={`rf-rail-icon-btn ${openMenu === 'notifications' ? 'is-active' : ''}`}
-                onClick={() => setOpenMenu(v => (v === 'notifications' ? null : 'notifications'))}
+                onClick={() => {
+                  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                    go('/notifications');
+                    return;
+                  }
+                  setOpenMenu(v => (v === 'notifications' ? null : 'notifications'));
+                }}
                 onMouseEnter={() => openOnHover('notifications')}
                 onMouseLeave={() => scheduleClose('notifications')}
                 aria-label="Notifications"
@@ -1766,6 +1772,10 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                       if (hoverCloseTimer.current) {
                         window.clearTimeout(hoverCloseTimer.current);
                         hoverCloseTimer.current = null;
+                      }
+                      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                        go('/notifications');
+                        return;
                       }
                       setOpenMenu(v => (v === 'notifications' ? null : 'notifications'));
                     }}
