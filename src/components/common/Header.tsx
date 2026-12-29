@@ -2962,17 +2962,35 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
 
                 <button
                   onClick={() => onNavigate('/signup')}
-                  className="rf-btn rf-btn-primary rf-btn-sm"
-                  style={{
-                    height: '44px',
-                    fontWeight: 600,
-                    fontSize: '0.9rem',
-                    padding: '0 22px',
-                    borderRadius: '999px',
-                    letterSpacing: '-0.01em',
-                    boxShadow: 'none',
-                    whiteSpace: 'nowrap'
-                  }}
+                  className={isScrolled ? 'rf-btn rf-btn-primary rf-btn-sm' : 'rf-btn rf-btn-ghost rf-btn-sm'}
+                  style={
+                    isScrolled
+                      ? {
+                          height: '44px',
+                          fontWeight: 600,
+                          fontSize: '0.9rem',
+                          padding: '0 22px',
+                          borderRadius: '999px',
+                          letterSpacing: '-0.01em',
+                          boxShadow: 'none',
+                          whiteSpace: 'nowrap',
+                          transition: 'all 0.2s ease'
+                        }
+                      : {
+                          height: '44px',
+                          fontWeight: 500,
+                          fontSize: '0.9rem',
+                          color: isDark ? 'var(--rf-cream)' : '#122B1A',
+                          border: 'none',
+                          background: 'transparent',
+                          padding: '0 10px',
+                          borderRadius: '999px',
+                          letterSpacing: '-0.01em',
+                          boxShadow: 'none',
+                          whiteSpace: 'nowrap',
+                          transition: 'all 0.2s ease'
+                        }
+                  }
                 >
                   <span>Sign up</span>
                 </button>

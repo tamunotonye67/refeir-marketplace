@@ -2121,7 +2121,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     style={{
                       fontFamily: 'var(--rf-font-sans)',
                       fontSize: 'clamp(2.3rem, 4.8vw, 3.95rem)',
-                      fontWeight: 600,
+                      fontWeight: 400,
                       lineHeight: 1.15,
                       letterSpacing: '-0.025em',
                       color: '#FFFFFF',
@@ -2156,7 +2156,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       MozOsxFontSmoothing: 'grayscale'
                     }}
                   >
-                    Refer or hire experts across Africa who use AI to work smarter, deliver better, and turn real connections into real opportunities
+                    Get experts across Africa who use AI to work smarter, deliver better, and turn real connections into real opportunities
                   </p>
 
                   {/* Search Bar (Matches Help Center Pill) */}
