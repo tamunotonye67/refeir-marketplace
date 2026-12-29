@@ -2887,21 +2887,23 @@
   }
 
   .rf-hero-headline {
-    padding-top: 0.5rem !important;
+    padding-top: 0.35rem !important;
+    font-size: clamp(1.5rem, 5.8vw, 1.95rem) !important;
+    line-height: 1.18 !important;
   }
 
-  /* Hero subheadline on mobile: right padding so 'smarter' starts on line 2 and 'opportunities' on line 3 */
+  /* Hero subheadline on mobile: smaller, crisp, and readable */
   .rf-subheadline-mobile-br {
     display: none !important;
   }
 
   .rf-hero-subheadline {
-    font-size: clamp(0.875rem, 3.6vw, 0.96875rem) !important;
-    line-height: 1.5 !important;
+    font-size: clamp(0.76rem, 3.1vw, 0.85rem) !important;
+    line-height: 1.48 !important;
     letter-spacing: -0.01em !important;
     padding-right: 0 !important;
     max-width: 100% !important;
-    margin-bottom: 1.25rem !important;
+    margin-bottom: 1.15rem !important;
   }
 
   /* Hero Search Bar on Mobile: Balanced padding, centered alignment, and ample breathing room */
@@ -14180,8 +14182,8 @@ textarea.rf-ai-pricing-input:hover,
   }
 
   .rf-hero-container {
-    padding-left: 0.75rem !important;
-    padding-right: 0.75rem !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 
   .rf-hero-title {
