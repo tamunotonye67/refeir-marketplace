@@ -1320,6 +1320,38 @@
   transition: color 0.2s ease;
 }
 
+@keyframes rfHeroBtnGlint {
+  0% { transform: translateX(-150%) skewX(-22deg); opacity: 0; }
+  12% { opacity: 0.78; }
+  42% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+}
+
+.rf-hero-search-glint {
+  position: relative;
+  overflow: hidden;
+}
+
+.rf-hero-search-glint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+  pointer-events: none;
+  animation: rfHeroBtnGlint 3.8s ease-in-out infinite;
+}
+
+.rf-hero-search-glint .rf-search-icon-wiggle {
+  position: relative;
+  z-index: 1;
+  color: #122B1A !important;
+}
+
+.rf-hero-search-input-pill::placeholder {
+  font-size: 0.875rem;
+}
+
 /* --- How It Works Section Styles --- */
 .rf-how-toggle-group {
   display: inline-flex;
@@ -2918,12 +2950,16 @@
   }
 
   .rf-hero-subheadline {
-    font-size: clamp(0.875rem, 3.6vw, 0.96875rem) !important;
-    line-height: 1.5 !important;
+    font-size: clamp(0.8rem, 3.2vw, 0.875rem) !important;
+    line-height: 1.48 !important;
     letter-spacing: -0.01em !important;
     padding-right: 0 !important;
     max-width: 100% !important;
-    margin-bottom: 1.25rem !important;
+    margin-bottom: 1.2rem !important;
+  }
+
+  .rf-hero-search-input-pill::placeholder {
+    font-size: 0.78rem !important;
   }
 
   /* Hero Search Bar on Mobile: Balanced padding, centered alignment, and ample breathing room */

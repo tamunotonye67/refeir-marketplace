@@ -2173,7 +2173,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onFocus={() => setIsHeroSearchActive(true)}
                         onChange={e => setSearchQuery(e.target.value)}
                         placeholder="What talent or service are you looking for?"
-                        className="rf-hc-search-input rf-bare-input"
+                        className="rf-hc-search-input rf-hero-search-input-pill rf-bare-input"
                         aria-label="What talent or service are you looking for?"
                       />
                       {searchQuery.length > 0 && (
@@ -2191,14 +2191,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                       )}
                       <button
                         type="submit"
-                        className="rf-hc-search-btn"
+                        className="rf-hc-search-btn rf-hero-search-glint"
                         style={{
                           background: 'var(--rf-leaf-green, #66BB2A)',
                           color: 'var(--rf-dark-green, #122B1A)',
                         }}
                         aria-label="Search"
                       >
-                        <Search size={19} strokeWidth={2.3} />
+                        <Search size={19} strokeWidth={2.3} className="rf-search-icon-wiggle" />
                       </button>
                     </div>
                   </form>
