@@ -2651,6 +2651,18 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
           onMouseEnter={!isExpanded ? () => openOnHover('notifications') : undefined}
           onMouseLeave={!isExpanded ? () => scheduleClose('notifications') : undefined}
         >
+          <div className="rf-rail-notif-header">
+            <span className="rf-rail-notif-header-title">Notifications</span>
+            <button
+              type="button"
+              className="rf-rail-notif-header-close"
+              aria-label="Close notifications"
+              onClick={() => setOpenMenu(null)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+
           <div className="rf-rail-notif-list">
             {notifications.length === 0 ? (
               <div className="rf-rail-pop-sub" style={{ padding: '1.25rem 1rem', textAlign: 'center' }}>
@@ -2725,18 +2737,18 @@ export const AppRailNav: React.FC<AppRailNavProps> = ({
                 );
               })
             )}
+          </div>
 
-            <div className="rf-rail-notif-footer">
-              <button
-                type="button"
-                className="rf-rail-notif-all-btn"
-                onClick={() => {
-                  go('/notifications');
-                }}
-              >
-                See All Notifications
-              </button>
-            </div>
+          <div className="rf-rail-notif-footer">
+            <button
+              type="button"
+              className="rf-rail-notif-all-btn"
+              onClick={() => {
+                go('/notifications');
+              }}
+            >
+              See All Notifications
+            </button>
           </div>
         </div>
       )}
