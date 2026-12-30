@@ -734,10 +734,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, isTrans
                 {showMobileDrawer ? (
                   <X size={20} />
                 ) : (
-                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <line x1="4" y1="6.5" x2="20" y2="6.5" />
-                    <line x1="4" y1="12" x2="14" y2="12" />
-                    <line x1="4" y1="17.5" x2="17.5" y2="17.5" />
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" aria-hidden="true">
+                    <line x1="3.5" y1="6.5" x2="20.5" y2="6.5" />
+                    <line x1="3.5" y1="12" x2="20.5" y2="12" />
+                    <line x1="3.5" y1="17.5" x2="20.5" y2="17.5" />
                   </svg>
                 )}
               </button>
