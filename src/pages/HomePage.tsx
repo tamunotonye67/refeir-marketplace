@@ -2365,7 +2365,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* AI WIZARD & SCOUT SOURCING SHOWCASE CARDS */}
-      <section style={{ padding: '0 0 5rem 0', background: 'var(--rf-bg-surface)' }}>
+      <section className="rf-ai-wizard-section" style={{ padding: '0 0 5rem 0', background: 'var(--rf-bg-surface)' }}>
         <div className="rf-container" style={{ maxWidth: '1270px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div
             className="rf-ai-wizard-grid"
