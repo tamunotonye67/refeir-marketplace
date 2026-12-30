@@ -74,13 +74,8 @@ export const ReviewsPage: React.FC<ReviewsPageProps> = ({ onNavigate = () => {} 
     <div className="rf-container rf-reviews-page">
       {/* Modern Dashboard-Aligned Header */}
       <div className="rf-reviews-hero">
-        <div className="rf-reviews-badge">
-          <ShieldCheck size={14} strokeWidth={2.2} />
-          <span>Refeir Reviews</span>
-        </div>
-
         <h1 className="rf-reviews-title">
-          Trusted by Thousands Across Africa
+          Trusted by thousands <span className="rf-reviews-accent">across Africa</span>
         </h1>
 
         <p className="rf-reviews-subtitle">

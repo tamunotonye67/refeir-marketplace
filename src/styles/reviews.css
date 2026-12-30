@@ -11,95 +11,92 @@
 .rf-reviews-hero {
   text-align: center;
   margin-bottom: 3rem;
-}
-
-.rf-reviews-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 9999px;
-  background: rgba(46, 125, 50, 0.08);
-  border: 1px solid rgba(46, 125, 50, 0.18);
-  color: var(--rf-green);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 1rem;
+  font-family: var(--rf-font-sans);
 }
 
 .rf-reviews-title {
   margin: 0 auto 0.85rem;
   max-width: 720px;
   font-family: var(--rf-font-display);
-  font-size: clamp(1.85rem, 4vw, 2.85rem);
-  font-weight: 800;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 500;
   color: var(--rf-cream);
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.1;
+}
+
+.rf-reviews-accent {
+  color: #14A800;
+}
+
+[data-theme="dark"] .rf-reviews-accent {
+  color: var(--rf-leaf-green);
 }
 
 .rf-reviews-subtitle {
-  margin: 0 auto 1.75rem;
-  max-width: 580px;
+  margin: 0 auto 1.6rem;
+  max-width: 540px;
   font-size: 1rem;
+  font-weight: 400;
   color: var(--rf-slate-300);
   line-height: 1.6;
 }
 
-/* Modern Dashboard-style Trust Summary Pill Bar */
+/* Modern Trust Summary Pill Bar */
 .rf-reviews-summary-bar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  padding: 0.85rem 1.5rem;
-  border-radius: 16px;
-  background: var(--rf-bg-deep);
+  gap: 0.75rem 1.35rem;
+  padding: 0.75rem 1.35rem;
+  border-radius: 999px;
+  background: #F4F9F1;
   border: 1px solid var(--rf-bg-card-border);
-  box-shadow: var(--rf-shadow-sm);
   max-width: 100%;
+}
+
+[data-theme="dark"] .rf-reviews-summary-bar {
+  background: rgba(163, 245, 91, 0.06);
 }
 
 .rf-reviews-rating-group {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
 .rf-reviews-stars {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .rf-reviews-score {
   font-family: var(--rf-font-display);
-  font-size: 1.125rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--rf-cream);
 }
 
 .rf-reviews-divider {
   width: 1px;
-  height: 22px;
+  height: 18px;
   background: var(--rf-bg-card-border);
 }
 
 .rf-reviews-metric {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--rf-slate-200);
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--rf-slate-300);
 }
 
 .rf-reviews-metric strong {
   color: var(--rf-cream);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* Role Filter Pills */
@@ -108,19 +105,20 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.75rem;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
 }
 
 .rf-reviews-filter-btn {
   appearance: none;
   border: 1px solid var(--rf-bg-card-border);
   background: var(--rf-bg-card);
-  color: var(--rf-slate-200);
-  padding: 0.5rem 1.05rem;
+  color: var(--rf-slate-300);
+  padding: 0.48rem 1rem;
   border-radius: 9999px;
-  font-size: 0.84375rem;
-  font-weight: 600;
+  font-family: var(--rf-font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 160ms ease;
 }
@@ -132,8 +130,8 @@
 }
 
 .rf-reviews-filter-btn.is-active {
-  background: var(--rf-deep-green);
-  border-color: var(--rf-deep-green);
+  background: #122B1A;
+  border-color: #122B1A;
   color: #FFFFFF;
 }
 
@@ -326,10 +324,30 @@
     padding: 2rem 0 4.5rem;
   }
 
+  .rf-reviews-hero {
+    margin-bottom: 2.25rem;
+  }
+
+  .rf-reviews-title {
+    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+    line-height: 1.15;
+  }
+
+  .rf-reviews-subtitle {
+    font-size: 0.88rem;
+    margin-bottom: 1.25rem;
+  }
+
   .rf-reviews-summary-bar {
+    border-radius: 18px;
     padding: 0.75rem 1rem;
-    gap: 0.65rem 1rem;
+    gap: 0.55rem 0.9rem;
     width: 100%;
+  }
+
+  .rf-reviews-filter-btn {
+    padding: 0.42rem 0.82rem;
+    font-size: 0.78rem;
   }
 
   .rf-reviews-divider {
