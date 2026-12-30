@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, ChevronRight, CheckCircle2, ExternalLink } from 'lucide-react';
+import { X, ChevronRight, CheckCircle2, ExternalLink, Check } from 'lucide-react';
 import { RefeirLogo } from './RefeirLogo';
 
 interface VisitorAttributionModalProps {
@@ -151,7 +151,7 @@ export const VisitorAttributionModal: React.FC<VisitorAttributionModalProps> = (
                   const isOther = option === 'Something else (please describe)';
                   return (
                     <div key={option} className="rf-visitor-survey-option-block">
-                      <label className="rf-visitor-survey-option">
+                      <label className={`rf-visitor-survey-option ${isSelected ? 'is-selected' : ''}`}>
                         <input
                           type="radio"
                           name="refeir_attribution_source"
@@ -163,7 +163,9 @@ export const VisitorAttributionModal: React.FC<VisitorAttributionModalProps> = (
                         <span
                           className={`rf-visitor-survey-radio-circle ${isSelected ? 'is-checked' : ''}`}
                           aria-hidden="true"
-                        />
+                        >
+                          {isSelected && <Check size={13} color="#0A1E14" strokeWidth={3} />}
+                        </span>
                         <span className="rf-visitor-survey-option-label">{option}</span>
                       </label>
 
