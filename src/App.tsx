@@ -4,6 +4,7 @@ import { useMarketplace } from './context/MarketplaceContext';
 import { Header } from './components/common/Header';
 import { AppRailNav } from './components/common/AppRailNav';
 import { Footer } from './components/common/Footer';
+import { VisitorAttributionModal } from './components/common/VisitorAttributionModal';
 import { ToastContainer } from './components/common/Toast';
 import { ClientJobPostFlow } from './components/client/ClientJobPostFlow';
 
@@ -1018,6 +1019,9 @@ export const App: React.FC = () => {
 
       {/* Global Toast Notifications Container */}
       <ToastContainer />
+
+      {/* New-Visitor Attribution Survey (mobile right sheet / desktop corner card) */}
+      <VisitorAttributionModal isAuthenticated={Boolean(currentUser)} currentPath={currentPath} />
     </div>
   );
 };
