@@ -701,18 +701,6 @@ export const AIPricingInsights: React.FC<AIPricingInsightsProps> = ({ onNavigate
               <circle cx="162" cy="118" r="2.2" fill="#66BB2A" opacity="0.6" />
             </svg>
           </div>
-
-          <span
-            style={{
-              marginTop: '0.65rem',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              color: 'rgba(235, 245, 238, 0.95)',
-              letterSpacing: '0.02em'
-            }}
-          >
-            100% Escrow Milestone Protection
-          </span>
         </div>
       );
     }
