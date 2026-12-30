@@ -213,8 +213,85 @@ export const WhyRefeirPage: React.FC<WhyRefeirPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Trust flow graphic */}
+      {/* Why Choose Refeir comparison table (moved from HomePage) */}
       <section className="rfw-section">
+        <div className="rfw-container" style={{ maxWidth: '980px' }}>
+          <div className="rfw-head">
+            <span className="rfw-eyebrow">Side-by-side</span>
+            <h2 className="rfw-h2">Why Choose Refeir?</h2>
+            <p className="rfw-sub">How Refeir compares to traditional platforms</p>
+          </div>
+
+          <div className="rfw-table-card">
+            <div className="rfw-table-scroll">
+              <table className="rfw-table">
+                <thead>
+                  <tr>
+                    <th>Feature / Capability</th>
+                    <th className="rfw-col-refeir">REFEIR</th>
+                    <th>Upwork / Fiverr</th>
+                    <th>Offline Agencies</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="rfw-col-feature">10% Locked Scout Referral Reward</td>
+                    <td className="rfw-col-refeir">
+                      <span className="rfw-cell-status rfw-cell-good"><Check size={15} /> Guaranteed</span>
+                    </td>
+                    <td>
+                      <span className="rfw-cell-status"><X size={15} color="var(--rf-vibrant-orange)" /> 0% (No rewards)</span>
+                    </td>
+                    <td>
+                      <span className="rfw-cell-status"><X size={15} color="var(--rf-vibrant-orange)" /> Informal / Unpaid</span>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="rfw-col-feature">54 Sovereign African Currency Rails</td>
+                    <td className="rfw-col-refeir">
+                      <span className="rfw-cell-status rfw-cell-good"><Check size={15} /> Native (M-Pesa, MoMo, Bank)</span>
+                    </td>
+                    <td>
+                      <span className="rfw-cell-status"><X size={15} color="var(--rf-vibrant-orange)" /> Expensive USD wire fees</span>
+                    </td>
+                    <td>
+                      <span className="rfw-cell-status">Manual international SWIFT</span>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="rfw-col-feature">100% Trust Vault Milestone Protection</td>
+                    <td className="rfw-col-refeir">
+                      <span className="rfw-cell-status rfw-cell-good"><Check size={15} /> Double-entry Vault</span>
+                    </td>
+                    <td>
+                      <span className="rfw-cell-status rfw-cell-neutral"><Check size={15} /> Trust Vault available</span>
+                    </td>
+                    <td>
+                      <span className="rfw-cell-status"><X size={15} color="var(--rf-vibrant-orange)" /> Risky 50% upfront invoices</span>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="rfw-col-feature">Paid Connects &amp; Bidding Tokens</td>
+                    <td className="rfw-col-refeir">
+                      <span className="rfw-cell-status rfw-cell-good"><Check size={15} /> Zero ($0 Forever)</span>
+                    </td>
+                    <td>
+                      <span className="rfw-cell-status"><X size={15} color="var(--rf-vibrant-orange)" /> Expensive Connects to bid</span>
+                    </td>
+                    <td>N/A</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust flow graphic */}
+      <section className="rfw-section" style={{ paddingTop: 0 }}>
         <div className="rfw-container">
           <div className="rfw-flow">
             <div className="rfw-flow-copy">

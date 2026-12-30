@@ -500,6 +500,82 @@
   margin-bottom: 1rem;
 }
 
+/* ---------- Comparison table ---------- */
+.rfw-table-card {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(18, 43, 26, 0.08);
+}
+.rfw-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rfw-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+.rfw-table thead tr {
+  background: rgba(18, 43, 26, 0.03);
+  border-bottom: 1px solid var(--rf-bg-card-border);
+}
+[data-theme="dark"] .rfw-table thead tr {
+  background: rgba(255, 255, 255, 0.03);
+}
+.rfw-table th {
+  padding: 1.15rem 1.35rem;
+  font-family: var(--rf-font-display);
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--rf-slate-300);
+}
+.rfw-table th.rfw-col-refeir {
+  color: #14A800;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(102, 187, 42, 0.09);
+}
+[data-theme="dark"] .rfw-table th.rfw-col-refeir {
+  color: var(--rf-leaf-green);
+}
+.rfw-table tbody tr {
+  border-bottom: 1px solid var(--rf-bg-card-border);
+}
+.rfw-table tbody tr:last-child {
+  border-bottom: 0;
+}
+.rfw-table td {
+  padding: 1.15rem 1.35rem;
+  color: var(--rf-slate-300);
+  vertical-align: middle;
+}
+.rfw-table td.rfw-col-feature {
+  font-weight: 500;
+  color: var(--rf-cream);
+}
+.rfw-table td.rfw-col-refeir {
+  background: rgba(102, 187, 42, 0.04);
+}
+.rfw-cell-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.rfw-cell-good {
+  color: #14A800;
+  font-weight: 500;
+}
+[data-theme="dark"] .rfw-cell-good {
+  color: var(--rf-leaf-green);
+}
+.rfw-cell-neutral {
+  color: var(--rf-cream);
+}
+
 /* ---------- Tablet (<= 960px) ---------- */
 @media (max-width: 960px) {
   .rfw-hero { padding: 3.25rem 0 2.5rem; }
@@ -590,6 +666,10 @@
   .rfw-node small { font-size: 0.64rem; }
   .rfw-node-client { left: 18%; }
   .rfw-node-talent { left: 82%; }
+
+  .rfw-table-card { border-radius: 18px; }
+  .rfw-table { min-width: 600px; font-size: 0.8rem; }
+  .rfw-table th, .rfw-table td { padding: 0.9rem 1rem; }
 
   .rfw-cta { padding: 2.25rem 1.1rem; border-radius: 22px; }
   .rfw-cta-icon { width: 40px; height: 40px; border-radius: 12px; }
