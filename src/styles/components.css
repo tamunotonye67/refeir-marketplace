@@ -3800,10 +3800,10 @@
   }
 
   .rf-how-card .rf-how-card-title {
-    font-size: 1.12rem !important;
-    font-weight: 600 !important;
-    line-height: 1.24 !important;
-    margin-bottom: 0.4rem !important;
+    font-size: 1.32rem !important;
+    font-weight: 400 !important;
+    line-height: 1.2 !important;
+    margin-bottom: 0.25rem !important;
   }
 
   .rf-how-card .rf-how-card-reveal {
@@ -3812,11 +3812,15 @@
     pointer-events: auto !important;
   }
 
+  .rf-how-card .rf-how-card-reveal-inner {
+    padding-top: 0.25rem !important;
+  }
+
   .rf-how-card .rf-how-card-desc {
-    font-size: 0.7rem !important;
+    font-size: 0.68rem !important;
     line-height: 1.38 !important;
-    color: rgba(235, 245, 238, 0.8) !important;
-    margin-bottom: 0.8rem !important;
+    color: rgba(235, 245, 238, 0.78) !important;
+    margin-bottom: 0.85rem !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 3 !important;
     -webkit-box-orient: vertical !important;
