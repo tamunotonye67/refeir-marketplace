@@ -777,7 +777,7 @@ export const AIPricingInsights: React.FC<AIPricingInsightsProps> = ({ onNavigate
             margin: '0 0 0.85rem 0'
           }}
         >
-          Pay incredibly less for more with Refeir
+          Pay incredibly less for more
         </h2>
 
         <p
