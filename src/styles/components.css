@@ -2898,13 +2898,13 @@
   .rf-hero-announcement .rf-hero-announcement-text span,
   .rf-hero-announcement.is-scrolled .rf-hero-announcement-text span {
     color: inherit !important;
-    font-weight: 700 !important;
+    font-weight: inherit !important;
     text-decoration: none !important;
   }
 
   .rf-hero-announcement .rf-hero-announcement-btn {
     font-size: clamp(0.82rem, 3.4vw, 0.9rem) !important;
-    padding: 0 !important;
+    padding: 0 0 2px 0 !important;
     margin-top: 0 !important;
     line-height: 1.2 !important;
     color: #122B1A !important;
@@ -2913,12 +2913,12 @@
     display: inline-flex !important;
     align-items: center !important;
     gap: 0.3rem !important;
-    border-bottom: none !important;
+    border-bottom: 2px solid #66BB2A !important;
   }
 
   .rf-hero-announcement.is-scrolled .rf-hero-announcement-btn {
     font-size: clamp(0.71rem, 2.8vw, 0.82rem) !important;
-    padding: 0 !important;
+    padding: 0 0 2px 0 !important;
     margin-top: 0 !important;
     line-height: 1.2 !important;
     color: #122B1A !important;
@@ -2927,7 +2927,7 @@
     display: inline-flex !important;
     align-items: center !important;
     gap: 0.25rem !important;
-    border-bottom: none !important;
+    border-bottom: 2px solid #66BB2A !important;
   }
 
   .rf-hero-announcement.is-scrolled .rf-hero-announcement-arrow {

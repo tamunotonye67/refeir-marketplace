@@ -1899,7 +1899,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   textOverflow: 'ellipsis'
                 }}
               >
-                Get from <span style={{ fontWeight: 600, color: 'inherit' }}>10%</span> just by Referring Talents.
+                Get from <span style={{ fontWeight: 'inherit', color: 'inherit' }}>10%</span> just by Referring Talents.
               </span>
             </div>
 
@@ -1913,7 +1913,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 color: '#122B1A',
                 background: 'transparent',
                 border: 'none',
+                borderBottom: '2px solid #66BB2A',
                 padding: '0.15rem 0',
+                paddingBottom: '2px',
                 fontSize: isMobile ? 'clamp(0.8rem, 3.4vw, 0.9rem)' : '0.85rem',
                 fontWeight: 400,
                 cursor: 'pointer',
@@ -1930,15 +1932,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 e.currentTarget.style.transform = 'translateX(0)';
               }}
             >
-              <span
-                style={{
-                  textDecoration: 'underline',
-                  textUnderlineOffset: '3px',
-                  textDecorationThickness: '1px',
-                }}
-              >
-                Start Scouting
-              </span>
+              <span>Start Scouting</span>
               <ChevronRight size={15} className="rf-hero-announcement-arrow" />
             </button>
           </div>
