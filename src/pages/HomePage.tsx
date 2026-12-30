@@ -610,16 +610,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
   const [isHeroSearchActive, setIsHeroSearchActive] = useState(false);
   const [isCategoriesExpanded, setIsCategoriesExpanded] = useState(false);
-  const [heroSearchIntent, setHeroSearchIntent] = useState<'recruit' | 'work' | 'scout'>(() => {
+  const [heroSearchIntent, setHeroSearchIntent] = useState<'recruit' | 'work'>(() => {
     if (typeof window === 'undefined') return 'recruit';
     try {
       const params = new URLSearchParams(window.location.search);
-      const urlIntent = params.get('intent') as 'recruit' | 'work' | 'scout';
-      if (urlIntent && ['recruit', 'work', 'scout'].includes(urlIntent)) return urlIntent;
+      const urlIntent = params.get('intent');
+      if (urlIntent === 'recruit' || urlIntent === 'work') return urlIntent;
       const saved = sessionStorage.getItem('refeir_ai_search_session');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.intent && ['recruit', 'work', 'scout'].includes(parsed.intent)) return parsed.intent;
+        if (parsed.intent === 'recruit' || parsed.intent === 'work') return parsed.intent;
       }
     } catch (e) {}
     return 'recruit';
@@ -1383,13 +1383,6 @@ export const HomePage: React.FC<HomePageProps> = ({
               >
                 I want to work
               </button>
-              <button
-                type="button"
-                className={`rf-hero-intent-btn ${heroSearchIntent === 'scout' ? 'is-active' : ''}`}
-                onClick={() => setHeroSearchIntent('scout')}
-              >
-                I want to scout
-              </button>
             </div>
           </div>
 
@@ -1404,9 +1397,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 placeholder={
                   heroSearchIntent === 'recruit'
                     ? 'Describe what you need to recruit for...'
-                    : heroSearchIntent === 'work'
-                    ? 'Describe what you want to work on...'
-                    : 'Search talent or bounties to scout...'
+                    : 'Describe what you want to work on...'
                 }
                 className="rf-mobile-search-input"
               />
@@ -1425,9 +1416,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {(heroSearchIntent === 'recruit'
               ? POPULAR_SEARCHES_HIRE
-              : heroSearchIntent === 'work'
-              ? POPULAR_SEARCHES_WORK
-              : POPULAR_SEARCHES_SCOUT
+              : POPULAR_SEARCHES_WORK
             ).map((item, idx) => (
               <div
                 key={idx}
@@ -2024,13 +2013,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                       >
                         I want to work
                       </button>
-                      <button
-                        type="button"
-                        className={`rf-hero-intent-btn ${heroSearchIntent === 'scout' ? 'is-active' : ''}`}
-                        onClick={() => setHeroSearchIntent('scout')}
-                      >
-                        I want to scout
-                      </button>
                     </div>
                   </div>
 
@@ -2046,9 +2028,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         placeholder={
                           heroSearchIntent === 'recruit'
                             ? 'Describe what you need to recruit for...'
-                            : heroSearchIntent === 'work'
-                            ? 'Describe the roles, gigs or skills you want to work on...'
-                            : 'Search talent or client bounties to scout and refer...'
+                            : 'Describe the roles, gigs or skills you want to work on...'
                         }
                         style={{
                           background: 'transparent',
@@ -2079,9 +2059,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="rf-hero-popular-list">
                     {(heroSearchIntent === 'recruit'
                       ? POPULAR_SEARCHES_HIRE
-                      : heroSearchIntent === 'work'
-                      ? POPULAR_SEARCHES_WORK
-                      : POPULAR_SEARCHES_SCOUT
+                      : POPULAR_SEARCHES_WORK
                     ).map((item, idx) => (
                       <div
                         key={idx}
