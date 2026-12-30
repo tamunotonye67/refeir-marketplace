@@ -9086,7 +9086,7 @@
   .rf-grid-2 {
     grid-template-columns: 1fr !important;
   }
-  .rf-container:not(.rf-hero-container):not(.rf-ai-wizard-container) {
+  .rf-container:where(:not(.rf-hero-container):not(.rf-ai-wizard-container)) {
     padding-left: 1rem !important;
     padding-right: 1rem !important;
   }
@@ -9432,8 +9432,10 @@
     padding: 0 !important;
   }
 
-  .rf-ai-pricing-section .rf-container {
+  section.rf-ai-pricing-section > .rf-container {
     padding: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
   }
