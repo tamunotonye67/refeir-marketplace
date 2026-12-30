@@ -1,24 +1,29 @@
 import React, { useState } from 'react';
-import { formatMoney, createMoney } from '../data/currencies';
 import { CountryFlag } from '../components/common/CountryFlag';
 import {
-  ShieldCheck,
   CheckCircle2,
   ArrowRight,
   ArrowLeft,
-  Smartphone,
-  Building,
-  Lock,
   Globe2,
-  Layers,
   Award,
+  ShieldCheck,
   Wallet
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import '../styles/info-pages.css';
 
 interface CrossBorderDemoTourProps {
   onNavigate: (path: string) => void;
 }
+
+const TOUR_STEPS = [
+  { num: 1, short: 'Talent offer' },
+  { num: 2, short: 'Scout lock' },
+  { num: 3, short: 'Client visit' },
+  { num: 4, short: 'Trust Vault' },
+  { num: 5, short: 'Delivery' },
+  { num: 6, short: 'Payouts' }
+];
 
 export const CrossBorderDemoTour: React.FC<CrossBorderDemoTourProps> = ({ onNavigate }) => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -31,265 +36,262 @@ export const CrossBorderDemoTour: React.FC<CrossBorderDemoTourProps> = ({ onNavi
         origin: { y: 0.6 }
       });
     }
-    setCurrentStep(prev => Math.min(prev + 1, 6));
+    setCurrentStep((prev) => Math.min(prev + 1, 6));
   };
 
   const handlePrevStep = () => {
-    setCurrentStep(prev => Math.max(prev - 1, 1));
+    setCurrentStep((prev) => Math.max(prev - 1, 1));
   };
 
   return (
-    <div className="rf-container" style={{ paddingTop: '2.5rem', paddingBottom: '5rem', maxWidth: '900px' }}>
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem', color: 'var(--rf-mint)', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-          <Globe2 size={14} />
-          <span>INTERACTIVE PRODUCT ARCHITECTURE WALKTHROUGH</span>
+    <div className="rfi-page">
+      <section className="rfi-hero" style={{ paddingBottom: '2rem' }}>
+        <div className="rfi-container rfi-hero-center" style={{ maxWidth: '820px' }}>
+          <span className="rfi-eyebrow">
+            <Globe2 size={14} />
+            Cross-border demo tour
+          </span>
+          <h1 className="rfi-h1">
+            See how a <span className="rfi-accent">3-country project</span> works
+          </h1>
+          <p className="rfi-lead">
+            Follow a real-world example connecting a designer in Nigeria, a scout in Ghana, and a founder in Kenya — from
+            first referral to local payout.
+          </p>
         </div>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em' }}>
-          The Pan-African Cross-Border Journey
-        </h1>
-        <p style={{ color: 'var(--rf-slate-300)', fontSize: '1rem', maxWidth: '600px', margin: '0.5rem auto 0' }}>
-          Watch how Refeir connects a Nigerian Talent, a Ghanaian Scout, and a Kenyan Client with locked commissions and protected funds.
-        </p>
-      </div>
+      </section>
 
-      {/* Progress Steps Indicator */}
-      <div
-        className="rf-grid-6"
-        style={{
-          gap: '0.5rem',
-          marginBottom: '2.5rem'
-        }}
-      >
-        {[1, 2, 3, 4, 5, 6].map(step => (
-          <div
-            key={step}
-            style={{
-              height: '6px',
-              borderRadius: '3px',
-              backgroundColor: step <= currentStep ? 'var(--rf-mint)' : 'rgba(255, 255, 255, 0.1)',
-              transition: 'background-color 0.2s'
-            }}
-          />
-        ))}
-      </div>
+      <div className="rfi-container" style={{ maxWidth: '960px' }}>
+        {/* Clickable Step Tabs */}
+        <div className="rfi-tour-tabs" role="tablist" aria-label="Demo tour steps">
+          {TOUR_STEPS.map((s) => (
+            <button
+              key={s.num}
+              type="button"
+              role="tab"
+              aria-selected={currentStep === s.num}
+              onClick={() => setCurrentStep(s.num)}
+              className={`rfi-tour-tab ${currentStep === s.num ? 'is-active' : currentStep > s.num ? 'is-done' : ''}`}
+            >
+              <small>Step {s.num}</small>
+              <span>{s.short}</span>
+            </button>
+          ))}
+        </div>
 
-      {/* Step Content Cards */}
-      <div
-        className="rf-card rf-card-glow"
-        style={{
-          padding: '3rem 2.5rem',
-          background: 'var(--rf-navy-surface)',
-          border: '1px solid rgba(54, 224, 160, 0.3)',
-          marginBottom: '2rem'
-        }}
-      >
-        {/* STEP 1 */}
-        {currentStep === 1 && (
+        {/* Stage */}
+        <div className="rfi-tour-stage">
+          {/* Left: Story */}
           <div>
-            <span className="rf-badge rf-badge-blue" style={{ marginBottom: '1rem' }}>
-              Step 1 of 6: Talent Offer
-            </span>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '1rem' }}>
-              Amaka in Lagos Sets Up Her Marketplace Service
-            </h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-              <img
-                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
-                alt="Amaka"
-                style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--rf-blue)' }}
-              />
-              <div>
-                <div style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-cream)' }}>Amaka Nwosu</div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-400)' }}>
-                  <CountryFlag countryIsoOrName="Nigeria" /> • Lagos, Nigeria
+            {currentStep === 1 && (
+              <>
+                <span className="rfi-eyebrow">Step 1 of 6 · Talent offer</span>
+                <h2 className="rfi-h2">Amaka lists her design service in Lagos</h2>
+                <div className="rfi-tour-person">
+                  <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80" alt="Amaka Nwosu" />
+                  <div>
+                    <strong>Amaka Nwosu</strong>
+                    <small><CountryFlag countryIsoOrName="Nigeria" /> Lagos, Nigeria</small>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <p style={{ color: 'var(--rf-cream)', fontSize: '1rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-              Amaka offers a full <strong>Fintech Mobile App UI/UX Design System</strong> package. She prices it at <strong>₦1,000,000</strong> and locks a generous <strong>10% Scout Referral Reward (₦100,000)</strong> to incentivize professionals across Africa to champion her work.
-            </p>
-          </div>
-        )}
+                <p className="rfi-tour-copy">
+                  Amaka offers a <strong>Fintech Mobile App UI/UX</strong> package for <strong>₦1,000,000</strong> and sets
+                  a <strong>10% scout reward (₦100,000)</strong> so people in her network can champion her work.
+                </p>
+              </>
+            )}
 
-        {/* STEP 2 */}
-        {currentStep === 2 && (
-          <div>
-            <span className="rf-badge rf-badge-mint" style={{ marginBottom: '1rem' }}>
-              Step 2 of 6: Scout Discovery & Lock
-            </span>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '1rem' }}>
-              Kwame in Accra Generates a Locked Referral Link
-            </h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-              <img
-                src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=150&auto=format&fit=crop&q=80"
-                alt="Kwame"
-                style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--rf-mint)' }}
-              />
-              <div>
-                <div style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-cream)' }}>Kwame Mensah (Verified Scout)</div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-400)' }}>
-                  <CountryFlag countryIsoOrName="Ghana" /> • Accra, Ghana
+            {currentStep === 2 && (
+              <>
+                <span className="rfi-eyebrow">Step 2 of 6 · Scout lock</span>
+                <h2 className="rfi-h2">Kwame creates a locked referral link in Accra</h2>
+                <div className="rfi-tour-person">
+                  <img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=200&auto=format&fit=crop&q=80" alt="Kwame Mensah" />
+                  <div>
+                    <strong>Kwame Mensah · Verified Scout</strong>
+                    <small><CountryFlag countryIsoOrName="Ghana" /> Accra, Ghana</small>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <p style={{ color: 'var(--rf-cream)', fontSize: '1rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-              Kwame knows a founder in Nairobi looking for a world-class fintech designer. He clicks "Refer", generating locked link <code style={{ color: 'var(--rf-mint)', background: 'rgba(54, 224, 160, 0.1)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>RF-KWAME-AMAKA</code> with a 30-day attribution lock and sends it via WhatsApp.
-            </p>
-          </div>
-        )}
+                <p className="rfi-tour-copy">
+                  Kwame knows a founder in Nairobi who needs a fintech designer. He clicks <strong>Refer</strong>, gets a
+                  30-day locked referral link, and shares it directly on WhatsApp.
+                </p>
+              </>
+            )}
 
-        {/* STEP 3 */}
-        {currentStep === 3 && (
-          <div>
-            <span className="rf-badge rf-badge-reward" style={{ marginBottom: '1rem' }}>
-              Step 3 of 6: Client Visit & Disclosure
-            </span>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '1rem' }}>
-              David in Nairobi Visits with Full Legal Transparency
-            </h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-              <img
-                src="https://images.unsplash.com/photo-1507152832244-10d45c7eda57?w=150&auto=format&fit=crop&q=80"
-                alt="David"
-                style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #7DA2FF' }}
-              />
-              <div>
-                <div style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-cream)' }}>David Kamau (CEO, SafariPay)</div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-400)' }}>
-                  <CountryFlag countryIsoOrName="Kenya" /> • Nairobi, Kenya
+            {currentStep === 3 && (
+              <>
+                <span className="rfi-eyebrow">Step 3 of 6 · Client visit</span>
+                <h2 className="rfi-h2">David reviews and hires from Nairobi</h2>
+                <div className="rfi-tour-person">
+                  <img src="https://images.unsplash.com/photo-1507152832244-10d45c7eda57?w=200&auto=format&fit=crop&q=80" alt="David Kamau" />
+                  <div>
+                    <strong>David Kamau · CEO, SafariPay</strong>
+                    <small><CountryFlag countryIsoOrName="Kenya" /> Nairobi, Kenya</small>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div style={{ background: 'rgba(36, 87, 255, 0.1)', border: '1px solid rgba(36, 87, 255, 0.3)', borderRadius: 'var(--rf-radius-md)', padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--rf-cream)' }}>
-              ⚖️ <strong>Visitor Disclosure:</strong> "Recommended through Kwame Mensah. The Scout may receive a referral reward if you hire this professional and the project is successfully completed."
-            </div>
-            <p style={{ color: 'var(--rf-cream)', fontSize: '1rem', lineHeight: 1.6 }}>
-              David reviews Amaka's verified Nigerian portfolio and clicks "Hire Professional".
-            </p>
+                <p className="rfi-tour-copy">
+                  David opens Kwame&apos;s link, sees a clear notice that Kwame recommended Amaka, reviews her verified
+                  portfolio, and clicks <strong>Hire</strong>.
+                </p>
+              </>
+            )}
+
+            {currentStep === 4 && (
+              <>
+                <span className="rfi-eyebrow">Step 4 of 6 · Trust Vault</span>
+                <h2 className="rfi-h2">Funds are locked in the Trust Vault</h2>
+                <div className="rfi-tour-person">
+                  <img src="https://images.unsplash.com/photo-1507152832244-10d45c7eda57?w=200&auto=format&fit=crop&q=80" alt="David Kamau" />
+                  <div>
+                    <strong>Escrow funded before kickoff</strong>
+                    <small>Protected milestone custody</small>
+                  </div>
+                </div>
+                <p className="rfi-tour-copy">
+                  David deposits the project budget into Refeir&apos;s Trust Vault. Amaka starts designing knowing the
+                  money is already secured.
+                </p>
+              </>
+            )}
+
+            {currentStep === 5 && (
+              <>
+                <span className="rfi-eyebrow">Step 5 of 6 · Delivery</span>
+                <h2 className="rfi-h2">Amaka delivers and David approves</h2>
+                <div className="rfi-tour-person">
+                  <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80" alt="Amaka Nwosu" />
+                  <div>
+                    <strong>Milestones 1 &amp; 2 approved</strong>
+                    <small>Delivered 2 days ahead of schedule</small>
+                  </div>
+                </div>
+                <p className="rfi-tour-copy">
+                  Amaka uploads the completed Figma design system. David reviews the deliverables in the workspace and
+                  approves release with one click.
+                </p>
+              </>
+            )}
+
+            {currentStep === 6 && (
+              <>
+                <span className="rfi-eyebrow">Step 6 of 6 · Instant split payout</span>
+                <h2 className="rfi-h2">Everyone gets paid in their own country</h2>
+                <div className="rfi-tour-person">
+                  <img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=200&auto=format&fit=crop&q=80" alt="Kwame Mensah" />
+                  <div>
+                    <strong>Automatic cross-border settlement</strong>
+                    <small>Nigeria · Ghana · Kenya</small>
+                  </div>
+                </div>
+                <p className="rfi-tour-copy">
+                  Refeir settles the project automatically: Amaka receives her payout in Lagos, and Kwame receives his 10%
+                  scout reward on MTN Mobile Money in Accra.
+                </p>
+              </>
+            )}
           </div>
-        )}
 
-        {/* STEP 4 */}
-        {currentStep === 4 && (
-          <div>
-            <span className="rf-badge rf-badge-mint" style={{ marginBottom: '1rem' }}>
-              Step 4 of 6: Trust Vault Protection
-            </span>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '1rem' }}>
-              Protected Payment Funded in Milestone Custody
-            </h2>
-            <div style={{ background: 'var(--rf-navy-card)', border: '1px solid var(--rf-navy-border)', borderRadius: 'var(--rf-radius-lg)', padding: '1.5rem', marginBottom: '1.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', color: 'var(--rf-cream)' }}>
-                <span>Project Base Amount:</span>
-                <strong>₦1,000,000</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', color: 'var(--rf-cream)' }}>
-                <span>5% Refeir Client Protection Fee:</span>
-                <strong>₦50,000</strong>
-              </div>
-              <div style={{ borderTop: '1px solid var(--rf-navy-border)', paddingTop: '0.75rem', display: 'flex', justifyContent: 'space-between', fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-mint)' }}>
-                <span>David Pays:</span>
-                <span>₦1,050,000</span>
-              </div>
-            </div>
-            <p style={{ color: 'var(--rf-slate-300)', fontSize: '0.9375rem', lineHeight: 1.6 }}>
-              The funds are securely locked in the Refeir double-entry custody pool. Amaka starts designing with 100% confidence.
-            </p>
+          {/* Right: Live Visual Card */}
+          <div className="rfi-tour-visual">
+            {currentStep === 1 && (
+              <>
+                <div className="rfi-tour-visual-label">Service summary</div>
+                <div className="rfi-tour-row"><span>Service</span><strong>Fintech UI/UX System</strong></div>
+                <div className="rfi-tour-row"><span>Package price</span><strong>₦1,000,000</strong></div>
+                <div className="rfi-tour-row"><span>Scout reward</span><strong>10% (₦100,000)</strong></div>
+                <div className="rfi-tour-total"><span>Status</span><span>Live on marketplace</span></div>
+              </>
+            )}
+
+            {currentStep === 2 && (
+              <>
+                <div className="rfi-tour-visual-label">Attribution snapshot</div>
+                <div className="rfi-tour-row"><span>Scout</span><strong>Kwame Mensah</strong></div>
+                <div className="rfi-tour-row"><span>Protection window</span><strong>30 days locked</strong></div>
+                <div className="rfi-tour-row"><span>Locked reward</span><strong>10%</strong></div>
+                <div className="rfi-tour-code">RF-KWAME-AMAKA</div>
+              </>
+            )}
+
+            {currentStep === 3 && (
+              <>
+                <div className="rfi-tour-visual-label">Transparent intro</div>
+                <div className="rfi-tour-row"><span>Client</span><strong>David Kamau (Kenya)</strong></div>
+                <div className="rfi-tour-row"><span>Referred by</span><strong>Kwame Mensah</strong></div>
+                <div className="rfi-tour-row"><span>Disclosure</span><strong>Shown upfront</strong></div>
+                <div className="rfi-tour-total"><span>Action</span><span>Ready to hire</span></div>
+              </>
+            )}
+
+            {currentStep === 4 && (
+              <>
+                <div className="rfi-tour-visual-label">Trust Vault receipt</div>
+                <div className="rfi-tour-row"><span>Project budget</span><strong>₦1,000,000</strong></div>
+                <div className="rfi-tour-row"><span>5% protection fee</span><strong>₦50,000</strong></div>
+                <div className="rfi-tour-row"><span>Escrow status</span><strong>Secured</strong></div>
+                <div className="rfi-tour-total"><span>Total funded</span><span>₦1,050,000</span></div>
+              </>
+            )}
+
+            {currentStep === 5 && (
+              <>
+                <div className="rfi-tour-visual-label">Milestone status</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.9rem' }}>
+                  <CheckCircle2 size={26} color="#A3F55B" />
+                  <div>
+                    <strong style={{ display: 'block', fontSize: '0.98rem', fontWeight: 500 }}>Approved by client</strong>
+                    <small style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.76rem' }}>Ready for automatic payout</small>
+                  </div>
+                </div>
+                <div className="rfi-tour-row"><span>Milestone 1</span><strong>Wireframes ✓</strong></div>
+                <div className="rfi-tour-row"><span>Milestone 2</span><strong>Design System ✓</strong></div>
+              </>
+            )}
+
+            {currentStep === 6 && (
+              <>
+                <div className="rfi-tour-visual-label">3-way settlement</div>
+                <div className="rfi-tour-row">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}><Wallet size={14} color="#A3F55B" /> Amaka (NG Bank)</span>
+                  <strong>₦900,000</strong>
+                </div>
+                <div className="rfi-tour-row">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}><Award size={14} color="#A3F55B" /> Kwame (MTN MoMo)</span>
+                  <strong>₦100,000</strong>
+                </div>
+                <div className="rfi-tour-row">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}><ShieldCheck size={14} color="#A3F55B" /> Protection fee</span>
+                  <strong>₦50,000</strong>
+                </div>
+                <div className="rfi-tour-total"><span>Settlement</span><span>Complete</span></div>
+              </>
+            )}
           </div>
-        )}
+        </div>
 
-        {/* STEP 5 */}
-        {currentStep === 5 && (
-          <div>
-            <span className="rf-badge rf-badge-mint" style={{ marginBottom: '1rem' }}>
-              Step 5 of 6: Delivery & Approval
-            </span>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '1rem' }}>
-              Amaka Delivers Design Specs & David Approves
-            </h2>
-            <div style={{ background: 'rgba(54, 224, 160, 0.08)', border: '1px dashed rgba(54, 224, 160, 0.3)', borderRadius: 'var(--rf-radius-lg)', padding: '1.5rem', marginBottom: '1.5rem', textAlign: 'center' }}>
-              <CheckCircle2 size={42} color="var(--rf-mint)" style={{ margin: '0 auto 0.5rem' }} />
-              <div style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-cream)' }}>
-                Milestone 1 & 2 Approved by Client in Nairobi
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--rf-slate-400)', marginTop: '4px' }}>
-                Delivered 2 days ahead of schedule!
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 6 */}
-        {currentStep === 6 && (
-          <div>
-            <span className="rf-badge rf-badge-mint" style={{ marginBottom: '1rem' }}>
-              Step 6 of 6: Multi-Country Settlement
-            </span>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '1rem' }}>
-              Settlement Engine Distributes Value Across Africa!
-            </h2>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div style={{ background: 'var(--rf-navy-card)', padding: '1.25rem', borderRadius: 'var(--rf-radius-md)', border: '1px solid var(--rf-navy-border)' }}>
-                <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', textTransform: 'uppercase' }}>Amaka (Talent - Nigeria)</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--rf-mint)', marginTop: '4px' }}>₦900,000 Net</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-300)' }}>Direct to Zenith Bank Nigeria</div>
-              </div>
-
-              <div style={{ background: 'var(--rf-navy-card)', padding: '1.25rem', borderRadius: 'var(--rf-radius-md)', border: '1px solid rgba(54, 224, 160, 0.4)' }}>
-                <div style={{ fontSize: '0.75rem', color: 'var(--rf-mint)', textTransform: 'uppercase', fontWeight: 700 }}>Kwame (Scout - Ghana)</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--rf-mint)', marginTop: '4px' }}>₦100,000 Commission</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-300)' }}>Withdrawn to MTN Mobile Money Ghana</div>
-              </div>
-
-              <div style={{ background: 'var(--rf-navy-card)', padding: '1.25rem', borderRadius: 'var(--rf-radius-md)', border: '1px solid var(--rf-navy-border)' }}>
-                <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-400)', textTransform: 'uppercase' }}>Refeir Platform</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#7DA2FF', marginTop: '4px' }}>₦50,000 Protection Fee</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--rf-slate-300)' }}>Platform revenue</div>
-              </div>
-            </div>
-
-            <p style={{ color: 'var(--rf-cream)', fontSize: '0.9375rem', textAlign: 'center' }}>
-              Every participant achieved their goal with zero friction, locked trust, and pan-African settlement.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Navigation Buttons */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button
-          onClick={handlePrevStep}
-          disabled={currentStep === 1}
-          className="rf-btn rf-btn-secondary"
-          style={{ opacity: currentStep === 1 ? 0.4 : 1 }}
-        >
-          <ArrowLeft size={16} />
-          <span>Previous Step</span>
-        </button>
-
-        {currentStep < 6 ? (
+        {/* Navigation */}
+        <div className="rfi-tour-nav">
           <button
-            onClick={handleNextStep}
-            className="rf-btn rf-btn-primary rf-btn-lg"
-            style={{ gap: '0.5rem' }}
+            type="button"
+            onClick={handlePrevStep}
+            disabled={currentStep === 1}
+            className="rf-btn rf-btn-secondary rfi-btn"
+            style={{ opacity: currentStep === 1 ? 0.4 : 1 }}
           >
-            <span>Next Step ({currentStep + 1}/6)</span>
-            <ArrowRight size={16} />
+            <ArrowLeft size={16} /> Previous step
           </button>
-        ) : (
-          <button
-            onClick={() => onNavigate('/marketplace')}
-            className="rf-btn rf-btn-mint rf-btn-lg"
-            style={{ gap: '0.5rem' }}
-          >
-            <span>Explore Refeir Marketplace Now</span>
-            <ArrowRight size={16} />
-          </button>
-        )}
+
+          {currentStep < 6 ? (
+            <button type="button" onClick={handleNextStep} className="rf-btn rf-btn-primary rf-btn-lg rfi-btn">
+              Next step ({currentStep + 1}/6) <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button type="button" onClick={() => onNavigate('/marketplace')} className="rf-btn rf-btn-primary rf-btn-lg rfi-btn">
+              Explore marketplace <ArrowRight size={16} />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,58 +1,152 @@
 import React from 'react';
-import { ShieldCheck, Lock, Coins, ArrowRight, CheckCircle2, Clock, CreditCard, Globe2 } from 'lucide-react';
+import { ShieldCheck, Lock, ArrowRight, Clock, CreditCard, Globe2, CheckCircle2 } from 'lucide-react';
+import '../styles/info-pages.css';
 
 interface PayProtectionPageProps {
   onNavigate?: (path: string) => void;
 }
 
+const FLOW_STEPS = [
+  {
+    num: '1',
+    title: 'Client funds the Trust Vault',
+    desc: 'Before work begins, the project budget is placed in a protected milestone account. Both sides see it is funded.'
+  },
+  {
+    num: '2',
+    title: 'Talent delivers milestones',
+    desc: 'Work is broken into clear checkpoints. The client reviews each delivery and approves when it matches the brief.'
+  },
+  {
+    num: '3',
+    title: 'Talent & Scout get paid',
+    desc: 'Approved funds release straight to local bank or mobile money accounts, and the scout receives their locked reward.'
+  }
+];
+
+const PROTECTIONS = [
+  {
+    icon: Lock,
+    title: '100% escrow protection',
+    desc: 'Funds are held in a protected project vault before work starts, so talent never has to chase invoices.'
+  },
+  {
+    icon: Clock,
+    title: '3–7 day security review',
+    desc: 'First-time milestone payouts go through a short 3–7 day check to stop fraud and chargebacks before hitting your bank.'
+  },
+  {
+    icon: Globe2,
+    title: '54-country payment rails',
+    desc: 'Pay and get paid using M-Pesa, MTN MoMo, local bank transfers, or international cards via local partners.'
+  },
+  {
+    icon: CreditCard,
+    title: 'Licensed payment partners',
+    desc: 'Every transaction runs through PCI-DSS certified gateways and licensed payment providers in each country.'
+  }
+];
+
 export const PayProtectionPage: React.FC<PayProtectionPageProps> = ({ onNavigate = () => {} }) => {
   return (
-    <div className="rf-container" style={{ paddingTop: '3rem', paddingBottom: '6rem', maxWidth: '960px' }}>
-      <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--rf-leaf-green)', fontSize: '0.8125rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '0.75rem', background: 'rgba(102,187,42,0.08)', padding: '0.35rem 0.85rem', borderRadius: '100px', border: '1px solid rgba(102,187,42,0.2)' }}>
-          <ShieldCheck size={16} />
-          <span>PAYMENT PROTECTION ARCHITECTURE</span>
-        </div>
-        <h1 style={{ fontSize: '2.75rem', fontWeight: 800, color: 'var(--rf-cream)', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-          Pay Protection Notice
-        </h1>
-        <p style={{ color: 'var(--rf-slate-300)', fontSize: '1.0625rem', maxWidth: '700px', margin: '1rem auto 0', lineHeight: 1.6 }}>
-          Refeir is a technology platform — not a bank. Every transaction on our platform is processed through licensed, regulated payment gateway infrastructure.
-        </p>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
-        {[
-          { icon: Lock, color: 'var(--rf-leaf-green)', title: '100% Escrow Protection', desc: 'Client funds are held in a regulated double-entry custody vault before any work begins. Talent is guaranteed payment upon milestone approval.' },
-          { icon: Clock, color: '#F4B942', title: '3–7 Day Payout Holding', desc: 'To prevent fraud and chargebacks, all first-time milestone payouts pass through a 3–7 day review holding period before release to talent bank accounts.' },
-          { icon: Globe2, color: '#7DA2FF', title: '54-Country Payment Rails', desc: 'We partner with licensed local payment processors (Paystack, Flutterwave, M-Pesa, MTN MoMo) in each sovereign operating jurisdiction.' },
-          { icon: CreditCard, color: 'var(--rf-mint)', title: 'Licensed Gateway Partners', desc: 'Financial transactions are processed via PCI-DSS certified payment gateways and licensed money transfer operators registered in each country of operation.' },
-        ].map(({ icon: Icon, color, title, desc }) => (
-          <div key={title} className="rf-card" style={{ padding: '2rem' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
-              <Icon size={24} color={color} />
+    <div className="rfi-page">
+      {/* Split Hero */}
+      <section className="rfi-hero">
+        <div className="rfi-container rfi-hero-split">
+          <div>
+            <span className="rfi-eyebrow">
+              <ShieldCheck size={14} />
+              Milestone pay protection
+            </span>
+            <h1 className="rfi-h1">
+              Every project, <span className="rfi-accent">protected from day one.</span>
+            </h1>
+            <p className="rfi-lead">
+              Refeir is a technology platform — not a bank. Every payment is held and processed through licensed, regulated
+              payment partners so clients, talent, and scouts are always protected.
+            </p>
+            <div className="rfi-actions">
+              <button onClick={() => onNavigate('/trust')} className="rf-btn rf-btn-primary rf-btn-lg rfi-btn">
+                Trust &amp; Safety policy <ArrowRight size={16} />
+              </button>
+              <button onClick={() => onNavigate('/demo-tour')} className="rf-btn rf-btn-secondary rf-btn-lg rfi-btn">
+                See payout demo
+              </button>
             </div>
-            <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '0.5rem' }}>{title}</h3>
-            <p style={{ fontSize: '0.875rem', color: 'var(--rf-slate-300)', lineHeight: 1.6 }}>{desc}</p>
           </div>
-        ))}
-      </div>
 
-      <div className="rf-card" style={{ padding: '2.5rem', marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '1rem' }}>Regulatory Disclosure</h2>
-        <p style={{ color: 'var(--rf-slate-300)', lineHeight: 1.7, fontSize: '0.9375rem' }}>
-          Refeir Technologies is a technology platform facilitating peer professional introductions and milestone-based project management. Refeir does not represent itself as a bank, financial institution, or licensed money transmitter. Financial transactions, protected project holding funds, and payouts are processed exclusively via licensed payment gateway infrastructure and local banking partners in each respective operating jurisdiction.
-        </p>
-        <p style={{ color: 'var(--rf-slate-300)', lineHeight: 1.7, fontSize: '0.9375rem', marginTop: '1rem' }}>
-          For questions about payment processing, refunds, or escrow custody, contact our financial compliance team at <strong style={{ color: 'var(--rf-leaf-green)' }}>payments@refeir.africa</strong>.
-        </p>
-      </div>
+          <div className="rfi-hero-photo">
+            <img
+              src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=900&q=80"
+              alt="Secure project milestone payments"
+              loading="lazy"
+            />
+            <div className="rfi-photo-badge">
+              <CheckCircle2 size={20} color="#A3F55B" />
+              <div>
+                <strong>Trust Vault active</strong>
+                <small>Funds release only when milestones are approved</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <div style={{ textAlign: 'center' }}>
-        <button onClick={() => onNavigate('/trust')} className="rf-btn rf-btn-primary">
-          <span>View Full Trust & Safety Policy</span>
-          <ArrowRight size={16} />
-        </button>
+      <div className="rfi-container">
+        {/* How it works */}
+        <div style={{ marginBottom: '1.5rem' }}>
+          <span className="rfi-eyebrow">How it works</span>
+          <h2 className="rfi-h2">Three steps from kickoff to payout</h2>
+        </div>
+
+        <div className="rfi-flow-steps">
+          {FLOW_STEPS.map((step) => (
+            <div key={step.num} className="rfi-flow-step">
+              <span className="rfi-step-num">{step.num}</span>
+              <h3 className="rfi-h3">{step.title}</h3>
+              <p>{step.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* 4 Protections */}
+        <div className="rfi-cards-2">
+          {PROTECTIONS.map(({ icon: Icon, title, desc }) => (
+            <div key={title} className="rfi-feature-card">
+              <span className="rfi-feature-icon"><Icon size={20} /></span>
+              <h3 className="rfi-h3">{title}</h3>
+              <p>{desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Plain-English Disclosure */}
+        <div className="rfi-notice-card">
+          <h2 className="rfi-h2" style={{ fontSize: '1.35rem' }}>How payments are handled</h2>
+          <p>
+            Refeir connects professionals and manages project milestones. We do not operate as a bank or hold customer deposits
+            directly — all project funds, escrow holding, and local payouts are handled by licensed payment gateways and
+            banking partners (such as Paystack, Flutterwave, M-Pesa, and MTN MoMo) in each country.
+          </p>
+          <p>
+            Questions about a payout, refund, or milestone dispute? Reach our compliance team at{' '}
+            <strong className="rfi-accent">payments@refeir.africa</strong>.
+          </p>
+        </div>
+
+        {/* CTA */}
+        <div className="rfi-cta-band">
+          <h2>Hire and work with peace of mind</h2>
+          <p>Explore verified talent across 54 African countries or review our full Trust &amp; Safety standards.</p>
+          <div className="rfi-actions rfi-actions-center" style={{ marginTop: 0 }}>
+            <button onClick={() => onNavigate('/marketplace')} className="rf-btn rf-btn-primary rf-btn-lg rfi-btn">
+              Browse marketplace <ArrowRight size={16} />
+            </button>
+            <button onClick={() => onNavigate('/trust')} className="rf-btn rf-btn-secondary rf-btn-lg rfi-btn">
+              Trust &amp; Safety
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
