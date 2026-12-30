@@ -1,109 +1,269 @@
 import React from 'react';
-import { ShieldCheck, Lock, Globe2, ArrowRight, Zap, CheckCircle2, Award, Users, Scale, Heart } from 'lucide-react';
+import {
+  ShieldCheck,
+  Lock,
+  Globe2,
+  ArrowRight,
+  CheckCircle2,
+  Award,
+  TrendingUp,
+  Compass,
+  X,
+  Check,
+  Wallet,
+  Users
+} from 'lucide-react';
+import '../styles/why-refeir.css';
 
 interface WhyRefeirPageProps {
   onNavigate: (path: string) => void;
 }
 
+const IMG = {
+  heroMain: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=900&auto=format&fit=crop&q=80',
+  heroSide: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&auto=format&fit=crop&q=80',
+  avatarA: 'https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=150&auto=format&fit=crop&q=80',
+  avatarB: 'https://images.unsplash.com/photo-1507152832244-10d45c7eda57?w=150&auto=format&fit=crop&q=80',
+  avatarC: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+  pillar1: 'https://images.unsplash.com/photo-1531497865144-0464ef8fb9a9?w=800&auto=format&fit=crop&q=80',
+  pillar2: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=800&auto=format&fit=crop&q=80',
+  pillar3: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&auto=format&fit=crop&q=80',
+  pillar4: 'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?w=800&auto=format&fit=crop&q=80'
+};
+
+const STATS = [
+  { icon: Award, value: '10%', label: 'Guaranteed scout reward' },
+  { icon: ShieldCheck, value: '100%', label: 'Trust Vault protected' },
+  { icon: Globe2, value: '54', label: 'African markets' },
+  { icon: Lock, value: '30 days', label: 'Locked attribution' }
+];
+
+const PILLARS = [
+  {
+    icon: Lock,
+    tag: 'Scouts',
+    title: 'Locked referral attribution',
+    text: 'Every RF-link snapshots the price and scout commission. Rewards are guaranteed — no chasing, no follow-ups.',
+    img: IMG.pillar1
+  },
+  {
+    icon: ShieldCheck,
+    tag: 'Clients',
+    title: 'Trust Vault milestone protection',
+    text: 'Funds are secured before work starts and released only when milestones are approved.',
+    img: IMG.pillar2
+  },
+  {
+    icon: Wallet,
+    tag: 'Payments',
+    title: 'Native Pan-African rails',
+    text: 'M-Pesa, MTN & Vodafone MoMo, NGN bank transfer and cross-border payouts — built in.',
+    img: IMG.pillar3
+  },
+  {
+    icon: TrendingUp,
+    tag: 'Talent',
+    title: 'Verified peer reputation',
+    text: 'Verified work, portfolios and client reviews that unlock priority matching over time.',
+    img: IMG.pillar4
+  }
+];
+
+const OLD_WAY = ['Cold, anonymous matching', 'Heavy platform markups', 'Referrers go unpaid', 'Payment risk for both sides'];
+const REFEIR_WAY = ['Warm intros from trusted scouts', 'Pay incredibly less for more', '10% scout reward, locked', 'Trust Vault escrow on every milestone'];
+
 export const WhyRefeirPage: React.FC<WhyRefeirPageProps> = ({ onNavigate }) => {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', minHeight: '80vh' }}>
+    <div className="rfw-page">
       {/* Hero */}
-      <section
-        style={{
-          padding: '5rem 1.5rem 4rem',
-          textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(102, 187, 42, 0.22), transparent 70%), var(--rf-bg-base)',
-          borderBottom: '1px solid var(--rf-bg-card-border)'
-        }}
-      >
-        <div className="rf-container" style={{ maxWidth: '880px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              background: 'rgba(102, 187, 42, 0.12)',
-              border: '1px solid rgba(102, 187, 42, 0.35)',
-              borderRadius: 'var(--rf-radius-full)',
-              padding: '0.375rem 1rem',
-              marginBottom: '1.5rem'
-            }}
-          >
-            <ShieldCheck size={16} color="var(--rf-leaf-green)" />
-            <span style={{ fontSize: '0.8125rem', fontWeight: 800, color: 'var(--rf-leaf-green)' }}>
-              THE REFEIR DIFFERENCE
+      <section className="rfw-hero">
+        <div className="rfw-container rfw-hero-grid">
+          <div className="rfw-hero-copy">
+            <span className="rfw-eyebrow">
+              <Compass size={14} strokeWidth={2} />
+              The Refeir difference
             </span>
+            <h1 className="rfw-h1">
+              Word-of-mouth, turned into <span className="rfw-accent">Africa&apos;s economic engine</span>
+            </h1>
+            <p className="rfw-lead">
+              Hire through trusted networks, not cold listings. Scouts earn locked rewards, every project is protected by the
+              Trust Vault, and talent spans 54 markets.
+            </p>
+            <div className="rfw-actions">
+              <button onClick={() => onNavigate('/marketplace')} className="rf-btn rf-btn-primary rf-btn-lg rfw-btn">
+                Browse talent <ArrowRight size={16} />
+              </button>
+              <button onClick={() => onNavigate('/scouts')} className="rf-btn rf-btn-secondary rf-btn-lg rfw-btn">
+                Become a scout
+              </button>
+            </div>
+            <div className="rfw-proof">
+              <div className="rfw-avatars">
+                <img src={IMG.avatarA} alt="" loading="lazy" />
+                <img src={IMG.avatarB} alt="" loading="lazy" />
+                <img src={IMG.avatarC} alt="" loading="lazy" />
+              </div>
+              <span>Trusted by professionals across Lagos, Nairobi, Accra &amp; Kigali</span>
+            </div>
           </div>
 
-          <h1 style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)', fontWeight: 800, color: 'var(--rf-cream)', lineHeight: 1.12, marginBottom: '1.25rem' }}>
-            Transforming Word-of-Mouth Into Africa's Economic Engine
-          </h1>
-          <p style={{ fontSize: '1.125rem', color: 'var(--rf-slate-300)', lineHeight: 1.6, maxWidth: '720px', margin: '0 auto 2.5rem' }}>
-            Traditional platforms treat hiring as cold, transactional matching with heavy markups. Refeir powers connections through trusted professional networks — locking in legally binding scout rewards, safeguarding project Trust Vault, and bridging 54 sovereign African markets.
-          </p>
-
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <button onClick={() => onNavigate('/demo-tour')} className="rf-btn rf-btn-mint rf-btn-lg">
-              <span>Interactive Cross-Border Demo</span>
-            </button>
-            <button onClick={() => onNavigate('/marketplace')} className="rf-btn rf-btn-secondary rf-btn-lg">
-              Browse African Marketplace
-            </button>
+          <div className="rfw-collage" aria-hidden="true">
+            <div className="rfw-collage-main">
+              <img src={IMG.heroMain} alt="" loading="lazy" />
+            </div>
+            <div className="rfw-collage-side">
+              <img src={IMG.heroSide} alt="" loading="lazy" />
+            </div>
+            <div className="rfw-float rfw-float-reward">
+              <span className="rfw-float-icon"><Award size={16} /></span>
+              <div>
+                <strong>Scout reward locked</strong>
+                <small>10% · RF-K7Q2M9</small>
+              </div>
+            </div>
+            <div className="rfw-float rfw-float-vault">
+              <span className="rfw-float-icon rfw-float-icon-dark"><ShieldCheck size={16} /></span>
+              <div>
+                <strong>Trust Vault funded</strong>
+                <small>Milestone 1 of 3</small>
+              </div>
+            </div>
+            <div className="rfw-float rfw-float-match">
+              <CheckCircle2 size={14} />
+              <span>Matched in 48h</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4 Core Pillars */}
-      <section className="rf-section">
-        <div className="rf-container">
-          <div className="rf-grid-2" style={{ gap: '2rem' }}>
-            <div className="rf-card" style={{ padding: '2.5rem' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--rf-mint-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
-                <Lock size={24} color="var(--rf-leaf-green)" />
+      {/* Stats strip */}
+      <section className="rfw-stats-wrap">
+        <div className="rfw-container">
+          <div className="rfw-stats">
+            {STATS.map(({ icon: Icon, value, label }) => (
+              <div key={label} className="rfw-stat">
+                <span className="rfw-stat-icon"><Icon size={18} /></span>
+                <div>
+                  <div className="rfw-stat-value">{value}</div>
+                  <div className="rfw-stat-label">{label}</div>
+                </div>
               </div>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '0.75rem' }}>
-                1. Locked Referral Attribution
-              </h3>
-              <p style={{ color: 'var(--rf-slate-300)', fontSize: '0.9375rem', lineHeight: 1.6 }}>
-                Every referral link (`RF-XXXXXX`) creates an immutable snapshot of agreed project pricing and scout commission percentage. With a 30-day protected attribution window, scouts earn guaranteed rewards without having to follow up manually.
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Old way vs Refeir way */}
+      <section className="rfw-section">
+        <div className="rfw-container">
+          <div className="rfw-head">
+            <span className="rfw-eyebrow">Why it matters</span>
+            <h2 className="rfw-h2">Hiring that runs on trust, not markups</h2>
+            <p className="rfw-sub">Traditional platforms treat hiring as a cold transaction. Refeir puts people you trust back in the loop.</p>
+          </div>
+          <div className="rfw-compare">
+            <div className="rfw-compare-card rfw-compare-old">
+              <div className="rfw-compare-title">Traditional platforms</div>
+              <ul>
+                {OLD_WAY.map((item) => (
+                  <li key={item}><span className="rfw-x"><X size={12} strokeWidth={2.5} /></span>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rfw-compare-card rfw-compare-new">
+              <div className="rfw-compare-title">
+                <img src="/RefeirFavicon.png" alt="" className="rfw-compare-logo" />
+                The Refeir way
+              </div>
+              <ul>
+                {REFEIR_WAY.map((item) => (
+                  <li key={item}><span className="rfw-check"><Check size={12} strokeWidth={2.5} /></span>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pillars with imagery */}
+      <section className="rfw-section rfw-section-tint">
+        <div className="rfw-container">
+          <div className="rfw-head">
+            <span className="rfw-eyebrow">Four pillars</span>
+            <h2 className="rfw-h2">Built for how Africa actually works</h2>
+          </div>
+        </div>
+        <div className="rfw-container rfw-pillars-container">
+          <div className="rfw-pillars">
+            {PILLARS.map(({ icon: Icon, tag, title, text, img }) => (
+              <article key={title} className="rfw-pillar">
+                <div className="rfw-pillar-media">
+                  <img src={img} alt="" loading="lazy" />
+                  <span className="rfw-pillar-tag">{tag}</span>
+                </div>
+                <div className="rfw-pillar-body">
+                  <span className="rfw-pillar-icon"><Icon size={18} /></span>
+                  <h3 className="rfw-h3">{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Trust flow graphic */}
+      <section className="rfw-section">
+        <div className="rfw-container">
+          <div className="rfw-flow">
+            <div className="rfw-flow-copy">
+              <span className="rfw-eyebrow rfw-eyebrow-light">How trust flows</span>
+              <h2 className="rfw-h2 rfw-h2-light">One introduction. Three people win.</h2>
+              <p className="rfw-sub rfw-sub-light">
+                A scout recommends someone they know. The client hires with confidence, talent gets paid safely, and the scout
+                earns a locked reward.
               </p>
             </div>
-
-            <div className="rf-card" style={{ padding: '2.5rem' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(246, 178, 26, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
-                <ShieldCheck size={24} color="var(--rf-golden-yellow)" />
+            <div className="rfw-flow-graphic" aria-hidden="true">
+              <svg className="rfw-flow-lines" viewBox="0 0 300 200" preserveAspectRatio="none">
+                <path d="M60 150 Q150 10 240 150" />
+                <path d="M60 150 L240 150" />
+              </svg>
+              <div className="rfw-node rfw-node-scout">
+                <img src={IMG.avatarC} alt="" loading="lazy" />
+                <span>Scout</span>
+                <small>+10% reward</small>
               </div>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '0.75rem' }}>
-                2. 100% Trust Vault Milestone Protection
-              </h3>
-              <p style={{ color: 'var(--rf-slate-300)', fontSize: '0.9375rem', lineHeight: 1.6 }}>
-                Clients deposit funds into the Refeir Trust Vault prior to work commencement. Talent works with peace of mind knowing funds are secured, and clients only release payment when milestone deliverables meet specifications.
-              </p>
+              <div className="rfw-node rfw-node-client">
+                <img src={IMG.avatarB} alt="" loading="lazy" />
+                <span>Client</span>
+                <small>Vault protected</small>
+              </div>
+              <div className="rfw-node rfw-node-talent">
+                <img src={IMG.avatarA} alt="" loading="lazy" />
+                <span>Talent</span>
+                <small>Paid on time</small>
+              </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div className="rf-card" style={{ padding: '2.5rem' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(244, 124, 32, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
-                <Globe2 size={24} color="var(--rf-vibrant-orange)" />
-              </div>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '0.75rem' }}>
-                3. Native Pan-African Infrastructure
-              </h3>
-              <p style={{ color: 'var(--rf-slate-300)', fontSize: '0.9375rem', lineHeight: 1.6 }}>
-                Built natively for 54 African countries with localized payment rails: M-Pesa (Kenya, Tanzania), MTN / Vodafone MoMo (Ghana, Rwanda, Uganda), Nigerian Bank Transfer (NGN), and international cross-border rails.
-              </p>
-            </div>
-
-            <div className="rf-card" style={{ padding: '2.5rem' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--rf-mint-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
-                <Scale size={24} color="var(--rf-leaf-green)" />
-              </div>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--rf-cream)', marginBottom: '0.75rem' }}>
-                4. Verified Peer-to-Peer Reputation
-              </h3>
-              <p style={{ color: 'var(--rf-slate-300)', fontSize: '0.9375rem', lineHeight: 1.6 }}>
-                Talent profiles feature verified GitHub commits, live Figma portfolios, and verified cross-border client reviews. Scouts build verifiable reputation tiers that unlock priority matching and higher referral opportunities.
-              </p>
+      {/* CTA */}
+      <section className="rfw-section rfw-section-cta">
+        <div className="rfw-container">
+          <div className="rfw-cta">
+            <span className="rfw-cta-icon"><Users size={20} /></span>
+            <h2 className="rfw-h2">Ready to hire the trusted way?</h2>
+            <p className="rfw-sub">Post a job in minutes or start earning by recommending people you trust.</p>
+            <div className="rfw-actions rfw-actions-center">
+              <button onClick={() => onNavigate('/post-job')} className="rf-btn rf-btn-primary rf-btn-lg rfw-btn">
+                Post a job
+              </button>
+              <button onClick={() => onNavigate('/demo-tour')} className="rf-btn rf-btn-secondary rf-btn-lg rfw-btn">
+                Take the demo tour
+              </button>
             </div>
           </div>
         </div>
