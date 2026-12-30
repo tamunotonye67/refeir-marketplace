@@ -479,18 +479,6 @@ export const AIPricingInsights: React.FC<AIPricingInsightsProps> = ({ onNavigate
               </g>
             </svg>
           </div>
-
-          <span
-            style={{
-              marginTop: '0.65rem',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              color: 'rgba(235, 245, 238, 0.95)',
-              letterSpacing: '0.02em'
-            }}
-          >
-            Dynamic Budget Sizing & Milestone Allocation
-          </span>
         </div>
       );
     }
