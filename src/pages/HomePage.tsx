@@ -3546,8 +3546,9 @@ export const HomePage: React.FC<HomePageProps> = ({
         }}
       >
         <div className="rf-container">
-          {/* Section Header with Left-Aligned Title and Toggle Buttons */}
+          {/* Section Header with Title and Toggle Buttons */}
           <div
+            className="rf-how-header"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -3559,6 +3560,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           >
             <div>
               <h2
+                className="rf-how-heading"
                 style={{
                   fontSize: 'clamp(2.1rem, 4.2vw, 2.85rem)',
                   fontWeight: 500,

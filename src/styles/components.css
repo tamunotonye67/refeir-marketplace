@@ -3682,7 +3682,23 @@
     margin-top: 0 !important;
   }
 
-  /* 6. How It Works: Single-Line Toggle Buttons & Horizontal Swipeable Cards on Mobile */
+  /* 6. How It Works: Centered Heading & Toggle, Reference-Proportioned Cards on Mobile */
+  .rf-how-header {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 1.1rem !important;
+    margin-bottom: 1.75rem !important;
+  }
+
+  .rf-how-heading {
+    text-align: center !important;
+    font-size: clamp(1.75rem, 6.4vw, 2.15rem) !important;
+    font-weight: 500 !important;
+    line-height: 1.18 !important;
+  }
+
   .rf-how-toggle-group {
     display: flex !important;
     flex-direction: row !important;
@@ -3692,12 +3708,12 @@
     width: 100% !important;
     max-width: 100% !important;
     background: rgba(18, 43, 26, 0.05) !important;
-    border: 1px solid rgba(18, 43, 26, 0.12) !important;
+    border: 1px solid rgba(18, 43, 26, 0.1) !important;
     border-radius: 9999px !important;
-    padding: 3px !important;
+    padding: 4px !important;
     gap: 0.25rem !important;
     box-sizing: border-box !important;
-    margin: 0.75rem 0 !important;
+    margin: 0 auto !important;
   }
 
   .rf-how-toggle-btn {
@@ -3708,9 +3724,9 @@
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 0.76rem !important;
-    font-weight: 700 !important;
-    padding: 0 0.35rem !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    padding: 0 0.4rem !important;
     text-align: center !important;
     white-space: nowrap !important;
     border-radius: 9999px !important;
@@ -3723,8 +3739,8 @@
   .rf-how-toggle-btn.active {
     background: var(--rf-leaf-green, #66BB2A) !important;
     color: #0A1E14 !important;
-    font-weight: 800 !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 0 10px rgba(102, 187, 42, 0.3) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 0 10px rgba(102, 187, 42, 0.28) !important;
   }
 
   [data-theme="dark"] .rf-how-toggle-group {
@@ -3748,17 +3764,25 @@
     overflow-y: hidden !important;
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
     gap: 0.85rem !important;
-    padding-bottom: 0.75rem !important;
+    padding-bottom: 0.5rem !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
 
+  .rf-how-grid.is-active::-webkit-scrollbar {
+    display: none !important;
+  }
+
   .rf-how-card {
-    flex: 0 0 270px !important;
-    width: 270px !important;
-    height: 340px !important;
+    flex: 0 0 74vw !important;
+    width: 74vw !important;
+    max-width: 288px !important;
+    min-width: 248px !important;
+    height: 390px !important;
     scroll-snap-align: start !important;
     border-radius: 18px !important;
     position: relative !important;
@@ -3771,13 +3795,15 @@
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    background: linear-gradient(180deg, transparent 0%, rgba(8, 20, 12, 0.88) 28%, rgba(8, 20, 12, 0.98) 100%) !important;
-    padding: 0.85rem 1rem 1rem !important;
+    background: linear-gradient(180deg, transparent 0%, rgba(8, 20, 12, 0.88) 26%, rgba(8, 20, 12, 0.98) 100%) !important;
+    padding: 1rem 1rem 1.05rem !important;
   }
 
   .rf-how-card .rf-how-card-title {
-    font-size: 0.98rem !important;
-    margin-bottom: 0.25rem !important;
+    font-size: 1.12rem !important;
+    font-weight: 600 !important;
+    line-height: 1.24 !important;
+    margin-bottom: 0.4rem !important;
   }
 
   .rf-how-card .rf-how-card-reveal {
@@ -3787,18 +3813,22 @@
   }
 
   .rf-how-card .rf-how-card-desc {
-    font-size: 0.76rem !important;
-    line-height: 1.35 !important;
-    margin-bottom: 0.55rem !important;
+    font-size: 0.7rem !important;
+    line-height: 1.38 !important;
+    color: rgba(235, 245, 238, 0.8) !important;
+    margin-bottom: 0.8rem !important;
     display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
+    -webkit-line-clamp: 3 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
 
   .rf-how-card .rf-how-cta-btn {
-    padding: 0.4rem 0.85rem !important;
-    font-size: 0.76rem !important;
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.58rem 1rem !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
     height: auto !important;
     border-radius: 9999px !important;
   }
