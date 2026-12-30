@@ -548,6 +548,137 @@
   gap: 1rem;
 }
 
+.rfi-demo-card {
+  background: var(--rf-bg-card);
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 48px rgba(18, 43, 26, 0.08);
+  margin-bottom: 1.75rem;
+}
+.rfi-demo-step-pill {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(102, 187, 42, 0.13);
+  color: #14A800;
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+[data-theme="dark"] .rfi-demo-step-pill { color: var(--rf-leaf-green); }
+.rfi-demo-code-inline {
+  color: #14A800;
+  background: rgba(102, 187, 42, 0.12);
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+[data-theme="dark"] .rfi-demo-code-inline { color: var(--rf-leaf-green); }
+.rfi-demo-callout {
+  background: #F4F9F1;
+  border: 1px solid rgba(102, 187, 42, 0.3);
+  border-radius: 16px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--rf-cream);
+}
+[data-theme="dark"] .rfi-demo-callout { background: rgba(163, 245, 91, 0.07); }
+.rfi-demo-receipt {
+  background: #F4F9F1;
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 18px;
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.25rem;
+}
+[data-theme="dark"] .rfi-demo-receipt { background: rgba(255, 255, 255, 0.03); }
+.rfi-demo-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0;
+  font-size: 0.92rem;
+  color: var(--rf-slate-300);
+}
+.rfi-demo-receipt-row strong { color: var(--rf-cream); font-weight: 500; }
+.rfi-demo-receipt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rf-bg-card-border);
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: #14A800;
+}
+[data-theme="dark"] .rfi-demo-receipt-total { color: var(--rf-leaf-green); }
+.rfi-demo-approved {
+  background: #F4F9F1;
+  border: 1px dashed rgba(102, 187, 42, 0.45);
+  border-radius: 18px;
+  padding: 1.5rem;
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+[data-theme="dark"] .rfi-demo-approved { background: rgba(163, 245, 91, 0.07); }
+.rfi-demo-approved strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+}
+.rfi-demo-approved small {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--rf-slate-300);
+  margin-top: 0.25rem;
+}
+.rfi-demo-split-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.35rem;
+}
+.rfi-demo-split-item {
+  background: #F4F9F1;
+  border: 1px solid var(--rf-bg-card-border);
+  border-radius: 16px;
+  padding: 1.1rem;
+  min-width: 0;
+}
+[data-theme="dark"] .rfi-demo-split-item { background: rgba(255, 255, 255, 0.03); }
+.rfi-demo-split-item.is-highlight {
+  background: #122B1A;
+  border-color: #122B1A;
+  color: #fff;
+}
+.rfi-demo-split-item small {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rf-slate-300);
+}
+.rfi-demo-split-item.is-highlight small { color: #A3F55B; }
+.rfi-demo-split-item strong {
+  display: block;
+  font-family: var(--rf-font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--rf-cream);
+  margin: 0.3rem 0 0.2rem;
+}
+.rfi-demo-split-item.is-highlight strong { color: #fff; }
+.rfi-demo-split-item span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--rf-slate-300);
+}
+.rfi-demo-split-item.is-highlight span { color: rgba(255, 255, 255, 0.78); }
+
 /* ---------- Countries Hub ---------- */
 .rfi-filter-bar {
   display: flex;
@@ -780,6 +911,8 @@
 
   .rfi-tour-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rfi-tour-stage { padding: 1.2rem; border-radius: 18px; }
+  .rfi-demo-card { padding: 1.35rem; border-radius: 18px; }
+  .rfi-demo-split-grid { grid-template-columns: minmax(0, 1fr); }
   .rfi-tour-nav { flex-direction: column-reverse; }
   .rfi-tour-nav .rf-btn { width: 100%; }
 

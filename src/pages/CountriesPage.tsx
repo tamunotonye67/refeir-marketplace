@@ -99,7 +99,6 @@ export const CountriesPage: React.FC<CountriesPageProps> = ({
 
           <div className="rfi-country-hero">
             <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-              <span className="rfi-eyebrow">{activeCountry.region}</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
                 <CountryFlag countryIsoOrName={activeCountry.name} />
                 <h1 className="rfi-h1" style={{ margin: 0 }}>{activeCountry.name}</h1>
@@ -203,10 +202,6 @@ export const CountriesPage: React.FC<CountriesPageProps> = ({
     <div className="rfi-page">
       <section className="rfi-hero" style={{ paddingBottom: '2.25rem' }}>
         <div className="rfi-container">
-          <span className="rfi-eyebrow">
-            <Globe2 size={14} />
-            54 African countries hub
-          </span>
           <h1 className="rfi-h1">
             One network across <span className="rfi-accent">54 African markets</span>
           </h1>

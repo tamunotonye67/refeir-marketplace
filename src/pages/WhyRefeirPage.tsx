@@ -79,10 +79,6 @@ export const WhyRefeirPage: React.FC<WhyRefeirPageProps> = ({ onNavigate }) => {
       <section className="rfw-hero">
         <div className="rfw-container rfw-hero-grid">
           <div className="rfw-hero-copy">
-            <span className="rfw-eyebrow">
-              <Compass size={14} strokeWidth={2} />
-              The Refeir difference
-            </span>
             <h1 className="rfw-h1">
               Word-of-mouth, turned into <span className="rfw-accent">Africa&apos;s economic engine</span>
             </h1>

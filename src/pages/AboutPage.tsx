@@ -62,10 +62,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate = () => {} }) =
       <section className="rfi-hero">
         <div className="rfi-container rfi-hero-split">
           <div>
-            <span className="rfi-eyebrow">
-              <Globe2 size={14} />
-              About Refeir &amp; leadership
-            </span>
             <h1 className="rfi-h1">
               Built for Africa&apos;s talent. <span className="rfi-accent">Powered by its networks.</span>
             </h1>

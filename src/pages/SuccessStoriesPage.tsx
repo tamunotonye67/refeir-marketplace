@@ -80,10 +80,6 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onNaviga
       <section className="rfi-hero">
         <div className="rfi-container rfi-hero-split">
           <div>
-            <span className="rfi-eyebrow">
-              <Users size={14} />
-              Success stories
-            </span>
             <h1 className="rfi-h1">
               Real people. <span className="rfi-accent">Real earnings.</span>
             </h1>

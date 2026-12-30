@@ -54,10 +54,6 @@ export const PayProtectionPage: React.FC<PayProtectionPageProps> = ({ onNavigate
       <section className="rfi-hero">
         <div className="rfi-container rfi-hero-split">
           <div>
-            <span className="rfi-eyebrow">
-              <ShieldCheck size={14} />
-              Milestone pay protection
-            </span>
             <h1 className="rfi-h1">
               Every project, <span className="rfi-accent">protected from day one.</span>
             </h1>
